@@ -1,0 +1,17 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "southamerica-east1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Bruci",
+        "supportEmail": "alienssyndicate@gmail.com",
+        "authorizedRedirectUris": ["https://bruci-edc57.firebaseapp.com/__/auth/handler"]
+      }
+    }
+  }
+}

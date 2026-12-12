@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+
+import 'font_sizes.dart';
+import 'font_weights.dart';
+
+abstract final class Type {
+  static const small = TextStyle(
+        fontSize: TypeSize.small,
+        fontWeight: Weight.medium,
+      ),
+      body = TextStyle(fontSize: TypeSize.body, fontWeight: Weight.regular),
+      lead = TextStyle(fontSize: TypeSize.lead, fontWeight: Weight.bold),
+      heading = TextStyle(
+        fontSize: TypeSize.heading,
+        fontWeight: Weight.bold,
+        letterSpacing: -.6,
+      ),
+      large = TextStyle(
+        fontSize: TypeSize.large,
+        fontWeight: Weight.bold,
+        letterSpacing: -.8,
+      ),
+      digits = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+}

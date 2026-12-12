@@ -1,0 +1,47 @@
+// users/{uid}: uid, nome, e-mail, foto e provedor são strings limitadas.
+// createdAt é imutável. updatedAt corresponde à hora do servidor.
+// users/{uid}/data/ledger: uid, revision (inteiro), payload (JSON privado),
+// operation (UUID) e updatedAt. Só há leitura direta e gravação transacional.
+// O conteúdo financeiro é validado pelo app, não é consultado pelo servidor.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() { return request.auth != null; }
+    function isOwner(uid) { return isAuthenticated() && request.auth.uid == uid; }
+    function uidUnchanged() { return request.resource.data.uid == resource.data.uid; }
+    function uidNotModified() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid']);
+    }
+    function bounded(value, size) { return value is string && value.size() <= size; }
+    function isValidUser(d, uid) {
+      return d.keys().hasOnly(['uid','name','email','photo','provider','createdAt','updatedAt'])
+        && d.uid == uid && bounded(d.uid,128) && bounded(d.name,150)
+        && bounded(d.email,320) && bounded(d.photo,2048)
+        && d.provider in ['google.com','apple.com']
+        && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    function isValidLedger(d, uid) {
+      return d.keys().hasOnly(['uid','revision','operation','payload','updatedAt'])
+        && d.uid == uid && bounded(d.uid,128) && d.revision is int
+        && bounded(d.operation,36) && d.operation.matches('[0-9a-f-]{36}')
+        && bounded(d.payload,900000) && d.payload.size() > 0 && d.updatedAt == request.time;
+    }
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data,uid)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid) && uidUnchanged() && uidNotModified()
+        && isValidUser(request.resource.data,uid)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      match /data/ledger {
+        allow get: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidLedger(request.resource.data,uid)
+          && request.resource.data.revision == 1;
+        allow update: if isOwner(uid) && uidUnchanged() && uidNotModified()
+          && isValidLedger(request.resource.data,uid)
+          && request.resource.data.operation != resource.data.operation
+          && request.resource.data.revision == resource.data.revision + 1;
+      }
+    }
+  }
+}
