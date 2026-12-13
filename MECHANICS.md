@@ -32,8 +32,6 @@ is defined in exactly one place so the owner can change it.
 | Circles | Invite code length | 6 characters (shown ABC-DEF) | estimated — `InviteCode.length` |
 | Circles | Invite code validity | 7 days | estimated — `InviteCode.validity` |
 | Circles | Circle name max length | 40 | estimated — `CreateCircleScreen.maxNameLength` |
-| SOS | Hold the button for | 2 s | estimated — `MotionDurations.sosHold` |
-| SOS | Countdown before sending (cancellable) | 10 s | estimated — `SafetyController.countdownSeconds` |
 | Plans | Free: places with alerts | 2 | estimated — `MembershipRules.freePlaceAlertLimit` |
 | Plans | History days Free / Silver / Gold / Platinum | 2 / 7 / 30 / 30 | estimated — `MembershipRules.historyDays` |
 | Plans | Crash detection from | Silver | estimated — `MembershipRules.requiredTier` |
@@ -46,8 +44,9 @@ is defined in exactly one place so the owner can change it.
 
 - Home has four bottom tabs: **Location, Driving, Safety, Membership**.
 - Location tab: full-screen map; top row has **Settings** (left), the **circle
-  switcher** pill (centre) and **map type** (right). Above the sheet: **Check
-  in** (left), **Recenter** and a red **SOS** button (right).
+  switcher** pill (centre) and the **location sharing** on/off switch (right).
+  Above the sheet: **Check in** (left), **Recenter** and **map type** (right).
+- Android Quick Settings has a **Share location** tile with the same switch.
 - Draggable sheet with **People / Items / Places**. Tapping a person (row or
   pin) focuses the map and shows their details with **History** and
   **Directions** (or **Check in** for yourself).

@@ -243,6 +243,23 @@ class CircleController extends ChangeNotifier {
   Future<void> setLocationSharing(String circleId, {required bool enabled}) =>
       _circles.setLocationSharing(circleId, _requireUser().uid, enabled: enabled);
 
+  /// True once every circle's member list has arrived, so [sharingAnywhere]
+  /// reflects what is stored rather than the optimistic default.
+  bool get sharingLoaded =>
+      circles.isNotEmpty && circles.every((Circle c) => _members.containsKey(c.id));
+
+  /// Whether this person shares their location with at least one circle.
+  bool get sharingAnywhere => circles.any((Circle c) => sharingIn(c.id));
+
+  /// The master switch: turns sharing on or off for every circle at once.
+  Future<void> setSharingEverywhere(bool enabled) async {
+    final String ownUid = _requireUser().uid;
+    for (final Circle c in circles) {
+      if (sharingIn(c.id) == enabled) continue;
+      await _circles.setLocationSharing(c.id, ownUid, enabled: enabled);
+    }
+  }
+
   // ---- Places ---------------------------------------------------------------
 
   Future<Place> savePlace({

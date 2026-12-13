@@ -29,7 +29,6 @@ String featureName(AppLocalizations l10n, PremiumFeature f, MembershipTier tier)
       PremiumFeature.extendedHistory => l10n.featureHistoryDays(MembershipRules.historyDays(tier)),
       PremiumFeature.crashDetection => l10n.featureCrashDetection,
       PremiumFeature.driverReports => l10n.featureDriverReports,
-      PremiumFeature.sosWithEmergencyContacts => l10n.featureSos,
     };
 
 /// Plan comparison. Store purchases are not connected in this version.

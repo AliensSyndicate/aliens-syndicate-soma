@@ -8,7 +8,6 @@ import '../../features/circles/join_circle_screen.dart';
 import '../../features/history/member_history_screen.dart';
 import '../../features/places/place_editor_screen.dart';
 import '../../features/safety/emergency_contacts_screen.dart';
-import '../../features/safety/sos_screen.dart';
 import '../../features/settings/account_screen.dart';
 import '../../features/settings/circle_management_screen.dart';
 import '../../features/settings/preference_screens.dart';
@@ -39,13 +38,11 @@ abstract final class AppRouter {
       AppRoutes.memberHistory when args is MemberHistoryArgs =>
         MemberHistoryScreen(memberUid: args.memberUid),
       AppRoutes.emergencyContacts => const EmergencyContactsScreen(),
-      AppRoutes.sos => const SosScreen(),
       _ => null,
     };
     if (page == null) return null;
     return MaterialPageRoute<dynamic>(
       settings: settings,
-      fullscreenDialog: settings.name == AppRoutes.sos,
       builder: (_) =>
           SystemBars(color: _systemBarColor(settings.name), child: page),
     );

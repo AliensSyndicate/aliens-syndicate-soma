@@ -27,6 +27,7 @@ import '../services/location/geolocator_location_source.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
+import '../services/platform/sharing_tile.dart';
 
 /// Wires the real backends: Hive, Firebase and device services.
 abstract final class ProductionBootstrap {
@@ -59,7 +60,6 @@ abstract final class ProductionBootstrap {
       geocoding: PlatformGeocodingService(),
       notifications: LocalNotificationService(channelNames: <NotificationChannel, String>{
         NotificationChannel.placeAlerts: l10n.channelPlaceAlerts,
-        NotificationChannel.safety: l10n.channelSafety,
         NotificationChannel.battery: l10n.channelBattery,
         NotificationChannel.checkIns: l10n.channelCheckIns,
       }),
@@ -67,6 +67,10 @@ abstract final class ProductionBootstrap {
       photos: DevicePhotoPicker(),
     );
     await backends.notifications.initialize();
-    return AppServices(backends, alertTexts: () => LocalizedAlertTexts(deviceL10n()));
+    return AppServices(
+      backends,
+      alertTexts: () => LocalizedAlertTexts(deviceL10n()),
+      sharingTile: createSharingTile(),
+    );
   }
 }

@@ -14,9 +14,6 @@ abstract interface class AlertTexts {
   String leftTitle(String name, String place);
   String checkInTitle(String name);
   String checkInBody(String? address);
-  String sosTitle(String name);
-  String sosBody(String? address);
-  String sosCancelledTitle(String name);
   String lowBatteryTitle(String name);
   String lowBatteryBody(int level);
   String joinedTitle(String name, String circle);
@@ -109,10 +106,6 @@ class AlertDispatcher {
         (NotificationChannel.placeAlerts, t.leftTitle(e.actorName, e.placeName ?? ''), t.circleBody(circle)),
       CircleEventType.checkIn when settings.checkInNotificationsEnabled =>
         (NotificationChannel.checkIns, t.checkInTitle(e.actorName), t.checkInBody(e.placeName ?? e.address)),
-      CircleEventType.sos when settings.sosNotificationsEnabled =>
-        (NotificationChannel.safety, t.sosTitle(e.actorName), t.sosBody(e.address)),
-      CircleEventType.sosCancelled when settings.sosNotificationsEnabled =>
-        (NotificationChannel.safety, t.sosCancelledTitle(e.actorName), t.circleBody(circle)),
       CircleEventType.lowBattery when settings.lowBatteryAlertsEnabled =>
         (NotificationChannel.battery, t.lowBatteryTitle(e.actorName), t.lowBatteryBody(e.batteryLevel ?? 0)),
       CircleEventType.memberJoined =>

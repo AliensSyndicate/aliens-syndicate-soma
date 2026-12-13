@@ -84,6 +84,7 @@ class GeolocatorLocationSource implements LocationSource {
           foregroundNotificationConfig: ForegroundNotificationConfig(
             notificationTitle: backgroundNotificationTitle,
             notificationText: backgroundNotificationText,
+            notificationIcon: const AndroidResource(name: 'ic_notification', defType: 'drawable'),
             enableWakeLock: true,
             setOngoing: true,
           ),

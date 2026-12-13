@@ -230,18 +230,6 @@ class LocationTracker extends ChangeNotifier {
     return true;
   }
 
-  /// Sends an SOS (or its cancellation) to every circle the person is in.
-  Future<GeoCoordinate?> sendSos(List<String> circleIds, {bool cancel = false}) async {
-    final TrackingContext? ctx = _context;
-    if (ctx == null) return null;
-    final LocationFix? fix = _lastFix ?? await _source.currentFix();
-    for (final String circleId in circleIds) {
-      await _emit(circleId, ctx, cancel ? CircleEventType.sosCancelled : CircleEventType.sos,
-          coordinate: fix?.coordinate);
-    }
-    return fix?.coordinate;
-  }
-
   Future<void> flushPending() async {
     final List<PendingPoint> items = _pending.pending();
     if (items.isEmpty) return;

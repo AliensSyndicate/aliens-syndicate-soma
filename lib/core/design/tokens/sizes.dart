@@ -11,7 +11,6 @@ abstract final class Sizes {
   static const double markerSelectedScale = 1.18;
   static const double placeMarker = 34;
   static const double floatingButton = 44;
-  static const double sosFloatingButton = 52;
   static const double checkbox = 22;
   static const double batteryBadgeWidth = 24;
   static const double batteryBadgeHeight = 12;

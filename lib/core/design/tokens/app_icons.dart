@@ -68,7 +68,6 @@ abstract final class AppIcons {
   static const AppIconData warning = HugeIcons.strokeRoundedAlert02;
 
   // Safety & driving
-  static const AppIconData sos = HugeIcons.strokeRoundedSiren;
   static const AppIconData crash = HugeIcons.strokeRoundedAmbulance;
   static const AppIconData contacts = HugeIcons.strokeRoundedCall02;
   static const AppIconData call = HugeIcons.strokeRoundedCall;

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Notification categories; each becomes an Android channel.
-enum NotificationChannel { placeAlerts, safety, battery, checkIns }
+enum NotificationChannel { placeAlerts, battery, checkIns }
 
 abstract interface class NotificationService {
   Future<void> initialize();
@@ -36,7 +36,7 @@ class LocalNotificationService implements NotificationService {
       );
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_notification'),
           iOS: darwin,
           macOS: darwin,
         ),
@@ -93,8 +93,8 @@ class LocalNotificationService implements NotificationService {
           android: AndroidNotificationDetails(
             channel.name,
             name,
-            importance: channel == NotificationChannel.safety ? Importance.max : Importance.high,
-            priority: channel == NotificationChannel.safety ? Priority.max : Priority.high,
+            importance: Importance.high,
+            priority: Priority.high,
           ),
           iOS: const DarwinNotificationDetails(),
           macOS: const DarwinNotificationDetails(),

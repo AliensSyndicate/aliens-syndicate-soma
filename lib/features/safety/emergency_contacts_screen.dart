@@ -16,7 +16,7 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import 'safety_controller.dart';
 
-/// People outside the circle who receive the SOS message.
+/// People outside the circle to reach in an emergency.
 class EmergencyContactsScreen extends StatelessWidget {
   const EmergencyContactsScreen({super.key});
 

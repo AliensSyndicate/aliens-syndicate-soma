@@ -99,19 +99,11 @@ class SmartNotificationsScreen extends StatelessWidget {
               AppListTile(
                 title: l10n.checkInAlerts,
                 subtitle: l10n.checkInAlertsBody,
+                showDivider: false,
                 trailing: AppSwitch(
                   value: s.checkInNotificationsEnabled,
                   onChanged: (bool v) =>
                       settings.update((AppSettings x) => x.copyWith(checkInNotificationsEnabled: v)),
-                ),
-              ),
-              AppListTile(
-                title: l10n.sosAlerts,
-                subtitle: l10n.sosAlertsBody,
-                showDivider: false,
-                trailing: AppSwitch(
-                  value: s.sosNotificationsEnabled,
-                  onChanged: (bool v) => settings.update((AppSettings x) => x.copyWith(sosNotificationsEnabled: v)),
                 ),
               ),
             ],

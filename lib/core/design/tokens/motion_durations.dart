@@ -6,5 +6,4 @@ abstract final class MotionDurations {
   static const Duration mapMove = Duration(milliseconds: 600);
   static const Duration carouselAutoAdvance = Duration(seconds: 4);
   static const Duration snackBar = Duration(seconds: 3);
-  static const Duration sosHold = Duration(seconds: 2);
 }

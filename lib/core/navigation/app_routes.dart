@@ -15,7 +15,6 @@ abstract final class AppRoutes {
   static const String placeEditor = '/place';
   static const String memberHistory = '/member/history';
   static const String emergencyContacts = '/safety/contacts';
-  static const String sos = '/safety/sos';
 }
 
 /// Arguments for [AppRoutes.placeEditor].

@@ -63,11 +63,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recibe un aviso cuando alguien llega a un lugar guardado o sale de él.';
 
   @override
-  String get welcomeSlide3Title => 'Ayuda cuando cuenta';
+  String get welcomeSlide3Title => 'Avisa que estás bien';
 
   @override
   String get welcomeSlide3Body =>
-      'Envía un SOS a tu círculo y a tus contactos de emergencia en segundos.';
+      'Haz check-in con un toque para que tu círculo sepa que estás bien.';
 
   @override
   String get continueWithGoogle => 'Continuar con Google';
@@ -227,7 +227,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permissionNotificationsBody =>
-      'Entérate cuando alguien llega o se va, hace check-in, envía un SOS o se queda sin batería.';
+      'Entérate cuando alguien llega o se va, hace check-in o tiene poca batería.';
 
   @override
   String get allowNotifications => 'Permitir notificaciones';
@@ -270,9 +270,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get checkInFailed => 'Tu ubicación aún no está disponible';
-
-  @override
-  String get sos => 'SOS';
 
   @override
   String get locationOffBanner =>
@@ -600,13 +597,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get safetyTitle => 'Seguridad';
 
   @override
-  String get sosCardTitle => 'Aviso de ayuda SOS';
-
-  @override
-  String get sosCardBody =>
-      'Avisa a tu círculo y a tus contactos de emergencia con tu ubicación.';
-
-  @override
   String get safetyFeatures => 'Funciones de seguridad';
 
   @override
@@ -643,56 +633,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Detecta trayectos en este móvil para crear los resúmenes de conducción.';
 
   @override
-  String get sosHoldTitle => 'Mantén pulsado para enviar SOS';
-
-  @override
-  String get sosHoldBody =>
-      'Tu círculo y tus contactos de emergencia recibirán tu ubicación.';
-
-  @override
-  String get sosCountdownTitle => 'Enviando SOS';
-
-  @override
-  String get sosCountdownBody => 'Cancela ahora si ha sido un error.';
-
-  @override
-  String get sosSentTitle => 'SOS enviado';
-
-  @override
-  String get sosSentBody => 'Se ha avisado a tu círculo con tu ubicación.';
-
-  @override
-  String get sosSendNow => 'Enviar ahora';
-
-  @override
-  String get sosImSafe => 'Estoy bien';
-
-  @override
-  String sosContactsNote(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count contactos de emergencia recibirán un SMS.',
-      one: '1 contacto de emergencia recibirá un SMS.',
-      zero:
-          'Añade contactos de emergencia en Seguridad para avisarles por SMS.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sosSms(String name, String link) {
-    return '$name ha enviado un SOS desde Bruci. Ubicación: $link';
-  }
-
-  @override
-  String sosSmsNoLocation(String name) {
-    return '$name ha enviado un SOS desde Bruci. Su ubicación no está disponible.';
-  }
-
-  @override
   String get emergencyContactsBody =>
-      'Estas personas reciben un SMS con tu ubicación cuando envías un SOS.';
+      'Personas fuera de tu círculo a quienes contactar en una emergencia.';
 
   @override
   String get contactsEmptyTitle => 'No hay contactos de emergencia';
@@ -770,9 +712,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get featureDriverReports => 'Informes de conducción';
-
-  @override
-  String get featureSos => 'Aviso de ayuda SOS';
 
   @override
   String get planIncluded => 'Incluido en tu plan';
@@ -929,6 +868,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sharingOff => 'Ubicación en pausa';
 
   @override
+  String get sharingPauseTooltip => 'Pausar el uso compartido de ubicación';
+
+  @override
+  String get sharingResumeTooltip => 'Reanudar el uso compartido de ubicación';
+
+  @override
   String get alertsOn => 'Avisos activados';
 
   @override
@@ -949,12 +894,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get checkInAlertsBody => 'Cuando alguien haga check-in';
-
-  @override
-  String get sosAlerts => 'Avisos de SOS';
-
-  @override
-  String get sosAlertsBody => 'Cuando alguien envíe o cancele un SOS';
 
   @override
   String get permissionsHeader => 'Permisos';
@@ -1018,19 +957,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notifCheckInNoAddress => 'Abre Bruci para ver dónde';
 
   @override
-  String notifSos(String name) {
-    return '$name ha enviado un SOS';
-  }
-
-  @override
-  String get notifSosBody => 'Abre Bruci para ver su ubicación';
-
-  @override
-  String notifSosCancelled(String name) {
-    return '$name está bien y ha cancelado el SOS';
-  }
-
-  @override
   String notifLowBattery(String name) {
     return '$name tiene poca batería';
   }
@@ -1052,9 +978,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get channelPlaceAlerts => 'Avisos de lugar';
-
-  @override
-  String get channelSafety => 'Avisos de seguridad';
 
   @override
   String get channelBattery => 'Avisos de batería';

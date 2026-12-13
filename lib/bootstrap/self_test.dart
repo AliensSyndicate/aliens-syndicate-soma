@@ -231,7 +231,8 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'battery-$_otherUid',
     'circle-switcher',
     'check-in',
-    'map-sos',
+    'sharing-toggle',
+    'map-style',
     'tab-location',
     'tab-driving',
     'tab-safety',
@@ -242,7 +243,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'hud',
     missing.isEmpty,
     missing.isEmpty
-        ? 'map pins for both members, People list with battery, circle switcher, Check in, SOS and 4 tabs are drawn'
+        ? 'map pins for both members, People list with battery, circle switcher, Check in, sharing switch, map type and 4 tabs are drawn'
         : 'missing: ${missing.join(', ')}',
   ));
   // A picture of the home screen next to the results, for visual review.

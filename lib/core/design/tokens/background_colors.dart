@@ -16,8 +16,6 @@ abstract final class BackgroundColors {
   static const Color chip = Color(0x14FFFFFF);
   static const Color chipSelected = PaletteColors.brand500;
   static const Color mapFallback = PaletteColors.night900;
-  static const Color sos = PaletteColors.red500;
-  static const Color sosSoft = PaletteColors.redSoft;
   static const Color disabled = PaletteColors.night600;
   static const Color googleButton = PaletteColors.white;
   static const Color appleButton = PaletteColors.black;

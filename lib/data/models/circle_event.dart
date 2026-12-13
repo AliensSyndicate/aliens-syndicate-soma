@@ -5,17 +5,18 @@ enum CircleEventType {
   arrival,
   departure,
   checkIn,
-  sos,
-  sosCancelled,
   lowBattery,
   memberJoined,
   memberLeft,
   driveStarted,
-  driveEnded;
+  driveEnded,
+
+  /// An event written by a newer or older version that this one does not know.
+  unknown;
 
   static CircleEventType parse(String? value) => CircleEventType.values.firstWhere(
         (CircleEventType t) => t.name == value,
-        orElse: () => CircleEventType.checkIn,
+        orElse: () => CircleEventType.unknown,
       );
 }
 

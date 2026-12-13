@@ -205,13 +205,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSlide3Title.
   ///
   /// In en, this message translates to:
-  /// **'Help when it counts'**
+  /// **'Let them know you are okay'**
   String get welcomeSlide3Title;
 
   /// No description provided for @welcomeSlide3Body.
   ///
   /// In en, this message translates to:
-  /// **'Send an SOS to your circle and emergency contacts in seconds.'**
+  /// **'Check in with one tap so your circle knows you are okay.'**
   String get welcomeSlide3Body;
 
   /// No description provided for @continueWithGoogle.
@@ -499,7 +499,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationsBody.
   ///
   /// In en, this message translates to:
-  /// **'Get told when someone arrives or leaves, checks in, sends an SOS or runs low on battery.'**
+  /// **'Get told when someone arrives or leaves, checks in or runs low on battery.'**
   String get permissionNotificationsBody;
 
   /// No description provided for @allowNotifications.
@@ -585,12 +585,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your location isn\'t available yet'**
   String get checkInFailed;
-
-  /// No description provided for @sos.
-  ///
-  /// In en, this message translates to:
-  /// **'SOS'**
-  String get sos;
 
   /// No description provided for @locationOffBanner.
   ///
@@ -1048,18 +1042,6 @@ abstract class AppLocalizations {
   /// **'Safety'**
   String get safetyTitle;
 
-  /// No description provided for @sosCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'SOS help alert'**
-  String get sosCardTitle;
-
-  /// No description provided for @sosCardBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert your circle and emergency contacts with your location.'**
-  String get sosCardBody;
-
   /// No description provided for @safetyFeatures.
   ///
   /// In en, this message translates to:
@@ -1108,76 +1090,10 @@ abstract class AppLocalizations {
   /// **'Detect drives on this phone to build driving summaries.'**
   String get driveDetectionBody;
 
-  /// No description provided for @sosHoldTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to send SOS'**
-  String get sosHoldTitle;
-
-  /// No description provided for @sosHoldBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your circle and emergency contacts will get your location.'**
-  String get sosHoldBody;
-
-  /// No description provided for @sosCountdownTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending SOS'**
-  String get sosCountdownTitle;
-
-  /// No description provided for @sosCountdownBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel now if this was a mistake.'**
-  String get sosCountdownBody;
-
-  /// No description provided for @sosSentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'SOS sent'**
-  String get sosSentTitle;
-
-  /// No description provided for @sosSentBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your circle has been alerted with your location.'**
-  String get sosSentBody;
-
-  /// No description provided for @sosSendNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Send now'**
-  String get sosSendNow;
-
-  /// No description provided for @sosImSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m safe'**
-  String get sosImSafe;
-
-  /// No description provided for @sosContactsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Add emergency contacts in Safety to text them too.} =1{1 emergency contact will get a text.} other{{count} emergency contacts will get a text.}}'**
-  String sosContactsNote(int count);
-
-  /// No description provided for @sosSms.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} sent an SOS from Bruci. Location: {link}'**
-  String sosSms(String name, String link);
-
-  /// No description provided for @sosSmsNoLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} sent an SOS from Bruci. Their location isn\'t available.'**
-  String sosSmsNoLocation(String name);
-
   /// No description provided for @emergencyContactsBody.
   ///
   /// In en, this message translates to:
-  /// **'These people get a text with your location when you send an SOS.'**
+  /// **'People outside your circle to reach in an emergency.'**
   String get emergencyContactsBody;
 
   /// No description provided for @contactsEmptyTitle.
@@ -1299,12 +1215,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Driver reports'**
   String get featureDriverReports;
-
-  /// No description provided for @featureSos.
-  ///
-  /// In en, this message translates to:
-  /// **'SOS help alert'**
-  String get featureSos;
 
   /// No description provided for @planIncluded.
   ///
@@ -1570,6 +1480,18 @@ abstract class AppLocalizations {
   /// **'Location paused'**
   String get sharingOff;
 
+  /// No description provided for @sharingPauseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause location sharing'**
+  String get sharingPauseTooltip;
+
+  /// No description provided for @sharingResumeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume location sharing'**
+  String get sharingResumeTooltip;
+
   /// No description provided for @alertsOn.
   ///
   /// In en, this message translates to:
@@ -1611,18 +1533,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When someone checks in'**
   String get checkInAlertsBody;
-
-  /// No description provided for @sosAlerts.
-  ///
-  /// In en, this message translates to:
-  /// **'SOS alerts'**
-  String get sosAlerts;
-
-  /// No description provided for @sosAlertsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'When someone sends or cancels an SOS'**
-  String get sosAlertsBody;
 
   /// No description provided for @permissionsHeader.
   ///
@@ -1726,24 +1636,6 @@ abstract class AppLocalizations {
   /// **'Open Bruci to see where'**
   String get notifCheckInNoAddress;
 
-  /// No description provided for @notifSos.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} sent an SOS'**
-  String notifSos(String name);
-
-  /// No description provided for @notifSosBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Bruci to see their location'**
-  String get notifSosBody;
-
-  /// No description provided for @notifSosCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is safe and cancelled the SOS'**
-  String notifSosCancelled(String name);
-
   /// No description provided for @notifLowBattery.
   ///
   /// In en, this message translates to:
@@ -1773,12 +1665,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Place alerts'**
   String get channelPlaceAlerts;
-
-  /// No description provided for @channelSafety.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety alerts'**
-  String get channelSafety;
 
   /// No description provided for @channelBattery.
   ///

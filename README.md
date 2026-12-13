@@ -30,7 +30,7 @@ ativar o modo Deep no Craft Anything.
 Mapa em tela cheia com membros do círculo · seletor de círculo · lista
 Pessoas / Itens / Lugares · detalhe do membro (endereço, "desde", bateria) ·
 histórico de localização por dia · lugares com raio (geofence) e alertas de
-chegada/saída por membro · check-in · SOS com contagem regressiva e contatos de
+chegada/saída por membro · check-in · contatos de
 emergência · detecção de direção e resumo semanal · relatórios de direção e
 detecção de acidentes (premium) · planos Free/Silver/Gold/Platinum · gestão do
 círculo (código de convite, administradores, remover, sair) · compartilhamento
@@ -44,13 +44,12 @@ rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 |---|---|
 | Login Google e Apple (Firebase Auth), logout, persistência/restauração de sessão, expiração de sessão com aviso, erros traduzidos | Implementado; requer credenciais do projeto Firebase para funcionar de fato |
 | Onboarding: nome, foto, entrar com código / criar círculo, papel no círculo, permissões de localização ("Sempre") e notificações | Implementado |
-| Mapa com pinos dos membros, lugares com raio, seletor de círculo, tipo de mapa, recentralizar, check-in, SOS | Implementado (mapa OpenStreetMap via flutter_map) |
+| Mapa com pinos dos membros, lugares com raio, seletor de círculo, tipo de mapa, recentralizar, check-in, chave de compartilhamento (também no menu rápido do Android) | Implementado (mapa OpenStreetMap via flutter_map) |
 | Folha arrastável Pessoas / Itens / Lugares e painel do membro (histórico, rotas, check-in) | Implementado; Itens mostra estado vazio (sem suporte a rastreadores Bluetooth) |
 | Localização em tempo real e em segundo plano, bateria, endereço, "desde", estado desatualizado/pausado | Implementado (serviço em primeiro plano no Android; background location no iOS) |
 | Geofencing com histerese, eventos de chegada/saída, alertas por membro e por lugar, limite de 2 lugares no plano Free | Implementado |
 | Histórico por dia (rota + linha do tempo de paradas e trajetos), limitado por plano | Implementado |
 | Detecção de direção por velocidade, resumo de 7 dias, lista de viagens | Implementado |
-| SOS: segurar 2 s, contagem de 10 s, envio ao círculo, SMS pré-preenchido para contatos, "Estou seguro" | Implementado |
 | Contatos de emergência (CRUD com validação) | Implementado |
 | Gestão do círculo: renomear, código de convite (copiar, compartilhar, renovar), admin, remover, sair | Implementado |
 | Compartilhamento de localização por círculo, notificações inteligentes, unidades, privacidade, sobre, excluir conta | Implementado |
@@ -64,7 +63,7 @@ Splash · Boas-vindas (carrossel + Google/Apple) · Nome · Foto · Entrar com
 código · Criar círculo · Papel no círculo · Código de convite · Permissão de
 localização · Permissão de notificações · Início com abas (Localização,
 Direção, Segurança, Assinatura) · Seletor de círculos · Detalhe do membro ·
-Histórico do membro · Adicionar/editar lugar · SOS · Contatos de emergência ·
+Histórico do membro · Adicionar/editar lugar · Contatos de emergência ·
 Configurações · Conta · Gestão do círculo · Compartilhamento de localização ·
 Notificações inteligentes · Detecção de direção · Privacidade e segurança ·
 Sobre.
@@ -157,7 +156,7 @@ mostra a mensagem "o serviço em nuvem desta versão não está configurado".
   com dados de teste em memória e mede: deslocamento de 420 m em 8 leituras de
   GPS, troca das 4 abas, criação de lugar, chegada detectada, check-in,
   notificação de alerta de outro membro, e presença de pinos, lista de
-  pessoas, bateria, seletor de círculo, Check-in, SOS e abas na tela).
+  pessoas, bateria, seletor de círculo, Check-in, chave de compartilhamento, tipo de mapa e abas na tela).
   Resultado: os 3 passos passam.
 - O verificador automático do Craft Anything classificou este projeto como
   "jogo" e por isso espera um projeto Unity. O Bruci é um **aplicativo**

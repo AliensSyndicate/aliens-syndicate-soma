@@ -8,6 +8,7 @@ import '../data/repositories/place_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/user_repository.dart';
 import '../features/circles/circle_controller.dart';
+import '../features/circles/sharing_tile_sync.dart';
 import '../features/home/home_controller.dart';
 import '../features/safety/safety_controller.dart';
 import '../features/session/session_controller.dart';
@@ -20,6 +21,7 @@ import '../services/notifications/alert_dispatcher.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
+import '../services/platform/sharing_tile.dart';
 
 /// Backends the app runs on. Production uses Firebase + Hive + device
 /// services; tests and the self-test use in-memory equivalents.
@@ -61,7 +63,11 @@ class AppBackends {
 
 /// Long-lived controllers and services, created once per app run.
 class AppServices {
-  AppServices(this.backends, {required AlertTexts Function() alertTexts}) {
+  AppServices(
+    this.backends, {
+    required AlertTexts Function() alertTexts,
+    SharingTile sharingTile = const NoopSharingTile(),
+  }) : _sharingTile = sharingTile {
     settings = SettingsController(backends.settings);
     tracker = LocationTracker(
       source: backends.location,
@@ -99,12 +105,12 @@ class AppServices {
     safety = SafetyController(
       session: session,
       users: backends.users,
-      tracker: tracker,
-      actions: backends.actions,
     );
   }
 
   final AppBackends backends;
+  final SharingTile _sharingTile;
+  SharingTileSync? _tileSync;
   late final SettingsController settings;
   late final LocationTracker tracker;
   late final AlertDispatcher alerts;
@@ -113,9 +119,13 @@ class AppServices {
   late final SafetyController safety;
   final HomeController home = HomeController();
 
-  void start() => session.start();
+  void start() {
+    _tileSync ??= SharingTileSync(circles: circles, tile: _sharingTile);
+    session.start();
+  }
 
   void dispose() {
+    _tileSync?.dispose();
     home.dispose();
     safety.dispose();
     circles.dispose();

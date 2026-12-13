@@ -13,7 +13,6 @@ abstract final class Heights {
   static const double welcomeIllustration = 240;
   static const double mapPreview = 220;
   static const double historyMap = 280;
-  static const double sosButton = 168;
   static const double planCardHeader = 112;
   static const double progressBar = 4;
   static const double desktopWindow = 860;

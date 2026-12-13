@@ -13,15 +13,43 @@ import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/data/models/place.dart';
 import 'package:bruci/features/session/session_controller.dart';
 import 'package:bruci/services/location/location_source.dart';
+import 'package:bruci/services/platform/sharing_tile.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
-AppServices _services(MemoryBackends mem) => AppServices(
+AppServices _services(MemoryBackends mem, {SharingTile tile = const NoopSharingTile()}) => AppServices(
       mem.toBackends(),
       alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+      sharingTile: tile,
     );
+
+/// Stands in for the Android Quick Settings tile.
+class _FakeTile implements SharingTile {
+  bool? published;
+  bool? pending;
+  VoidCallback? _request;
+
+  @override
+  set onRequest(VoidCallback? callback) => _request = callback;
+
+  @override
+  Future<void> publish({required bool sharing}) async => published = sharing;
+
+  @override
+  Future<bool?> takePending() async {
+    final bool? wanted = pending;
+    pending = null;
+    return wanted;
+  }
+
+  /// Simulates a tap on the tile while the app is running.
+  void tap(bool wanted) {
+    pending = wanted;
+    _request?.call();
+  }
+}
 
 void main() {
   test('sign in, profile, create circle, then a second person joins with the code', () async {
@@ -144,6 +172,35 @@ void main() {
     app.dispose();
   });
 
+  test('master switch and the Quick Settings tile turn sharing off and on everywhere', () async {
+    final MemoryBackends mem = MemoryBackends(
+      session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+      settings: const AppSettings(permissionsPrimerSeen: true),
+    );
+    final _FakeTile tile = _FakeTile();
+    final AppServices app = await _readyApp(mem, tile: tile);
+    final String circleId = app.circles.activeCircle!.id;
+    await _settle();
+    expect(app.circles.sharingAnywhere, isTrue);
+    expect(tile.published, isTrue);
+
+    await app.circles.setSharingEverywhere(false);
+    await _settle();
+    expect(app.circles.sharingIn(circleId), isFalse);
+    expect(app.circles.sharingAnywhere, isFalse);
+    expect(tile.published, isFalse);
+
+    tile.tap(true);
+    await _settle();
+    expect(app.circles.sharingIn(circleId), isTrue);
+    expect(tile.published, isTrue);
+
+    tile.tap(false);
+    await _settle();
+    expect(app.circles.sharingAnywhere, isFalse);
+    app.dispose();
+  });
+
   test('expired session signs the person out with a notice', () async {
     final MemoryBackends mem = MemoryBackends(
       session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
@@ -158,7 +215,7 @@ void main() {
   });
 }
 
-Future<AppServices> _readyApp(MemoryBackends mem) async {
+Future<AppServices> _readyApp(MemoryBackends mem, {SharingTile tile = const NoopSharingTile()}) async {
   final DateTime now = DateTime.now();
   await mem.users.saveUser(AppUser(
     uid: 'owner',
@@ -168,7 +225,7 @@ Future<AppServices> _readyApp(MemoryBackends mem) async {
     createdAt: now,
     updatedAt: now,
   ));
-  final AppServices app = _services(mem)..start();
+  final AppServices app = _services(mem, tile: tile)..start();
   await _settle();
   await app.circles.createCircle('Family', MemberRole.mom);
   await _settle();

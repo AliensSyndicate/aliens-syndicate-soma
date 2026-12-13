@@ -6,7 +6,6 @@ enum PremiumFeature {
   extendedHistory,
   crashDetection,
   driverReports,
-  sosWithEmergencyContacts,
 }
 
 /// Free versus premium limits. Values are estimates of the reference app's
@@ -31,7 +30,6 @@ abstract final class MembershipRules {
         PremiumFeature.extendedHistory => MembershipTier.silver,
         PremiumFeature.crashDetection => MembershipTier.silver,
         PremiumFeature.driverReports => MembershipTier.gold,
-        PremiumFeature.sosWithEmergencyContacts => MembershipTier.free,
       };
 
   static bool allows(MembershipTier tier, PremiumFeature feature) =>
@@ -43,6 +41,5 @@ abstract final class MembershipRules {
     PremiumFeature.extendedHistory,
     PremiumFeature.crashDetection,
     PremiumFeature.driverReports,
-    PremiumFeature.sosWithEmergencyContacts,
   ];
 }

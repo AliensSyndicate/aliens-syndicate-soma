@@ -12,7 +12,6 @@ class AppSettings {
     this.driveDetectionEnabled = true,
     this.lowBatteryAlertsEnabled = true,
     this.checkInNotificationsEnabled = true,
-    this.sosNotificationsEnabled = true,
     this.permissionsPrimerSeen = false,
     this.lastSeenCircleId,
   });
@@ -25,7 +24,6 @@ class AppSettings {
   final bool driveDetectionEnabled;
   final bool lowBatteryAlertsEnabled;
   final bool checkInNotificationsEnabled;
-  final bool sosNotificationsEnabled;
   final bool permissionsPrimerSeen;
   final String? lastSeenCircleId;
 
@@ -35,7 +33,6 @@ class AppSettings {
     bool? driveDetectionEnabled,
     bool? lowBatteryAlertsEnabled,
     bool? checkInNotificationsEnabled,
-    bool? sosNotificationsEnabled,
     bool? permissionsPrimerSeen,
     String? lastSeenCircleId,
   }) =>
@@ -46,7 +43,6 @@ class AppSettings {
         lowBatteryAlertsEnabled: lowBatteryAlertsEnabled ?? this.lowBatteryAlertsEnabled,
         checkInNotificationsEnabled:
             checkInNotificationsEnabled ?? this.checkInNotificationsEnabled,
-        sosNotificationsEnabled: sosNotificationsEnabled ?? this.sosNotificationsEnabled,
         permissionsPrimerSeen: permissionsPrimerSeen ?? this.permissionsPrimerSeen,
         lastSeenCircleId: lastSeenCircleId ?? this.lastSeenCircleId,
       );

@@ -20,15 +20,6 @@ class LocalizedAlertTexts implements AlertTexts {
   String checkInBody(String? address) => address ?? l10n.notifCheckInNoAddress;
 
   @override
-  String sosTitle(String name) => l10n.notifSos(name);
-
-  @override
-  String sosBody(String? address) => address ?? l10n.notifSosBody;
-
-  @override
-  String sosCancelledTitle(String name) => l10n.notifSosCancelled(name);
-
-  @override
   String lowBatteryTitle(String name) => l10n.notifLowBattery(name);
 
   @override

@@ -35,7 +35,7 @@ class BruciApp extends StatelessWidget {
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         // Default system bars: the main screen colour. Screens that use another
-        // colour override them (see AppRouter and SosScreen).
+        // colour override them (see AppRouter).
         builder: (BuildContext context, Widget? child) => SystemBars(
           color: BackgroundColors.screen,
           child: child ?? const SizedBox.shrink(),

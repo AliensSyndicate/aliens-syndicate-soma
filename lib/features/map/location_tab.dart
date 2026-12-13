@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
+import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
@@ -100,6 +101,16 @@ class _LocationTabState extends State<LocationTab> {
     if (mounted) showAppSnack(context, ok ? l10n.checkInSent : l10n.checkInFailed);
   }
 
+  Future<void> _toggleSharing(bool enabled) async {
+    final AppLocalizations l10n = context.l10n;
+    try {
+      await context.services.circles.setSharingEverywhere(enabled);
+      if (mounted) showAppSnack(context, enabled ? l10n.sharingOn : l10n.sharingOff);
+    } on Object catch (e) {
+      if (mounted) showAppSnack(context, l10n.errorMessage(e));
+    }
+  }
+
   Future<void> _pickMapStyle() async {
     final AppLocalizations l10n = context.l10n;
     final MapStyle? style = await showAppBottomSheet<MapStyle>(
@@ -137,6 +148,7 @@ class _LocationTabState extends State<LocationTab> {
             home.selectedMemberUid == null ? null : circles.memberById(home.selectedMemberUid!);
         final LocationAccess access = context.services.tracker.access;
         final bool locationOff = access != LocationAccess.always && access != LocationAccess.whileInUse;
+        final bool sharing = circles.sharingAnywhere;
         final double sheetTop = MediaQuery.sizeOf(context).height * _sheetExtent;
         return Stack(
           children: <Widget>[
@@ -202,7 +214,14 @@ class _LocationTabState extends State<LocationTab> {
                           onTap: () => showCircleSwitcher(context),
                         ),
                         const Spacer(),
-                        FloatingMapButton(icon: AppIcons.layers, tooltip: l10n.mapType, onPressed: _pickMapStyle),
+                        FloatingMapButton(
+                          key: const ValueKey<String>('sharing-toggle'),
+                          icon: sharing ? AppIcons.locationSharing : AppIcons.locationOff,
+                          tooltip: sharing ? l10n.sharingPauseTooltip : l10n.sharingResumeTooltip,
+                          background: sharing ? BackgroundColors.brand : Glass.tint,
+                          foreground: sharing ? TextColors.onBrand : TextColors.primary,
+                          onPressed: () => _toggleSharing(!sharing),
+                        ),
                       ],
                     ),
                     if (locationOff) ...<Widget>[
@@ -236,13 +255,10 @@ class _LocationTabState extends State<LocationTab> {
                   FloatingMapButton(icon: AppIcons.recenter, tooltip: l10n.recenter, onPressed: home.requestRecenter),
                   const SizedBox(width: Spacings.sm),
                   FloatingMapButton(
-                    key: const ValueKey<String>('map-sos'),
-                    icon: AppIcons.sos,
-                    size: Sizes.sosFloatingButton,
-                    background: BackgroundColors.sos,
-                    foreground: TextColors.inverse,
-                    tooltip: l10n.sos,
-                    onPressed: () => Navigator.of(context).pushNamed(AppRoutes.sos),
+                    key: const ValueKey<String>('map-style'),
+                    icon: AppIcons.layers,
+                    tooltip: l10n.mapType,
+                    onPressed: _pickMapStyle,
                   ),
                 ],
               ),

@@ -5,8 +5,6 @@ import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../domain/membership/membership_rules.dart';
-import '../../shared/widgets/app_card.dart';
-import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/premium_badge.dart';
 import '../../shared/widgets/section_header.dart';
@@ -14,7 +12,7 @@ import '../circles/circle_controller.dart';
 import '../home/home_controller.dart';
 import 'safety_controller.dart';
 
-/// Safety hub: SOS, emergency contacts and crash detection.
+/// Safety hub: emergency contacts, crash detection and drive detection.
 class SafetyTab extends StatelessWidget {
   const SafetyTab({super.key});
 
@@ -31,32 +29,6 @@ class SafetyTab extends StatelessWidget {
           appBar: AppBar(title: Text(l10n.safetyTitle, style: TextStyles.subtitle)),
           body: ListView(
             children: <Widget>[
-              AppCard(
-                key: const ValueKey<String>('safety-sos-card'),
-                color: BackgroundColors.sosSoft,
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.sos),
-                child: Row(
-                  children: <Widget>[
-                    Container(
-                      width: Sizes.sosFloatingButton,
-                      height: Sizes.sosFloatingButton,
-                      decoration: const BoxDecoration(color: BackgroundColors.sos, shape: BoxShape.circle),
-                      child: const Center(child: AppIcon(AppIcons.sos, color: TextColors.inverse)),
-                    ),
-                    const SizedBox(width: Spacings.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(l10n.sosCardTitle, style: TextStyles.subtitle),
-                          const SizedBox(height: Spacings.xxs),
-                          Text(l10n.sosCardBody, style: TextStyles.footnote),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               SectionHeader(l10n.safetyFeatures),
               AppListTile(
                 leadingIcon: AppIcons.contacts,
