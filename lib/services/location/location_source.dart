@@ -26,6 +26,13 @@ enum LocationAccess {
   always,
 }
 
+/// Tracking cadence for the device GPS stream.
+///
+/// [standard] saves battery and backend writes while no one is actively
+/// following this person. [live] switches to high-precision, high-frequency
+/// updates (5 m / 2 s) while a circle member has this person selected on the map.
+enum LocationTrackingMode { standard, live }
+
 /// Device location provider. Implementations: geolocator (real device) and a
 /// scripted source used only by the automated self-test.
 abstract interface class LocationSource {
@@ -38,7 +45,7 @@ abstract interface class LocationSource {
 
   /// Continuous updates, including in the background where the platform
   /// allows it.
-  Stream<LocationFix> fixes();
+  Stream<LocationFix> fixes({LocationTrackingMode mode = LocationTrackingMode.standard});
 
   Future<void> openSettings();
 }

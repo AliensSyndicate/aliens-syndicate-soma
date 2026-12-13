@@ -303,6 +303,17 @@ class FirestoreCircleRepository implements CircleRepository {
     }),
   );
 
+  @override
+  Future<void> setLiveWatch(
+    String circleId,
+    String uid, {
+    DateTime? until,
+  }) => _guard(
+    () => _db.doc(FirestorePaths.member(circleId, uid)).update(
+      <String, Object?>{'liveWatchUntil': until?.millisecondsSinceEpoch},
+    ),
+  );
+
   CircleMember _memberFor(
     String circleId,
     AppUser user,

@@ -73,10 +73,21 @@ class CircleController extends ChangeNotifier {
   /// Own last known location in [circleId], or null if none was seen yet.
   MemberLocation? lastOwnLocationIn(String circleId) =>
       _lastOwnLocation[circleId] ?? _cache.ownLocation(circleId);
+  /// How long a remote live-watch lease lasts before automatically expiring
+  /// back to standard mode if the viewer disappears.
+  static const Duration liveWatchLease = Duration(seconds: 60);
+
+  /// How often the viewer refreshes the lease while keeping a member selected.
+  static const Duration liveWatchRefresh = Duration(seconds: 30);
+
   final Map<String, List<Place>> _placesByCircle = <String, List<Place>>{};
   final Map<String, List<PlaceAlert>> _alertsByCircle =
       <String, List<PlaceAlert>>{};
   String? _trackedUid;
+  String? _watchedCircleId;
+  String? _watchedMemberUid;
+  Timer? _watchRenewTimer;
+  Timer? _liveExpiryTimer;
 
   String? get uid => _session.session?.uid;
   AppUser? get user => _session.user;
@@ -193,24 +204,93 @@ class CircleController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Tells the circle that this viewer currently has [memberUid] selected on
+  /// the main map (or null when no one is selected). While selected, that
+  /// member's device switches to high-frequency live tracking (5 m / 2 s).
+  void setLiveWatchedMember(String? memberUid) {
+    final String? nextCircle = memberUid == null ? null : activeCircle?.id;
+    final String? nextUid = nextCircle == null ? null : memberUid;
+    if (nextCircle == _watchedCircleId && nextUid == _watchedMemberUid) return;
+    final String? prevCircle = _watchedCircleId;
+    final String? prevUid = _watchedMemberUid;
+    _watchRenewTimer?.cancel();
+    _watchRenewTimer = null;
+    _watchedCircleId = nextCircle;
+    _watchedMemberUid = nextUid;
+    if (prevCircle != null && prevUid != null) {
+      unawaited(_writeLiveWatch(prevCircle, prevUid, null));
+    }
+    if (nextCircle != null && nextUid != null) {
+      unawaited(_renewLiveWatch());
+      _watchRenewTimer = Timer.periodic(
+        liveWatchRefresh,
+        (_) => unawaited(_renewLiveWatch()),
+      );
+    }
+    _pushTrackingContext();
+  }
+
+  Future<void> _renewLiveWatch() async {
+    final String? circleId = _watchedCircleId;
+    final String? memberUid = _watchedMemberUid;
+    if (circleId == null || memberUid == null) return;
+    await _writeLiveWatch(
+      circleId,
+      memberUid,
+      DateTime.now().add(liveWatchLease),
+    );
+  }
+
+  Future<void> _writeLiveWatch(
+    String circleId,
+    String memberUid,
+    DateTime? until,
+  ) async {
+    try {
+      await _circles.setLiveWatch(circleId, memberUid, until: until);
+    } on Object catch (e) {
+      debugPrint('Live watch update failed: $e');
+    }
+  }
+
   void _pushTrackingContext() {
     final String? id = uid;
     final AppUser? u = user;
+    _liveExpiryTimer?.cancel();
+    _liveExpiryTimer = null;
     if (id == null || u == null || _session.stage != SessionStage.ready) {
       unawaited(_tracker.updateContext(null));
       return;
     }
-    final List<String> sharing = circles
-        .where(
-          (Circle c) =>
-              (_members[c.id] ?? const <CircleMember>[])
-                  .where((CircleMember m) => m.uid == id)
-                  .firstOrNull
-                  ?.sharingLocation ??
-              false,
-        )
-        .map((Circle c) => c.id)
-        .toList();
+    final DateTime now = DateTime.now();
+    final List<String> sharing = <String>[];
+    DateTime? latestWatchUntil;
+    for (final Circle c in circles) {
+      final CircleMember? self = (_members[c.id] ?? const <CircleMember>[])
+          .where((CircleMember m) => m.uid == id)
+          .firstOrNull;
+      if (self == null || !self.sharingLocation) continue;
+      sharing.add(c.id);
+      if (self.isLiveWatchedAt(now)) {
+        final DateTime until = self.liveWatchUntil!;
+        if (latestWatchUntil == null || until.isAfter(latestWatchUntil)) {
+          latestWatchUntil = until;
+        }
+      }
+    }
+    final bool watchingSelf =
+        _watchedMemberUid == id &&
+        _watchedCircleId != null &&
+        sharing.contains(_watchedCircleId);
+    final bool liveMode = watchingSelf || latestWatchUntil != null;
+    if (latestWatchUntil != null) {
+      final Duration remaining =
+          latestWatchUntil.difference(now) + const Duration(milliseconds: 250);
+      _liveExpiryTimer = Timer(
+        remaining.isNegative ? Duration.zero : remaining,
+        _pushTrackingContext,
+      );
+    }
     unawaited(
       _tracker.updateContext(
         TrackingContext(
@@ -219,6 +299,7 @@ class CircleController extends ChangeNotifier {
           sharingCircleIds: sharing,
           placesByCircle: Map<String, List<Place>>.of(_placesByCircle),
           lowBatteryAlertsEnabled: _settings.value.lowBatteryAlertsEnabled,
+          liveMode: liveMode,
         ),
       ),
     );
@@ -442,6 +523,15 @@ class CircleController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _watchRenewTimer?.cancel();
+    _liveExpiryTimer?.cancel();
+    final String? prevCircle = _watchedCircleId;
+    final String? prevUid = _watchedMemberUid;
+    _watchedCircleId = null;
+    _watchedMemberUid = null;
+    if (prevCircle != null && prevUid != null) {
+      unawaited(_writeLiveWatch(prevCircle, prevUid, null));
+    }
     _session.removeListener(_sync);
     _settings.removeListener(_pushTrackingContext);
     _cancelAll();

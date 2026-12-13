@@ -113,7 +113,10 @@ service cloud.firestore {
                 || resource.data.location == null
                 || request.resource.data.location.timestamp >= resource.data.location.timestamp))
           // admins change admin status only
-          || (isAdmin(cid) && changesOnly(['isAdmin']));
+          || (isAdmin(cid) && changesOnly(['isAdmin']))
+          // any circle member can request/clear high-frequency live watch on a
+          // member they select on the map
+          || (isMember(cid) && changesOnly(['liveWatchUntil']));
         allow delete: if isSelf(uid) || isAdmin(cid);
 
         match /history/{pointId} {

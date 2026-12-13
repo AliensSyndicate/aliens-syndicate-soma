@@ -158,6 +158,7 @@ class MemberMarker extends StatelessWidget {
     required this.initials,
     this.photoUrl,
     this.sharing = true,
+    this.headingDegrees,
   });
 
   final String seed;
@@ -166,6 +167,10 @@ class MemberMarker extends StatelessWidget {
 
   /// Frame and tip colour: green when sharing, red when paused.
   final bool sharing;
+
+  /// When non-null (moving member), draws a directional arrow pointing along
+  /// the travel bearing (0° = north, clockwise).
+  final double? headingDegrees;
 
   @override
   Widget build(BuildContext context) {
@@ -183,9 +188,61 @@ class MemberMarker extends StatelessWidget {
             cornerRadius: Radii.marker - ring,
           ),
         ),
+        front: <Widget>[
+          if (headingDegrees != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _HeadingArrowPainter(
+                    headingDegrees: headingDegrees!,
+                    color: frame,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
+}
+
+class _HeadingArrowPainter extends CustomPainter {
+  const _HeadingArrowPainter({
+    required this.headingDegrees,
+    required this.color,
+  });
+
+  final double headingDegrees;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height - Sizes.markerTip - Sizes.markerBody / 2);
+    final double radius = Sizes.markerBody / 2 + 6;
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(headingDegrees * math.pi / 180);
+    final Path arrow = Path()
+      ..moveTo(0, -radius - 7)
+      ..lineTo(-5.5, -radius + 1)
+      ..lineTo(0, -radius - 1.5)
+      ..lineTo(5.5, -radius + 1)
+      ..close();
+    canvas.drawPath(
+      arrow,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(arrow, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_HeadingArrowPainter oldDelegate) =>
+      oldDelegate.headingDegrees != headingDegrees || oldDelegate.color != color;
 }
 
 /// One picture shown inside a [ClusterMarker].

@@ -98,7 +98,10 @@ void main() {
     final Rect screen =
         Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
     expect(
-      screen.contains(pin.topLeft) && screen.contains(pin.bottomRight),
+      pin.left >= screen.left &&
+          pin.top >= screen.top &&
+          pin.right <= screen.right &&
+          pin.bottom <= screen.bottom,
       isTrue,
     );
     final bool onBorder =

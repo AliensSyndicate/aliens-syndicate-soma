@@ -54,6 +54,7 @@ class MapPinLayer extends StatefulWidget {
     required this.clusterBuilder,
     required this.onClusterTap,
     this.edgeInsets,
+    this.onSelectedPinTick,
   });
 
   final List<MapPin> pins;
@@ -63,6 +64,10 @@ class MapPinLayer extends StatefulWidget {
   /// Visible part of the map; pins beyond it fade out as their bubble
   /// (`EdgePinOverlay`) fades in.
   final EdgeInsets? edgeInsets;
+
+  /// Called on every animation frame while the selected pin is sliding so the
+  /// map camera can stay locked to the pin's exact visual position.
+  final ValueChanged<GeoCoordinate>? onSelectedPinTick;
 
   @override
   State<MapPinLayer> createState() => _MapPinLayerState();
@@ -153,17 +158,30 @@ class _MapPinLayerState extends State<MapPinLayer> with SingleTickerProviderStat
   void _onTick(Duration _) {
     final Duration now = _clock.elapsed;
     final List<String> done = <String>[];
+    String? selectedId;
+    for (final MapPin p in widget.pins) {
+      if (p.selected) {
+        selectedId = p.id;
+        break;
+      }
+    }
+    GeoCoordinate? selectedShown;
     _slides.forEach((String id, _Slide s) {
       final double t = ((now - s.start).inMicroseconds / s.duration.inMicroseconds).clamp(0, 1).toDouble();
       final double e = Curves.easeInOut.transform(t);
-      _shown[id] = GeoCoordinate(
+      final GeoCoordinate next = GeoCoordinate(
         s.from.latitude + (s.to.latitude - s.from.latitude) * e,
         s.from.longitude + (s.to.longitude - s.from.longitude) * e,
       );
+      _shown[id] = next;
+      if (id == selectedId) selectedShown = next;
       if (t >= 1) done.add(id);
     });
     done.forEach(_slides.remove);
     if (_slides.isEmpty) _ticker.stop();
+    if (selectedShown != null) {
+      widget.onSelectedPinTick?.call(selectedShown!);
+    }
     setState(() {});
   }
 

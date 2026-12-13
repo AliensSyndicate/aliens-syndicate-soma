@@ -53,7 +53,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get welcomeSlide1Body =>
-      'Ve a tu círculo en un mapa privado y en tiempo real.';
+      'Ve a tu grupo en un mapa privado y en tiempo real.';
 
   @override
   String get welcomeSlide2Title => 'Entérate de cuándo llegan';
@@ -67,7 +67,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get welcomeSlide3Body =>
-      'Haz check-in con un toque para que tu círculo sepa que estás bien.';
+      'Haz check-in con un toque para que tu grupo sepa que estás bien.';
 
   @override
   String get continueWithGoogle => 'Continuar con Google';
@@ -83,8 +83,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingNameTitle => '¿Cómo te llamas?';
 
   @override
-  String get onboardingNameSubtitle =>
-      'Tu círculo verá este nombre en el mapa.';
+  String get onboardingNameSubtitle => 'Tu grupo verá este nombre en el mapa.';
 
   @override
   String get firstName => 'Nombre';
@@ -100,7 +99,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingPhotoSubtitle =>
-      'Con una foto, tu círculo te encuentra fácilmente en el mapa.';
+      'Con una foto, tu grupo te encuentra fácilmente en el mapa.';
 
   @override
   String get addPhoto => 'Añadir foto';
@@ -128,24 +127,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inviteCodeHelp => 'Los códigos tienen seis letras o números.';
 
   @override
-  String get createCircleInstead => 'No tengo código: crear un círculo nuevo';
+  String get createCircleInstead => 'No tengo código: crear un grupo nuevo';
 
   @override
-  String get createCircleTitle => 'Ponle nombre a tu círculo';
+  String get createCircleTitle => 'Ponle nombre a tu grupo';
 
   @override
   String get createCircleSubtitle =>
       'Por ejemplo: Familia, Amigos o Compañeros de piso.';
 
   @override
-  String get circleNameHint => 'Nombre del círculo';
+  String get circleNameHint => 'Nombre del grupo';
 
   @override
   String get validationCircleNameRequired =>
-      'Introduce un nombre para el círculo';
+      'Introduce un nombre para el grupo';
 
   @override
-  String get roleTitle => '¿Cuál es tu papel en este círculo?';
+  String get roleTitle => '¿Cuál es tu papel en este grupo?';
 
   @override
   String get roleMom => 'Madre';
@@ -190,7 +189,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inviteShareMessage(String circle, String code) {
-    return 'Únete a mi círculo \"$circle\" en Bruci con el código $code';
+    return 'Únete a mi grupo \"$circle\" en Bruci con el código $code';
   }
 
   @override
@@ -210,14 +209,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permissionLocationBody =>
-      'Bruci necesita tu ubicación \"Siempre\" para que tu círculo vea dónde estás y reciba avisos de llegada, incluso con la app cerrada.';
+      'Bruci necesita tu ubicación \"Siempre\" para que tu grupo vea dónde estás y reciba avisos de llegada, incluso con la app cerrada.';
 
   @override
   String get allowLocation => 'Permitir ubicación';
 
   @override
   String get permissionLocationDenied =>
-      'El acceso a la ubicación está desactivado. Actívalo en Ajustes para que tu círculo te vea.';
+      'El acceso a la ubicación está desactivado. Actívalo en Ajustes para que tu grupo te vea.';
 
   @override
   String get openSettings => 'Abrir ajustes';
@@ -276,7 +275,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get checkIn => 'Check-in';
 
   @override
-  String get checkInSent => 'Check-in enviado a tu círculo';
+  String get checkInSent => 'Check-in enviado a tu grupo';
 
   @override
   String get checkInFailed => 'Tu ubicación aún no está disponible';
@@ -298,7 +297,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guarda lugares como casa, colegio o trabajo para recibir avisos de llegada y salida.';
 
   @override
-  String get circlesTitle => 'Tus círculos';
+  String get circlesTitle => 'Tus grupos';
 
   @override
   String membersCount(int count) {
@@ -312,10 +311,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get createCircle => 'Crear un círculo';
+  String get createCircle => 'Crear un grupo';
 
   @override
-  String get joinCircle => 'Unirse a un círculo';
+  String get joinCircle => 'Unirse a un grupo';
 
   @override
   String memberYou(String name) {
@@ -483,7 +482,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placeAlertsNoMembers =>
-      'Invita a personas a tu círculo para recibir avisos sobre ellas.';
+      'Invita a personas a tu grupo para recibir avisos sobre ellas.';
 
   @override
   String get alertArrives => 'Llega';
@@ -496,7 +495,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String deletePlaceBody(String place) {
-    return '$place y sus avisos se eliminarán para todo el círculo.';
+    return '$place y sus avisos se eliminarán para todo el grupo.';
   }
 
   @override
@@ -532,14 +531,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String circleSettingsHeader(String circle) {
-    return 'Ajustes del círculo · $circle';
+    return 'Ajustes del grupo · $circle';
   }
 
   @override
   String get universalSettingsHeader => 'Ajustes generales';
 
   @override
-  String get circleManagement => 'Gestionar círculo';
+  String get circleManagement => 'Gestionar grupo';
 
   @override
   String get smartNotifications => 'Notificaciones inteligentes';
@@ -576,7 +575,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get signOutConfirmBody =>
-      'Tu círculo seguirá viendo tu última ubicación hasta que vuelvas a iniciar sesión.';
+      'Tu grupo seguirá viendo tu última ubicación hasta que vuelvas a iniciar sesión.';
 
   @override
   String get accountDetails => 'Datos de la cuenta';
@@ -607,13 +606,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Saldrás de todos tus círculos y se borrarán tus datos. No se puede deshacer.';
+      'Saldrás de todos tus grupos y se borrarán tus datos. No se puede deshacer.';
 
   @override
-  String get circleName => 'Nombre del círculo';
+  String get circleName => 'Nombre del grupo';
 
   @override
-  String get renameCircle => 'Cambiar nombre del círculo';
+  String get renameCircle => 'Cambiar nombre del grupo';
 
   @override
   String membersHeader(int count) {
@@ -636,7 +635,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get removeAdmin => 'Quitar permisos de administrador';
 
   @override
-  String get removeFromCircle => 'Quitar del círculo';
+  String get removeFromCircle => 'Quitar del grupo';
 
   @override
   String removeMemberTitle(String name) {
@@ -645,10 +644,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeMemberBody =>
-      'Dejará de ver este círculo y tú dejarás de ver su ubicación.';
+      'Dejará de ver este grupo y tú dejarás de ver su ubicación.';
 
   @override
-  String get leaveCircle => 'Salir del círculo';
+  String get leaveCircle => 'Salir del grupo';
 
   @override
   String leaveCircleTitle(String circle) {
@@ -657,11 +656,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get leaveCircleBody =>
-      'Dejarás de compartir tu ubicación con este círculo.';
+      'Dejarás de compartir tu ubicación con este grupo.';
 
   @override
   String get locationSharingBody =>
-      'Elige qué círculos pueden ver tu ubicación. Si lo desactivas, el círculo verá que tu ubicación está en pausa.';
+      'Elige qué grupos pueden ver tu ubicación. Si lo desactivas, el grupo verá que tu ubicación está en pausa.';
 
   @override
   String get sharingToastOn => 'Ubicación compartida activada';
@@ -733,7 +732,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyBody =>
-      'Tu ubicación solo se comparte con los círculos de los que formas parte y solo mientras lo tengas activado. El historial de ubicación se guarda por círculo. Al eliminar tu cuenta se borra tu perfil y sales de todos los círculos.';
+      'Tu ubicación solo se comparte con los grupos de los que formas parte y solo mientras lo tengas activado. El historial de ubicación se guarda por grupo. Al eliminar tu cuenta se borra tu perfil y sales de todos los grupos.';
 
   @override
   String versionLabel(String version) {
@@ -791,14 +790,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelBattery => 'Avisos de batería';
 
   @override
-  String get channelCheckIns => 'Check-ins y novedades del círculo';
+  String get channelCheckIns => 'Check-ins y novedades del grupo';
 
   @override
   String get backgroundNotificationTitle =>
       'Bruci está compartiendo tu ubicación';
 
   @override
-  String get backgroundNotificationText => 'Tu círculo puede ver dónde estás.';
+  String get backgroundNotificationText => 'Tu grupo puede ver dónde estás.';
 
   @override
   String get errorNetwork =>
@@ -819,7 +818,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese código ha caducado. Pide uno nuevo.';
 
   @override
-  String get errorAlreadyMember => 'Ya estás en este círculo.';
+  String get errorAlreadyMember => 'Ya estás en este grupo.';
 
   @override
   String get errorAuthCancelled => 'Se ha cancelado el inicio de sesión.';
@@ -849,7 +848,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorNotAdmin =>
-      'Solo los administradores del círculo pueden hacer eso.';
+      'Solo los administradores del grupo pueden hacer eso.';
 
   @override
   String get errorLastAdmin =>

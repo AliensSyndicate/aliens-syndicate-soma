@@ -45,6 +45,9 @@ class MapCameraAnimator {
       ..forward(from: 0);
   }
 
+  /// Cancels any active camera glide without moving the map.
+  void stop() => _stop();
+
   void _stop() {
     _animation.stop();
     if (_listener != null) {

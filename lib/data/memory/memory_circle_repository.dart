@@ -227,4 +227,18 @@ class MemoryCircleRepository implements CircleRepository {
     if (stored != null && stored.timestamp.isAfter(location.timestamp)) return;
     members.put(_memberKey(circleId, uid), m.copyWith(location: location));
   }
+
+  @override
+  Future<void> setLiveWatch(
+    String circleId,
+    String uid, {
+    DateTime? until,
+  }) async {
+    final CircleMember? m = members[_memberKey(circleId, uid)];
+    if (m == null) return;
+    members.put(
+      _memberKey(circleId, uid),
+      m.copyWith(liveWatchUntil: until, clearLiveWatch: until == null),
+    );
+  }
 }

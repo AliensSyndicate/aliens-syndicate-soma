@@ -26,6 +26,7 @@ class TrackingContext {
     required this.sharingCircleIds,
     required this.placesByCircle,
     required this.lowBatteryAlertsEnabled,
+    this.liveMode = false,
   });
 
   final String uid;
@@ -35,6 +36,10 @@ class TrackingContext {
   final List<String> sharingCircleIds;
   final Map<String, List<Place>> placesByCircle;
   final bool lowBatteryAlertsEnabled;
+
+  /// True while someone in a sharing circle has this person selected on the
+  /// main map and requested high-frequency live updates (5 m / 2 s).
+  final bool liveMode;
 }
 
 /// Turns device fixes into published locations, history, place events
@@ -74,11 +79,17 @@ class LocationTracker extends ChangeNotifier {
   static const double geocodeMinDistanceMeters = 75;
   static const Duration restartDelay = Duration(seconds: 15);
 
+  /// In live mode, discard noisy accuracy spikes when we already have a recent
+  /// fix so the pin does not jump across blocks.
+  static const double maxLiveAccuracyMeters = 65;
+  static const Duration liveSpikeWindow = Duration(seconds: 15);
+
   TrackingContext? _context;
   StreamSubscription<LocationFix>? _subscription;
   Timer? _restartTimer;
   final Map<String, GeofenceEngine> _geofences = <String, GeofenceEngine>{};
   LocationAccess _access = LocationAccess.denied;
+  LocationTrackingMode _mode = LocationTrackingMode.standard;
   LocationFix? _lastFix;
   GeoCoordinate? _sinceAnchor;
   DateTime? _since;
@@ -90,6 +101,7 @@ class LocationTracker extends ChangeNotifier {
   bool _processing = false;
 
   LocationAccess get access => _access;
+  LocationTrackingMode get mode => _mode;
   LocationFix? get lastFix => _lastFix;
   bool get isTracking => _subscription != null;
   String? get lastAddress => _address;
@@ -109,26 +121,42 @@ class LocationTracker extends ChangeNotifier {
 
   Future<void> openSettings() => _source.openSettings();
 
-  /// Updates who is tracked and where; starts or stops the stream as needed.
+  /// Updates who is tracked and where; starts, stops, or switches the stream
+  /// cadence (standard vs. live) as needed.
   Future<void> updateContext(TrackingContext? context) async {
     _context = context;
-    if (context == null) {
+    if (context == null || context.sharingCircleIds.isEmpty) {
       await stop();
       return;
     }
     _geofences.removeWhere((String id, _) => !context.sharingCircleIds.contains(id));
+    final LocationTrackingMode desired =
+        context.liveMode ? LocationTrackingMode.live : LocationTrackingMode.standard;
+    if (_subscription != null && desired != _mode) {
+      await _switchMode(desired);
+      return;
+    }
     await _ensureRunning();
   }
 
-  Future<void> _ensureRunning() async {
+  Future<void> _switchMode(LocationTrackingMode desired) async {
+    _restartTimer?.cancel();
+    await _subscription?.cancel();
+    _subscription = null;
+    _mode = desired;
+    await _ensureRunning(fetchImmediate: desired == LocationTrackingMode.live);
+  }
+
+  Future<void> _ensureRunning({bool fetchImmediate = true}) async {
     if (_subscription != null) return;
     final TrackingContext? ctx = _context;
     if (ctx == null || ctx.sharingCircleIds.isEmpty) return;
     _access = await _source.checkAccess();
     notifyListeners();
     if (_access != LocationAccess.always && _access != LocationAccess.whileInUse) return;
+    _mode = ctx.liveMode ? LocationTrackingMode.live : LocationTrackingMode.standard;
     unawaited(flushPending());
-    _subscription = _source.fixes().listen(
+    _subscription = _source.fixes(mode: _mode).listen(
       (LocationFix fix) => unawaited(handleFix(fix)),
       onError: (Object e) {
         debugPrint('Location stream error: $e');
@@ -136,8 +164,11 @@ class LocationTracker extends ChangeNotifier {
       },
       onDone: _scheduleRestart,
     );
-    final LocationFix? first = await _source.currentFix();
-    if (first != null) await handleFix(first);
+    notifyListeners();
+    if (fetchImmediate) {
+      final LocationFix? first = await _source.currentFix();
+      if (first != null) await handleFix(first);
+    }
   }
 
   void _scheduleRestart() {
@@ -152,6 +183,7 @@ class LocationTracker extends ChangeNotifier {
     _restartTimer?.cancel();
     await _subscription?.cancel();
     _subscription = null;
+    _mode = LocationTrackingMode.standard;
     _geofences.clear();
     notifyListeners();
   }
@@ -160,6 +192,13 @@ class LocationTracker extends ChangeNotifier {
   Future<void> handleFix(LocationFix fix) async {
     final TrackingContext? ctx = _context;
     if (ctx == null || _processing) return;
+    final LocationFix? prev = _lastFix;
+    if (_mode == LocationTrackingMode.live &&
+        prev != null &&
+        fix.accuracyMeters > maxLiveAccuracyMeters &&
+        fix.timestamp.difference(prev.timestamp) < liveSpikeWindow) {
+      return;
+    }
     _processing = true;
     try {
       _lastFix = fix;
@@ -177,6 +216,7 @@ class LocationTracker extends ChangeNotifier {
           coordinate: fix.coordinate,
           accuracyMeters: fix.accuracyMeters,
           speedMps: fix.speedMps,
+          headingDegrees: fix.headingDegrees >= 0 ? fix.headingDegrees : null,
           timestamp: fix.timestamp,
           since: _since ?? fix.timestamp,
           batteryLevel: battery.level,

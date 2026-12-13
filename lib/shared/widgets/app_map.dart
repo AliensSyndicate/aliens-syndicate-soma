@@ -65,6 +65,7 @@ class AppMap extends StatelessWidget {
     this.onClusterTap,
     this.edgeInsets,
     this.cameraTick,
+    this.onSelectedPinTick,
   });
 
   final MapController controller;
@@ -90,6 +91,9 @@ class AppMap extends StatelessWidget {
 
   /// Bumped on every camera change, for overlays drawn outside the map.
   final ValueNotifier<int>? cameraTick;
+
+  /// Fires on every animation frame while the selected pin slides.
+  final ValueChanged<GeoCoordinate>? onSelectedPinTick;
 
   /// Camera callbacks can arrive while the map is being built; listeners that
   /// rebuild must not run then.
@@ -190,6 +194,7 @@ class AppMap extends StatelessWidget {
             clusterBuilder: clusterBuilder!,
             onClusterTap: onClusterTap ?? (List<MapPin> _) {},
             edgeInsets: edgeInsets,
+            onSelectedPinTick: onSelectedPinTick,
           ),
       ],
     ),

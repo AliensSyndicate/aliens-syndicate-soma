@@ -9,6 +9,7 @@ class MemberLocation {
     required this.speedMps,
     required this.timestamp,
     required this.since,
+    this.headingDegrees,
     this.batteryLevel,
     this.isCharging = false,
     this.address,
@@ -19,6 +20,10 @@ class MemberLocation {
   final GeoCoordinate coordinate;
   final double accuracyMeters;
   final double speedMps;
+
+  /// Direction of travel in degrees clockwise from north (0..360), or null
+  /// when the device did not report a valid heading.
+  final double? headingDegrees;
 
   /// When this fix was taken.
   final DateTime timestamp;
@@ -34,6 +39,7 @@ class MemberLocation {
   final String? placeName;
 
   MemberLocation copyWith({
+    double? headingDegrees,
     String? address,
     String? placeId,
     String? placeName,
@@ -43,6 +49,7 @@ class MemberLocation {
     coordinate: coordinate,
     accuracyMeters: accuracyMeters,
     speedMps: speedMps,
+    headingDegrees: headingDegrees ?? this.headingDegrees,
     timestamp: timestamp,
     since: since ?? this.since,
     batteryLevel: batteryLevel,
@@ -56,6 +63,7 @@ class MemberLocation {
     ...coordinate.toMap(),
     'accuracy': accuracyMeters,
     'speed': speedMps,
+    if (headingDegrees != null) 'heading': headingDegrees,
     'timestamp': timestamp.millisecondsSinceEpoch,
     'since': since.millisecondsSinceEpoch,
     'battery': batteryLevel,
@@ -69,6 +77,7 @@ class MemberLocation {
     coordinate: GeoCoordinate.fromMap(map),
     accuracyMeters: map.dbl('accuracy'),
     speedMps: map.dbl('speed'),
+    headingDegrees: map.dblOrNull('heading'),
     timestamp: map.time('timestamp'),
     since: map.time('since'),
     batteryLevel: map.intOrNull('battery'),

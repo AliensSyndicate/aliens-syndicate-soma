@@ -1,7 +1,7 @@
 # Bruci (aliens-syndicate-Bruci)
 
 Aplicativo Flutter (Android e iOS) de compartilhamento de localização em
-círculos privados, construído com implementação própria tomando o Life360 como
+grupos privados, construído com implementação própria tomando o Life360 como
 referência de experiência.
 
 > **Local do projeto:** o ambiente do Craft Anything só permite gravar dentro
@@ -27,15 +27,15 @@ ativar o modo Deep no Craft Anything.
 
 ## 2. Funcionalidades identificadas no Life360 (conhecimento público, não verificado)
 
-Mapa em tela cheia com membros do círculo · seletor de círculo · lista
+Mapa em tela cheia com membros do grupo · seletor de grupo · lista
 Pessoas / Itens / Lugares · detalhe do membro (endereço, "desde", bateria) ·
 histórico de localização por dia · lugares com raio (geofence) e alertas de
 chegada/saída por membro · check-in · contatos de
 emergência · detecção de direção e resumo semanal · relatórios de direção e
 detecção de acidentes (premium) · planos Free/Silver/Gold/Platinum · gestão do
-círculo (código de convite, administradores, remover, sair) · compartilhamento
-de localização por círculo · notificações inteligentes (bateria fraca,
-check-ins) · onboarding (nome, foto, entrar/criar círculo, papel, permissões) ·
+grupo (código de convite, administradores, remover, sair) · compartilhamento
+de localização por grupo · notificações inteligentes (bateria fraca,
+check-ins) · onboarding (nome, foto, entrar/criar grupo, papel, permissões) ·
 rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 
 ## 3. Funcionalidades implementadas no Bruci
@@ -43,16 +43,16 @@ rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 | Funcionalidade | Estado |
 |---|---|
 | Login Google e Apple (Firebase Auth), logout, persistência/restauração de sessão, expiração de sessão com aviso, erros traduzidos | Implementado; requer credenciais do projeto Firebase para funcionar de fato |
-| Onboarding: nome, foto, entrar com código / criar círculo, papel no círculo, permissões de localização ("Sempre") e notificações | Implementado |
-| Mapa com pinos dos membros, lugares com raio, seletor de círculo, tipo de mapa, recentralizar, check-in, chave de compartilhamento (também no menu rápido do Android) | Implementado (mapa OpenStreetMap via flutter_map) |
+| Onboarding: nome, foto, entrar com código / criar grupo, papel no grupo, permissões de localização ("Sempre") e notificações | Implementado |
+| Mapa com pinos dos membros, lugares com raio, seletor de grupo, tipo de mapa, recentralizar, check-in, chave de compartilhamento (também no menu rápido do Android) | Implementado (mapa OpenStreetMap via flutter_map) |
 | Folha arrastável Pessoas / Itens / Lugares e painel do membro (histórico, rotas, check-in) | Implementado; Itens mostra estado vazio (sem suporte a rastreadores Bluetooth) |
 | Localização em tempo real e em segundo plano, bateria, endereço, "desde", estado desatualizado/pausado | Implementado (serviço em primeiro plano no Android; background location no iOS) |
 | Geofencing com histerese, eventos de chegada/saída, alertas por membro e por lugar, limite de 2 lugares no plano Free | Implementado |
 | Histórico por dia (rota + linha do tempo de paradas e trajetos), limitado por plano | Implementado |
 | Detecção de direção por velocidade, resumo de 7 dias, lista de viagens | Implementado |
 | Contatos de emergência (CRUD com validação) | Implementado |
-| Gestão do círculo: renomear, código de convite (copiar, compartilhar, renovar), admin, remover, sair | Implementado |
-| Compartilhamento de localização por círculo, notificações inteligentes, unidades, privacidade, sobre, excluir conta | Implementado |
+| Gestão do grupo: renomear, código de convite (copiar, compartilhar, renovar), admin, remover, sair | Implementado |
+| Compartilhamento de localização por grupo, notificações inteligentes, unidades, privacidade, sobre, excluir conta | Implementado |
 | Planos (comparação Silver/Gold/Platinum) | Tela implementada; **compra não conectada** (mostra aviso) |
 | Detecção de acidentes e relatórios detalhados de direção | Não implementados: exigem sensores de movimento; aparecem como recurso premium com aviso |
 | Notificações push quando o app está fechado | Não implementado: exige Cloud Functions + FCM (ver pendências) |
@@ -60,11 +60,11 @@ rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 ## 4. Telas reproduzidas
 
 Splash · Boas-vindas (carrossel + Google/Apple) · Nome · Foto · Entrar com
-código · Criar círculo · Papel no círculo · Código de convite · Permissão de
+código · Criar grupo · Papel no grupo · Código de convite · Permissão de
 localização · Permissão de notificações · Início com abas (Localização,
-Direção, Segurança, Assinatura) · Seletor de círculos · Detalhe do membro ·
+Direção, Segurança, Assinatura) · Seletor de grupos · Detalhe do membro ·
 Histórico do membro · Adicionar/editar lugar · Contatos de emergência ·
-Configurações · Conta · Gestão do círculo · Compartilhamento de localização ·
+Configurações · Conta · Gestão do grupo · Compartilhamento de localização ·
 Notificações inteligentes · Detecção de direção · Privacidade e segurança ·
 Sobre.
 
@@ -86,7 +86,7 @@ lib/
     navigation/                 rotas e roteador
     errors/ utils/              exceções do app, geodésia, relógio
   data/
-    models/                     modelos tipados (usuário, círculo, membro, localização, lugar, alerta,
+    models/                     modelos tipados (usuário, grupo, membro, localização, lugar, alerta,
                                 ponto de histórico, evento, viagem, contato, configurações, sessão)
     repositories/               contratos (interfaces) — a UI só depende deles
     firebase/                   implementações Firestore/Auth/Storage + mapeamento de erros
@@ -103,7 +103,7 @@ lib/
                                 checkbox, seletor, abas segmentadas, bateria, carregamento, erro,
                                 estado vazio, marcadores de mapa, mapa, selo premium, código de convite)
 firebase/                       firestore.rules, storage.rules, firestore.indexes.json
-test/                           testes de domínio, idiomas, fluxos de círculo e widgets
+test/                           testes de domínio, idiomas, fluxos de grupo e widgets
 ```
 
 ## 6. Arquitetura
@@ -126,7 +126,7 @@ flutter_local_notifications · share_plus, url_launcher, image_picker.
 
 ## 8. Serviços Firebase configurados
 
-Authentication (Google, Apple) · Cloud Firestore (usuários, círculos,
+Authentication (Google, Apple) · Cloud Firestore (usuários, grupos,
 membros, lugares, alertas, eventos, histórico, viagens, códigos de convite) ·
 Cloud Storage (fotos de perfil) · regras de segurança em `firebase/`.
 
@@ -143,7 +143,7 @@ mostra a mensagem "o serviço em nuvem desta versão não está configurado".
 - `flutter test`: 19 testes passando (geofence com histerese, detecção de
   direção, códigos de convite, regras de plano, linha do tempo, mesmas chaves
   nos 3 idiomas, resolução automática de idioma, fluxo login → perfil →
-  círculo → convite, limite de alertas, publicação de localização e eventos
+  grupo → convite, limite de alertas, publicação de localização e eventos
   de chegada/saída, pausa de compartilhamento, expiração de sessão, telas de
   boas-vindas e mapa).
 - `flutter build apk --debug`: Android compila (compileSdk 37, minSdk 23,
@@ -156,7 +156,7 @@ mostra a mensagem "o serviço em nuvem desta versão não está configurado".
   com dados de teste em memória e mede: deslocamento de 420 m em 8 leituras de
   GPS, troca das 4 abas, criação de lugar, chegada detectada, check-in,
   notificação de alerta de outro membro, e presença de pinos, lista de
-  pessoas, bateria, seletor de círculo, Check-in, chave de compartilhamento, tipo de mapa e abas na tela).
+  pessoas, bateria, seletor de grupo, Check-in, chave de compartilhamento, tipo de mapa e abas na tela).
   Resultado: os 3 passos passam.
 - O verificador automático do Craft Anything classificou este projeto como
   "jogo" e por isso espera um projeto Unity. O Bruci é um **aplicativo**

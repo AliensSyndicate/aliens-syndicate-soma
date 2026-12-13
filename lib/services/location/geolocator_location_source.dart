@@ -18,8 +18,14 @@ class GeolocatorLocationSource implements LocationSource {
   final String backgroundNotificationTitle;
   final String backgroundNotificationText;
 
-  /// Minimum movement between updates (estimated, see MECHANICS.md).
+  /// Minimum movement between updates in standard (economical) mode.
   static const int distanceFilterMeters = 25;
+
+  /// Minimum movement between updates in live-follow mode.
+  static const int liveDistanceFilterMeters = 5;
+
+  static const Duration standardInterval = Duration(seconds: 30);
+  static const Duration liveInterval = Duration(seconds: 2);
 
   @override
   Future<LocationAccess> checkAccess() async {
@@ -66,21 +72,26 @@ class GeolocatorLocationSource implements LocationSource {
   }
 
   @override
-  Stream<LocationFix> fixes() => Geolocator.getPositionStream(locationSettings: _settings()).map(_toFix);
+  Stream<LocationFix> fixes({LocationTrackingMode mode = LocationTrackingMode.standard}) =>
+      Geolocator.getPositionStream(locationSettings: _settings(mode)).map(_toFix);
 
   @override
   Future<void> openSettings() async {
     await Geolocator.openAppSettings();
   }
 
-  LocationSettings _settings() {
-    if (kIsWeb) return const LocationSettings(distanceFilter: distanceFilterMeters);
+  LocationSettings _settings(LocationTrackingMode mode) {
+    final bool live = mode == LocationTrackingMode.live;
+    final int filter = live ? liveDistanceFilterMeters : distanceFilterMeters;
+    final LocationAccuracy accuracy =
+        live ? LocationAccuracy.bestForNavigation : LocationAccuracy.high;
+    if (kIsWeb) return LocationSettings(accuracy: accuracy, distanceFilter: filter);
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return AndroidSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: distanceFilterMeters,
-          intervalDuration: const Duration(seconds: 30),
+          accuracy: accuracy,
+          distanceFilter: filter,
+          intervalDuration: live ? liveInterval : standardInterval,
           foregroundNotificationConfig: ForegroundNotificationConfig(
             notificationTitle: backgroundNotificationTitle,
             notificationText: backgroundNotificationText,
@@ -92,15 +103,15 @@ class GeolocatorLocationSource implements LocationSource {
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
         return AppleSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: distanceFilterMeters,
-          activityType: ActivityType.otherNavigation,
+          accuracy: accuracy,
+          distanceFilter: filter,
+          activityType: live ? ActivityType.automotiveNavigation : ActivityType.otherNavigation,
           pauseLocationUpdatesAutomatically: false,
           showBackgroundLocationIndicator: false,
           allowBackgroundLocationUpdates: defaultTargetPlatform == TargetPlatform.iOS,
         );
       default:
-        return const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: distanceFilterMeters);
+        return LocationSettings(accuracy: accuracy, distanceFilter: filter);
     }
   }
 

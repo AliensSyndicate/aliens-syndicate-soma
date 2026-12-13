@@ -24,7 +24,7 @@ EdgePlacement? edgePlacementFor(MapCamera camera, EdgeInsets insets, GeoCoordina
     top: insets.top,
     right: size.width - insets.right,
     bottom: size.height - insets.bottom,
-    halfSize: Sizes.edgeMarker / 2,
+    halfSize: Sizes.edgeBody / 2,
   );
 }
 
@@ -47,6 +47,7 @@ class EdgePinOverlay extends StatelessWidget {
     required this.pins,
     required this.insets,
     required this.onTap,
+    this.dimmed = false,
   });
 
   final MapController controller;
@@ -62,6 +63,9 @@ class EdgePinOverlay extends StatelessWidget {
   /// by app UI.
   final EdgeInsets insets;
   final void Function(List<MapPin> members) onTap;
+
+  /// When true (another member is selected), unselected edge pins dim to 40%.
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -115,9 +119,11 @@ class EdgePinOverlay extends StatelessWidget {
 
   Widget _positioned(List<_Bubble> group) {
     final _Bubble lead = group.first;
-    final double opacity = group
+    final double baseOpacity = group
         .map((_Bubble b) => EdgeProjection.bubbleOpacity(b.spot.outside))
         .reduce((double a, double b) => a > b ? a : b);
+    final bool hasSelected = group.any((_Bubble b) => b.pin.selected);
+    final double opacity = dimmed && !hasSelected ? baseOpacity * 0.4 : baseOpacity;
     return Positioned(
       key: ValueKey<String>('edge-${lead.pin.id}'),
       left: lead.spot.x - Sizes.edgeMarker / 2,

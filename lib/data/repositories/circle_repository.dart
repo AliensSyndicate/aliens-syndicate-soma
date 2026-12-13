@@ -48,4 +48,12 @@ abstract interface class CircleRepository {
     String uid,
     MemberLocation location,
   );
+
+  /// Requests (or clears when [until] is null) high-frequency live tracking
+  /// for [uid] in [circleId] until [until].
+  Future<void> setLiveWatch(
+    String circleId,
+    String uid, {
+    DateTime? until,
+  });
 }

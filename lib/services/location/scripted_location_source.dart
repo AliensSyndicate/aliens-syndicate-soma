@@ -8,6 +8,8 @@ class ScriptedLocationSource implements LocationSource {
   final StreamController<LocationFix> _controller = StreamController<LocationFix>.broadcast();
   LocationFix? _last;
   LocationAccess access = LocationAccess.always;
+  LocationTrackingMode activeMode = LocationTrackingMode.standard;
+  int streamStarts = 0;
 
   void emit(LocationFix fix) {
     _last = fix;
@@ -24,7 +26,11 @@ class ScriptedLocationSource implements LocationSource {
   Future<LocationFix?> currentFix() async => _last;
 
   @override
-  Stream<LocationFix> fixes() => _controller.stream;
+  Stream<LocationFix> fixes({LocationTrackingMode mode = LocationTrackingMode.standard}) {
+    activeMode = mode;
+    streamStarts++;
+    return _controller.stream;
+  }
 
   @override
   Future<void> openSettings() async {}

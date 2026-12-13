@@ -14,6 +14,7 @@ class CircleMember {
     this.isAdmin = false,
     this.sharingLocation = true,
     this.location,
+    this.liveWatchUntil,
     required this.joinedAt,
   });
 
@@ -26,7 +27,14 @@ class CircleMember {
   final bool isAdmin;
   final bool sharingLocation;
   final MemberLocation? location;
+
+  /// When non-null and in the future, another member (or this person) has
+  /// selected this member on the map and requested high-frequency updates.
+  final DateTime? liveWatchUntil;
   final DateTime joinedAt;
+
+  bool isLiveWatchedAt(DateTime now) =>
+      liveWatchUntil != null && liveWatchUntil!.isAfter(now);
 
   String get fullName => '$firstName $lastName'.trim();
 
@@ -45,6 +53,8 @@ class CircleMember {
     bool? isAdmin,
     bool? sharingLocation,
     MemberLocation? location,
+    DateTime? liveWatchUntil,
+    bool clearLiveWatch = false,
   }) => CircleMember(
     uid: uid,
     circleId: circleId,
@@ -55,6 +65,9 @@ class CircleMember {
     isAdmin: isAdmin ?? this.isAdmin,
     sharingLocation: sharingLocation ?? this.sharingLocation,
     location: location ?? this.location,
+    liveWatchUntil: clearLiveWatch
+        ? null
+        : (liveWatchUntil ?? this.liveWatchUntil),
     joinedAt: joinedAt,
   );
 
@@ -68,6 +81,7 @@ class CircleMember {
     'isAdmin': isAdmin,
     'sharingLocation': sharingLocation,
     'location': location?.toMap(),
+    'liveWatchUntil': liveWatchUntil?.millisecondsSinceEpoch,
     'joinedAt': joinedAt.millisecondsSinceEpoch,
   };
 
@@ -83,6 +97,7 @@ class CircleMember {
       isAdmin: map.boolean('isAdmin'),
       sharingLocation: map.boolean('sharingLocation', true),
       location: loc == null ? null : MemberLocation.fromMap(loc),
+      liveWatchUntil: map.timeOrNull('liveWatchUntil'),
       joinedAt: map.time('joinedAt'),
     );
   }
