@@ -1,0 +1,127 @@
+import '../data/repositories/auth_repository.dart';
+import '../data/repositories/cache_repository.dart';
+import '../data/repositories/circle_repository.dart';
+import '../data/repositories/event_repository.dart';
+import '../data/repositories/history_repository.dart';
+import '../data/repositories/pending_sync_repository.dart';
+import '../data/repositories/place_repository.dart';
+import '../data/repositories/settings_repository.dart';
+import '../data/repositories/user_repository.dart';
+import '../features/circles/circle_controller.dart';
+import '../features/home/home_controller.dart';
+import '../features/safety/safety_controller.dart';
+import '../features/session/session_controller.dart';
+import '../features/settings/settings_controller.dart';
+import '../services/device/battery_source.dart';
+import '../services/geocoding/geocoding_service.dart';
+import '../services/location/location_source.dart';
+import '../services/location/location_tracker.dart';
+import '../services/notifications/alert_dispatcher.dart';
+import '../services/notifications/notification_service.dart';
+import '../services/platform/external_actions.dart';
+import '../services/platform/photo_picker.dart';
+
+/// Backends the app runs on. Production uses Firebase + Hive + device
+/// services; tests and the self-test use in-memory equivalents.
+class AppBackends {
+  const AppBackends({
+    required this.auth,
+    required this.users,
+    required this.circles,
+    required this.places,
+    required this.history,
+    required this.events,
+    required this.settings,
+    required this.pending,
+    required this.cache,
+    required this.location,
+    required this.battery,
+    required this.geocoding,
+    required this.notifications,
+    required this.actions,
+    required this.photos,
+  });
+
+  final AuthRepository auth;
+  final UserRepository users;
+  final CircleRepository circles;
+  final PlaceRepository places;
+  final HistoryRepository history;
+  final EventRepository events;
+  final SettingsRepository settings;
+  final PendingSyncRepository pending;
+  final CacheRepository cache;
+  final LocationSource location;
+  final BatterySource battery;
+  final GeocodingService geocoding;
+  final NotificationService notifications;
+  final ExternalActions actions;
+  final PhotoPicker photos;
+}
+
+/// Long-lived controllers and services, created once per app run.
+class AppServices {
+  AppServices(this.backends, {required AlertTexts Function() alertTexts}) {
+    settings = SettingsController(backends.settings);
+    tracker = LocationTracker(
+      source: backends.location,
+      battery: backends.battery,
+      circles: backends.circles,
+      history: backends.history,
+      events: backends.events,
+      pending: backends.pending,
+      geocoding: backends.geocoding,
+    );
+    alerts = AlertDispatcher(
+      events: backends.events,
+      places: backends.places,
+      notifications: backends.notifications,
+      texts: alertTexts,
+      settings: () => settings.value,
+    );
+    session = SessionController(
+      auth: backends.auth,
+      users: backends.users,
+      circles: backends.circles,
+      cache: backends.cache,
+      settings: settings,
+    );
+    circles = CircleController(
+      session: session,
+      settings: settings,
+      circles: backends.circles,
+      places: backends.places,
+      events: backends.events,
+      cache: backends.cache,
+      tracker: tracker,
+      alerts: alerts,
+    );
+    safety = SafetyController(
+      session: session,
+      users: backends.users,
+      tracker: tracker,
+      actions: backends.actions,
+    );
+  }
+
+  final AppBackends backends;
+  late final SettingsController settings;
+  late final LocationTracker tracker;
+  late final AlertDispatcher alerts;
+  late final SessionController session;
+  late final CircleController circles;
+  late final SafetyController safety;
+  final HomeController home = HomeController();
+
+  void start() => session.start();
+
+  void dispose() {
+    home.dispose();
+    safety.dispose();
+    circles.dispose();
+    session.dispose();
+    tracker.dispose();
+    alerts.stop();
+    settings.dispose();
+  }
+}

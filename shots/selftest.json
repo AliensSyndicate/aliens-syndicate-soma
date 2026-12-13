@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "step": "move",
+      "passed": true,
+      "detail": "stage=ready; own location moved 420 m across 8 GPS fixes; visited Location, Driving, Safety and Membership tabs"
+    },
+    {
+      "step": "act",
+      "passed": true,
+      "detail": "place created; arrival detected=true; shown at place=true; check-in sent=true; alert notifications shown=1 (\"Second arrived at Test Place\")"
+    },
+    {
+      "step": "hud",
+      "passed": true,
+      "detail": "map pins for both members, People list with battery, circle switcher, Check in, SOS and 4 tabs are drawn"
+    }
+  ]
+}

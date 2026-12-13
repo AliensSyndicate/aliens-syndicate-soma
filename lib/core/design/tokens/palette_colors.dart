@@ -1,0 +1,46 @@
+import 'package:flutter/painting.dart';
+
+/// Raw brand and neutral palette. Semantic tokens (background, text, border)
+/// reference these values; screens never use them directly.
+abstract final class PaletteColors {
+  static const Color purple50 = Color(0xFFF4EEFF);
+  static const Color purple100 = Color(0xFFE6D9FE);
+  static const Color purple300 = Color(0xFFB794F8);
+  static const Color purple500 = Color(0xFF8037F0);
+  static const Color purple600 = Color(0xFF6F28DD);
+  static const Color purple800 = Color(0xFF4A169C);
+
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color black = Color(0xFF000000);
+  static const Color gray50 = Color(0xFFF7F7F9);
+  static const Color gray100 = Color(0xFFEFEFF3);
+  static const Color gray200 = Color(0xFFE2E2E8);
+  static const Color gray300 = Color(0xFFC9C9D2);
+  static const Color gray500 = Color(0xFF8A8A96);
+  static const Color gray700 = Color(0xFF55555F);
+  static const Color gray900 = Color(0xFF1C1C21);
+
+  static const Color green500 = Color(0xFF22B573);
+  static const Color green50 = Color(0xFFE6F7EF);
+  static const Color amber500 = Color(0xFFF5A524);
+  static const Color amber50 = Color(0xFFFFF5E3);
+  static const Color red500 = Color(0xFFE5484D);
+  static const Color red600 = Color(0xFFCC2F35);
+  static const Color red50 = Color(0xFFFDECEC);
+  static const Color blue500 = Color(0xFF2F80ED);
+  static const Color gold500 = Color(0xFFD4A017);
+  static const Color silver500 = Color(0xFF9AA3AE);
+  static const Color platinum500 = Color(0xFF4C5A6B);
+
+  /// Colours assigned to members that have no photo (avatar backgrounds).
+  static const List<Color> avatarPalette = <Color>[
+    Color(0xFF8037F0),
+    Color(0xFF2F80ED),
+    Color(0xFF22B573),
+    Color(0xFFF5A524),
+    Color(0xFFE5484D),
+    Color(0xFF0FB5BA),
+    Color(0xFFD946EF),
+    Color(0xFF6366F1),
+  ];
+}

@@ -1,0 +1,60 @@
+import '../app/app_services.dart';
+import '../data/memory/memory_auth_repository.dart';
+import '../data/memory/memory_circle_repository.dart';
+import '../data/memory/memory_event_repository.dart';
+import '../data/memory/memory_history_repository.dart';
+import '../data/memory/memory_local_repositories.dart';
+import '../data/memory/memory_place_repository.dart';
+import '../data/memory/memory_user_repository.dart';
+import '../data/models/app_settings.dart';
+import '../data/models/auth_session.dart';
+import '../services/device/battery_source.dart';
+import '../services/geocoding/geocoding_service.dart';
+import '../services/location/scripted_location_source.dart';
+import '../services/notifications/notification_service.dart';
+import '../services/platform/external_actions.dart';
+import '../services/platform/photo_picker.dart';
+
+/// In-memory backends for unit tests and the self-test run.
+class MemoryBackends {
+  MemoryBackends({AuthSession? session, AppSettings settings = const AppSettings()})
+      : auth = MemoryAuthRepository(initial: session),
+        settingsRepo = MemorySettingsRepository(settings);
+
+  final MemoryAuthRepository auth;
+  final MemoryUserRepository users = MemoryUserRepository();
+  final MemoryCircleRepository circles = MemoryCircleRepository();
+  final MemoryPlaceRepository places = MemoryPlaceRepository();
+  final MemoryHistoryRepository history = MemoryHistoryRepository();
+  final MemoryEventRepository events = MemoryEventRepository();
+  final MemorySettingsRepository settingsRepo;
+  final MemoryPendingSyncRepository pending = MemoryPendingSyncRepository();
+  final MemoryCacheRepository cache = MemoryCacheRepository();
+  final ScriptedLocationSource location = ScriptedLocationSource();
+  final FixedBatterySource battery = FixedBatterySource(const BatteryReading(80, false));
+  final RecordingNotificationService notifications = RecordingNotificationService();
+  final RecordingExternalActions actions = RecordingExternalActions();
+
+  AppBackends toBackends() => AppBackends(
+        auth: auth,
+        users: users,
+        circles: circles,
+        places: places,
+        history: history,
+        events: events,
+        settings: settingsRepo,
+        pending: pending,
+        cache: cache,
+        location: location,
+        battery: battery,
+        geocoding: const NoGeocodingService(),
+        notifications: notifications,
+        actions: actions,
+        photos: _NoPhotoPicker(),
+      );
+}
+
+class _NoPhotoPicker implements PhotoPicker {
+  @override
+  Future<Null> pick(PhotoSource source) async => null;
+}

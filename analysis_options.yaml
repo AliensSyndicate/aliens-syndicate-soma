@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/core/l10n/generated/**
+    - build/**
+    - android/**
+    - ios/**
+    - macos/**
+
+linter:
+  rules:
+    # Private fields assigned from named constructor parameters keep the
+    # public constructor API readable; initializing formals can't be private.
+    prefer_initializing_formals: false

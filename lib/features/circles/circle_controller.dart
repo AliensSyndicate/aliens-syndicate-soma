@@ -1,0 +1,361 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/errors/app_exception.dart';
+import '../../core/utils/geo.dart';
+import '../../data/models/app_user.dart';
+import '../../data/models/circle.dart';
+import '../../data/models/circle_event.dart';
+import '../../data/models/circle_member.dart';
+import '../../data/models/member_role.dart';
+import '../../data/models/membership_tier.dart';
+import '../../data/models/place.dart';
+import '../../data/models/place_alert.dart';
+import '../../data/repositories/cache_repository.dart';
+import '../../data/repositories/circle_repository.dart';
+import '../../data/repositories/event_repository.dart';
+import '../../data/repositories/place_repository.dart';
+import '../../domain/membership/membership_rules.dart';
+import '../../services/location/location_tracker.dart';
+import '../../services/notifications/alert_dispatcher.dart';
+import '../session/session_controller.dart';
+import '../settings/settings_controller.dart';
+
+/// Members, places and alerts of every circle the person belongs to, plus
+/// the circle currently shown on the map.
+class CircleController extends ChangeNotifier {
+  CircleController({
+    required SessionController session,
+    required SettingsController settings,
+    required CircleRepository circles,
+    required PlaceRepository places,
+    required EventRepository events,
+    required CacheRepository cache,
+    required LocationTracker tracker,
+    required AlertDispatcher alerts,
+  })  : _session = session,
+        _settings = settings,
+        _circles = circles,
+        _places = places,
+        _events = events,
+        _cache = cache,
+        _tracker = tracker,
+        _dispatcher = alerts {
+    _session.addListener(_sync);
+    _settings.addListener(_pushTrackingContext);
+    _sync();
+  }
+
+  final SessionController _session;
+  final SettingsController _settings;
+  final CircleRepository _circles;
+  final PlaceRepository _places;
+  final EventRepository _events;
+  final CacheRepository _cache;
+  final LocationTracker _tracker;
+  final AlertDispatcher _dispatcher;
+
+  final Map<String, StreamSubscription<List<CircleMember>>> _memberSubs =
+      <String, StreamSubscription<List<CircleMember>>>{};
+  final Map<String, StreamSubscription<List<Place>>> _placeSubs = <String, StreamSubscription<List<Place>>>{};
+  final Map<String, StreamSubscription<List<PlaceAlert>>> _alertSubs =
+      <String, StreamSubscription<List<PlaceAlert>>>{};
+  final Map<String, List<CircleMember>> _members = <String, List<CircleMember>>{};
+  final Map<String, List<Place>> _placesByCircle = <String, List<Place>>{};
+  final Map<String, List<PlaceAlert>> _alertsByCircle = <String, List<PlaceAlert>>{};
+  String? _trackedUid;
+
+  String? get uid => _session.session?.uid;
+  AppUser? get user => _session.user;
+  MembershipTier get tier => _session.user?.tier ?? MembershipTier.free;
+  List<Circle> get circles => _session.circles;
+
+  Circle? get activeCircle {
+    final List<Circle> all = circles;
+    if (all.isEmpty) return null;
+    final String? preferred = user?.activeCircleId ?? _settings.value.lastSeenCircleId;
+    return all.where((Circle c) => c.id == preferred).firstOrNull ?? all.first;
+  }
+
+  bool get isAdmin {
+    final Circle? c = activeCircle;
+    final String? id = uid;
+    return c != null && id != null && c.isAdmin(id);
+  }
+
+  /// Members of the active circle, the signed-in person first.
+  List<CircleMember> get members {
+    final Circle? c = activeCircle;
+    if (c == null) return const <CircleMember>[];
+    final List<CircleMember> list = List<CircleMember>.of(_members[c.id] ?? const <CircleMember>[]);
+    list.sort((CircleMember a, CircleMember b) {
+      if (a.uid == uid) return -1;
+      if (b.uid == uid) return 1;
+      return a.firstName.toLowerCase().compareTo(b.firstName.toLowerCase());
+    });
+    return list;
+  }
+
+  CircleMember? get me => members.where((CircleMember m) => m.uid == uid).firstOrNull;
+
+  CircleMember? memberById(String memberUid) =>
+      members.where((CircleMember m) => m.uid == memberUid).firstOrNull;
+
+  List<Place> get places => _placesByCircle[activeCircle?.id] ?? const <Place>[];
+
+  Place? placeById(String id) => places.where((Place p) => p.id == id).firstOrNull;
+
+  List<PlaceAlert> get myAlerts => (_alertsByCircle[activeCircle?.id] ?? const <PlaceAlert>[])
+      .where((PlaceAlert a) => a.subscriberUid == uid)
+      .toList();
+
+  PlaceAlert alertFor(String placeId, String memberUid) {
+    final PlaceAlert? existing = myAlerts
+        .where((PlaceAlert a) => a.placeId == placeId && a.memberUid == memberUid)
+        .firstOrNull;
+    return existing ??
+        PlaceAlert(
+          circleId: activeCircle?.id ?? '',
+          placeId: placeId,
+          subscriberUid: uid ?? '',
+          memberUid: memberUid,
+          onArrive: false,
+          onLeave: false,
+        );
+  }
+
+  /// Places for which this person has at least one active alert.
+  Set<String> get placesWithAlerts =>
+      myAlerts.where((PlaceAlert a) => a.isActive).map((PlaceAlert a) => a.placeId).toSet();
+
+  void _sync() {
+    final String? currentUid = uid;
+    final Set<String> ids = circles.map((Circle c) => c.id).toSet();
+    if (currentUid != _trackedUid) {
+      _cancelAll();
+      _trackedUid = currentUid;
+    }
+    for (final String id in _memberSubs.keys.toList()) {
+      if (!ids.contains(id)) _cancelCircle(id);
+    }
+    for (final Circle c in circles) {
+      if (_memberSubs.containsKey(c.id)) continue;
+      final List<CircleMember> cached = _cache.members(c.id);
+      if (cached.isNotEmpty) _members[c.id] = cached;
+      _memberSubs[c.id] = _circles.watchMembers(c.id).listen((List<CircleMember> list) {
+        _members[c.id] = list;
+        unawaited(_cache.saveMembers(c.id, list));
+        _pushTrackingContext();
+        notifyListeners();
+      }, onError: (Object e) => debugPrint('Members stream: $e'));
+      _placeSubs[c.id] = _places.watchPlaces(c.id).listen((List<Place> list) {
+        _placesByCircle[c.id] = list;
+        _pushTrackingContext();
+        notifyListeners();
+      }, onError: (Object e) => debugPrint('Places stream: $e'));
+      _alertSubs[c.id] = _places.watchAlerts(c.id).listen((List<PlaceAlert> list) {
+        _alertsByCircle[c.id] = list;
+        notifyListeners();
+      }, onError: (Object e) => debugPrint('Alerts stream: $e'));
+    }
+    _dispatcher.update(
+      uid: currentUid,
+      circles: <String, String>{for (final Circle c in circles) c.id: c.name},
+    );
+    _pushTrackingContext();
+    notifyListeners();
+  }
+
+  void _pushTrackingContext() {
+    final String? id = uid;
+    final AppUser? u = user;
+    if (id == null || u == null || _session.stage != SessionStage.ready) {
+      unawaited(_tracker.updateContext(null));
+      return;
+    }
+    final List<String> sharing = circles
+        .where((Circle c) =>
+            (_members[c.id] ?? const <CircleMember>[])
+                .where((CircleMember m) => m.uid == id)
+                .firstOrNull
+                ?.sharingLocation ??
+            false)
+        .map((Circle c) => c.id)
+        .toList();
+    unawaited(_tracker.updateContext(TrackingContext(
+      uid: id,
+      displayName: u.firstName,
+      sharingCircleIds: sharing,
+      placesByCircle: Map<String, List<Place>>.of(_placesByCircle),
+      driveDetectionEnabled: _settings.value.driveDetectionEnabled,
+      lowBatteryAlertsEnabled: _settings.value.lowBatteryAlertsEnabled,
+    )));
+  }
+
+  // ---- Circle membership -------------------------------------------------
+
+  Future<Circle> createCircle(String name, MemberRole role) async {
+    final AppUser owner = _requireUser();
+    final Circle circle = await _circles.createCircle(name: name, owner: owner, role: role);
+    await _session.setActiveCircle(circle.id);
+    return circle;
+  }
+
+  Future<Circle> joinCircle(String code, MemberRole role) async {
+    final AppUser me = _requireUser();
+    final Circle circle = await _circles.joinWithCode(code: code, user: me, role: role);
+    await _session.setActiveCircle(circle.id);
+    await _addEvent(circle.id, CircleEventType.memberJoined);
+    return circle;
+  }
+
+  Future<void> switchCircle(String circleId) => _session.setActiveCircle(circleId);
+
+  Future<void> renameCircle(String name) => _circles.renameCircle(_requireCircle().id, name);
+
+  Future<Circle> regenerateInviteCode() => _circles.regenerateInviteCode(_requireCircle().id);
+
+  Future<void> leaveActiveCircle() async {
+    final Circle c = _requireCircle();
+    await _circles.leaveCircle(c.id, _requireUser().uid);
+    final Circle? next = circles.where((Circle x) => x.id != c.id).firstOrNull;
+    if (next != null) await _session.setActiveCircle(next.id);
+  }
+
+  Future<void> removeMember(String memberUid) {
+    _requireAdmin();
+    return _circles.removeMember(_requireCircle().id, memberUid);
+  }
+
+  Future<void> setAdmin(String memberUid, {required bool isAdmin}) {
+    _requireAdmin();
+    return _circles.setAdmin(_requireCircle().id, memberUid, isAdmin: isAdmin);
+  }
+
+  bool sharingIn(String circleId) =>
+      (_members[circleId] ?? const <CircleMember>[])
+          .where((CircleMember m) => m.uid == uid)
+          .firstOrNull
+          ?.sharingLocation ??
+      true;
+
+  Future<void> setLocationSharing(String circleId, {required bool enabled}) =>
+      _circles.setLocationSharing(circleId, _requireUser().uid, enabled: enabled);
+
+  // ---- Places ---------------------------------------------------------------
+
+  Future<Place> savePlace({
+    String? id,
+    required String name,
+    required GeoCoordinate center,
+    required double radiusMeters,
+    String? address,
+  }) async {
+    final Circle c = _requireCircle();
+    final Place? existing = id == null ? null : placeById(id);
+    final Place place = existing?.copyWith(
+          name: name.trim(),
+          center: center,
+          radiusMeters: radiusMeters,
+          address: address,
+        ) ??
+        Place(
+          id: _places.newPlaceId(c.id),
+          circleId: c.id,
+          name: name.trim(),
+          center: center,
+          radiusMeters: radiusMeters,
+          address: address,
+          createdBy: _requireUser().uid,
+          createdAt: DateTime.now(),
+        );
+    final Place saved = await _places.savePlace(place);
+    if (existing == null && canEnableAlertsFor(saved.id)) {
+      for (final CircleMember m in members.where((CircleMember m) => m.uid != uid)) {
+        await _places.saveAlert(alertFor(saved.id, m.uid).copyWith(onArrive: true, onLeave: true));
+      }
+    }
+    return saved;
+  }
+
+  Future<void> deletePlace(String placeId) => _places.deletePlace(_requireCircle().id, placeId);
+
+  bool canEnableAlertsFor(String placeId) {
+    final int? limit = MembershipRules.placeAlertLimit(tier);
+    if (limit == null) return true;
+    final Set<String> active = placesWithAlerts;
+    return active.contains(placeId) || active.length < limit;
+  }
+
+  Future<void> setAlert(String placeId, String memberUid, {bool? onArrive, bool? onLeave}) async {
+    final PlaceAlert updated = alertFor(placeId, memberUid).copyWith(onArrive: onArrive, onLeave: onLeave);
+    if (updated.isActive && !canEnableAlertsFor(placeId)) {
+      throw const AppException(AppErrorCode.placeAlertLimitReached);
+    }
+    await _places.saveAlert(updated);
+  }
+
+  // ---- Events ---------------------------------------------------------------
+
+  Stream<List<CircleEvent>> recentEvents(Duration window) {
+    final Circle? c = activeCircle;
+    if (c == null) return const Stream<List<CircleEvent>>.empty();
+    return _events.watchEvents(c.id, DateTime.now().subtract(window));
+  }
+
+  Future<void> _addEvent(String circleId, CircleEventType type) async {
+    final AppUser u = _requireUser();
+    try {
+      await _events.addEvent(CircleEvent(
+        id: _events.newEventId(circleId),
+        circleId: circleId,
+        type: type,
+        actorUid: u.uid,
+        actorName: u.firstName,
+        createdAt: DateTime.now(),
+      ));
+    } on Object catch (e) {
+      debugPrint('Event write failed: $e');
+    }
+  }
+
+  AppUser _requireUser() {
+    final AppUser? u = user;
+    if (u == null) throw const AppException(AppErrorCode.sessionExpired);
+    return u;
+  }
+
+  Circle _requireCircle() {
+    final Circle? c = activeCircle;
+    if (c == null) throw const AppException(AppErrorCode.notFound);
+    return c;
+  }
+
+  void _requireAdmin() {
+    if (!isAdmin) throw const AppException(AppErrorCode.notAdmin);
+  }
+
+  void _cancelCircle(String id) {
+    _memberSubs.remove(id)?.cancel();
+    _placeSubs.remove(id)?.cancel();
+    _alertSubs.remove(id)?.cancel();
+    _members.remove(id);
+    _placesByCircle.remove(id);
+    _alertsByCircle.remove(id);
+  }
+
+  void _cancelAll() {
+    for (final String id in _memberSubs.keys.toList()) {
+      _cancelCircle(id);
+    }
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_sync);
+    _settings.removeListener(_pushTrackingContext);
+    _cancelAll();
+    super.dispose();
+  }
+}

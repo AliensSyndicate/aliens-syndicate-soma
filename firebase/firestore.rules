@@ -1,0 +1,162 @@
+rules_version = '2';
+
+// Access control for Bruci. Paths mirror lib/data/firebase/firestore_paths.dart.
+// Principle: a person reads only circles they belong to and writes only their
+// own profile, location, history and alert preferences. Circle admins manage
+// membership. Membership tier cannot be changed by the client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function circlePath(cid) {
+      return /databases/$(database)/documents/circles/$(cid);
+    }
+
+    function isMember(cid) {
+      return signedIn() && request.auth.uid in get(circlePath(cid)).data.memberIds;
+    }
+
+    function isAdmin(cid) {
+      return signedIn() && request.auth.uid in get(circlePath(cid)).data.adminIds;
+    }
+
+    function isMemberAfter(cid) {
+      return signedIn() && request.auth.uid in getAfter(circlePath(cid)).data.memberIds;
+    }
+
+    function changesOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---- Profiles --------------------------------------------------------
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.tier == 'free';
+      allow update: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.tier == resource.data.tier;
+      allow delete: if isSelf(uid);
+
+      match /emergencyContacts/{contactId} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // ---- Invite codes (lookup by exact code only, never listed) ----------
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.auth.uid in getAfter(circlePath(request.resource.data.circleId)).data.adminIds;
+      allow update: if signedIn() && (
+        isAdmin(resource.data.circleId)
+        // joining: add yourself
+        || (changesOnly(['memberIds'])
+            && request.resource.data.memberIds.hasAll(resource.data.memberIds)
+            && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
+            && request.auth.uid in request.resource.data.memberIds)
+        // leaving: remove yourself
+        || (changesOnly(['memberIds'])
+            && resource.data.memberIds.removeAll([request.auth.uid]) == request.resource.data.memberIds)
+      );
+      allow delete: if signedIn() && (
+        isAdmin(resource.data.circleId) || !exists(circlePath(resource.data.circleId))
+        || !existsAfter(circlePath(resource.data.circleId))
+      );
+    }
+
+    // ---- Circles ---------------------------------------------------------
+    match /circles/{cid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.adminIds == [request.auth.uid];
+      allow update: if signedIn() && (
+        // admins manage name, code, members and admins (never the owner)
+        (request.auth.uid in resource.data.adminIds
+          && request.resource.data.ownerId == resource.data.ownerId)
+        // joining with the current, unexpired invite code
+        || (!(request.auth.uid in resource.data.memberIds)
+          && changesOnly(['memberIds', 'lastJoinCode'])
+          && request.resource.data.lastJoinCode == resource.data.inviteCode
+          && resource.data.inviteCodeExpiresAt > request.time.toMillis()
+          && request.resource.data.memberIds.hasAll(resource.data.memberIds)
+          && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
+          && request.auth.uid in request.resource.data.memberIds)
+        // leaving
+        || (request.auth.uid in resource.data.memberIds
+          && changesOnly(['memberIds', 'adminIds'])
+          && resource.data.memberIds.removeAll([request.auth.uid]) == request.resource.data.memberIds
+          && resource.data.adminIds.removeAll([request.auth.uid]) == request.resource.data.adminIds)
+      );
+      // The last member leaving deletes the circle.
+      allow delete: if signedIn() && resource.data.memberIds == [request.auth.uid];
+
+      match /members/{uid} {
+        allow read: if isMember(cid);
+        allow create: if isSelf(uid)
+          && isMemberAfter(cid)
+          && request.resource.data.uid == uid
+          && request.resource.data.circleId == cid
+          && (request.resource.data.isAdmin == false
+              || request.auth.uid in getAfter(circlePath(cid)).data.adminIds);
+        allow update: if
+          // a member updates their own profile, sharing and location; fixes
+          // older than the stored one are rejected (last writer by fix time)
+          (isSelf(uid) && isMember(cid)
+            && request.resource.data.isAdmin == resource.data.isAdmin
+            && (request.resource.data.location == null
+                || resource.data.location == null
+                || request.resource.data.location.timestamp >= resource.data.location.timestamp))
+          // admins change admin status only
+          || (isAdmin(cid) && changesOnly(['isAdmin']));
+        allow delete: if isSelf(uid) || isAdmin(cid);
+
+        match /history/{pointId} {
+          allow read: if isMember(cid);
+          allow create: if isSelf(uid) && isMember(cid);
+          allow update, delete: if false;
+        }
+
+        match /drives/{driveId} {
+          allow read: if isMember(cid);
+          allow create: if isSelf(uid) && isMember(cid);
+          allow update, delete: if false;
+        }
+      }
+
+      match /places/{placeId} {
+        allow read: if isMember(cid);
+        allow create, update: if isMember(cid) && request.resource.data.circleId == cid;
+        allow delete: if isMember(cid);
+      }
+
+      match /placeAlerts/{alertId} {
+        allow read: if isMember(cid);
+        allow create, update: if isMember(cid)
+          && request.resource.data.subscriberUid == request.auth.uid
+          && request.resource.data.circleId == cid;
+        // Any member may delete alerts when a place is deleted.
+        allow delete: if isMember(cid);
+      }
+
+      match /events/{eventId} {
+        allow read: if isMember(cid);
+        allow create: if isMember(cid)
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.circleId == cid;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+import 'package:bruci/app/app_services.dart';
+import 'package:bruci/bootstrap/memory_backends.dart';
+import 'package:bruci/core/errors/app_exception.dart';
+import 'package:bruci/core/l10n/generated/app_localizations.dart';
+import 'package:bruci/core/l10n/localized_alert_texts.dart';
+import 'package:bruci/core/utils/geo.dart';
+import 'package:bruci/data/models/app_settings.dart';
+import 'package:bruci/data/models/app_user.dart';
+import 'package:bruci/data/models/auth_session.dart';
+import 'package:bruci/data/models/circle.dart';
+import 'package:bruci/data/models/circle_event.dart';
+import 'package:bruci/data/models/member_role.dart';
+import 'package:bruci/data/models/place.dart';
+import 'package:bruci/features/session/session_controller.dart';
+import 'package:bruci/services/location/location_source.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+
+AppServices _services(MemoryBackends mem) => AppServices(
+      mem.toBackends(),
+      alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+    );
+
+void main() {
+  test('sign in, profile, create circle, then a second person joins with the code', () async {
+    final MemoryBackends mem = MemoryBackends(
+      settings: const AppSettings(permissionsPrimerSeen: true),
+    );
+    mem.auth.nextSession = const AuthSession(uid: 'owner', provider: AuthProvider.google, displayName: 'Ana Silva');
+    final AppServices app = _services(mem)..start();
+    await _settle();
+    expect(app.session.stage, SessionStage.signedOut);
+
+    await app.session.signInWithGoogle();
+    await _settle();
+    expect(app.session.stage, SessionStage.profile);
+    expect(app.session.suggestedName, ('Ana', 'Silva'));
+
+    await app.session.saveProfile(firstName: 'Ana', lastName: 'Silva');
+    await _settle();
+    expect(app.session.stage, SessionStage.circle);
+
+    final Circle circle = await app.circles.createCircle('Family', MemberRole.mom);
+    await _settle();
+    expect(app.session.stage, SessionStage.ready);
+    expect(app.circles.isAdmin, isTrue);
+
+    final DateTime now = DateTime.now();
+    final AppUser guest = AppUser(
+      uid: 'guest',
+      firstName: 'Bia',
+      lastName: 'Silva',
+      email: 'bia@example.com',
+      createdAt: now,
+      updatedAt: now,
+    );
+    await expectLater(
+      mem.circles.joinWithCode(code: 'ZZZZZZ', user: guest, role: MemberRole.daughter),
+      throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.invalidInviteCode)),
+    );
+    await mem.circles.joinWithCode(code: circle.inviteCode.toLowerCase(), user: guest, role: MemberRole.daughter);
+    await _settle();
+    expect(app.circles.members.map((m) => m.uid), containsAll(<String>['owner', 'guest']));
+    expect(app.circles.members.first.uid, 'owner', reason: 'the signed-in person is listed first');
+    await expectLater(
+      mem.circles.joinWithCode(code: circle.inviteCode, user: guest, role: MemberRole.daughter),
+      throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.alreadyMember)),
+    );
+    app.dispose();
+  });
+
+  test('free plan allows alerts for two places only', () async {
+    final AppServices app = await _readyApp(MemoryBackends(
+      session: const AuthSession(uid: 'owner', provider: AuthProvider.apple),
+      settings: const AppSettings(permissionsPrimerSeen: true),
+    ));
+    final List<Place> places = <Place>[];
+    for (int i = 0; i < 3; i++) {
+      places.add(await app.circles.savePlace(
+        name: 'P$i',
+        center: GeoCoordinate(10, 10 + i / 100),
+        radiusMeters: 100,
+      ));
+      await _settle();
+    }
+    await app.circles.setAlert(places[0].id, 'other', onArrive: true);
+    await app.circles.setAlert(places[1].id, 'other', onArrive: true);
+    await _settle();
+    expect(
+      () => app.circles.setAlert(places[2].id, 'other', onArrive: true),
+      throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.placeAlertLimitReached)),
+    );
+    app.dispose();
+  });
+
+  test('tracker publishes location and raises arrival and departure events', () async {
+    final MemoryBackends mem = MemoryBackends(
+      session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+      settings: const AppSettings(permissionsPrimerSeen: true),
+    );
+    final AppServices app = await _readyApp(mem);
+    const GeoCoordinate start = GeoCoordinate(40.0, -3.7);
+    final Place place = await app.circles.savePlace(name: 'Work', center: start.offset(1000, 0), radiusMeters: 150);
+    await _settle();
+
+    final DateTime t = DateTime.now();
+    Future<void> fix(GeoCoordinate c, int s) async {
+      await app.tracker.handleFix(LocationFix(
+        coordinate: c,
+        accuracyMeters: 10,
+        speedMps: 1,
+        headingDegrees: 0,
+        timestamp: t.add(Duration(seconds: s)),
+      ));
+      await _settle();
+    }
+
+    await fix(start, 0);
+    expect(app.circles.me?.location?.coordinate, start);
+    expect(app.circles.me?.location?.batteryLevel, 80);
+    await fix(start.offset(1000, 0), 60);
+    expect(app.circles.me?.location?.placeName, 'Work');
+    await fix(start, 120);
+    final List<CircleEventType> types = mem.events.events.values.map((CircleEvent e) => e.type).toList();
+    expect(types, containsAllInOrder(<CircleEventType>[CircleEventType.arrival, CircleEventType.departure]));
+    expect(mem.events.events.values.first.placeId, place.id);
+    expect(mem.history.points.values, isNotEmpty);
+    app.dispose();
+  });
+
+  test('turning sharing off hides the location from the circle', () async {
+    final MemoryBackends mem = MemoryBackends(
+      session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+      settings: const AppSettings(permissionsPrimerSeen: true),
+    );
+    final AppServices app = await _readyApp(mem);
+    final String circleId = app.circles.activeCircle!.id;
+    await app.circles.setLocationSharing(circleId, enabled: false);
+    await _settle();
+    expect(app.circles.sharingIn(circleId), isFalse);
+    expect(app.circles.me?.location, isNull);
+    app.dispose();
+  });
+
+  test('expired session signs the person out with a notice', () async {
+    final MemoryBackends mem = MemoryBackends(
+      session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+      settings: const AppSettings(permissionsPrimerSeen: true),
+    );
+    final AppServices app = await _readyApp(mem);
+    mem.auth.expire();
+    await _settle();
+    expect(app.session.showExpiredNotice, isTrue);
+    expect(app.session.stage, SessionStage.signedOut);
+    app.dispose();
+  });
+}
+
+Future<AppServices> _readyApp(MemoryBackends mem) async {
+  final DateTime now = DateTime.now();
+  await mem.users.saveUser(AppUser(
+    uid: 'owner',
+    firstName: 'Ana',
+    lastName: 'Silva',
+    email: 'ana@example.com',
+    createdAt: now,
+    updatedAt: now,
+  ));
+  final AppServices app = _services(mem)..start();
+  await _settle();
+  await app.circles.createCircle('Family', MemberRole.mom);
+  await _settle();
+  expect(app.session.stage, SessionStage.ready);
+  return app;
+}
