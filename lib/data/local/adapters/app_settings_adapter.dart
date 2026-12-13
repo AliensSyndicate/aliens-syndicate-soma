@@ -4,8 +4,8 @@ import '../../models/app_settings.dart';
 import '../hive_schema.dart';
 
 /// Hand-written adapter (no code generation). Field numbers are stable; new
-/// fields get new numbers and old readers ignore unknown ones. Number 5 was the
-/// removed SOS-notifications flag and is not reused.
+/// fields get new numbers and old readers ignore unknown ones. Numbers 2 (drive
+/// detection) and 5 (SOS notifications) were removed and are not reused.
 class AppSettingsAdapter extends TypeAdapter<AppSettings> {
   @override
   final int typeId = HiveSchema.appSettingsTypeId;
@@ -19,7 +19,6 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
     return AppSettings(
       distanceUnit: DistanceUnit.values[(f[0] as int?) ?? 0],
       mapStyle: MapStyle.values[(f[1] as int?) ?? 0],
-      driveDetectionEnabled: (f[2] as bool?) ?? true,
       lowBatteryAlertsEnabled: (f[3] as bool?) ?? true,
       checkInNotificationsEnabled: (f[4] as bool?) ?? true,
       permissionsPrimerSeen: (f[6] as bool?) ?? false,
@@ -30,13 +29,11 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.distanceUnit.index)
       ..writeByte(1)
       ..write(obj.mapStyle.index)
-      ..writeByte(2)
-      ..write(obj.driveDetectionEnabled)
       ..writeByte(3)
       ..write(obj.lowBatteryAlertsEnabled)
       ..writeByte(4)

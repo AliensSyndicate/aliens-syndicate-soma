@@ -514,23 +514,41 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get tabLocation;
 
-  /// No description provided for @tabDriving.
+  /// No description provided for @tabFeed.
   ///
   /// In en, this message translates to:
-  /// **'Driving'**
-  String get tabDriving;
+  /// **'Feed'**
+  String get tabFeed;
 
-  /// No description provided for @tabSafety.
+  /// No description provided for @tabSearch.
   ///
   /// In en, this message translates to:
-  /// **'Safety'**
-  String get tabSafety;
+  /// **'Search'**
+  String get tabSearch;
 
-  /// No description provided for @tabMembership.
+  /// No description provided for @tabConnections.
   ///
   /// In en, this message translates to:
-  /// **'Membership'**
-  String get tabMembership;
+  /// **'Connections'**
+  String get tabConnections;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonTitle;
+
+  /// No description provided for @comingSoonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This area is being built and will be available in a future update.'**
+  String get comingSoonBody;
 
   /// No description provided for @settings.
   ///
@@ -699,12 +717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated {ago}'**
   String updatedAgo(String ago);
-
-  /// No description provided for @drivingAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Driving · {speed}'**
-  String drivingAt(String speed);
 
   /// No description provided for @locationSharingPaused.
   ///
@@ -886,12 +898,6 @@ abstract class AppLocalizations {
   /// **'Place alerts'**
   String get placeAlertsHeader;
 
-  /// No description provided for @placeAlertsLimitBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Your plan includes alerts for 2 places. Upgrade for unlimited place alerts.'**
-  String get placeAlertsLimitBanner;
-
   /// No description provided for @placeAlertsNoMembers.
   ///
   /// In en, this message translates to:
@@ -928,12 +934,6 @@ abstract class AppLocalizations {
   /// **'{name}\'s history'**
   String historyTitle(String name);
 
-  /// No description provided for @historyLimitNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{Your plan shows 1 day of history.} other{Your plan shows {days} days of history.}}'**
-  String historyLimitNote(int days);
-
   /// No description provided for @historyEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -958,24 +958,6 @@ abstract class AppLocalizations {
   /// **'Top speed {speed}'**
   String topSpeed(String speed);
 
-  /// No description provided for @drivingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Driving'**
-  String get drivingTitle;
-
-  /// No description provided for @drivingThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 7 days'**
-  String get drivingThisWeek;
-
-  /// No description provided for @drivesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Drives'**
-  String get drivesLabel;
-
   /// No description provided for @distanceLabel.
   ///
   /// In en, this message translates to:
@@ -988,257 +970,11 @@ abstract class AppLocalizations {
   /// **'Top speed'**
   String get topSpeedLabel;
 
-  /// No description provided for @recentDrives.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent drives'**
-  String get recentDrives;
-
-  /// No description provided for @drivesEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No drives yet'**
-  String get drivesEmptyTitle;
-
-  /// No description provided for @drivesEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Drives are detected automatically when drive detection is on.'**
-  String get drivesEmptyBody;
-
-  /// No description provided for @driveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{distance} · {duration}'**
-  String driveTitle(String distance, String duration);
-
-  /// No description provided for @driveDetectionOffBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Drive detection is off on this phone.'**
-  String get driveDetectionOffBanner;
-
-  /// No description provided for @driverReportsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Driver reports'**
-  String get driverReportsTitle;
-
-  /// No description provided for @driverReportsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Hard braking, rapid acceleration and phone use while driving.'**
-  String get driverReportsBody;
-
-  /// No description provided for @driverReportsLimited.
-  ///
-  /// In en, this message translates to:
-  /// **'Detailed driving events need motion sensors that this version doesn\'t read yet.'**
-  String get driverReportsLimited;
-
-  /// No description provided for @safetyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety'**
-  String get safetyTitle;
-
-  /// No description provided for @safetyFeatures.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety features'**
-  String get safetyFeatures;
-
-  /// No description provided for @emergencyContacts.
-  ///
-  /// In en, this message translates to:
-  /// **'Emergency contacts'**
-  String get emergencyContacts;
-
-  /// No description provided for @emergencyContactsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{None added} =1{1 contact} other{{count} contacts}}'**
-  String emergencyContactsCount(int count);
-
-  /// No description provided for @crashDetection.
-  ///
-  /// In en, this message translates to:
-  /// **'Crash detection'**
-  String get crashDetection;
-
-  /// No description provided for @crashDetectionBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Get help automatically after a car crash.'**
-  String get crashDetectionBody;
-
-  /// No description provided for @crashDetectionUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs motion sensors that this version doesn\'t read yet.'**
-  String get crashDetectionUnavailable;
-
-  /// No description provided for @driveDetection.
-  ///
-  /// In en, this message translates to:
-  /// **'Drive detection'**
-  String get driveDetection;
-
-  /// No description provided for @driveDetectionBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Detect drives on this phone to build driving summaries.'**
-  String get driveDetectionBody;
-
-  /// No description provided for @emergencyContactsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'People outside your circle to reach in an emergency.'**
-  String get emergencyContactsBody;
-
-  /// No description provided for @contactsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No emergency contacts'**
-  String get contactsEmptyTitle;
-
-  /// No description provided for @contactsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add someone outside your circle who should hear from you in an emergency.'**
-  String get contactsEmptyBody;
-
-  /// No description provided for @addContact.
-  ///
-  /// In en, this message translates to:
-  /// **'Add contact'**
-  String get addContact;
-
-  /// No description provided for @editContact.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit contact'**
-  String get editContact;
-
-  /// No description provided for @contactName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get contactName;
-
-  /// No description provided for @contactPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number'**
-  String get contactPhone;
-
   /// No description provided for @validationNameRequired.
   ///
   /// In en, this message translates to:
   /// **'Enter a name'**
   String get validationNameRequired;
-
-  /// No description provided for @validationPhoneInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid phone number'**
-  String get validationPhoneInvalid;
-
-  /// No description provided for @deleteContactTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this contact?'**
-  String get deleteContactTitle;
-
-  /// No description provided for @membershipTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Membership'**
-  String get membershipTitle;
-
-  /// No description provided for @currentPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Current plan:'**
-  String get currentPlan;
-
-  /// No description provided for @tierFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get tierFree;
-
-  /// No description provided for @tierSilver.
-  ///
-  /// In en, this message translates to:
-  /// **'Silver'**
-  String get tierSilver;
-
-  /// No description provided for @tierGold.
-  ///
-  /// In en, this message translates to:
-  /// **'Gold'**
-  String get tierGold;
-
-  /// No description provided for @tierPlatinum.
-  ///
-  /// In en, this message translates to:
-  /// **'Platinum'**
-  String get tierPlatinum;
-
-  /// No description provided for @featureUnlimitedPlaceAlerts.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlimited place alerts'**
-  String get featureUnlimitedPlaceAlerts;
-
-  /// No description provided for @featurePlaceAlertsLimited.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Alerts for 1 place} other{Alerts for {count} places}}'**
-  String featurePlaceAlertsLimited(int count);
-
-  /// No description provided for @featureHistoryDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{1 day of location history} other{{days} days of location history}}'**
-  String featureHistoryDays(int days);
-
-  /// No description provided for @featureCrashDetection.
-  ///
-  /// In en, this message translates to:
-  /// **'Crash detection'**
-  String get featureCrashDetection;
-
-  /// No description provided for @featureDriverReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Driver reports'**
-  String get featureDriverReports;
-
-  /// No description provided for @planIncluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Included in your plan'**
-  String get planIncluded;
-
-  /// No description provided for @upgradeTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to {plan}'**
-  String upgradeTo(String plan);
-
-  /// No description provided for @purchaseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscriptions'**
-  String get purchaseTitle;
-
-  /// No description provided for @membershipNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan features are listed for comparison. Prices are shown by the store at purchase.'**
-  String get membershipNote;
 
   /// No description provided for @circleSettingsHeader.
   ///
@@ -1767,18 +1503,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign-in isn\'t available: the cloud service for this build isn\'t configured.'**
   String get errorBackendUnavailable;
-
-  /// No description provided for @errorPurchaseUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscriptions aren\'t available in this version yet.'**
-  String get errorPurchaseUnavailable;
-
-  /// No description provided for @errorPlaceAlertLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Your plan includes alerts for 2 places. Turn off alerts for another place or upgrade.'**
-  String get errorPlaceAlertLimit;
 
   /// No description provided for @errorNotAdmin.
   ///

@@ -234,13 +234,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabLocation => 'Localização';
 
   @override
-  String get tabDriving => 'Direção';
+  String get tabFeed => 'Feed';
 
   @override
-  String get tabSafety => 'Segurança';
+  String get tabSearch => 'Busca';
 
   @override
-  String get tabMembership => 'Assinatura';
+  String get tabConnections => 'Conexões';
+
+  @override
+  String get tabProfile => 'Perfil';
+
+  @override
+  String get comingSoonTitle => 'Em breve';
+
+  @override
+  String get comingSoonBody =>
+      'Esta área está em construção e chegará em uma próxima atualização.';
 
   @override
   String get settings => 'Configurações';
@@ -345,11 +355,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String updatedAgo(String ago) {
     return 'Atualizado $ago';
-  }
-
-  @override
-  String drivingAt(String speed) {
-    return 'Dirigindo · $speed';
   }
 
   @override
@@ -492,10 +497,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get placeAlertsHeader => 'Alertas de lugar';
 
   @override
-  String get placeAlertsLimitBanner =>
-      'Seu plano inclui alertas para 2 lugares. Faça upgrade para alertas ilimitados.';
-
-  @override
   String get placeAlertsNoMembers =>
       'Convide pessoas para o seu círculo para receber alertas sobre elas.';
 
@@ -519,17 +520,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String historyLimitNote(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Seu plano mostra $days dias de histórico.',
-      one: 'Seu plano mostra 1 dia de histórico.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get historyEmptyTitle => 'Sem histórico neste dia';
 
   @override
@@ -547,184 +537,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get drivingTitle => 'Direção';
-
-  @override
-  String get drivingThisWeek => 'Últimos 7 dias';
-
-  @override
-  String get drivesLabel => 'Viagens';
-
-  @override
   String get distanceLabel => 'Distância';
 
   @override
   String get topSpeedLabel => 'Vel. máxima';
 
   @override
-  String get recentDrives => 'Viagens recentes';
-
-  @override
-  String get drivesEmptyTitle => 'Nenhuma viagem ainda';
-
-  @override
-  String get drivesEmptyBody =>
-      'As viagens são detectadas automaticamente quando a detecção de direção está ativada.';
-
-  @override
-  String driveTitle(String distance, String duration) {
-    return '$distance · $duration';
-  }
-
-  @override
-  String get driveDetectionOffBanner =>
-      'A detecção de direção está desativada neste celular.';
-
-  @override
-  String get driverReportsTitle => 'Relatórios de direção';
-
-  @override
-  String get driverReportsBody =>
-      'Frenagens bruscas, acelerações rápidas e uso do celular ao volante.';
-
-  @override
-  String get driverReportsLimited =>
-      'Eventos detalhados de direção exigem sensores de movimento que esta versão ainda não lê.';
-
-  @override
-  String get safetyTitle => 'Segurança';
-
-  @override
-  String get safetyFeatures => 'Recursos de segurança';
-
-  @override
-  String get emergencyContacts => 'Contatos de emergência';
-
-  @override
-  String emergencyContactsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count contatos',
-      one: '1 contato',
-      zero: 'Nenhum adicionado',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get crashDetection => 'Detecção de acidentes';
-
-  @override
-  String get crashDetectionBody =>
-      'Receba ajuda automaticamente após um acidente de carro.';
-
-  @override
-  String get crashDetectionUnavailable =>
-      'Exige sensores de movimento que esta versão ainda não lê.';
-
-  @override
-  String get driveDetection => 'Detecção de direção';
-
-  @override
-  String get driveDetectionBody =>
-      'Detecta viagens neste celular para montar os resumos de direção.';
-
-  @override
-  String get emergencyContactsBody =>
-      'Pessoas de fora do seu círculo para contatar em uma emergência.';
-
-  @override
-  String get contactsEmptyTitle => 'Nenhum contato de emergência';
-
-  @override
-  String get contactsEmptyBody =>
-      'Adicione alguém de fora do seu círculo que deva ser avisado em uma emergência.';
-
-  @override
-  String get addContact => 'Adicionar contato';
-
-  @override
-  String get editContact => 'Editar contato';
-
-  @override
-  String get contactName => 'Nome';
-
-  @override
-  String get contactPhone => 'Número de telefone';
-
-  @override
   String get validationNameRequired => 'Digite um nome';
-
-  @override
-  String get validationPhoneInvalid => 'Digite um número de telefone válido';
-
-  @override
-  String get deleteContactTitle => 'Remover este contato?';
-
-  @override
-  String get membershipTitle => 'Assinatura';
-
-  @override
-  String get currentPlan => 'Plano atual:';
-
-  @override
-  String get tierFree => 'Grátis';
-
-  @override
-  String get tierSilver => 'Silver';
-
-  @override
-  String get tierGold => 'Gold';
-
-  @override
-  String get tierPlatinum => 'Platinum';
-
-  @override
-  String get featureUnlimitedPlaceAlerts => 'Alertas de lugar ilimitados';
-
-  @override
-  String featurePlaceAlertsLimited(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Alertas para $count lugares',
-      one: 'Alertas para 1 lugar',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String featureHistoryDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days dias de histórico de localização',
-      one: '1 dia de histórico de localização',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get featureCrashDetection => 'Detecção de acidentes';
-
-  @override
-  String get featureDriverReports => 'Relatórios de direção';
-
-  @override
-  String get planIncluded => 'Incluído no seu plano';
-
-  @override
-  String upgradeTo(String plan) {
-    return 'Fazer upgrade para $plan';
-  }
-
-  @override
-  String get purchaseTitle => 'Assinaturas';
-
-  @override
-  String get membershipNote =>
-      'Os recursos dos planos são listados para comparação. Os preços são exibidos pela loja na compra.';
 
   @override
   String circleSettingsHeader(String circle) {
@@ -1035,14 +854,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorBackendUnavailable =>
       'O login não está disponível: o serviço em nuvem desta versão não está configurado.';
-
-  @override
-  String get errorPurchaseUnavailable =>
-      'As assinaturas ainda não estão disponíveis nesta versão.';
-
-  @override
-  String get errorPlaceAlertLimit =>
-      'Seu plano inclui alertas para 2 lugares. Desative os alertas de outro lugar ou faça upgrade.';
 
   @override
   String get errorNotAdmin =>

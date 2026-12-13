@@ -5,7 +5,6 @@ abstract final class Heights {
   static const double listTile = 64;
   static const double listTileCompact = 52;
   static const double topBar = 56;
-  static const double bottomNav = 64;
   static const double sheetHandle = 4;
   static const double segmented = 40;
   static const double divider = 1;

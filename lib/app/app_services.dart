@@ -10,7 +10,6 @@ import '../data/repositories/user_repository.dart';
 import '../features/circles/circle_controller.dart';
 import '../features/circles/sharing_tile_sync.dart';
 import '../features/home/home_controller.dart';
-import '../features/safety/safety_controller.dart';
 import '../features/session/session_controller.dart';
 import '../features/settings/settings_controller.dart';
 import '../services/device/battery_source.dart';
@@ -102,10 +101,6 @@ class AppServices {
       tracker: tracker,
       alerts: alerts,
     );
-    safety = SafetyController(
-      session: session,
-      users: backends.users,
-    );
   }
 
   final AppBackends backends;
@@ -116,7 +111,6 @@ class AppServices {
   late final AlertDispatcher alerts;
   late final SessionController session;
   late final CircleController circles;
-  late final SafetyController safety;
   final HomeController home = HomeController();
 
   void start() {
@@ -127,7 +121,6 @@ class AppServices {
   void dispose() {
     _tileSync?.dispose();
     home.dispose();
-    safety.dispose();
     circles.dispose();
     session.dispose();
     tracker.dispose();

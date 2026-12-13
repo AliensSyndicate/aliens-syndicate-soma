@@ -9,7 +9,6 @@ class AppSettings {
   const AppSettings({
     this.distanceUnit = DistanceUnit.automatic,
     this.mapStyle = MapStyle.standard,
-    this.driveDetectionEnabled = true,
     this.lowBatteryAlertsEnabled = true,
     this.checkInNotificationsEnabled = true,
     this.permissionsPrimerSeen = false,
@@ -21,7 +20,6 @@ class AppSettings {
 
   final DistanceUnit distanceUnit;
   final MapStyle mapStyle;
-  final bool driveDetectionEnabled;
   final bool lowBatteryAlertsEnabled;
   final bool checkInNotificationsEnabled;
   final bool permissionsPrimerSeen;
@@ -30,7 +28,6 @@ class AppSettings {
   AppSettings copyWith({
     DistanceUnit? distanceUnit,
     MapStyle? mapStyle,
-    bool? driveDetectionEnabled,
     bool? lowBatteryAlertsEnabled,
     bool? checkInNotificationsEnabled,
     bool? permissionsPrimerSeen,
@@ -39,7 +36,6 @@ class AppSettings {
       AppSettings(
         distanceUnit: distanceUnit ?? this.distanceUnit,
         mapStyle: mapStyle ?? this.mapStyle,
-        driveDetectionEnabled: driveDetectionEnabled ?? this.driveDetectionEnabled,
         lowBatteryAlertsEnabled: lowBatteryAlertsEnabled ?? this.lowBatteryAlertsEnabled,
         checkInNotificationsEnabled:
             checkInNotificationsEnabled ?? this.checkInNotificationsEnabled,

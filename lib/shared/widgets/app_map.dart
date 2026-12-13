@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/design/tokens.dart';
 import '../../core/utils/geo.dart';
 import '../../data/models/app_settings.dart';
+import 'map_pin_layer.dart';
 
 /// A widget pinned to a coordinate on the map.
 class AppMapMarker {
@@ -55,6 +57,11 @@ class AppMap extends StatelessWidget {
     this.onTap,
     this.onPositionChanged,
     this.interactive = true,
+    this.pins = const <MapPin>[],
+    this.clusterBuilder,
+    this.onClusterTap,
+    this.edgeInsets,
+    this.cameraTick,
   });
 
   final MapController controller;
@@ -68,6 +75,31 @@ class AppMap extends StatelessWidget {
   final ValueChanged<GeoCoordinate>? onTap;
   final ValueChanged<GeoCoordinate>? onPositionChanged;
   final bool interactive;
+
+  /// Member pins that cluster, slide and animate (see [MapPinLayer]).
+  final List<MapPin> pins;
+  final ClusterWidgetBuilder? clusterBuilder;
+  final void Function(List<MapPin> members)? onClusterTap;
+
+  /// Parts of the map covered by other UI. When set, member pins that stop
+  /// fitting in the remaining area fade out (their bubble, drawn by
+  /// `EdgePinOverlay` outside the map, fades in).
+  final EdgeInsets? edgeInsets;
+
+  /// Bumped on every camera change, for overlays drawn outside the map.
+  final ValueNotifier<int>? cameraTick;
+
+  /// Camera callbacks can arrive while the map is being built; listeners that
+  /// rebuild must not run then.
+  void _bump() {
+    final ValueNotifier<int>? tick = cameraTick;
+    if (tick == null) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => tick.value++);
+    } else {
+      tick.value++;
+    }
+  }
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -84,9 +116,12 @@ class AppMap extends StatelessWidget {
               flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none,
             ),
             onTap: onTap == null ? null : (TapPosition _, LatLng p) => onTap!(fromLatLng(p)),
-            onPositionChanged: onPositionChanged == null
+            onPositionChanged: onPositionChanged == null && cameraTick == null
                 ? null
-                : (MapCamera camera, bool hasGesture) => onPositionChanged!(fromLatLng(camera.center)),
+                : (MapCamera camera, bool hasGesture) {
+                    onPositionChanged?.call(fromLatLng(camera.center));
+                    _bump();
+                  },
           ),
           children: <Widget>[
             TileLayer(
@@ -130,6 +165,13 @@ class AppMap extends StatelessWidget {
                   ),
               ],
             ),
+            if (pins.isNotEmpty && clusterBuilder != null)
+              MapPinLayer(
+                pins: pins,
+                clusterBuilder: clusterBuilder!,
+                onClusterTap: onClusterTap ?? (List<MapPin> _) {},
+                edgeInsets: edgeInsets,
+              ),
             Align(
               alignment: Alignment.bottomRight,
               child: ColoredBox(

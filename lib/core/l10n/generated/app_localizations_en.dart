@@ -236,13 +236,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLocation => 'Location';
 
   @override
-  String get tabDriving => 'Driving';
+  String get tabFeed => 'Feed';
 
   @override
-  String get tabSafety => 'Safety';
+  String get tabSearch => 'Search';
 
   @override
-  String get tabMembership => 'Membership';
+  String get tabConnections => 'Connections';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get comingSoonTitle => 'Coming soon';
+
+  @override
+  String get comingSoonBody =>
+      'This area is being built and will be available in a future update.';
 
   @override
   String get settings => 'Settings';
@@ -347,11 +357,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String updatedAgo(String ago) {
     return 'Updated $ago';
-  }
-
-  @override
-  String drivingAt(String speed) {
-    return 'Driving · $speed';
   }
 
   @override
@@ -494,10 +499,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeAlertsHeader => 'Place alerts';
 
   @override
-  String get placeAlertsLimitBanner =>
-      'Your plan includes alerts for 2 places. Upgrade for unlimited place alerts.';
-
-  @override
   String get placeAlertsNoMembers =>
       'Invite people to your circle to get alerts for them.';
 
@@ -521,17 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String historyLimitNote(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Your plan shows $days days of history.',
-      one: 'Your plan shows 1 day of history.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get historyEmptyTitle => 'No history for this day';
 
   @override
@@ -549,182 +539,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get drivingTitle => 'Driving';
-
-  @override
-  String get drivingThisWeek => 'Last 7 days';
-
-  @override
-  String get drivesLabel => 'Drives';
-
-  @override
   String get distanceLabel => 'Distance';
 
   @override
   String get topSpeedLabel => 'Top speed';
 
   @override
-  String get recentDrives => 'Recent drives';
-
-  @override
-  String get drivesEmptyTitle => 'No drives yet';
-
-  @override
-  String get drivesEmptyBody =>
-      'Drives are detected automatically when drive detection is on.';
-
-  @override
-  String driveTitle(String distance, String duration) {
-    return '$distance · $duration';
-  }
-
-  @override
-  String get driveDetectionOffBanner => 'Drive detection is off on this phone.';
-
-  @override
-  String get driverReportsTitle => 'Driver reports';
-
-  @override
-  String get driverReportsBody =>
-      'Hard braking, rapid acceleration and phone use while driving.';
-
-  @override
-  String get driverReportsLimited =>
-      'Detailed driving events need motion sensors that this version doesn\'t read yet.';
-
-  @override
-  String get safetyTitle => 'Safety';
-
-  @override
-  String get safetyFeatures => 'Safety features';
-
-  @override
-  String get emergencyContacts => 'Emergency contacts';
-
-  @override
-  String emergencyContactsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count contacts',
-      one: '1 contact',
-      zero: 'None added',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get crashDetection => 'Crash detection';
-
-  @override
-  String get crashDetectionBody => 'Get help automatically after a car crash.';
-
-  @override
-  String get crashDetectionUnavailable =>
-      'Needs motion sensors that this version doesn\'t read yet.';
-
-  @override
-  String get driveDetection => 'Drive detection';
-
-  @override
-  String get driveDetectionBody =>
-      'Detect drives on this phone to build driving summaries.';
-
-  @override
-  String get emergencyContactsBody =>
-      'People outside your circle to reach in an emergency.';
-
-  @override
-  String get contactsEmptyTitle => 'No emergency contacts';
-
-  @override
-  String get contactsEmptyBody =>
-      'Add someone outside your circle who should hear from you in an emergency.';
-
-  @override
-  String get addContact => 'Add contact';
-
-  @override
-  String get editContact => 'Edit contact';
-
-  @override
-  String get contactName => 'Name';
-
-  @override
-  String get contactPhone => 'Phone number';
-
-  @override
   String get validationNameRequired => 'Enter a name';
-
-  @override
-  String get validationPhoneInvalid => 'Enter a valid phone number';
-
-  @override
-  String get deleteContactTitle => 'Remove this contact?';
-
-  @override
-  String get membershipTitle => 'Membership';
-
-  @override
-  String get currentPlan => 'Current plan:';
-
-  @override
-  String get tierFree => 'Free';
-
-  @override
-  String get tierSilver => 'Silver';
-
-  @override
-  String get tierGold => 'Gold';
-
-  @override
-  String get tierPlatinum => 'Platinum';
-
-  @override
-  String get featureUnlimitedPlaceAlerts => 'Unlimited place alerts';
-
-  @override
-  String featurePlaceAlertsLimited(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Alerts for $count places',
-      one: 'Alerts for 1 place',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String featureHistoryDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days of location history',
-      one: '1 day of location history',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get featureCrashDetection => 'Crash detection';
-
-  @override
-  String get featureDriverReports => 'Driver reports';
-
-  @override
-  String get planIncluded => 'Included in your plan';
-
-  @override
-  String upgradeTo(String plan) {
-    return 'Upgrade to $plan';
-  }
-
-  @override
-  String get purchaseTitle => 'Subscriptions';
-
-  @override
-  String get membershipNote =>
-      'Plan features are listed for comparison. Prices are shown by the store at purchase.';
 
   @override
   String circleSettingsHeader(String circle) {
@@ -1033,14 +854,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorBackendUnavailable =>
       'Sign-in isn\'t available: the cloud service for this build isn\'t configured.';
-
-  @override
-  String get errorPurchaseUnavailable =>
-      'Subscriptions aren\'t available in this version yet.';
-
-  @override
-  String get errorPlaceAlertLimit =>
-      'Your plan includes alerts for 2 places. Turn off alerts for another place or upgrade.';
 
   @override
   String get errorNotAdmin => 'Only circle admins can do that.';

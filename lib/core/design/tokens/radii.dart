@@ -8,6 +8,12 @@ abstract final class Radii {
   static const double xl = 24;
   static const double pill = 999;
 
+  /// Corner of the squircle member pin body (56 dp wide).
+  static const double marker = 24;
+
+  /// Corner of the squircle used for off-screen members (32 dp).
+  static const double edgeMarker = 14;
+
   static const BorderRadius card = BorderRadius.all(Radius.circular(md));
   static const BorderRadius button = BorderRadius.all(Radius.circular(pill));
   static const BorderRadius input = BorderRadius.all(Radius.circular(md));

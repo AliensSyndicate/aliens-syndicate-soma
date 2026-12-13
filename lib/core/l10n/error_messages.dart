@@ -20,8 +20,6 @@ extension ErrorMessages on AppLocalizations {
       AppErrorCode.sessionExpired => errorSessionExpired,
       AppErrorCode.requiresRecentLogin => errorRequiresRecentLogin,
       AppErrorCode.backendUnavailable => errorBackendUnavailable,
-      AppErrorCode.purchaseUnavailable => errorPurchaseUnavailable,
-      AppErrorCode.placeAlertLimitReached => errorPlaceAlertLimit,
       AppErrorCode.notAdmin => errorNotAdmin,
       AppErrorCode.lastAdmin => errorLastAdmin,
       AppErrorCode.locationServicesDisabled => errorLocationServicesDisabled,

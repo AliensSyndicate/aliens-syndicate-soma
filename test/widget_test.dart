@@ -57,9 +57,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey<String>('add-place')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey<String>('tab-membership')));
+    for (final String key in <String>['tab-feed', 'tab-search', 'tab-connections']) {
+      await tester.tap(find.byKey(ValueKey<String>(key)));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Coming soon'), findsWidgets);
+    }
+
+    await tester.tap(find.byKey(const ValueKey<String>('tab-profile')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Membership'), findsWidgets);
+    expect(find.text('Settings'), findsWidgets);
     app.dispose();
   });
 }

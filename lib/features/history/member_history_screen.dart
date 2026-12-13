@@ -10,7 +10,6 @@ import '../../core/utils/geo.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/location_point.dart';
 import '../../domain/history/history_timeline.dart';
-import '../../domain/membership/membership_rules.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_map.dart';
@@ -21,7 +20,7 @@ import '../../shared/widgets/map_markers.dart';
 import '../circles/circle_controller.dart';
 
 /// A member's location history for one day: route on the map and a timeline
-/// of stays and trips. Days available depend on the membership tier.
+/// of stays and trips.
 class MemberHistoryScreen extends StatefulWidget {
   const MemberHistoryScreen({super.key, required this.memberUid});
 
@@ -30,6 +29,9 @@ class MemberHistoryScreen extends StatefulWidget {
   @override
   State<MemberHistoryScreen> createState() => _MemberHistoryScreenState();
 }
+
+/// Days of history that can be browsed.
+const int _historyDays = 30;
 
 class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
   final MapController _map = MapController();
@@ -100,7 +102,6 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
     final AppLocalizations l10n = context.l10n;
     final CircleController circles = context.services.circles;
     final CircleMember? member = circles.memberById(widget.memberUid);
-    final int days = MembershipRules.historyDays(circles.tier);
     final Formatters fmt = Formatters(
       Localizations.localeOf(context),
       l10n,
@@ -135,7 +136,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: Paddings.mapTopBar,
-              itemCount: days,
+              itemCount: _historyDays,
               separatorBuilder: (_, _) => const SizedBox(width: Spacings.xs),
               itemBuilder: (BuildContext context, int i) => ChoiceChip(
                 label: Text(fmt.day(now.subtract(Duration(days: i)), now)),
@@ -150,10 +151,6 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
                 },
               ),
             ),
-          ),
-          Padding(
-            padding: Paddings.screen,
-            child: Text(l10n.historyLimitNote(days), style: TextStyles.caption),
           ),
           Expanded(child: _body(l10n, fmt)),
         ],

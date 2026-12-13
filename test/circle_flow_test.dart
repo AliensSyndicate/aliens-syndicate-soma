@@ -99,30 +99,6 @@ void main() {
     app.dispose();
   });
 
-  test('free plan allows alerts for two places only', () async {
-    final AppServices app = await _readyApp(MemoryBackends(
-      session: const AuthSession(uid: 'owner', provider: AuthProvider.apple),
-      settings: const AppSettings(permissionsPrimerSeen: true),
-    ));
-    final List<Place> places = <Place>[];
-    for (int i = 0; i < 3; i++) {
-      places.add(await app.circles.savePlace(
-        name: 'P$i',
-        center: GeoCoordinate(10, 10 + i / 100),
-        radiusMeters: 100,
-      ));
-      await _settle();
-    }
-    await app.circles.setAlert(places[0].id, 'other', onArrive: true);
-    await app.circles.setAlert(places[1].id, 'other', onArrive: true);
-    await _settle();
-    expect(
-      () => app.circles.setAlert(places[2].id, 'other', onArrive: true),
-      throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.placeAlertLimitReached)),
-    );
-    app.dispose();
-  });
-
   test('tracker publishes location and raises arrival and departure events', () async {
     final MemoryBackends mem = MemoryBackends(
       session: const AuthSession(uid: 'owner', provider: AuthProvider.google),

@@ -15,8 +15,6 @@ enum AppErrorCode {
   sessionExpired,
   requiresRecentLogin,
   backendUnavailable,
-  purchaseUnavailable,
-  placeAlertLimitReached,
   notAdmin,
   lastAdmin,
   locationServicesDisabled,

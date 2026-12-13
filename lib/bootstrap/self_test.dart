@@ -148,19 +148,17 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   await _frames(10);
   final CircleMember? meAfter = services.circles.memberById(_meUid);
   final double moved = meAfter?.location == null ? 0 : _start.distanceTo(meAfter!.location!.coordinate);
-  services.home.selectTab(HomeTab.driving);
-  await _frames(5);
-  services.home.selectTab(HomeTab.safety);
-  await _frames(5);
-  services.home.selectTab(HomeTab.membership);
-  await _frames(5);
+  for (final HomeTab tab in <HomeTab>[HomeTab.feed, HomeTab.search, HomeTab.connections, HomeTab.profile]) {
+    services.home.selectTab(tab);
+    await _frames(5);
+  }
   services.home.selectTab(HomeTab.location);
   await _frames(10);
   steps.add(SelfTestStep(
     'move',
     ready && moved > 300 && services.home.tab == HomeTab.location,
     'stage=${services.session.stage.name}; own location moved ${moved.toStringAsFixed(0)} m across 8 GPS fixes; '
-        'visited Location, Driving, Safety and Membership tabs',
+        'visited the Location, Feed, Search, Connections and Profile tabs',
   ));
 
   // ---- act: create a place, walk into it (arrival), check in, and receive a
@@ -234,16 +232,17 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'sharing-toggle',
     'map-style',
     'tab-location',
-    'tab-driving',
-    'tab-safety',
-    'tab-membership',
+    'tab-feed',
+    'tab-search',
+    'tab-connections',
+    'tab-profile',
   ];
   final List<String> missing = expected.where((String k) => !keys.contains(k)).toList();
   steps.add(SelfTestStep(
     'hud',
     missing.isEmpty,
     missing.isEmpty
-        ? 'map pins for both members, People list with battery, circle switcher, Check in, sharing switch, map type and 4 tabs are drawn'
+        ? 'map pins for both members, People list with battery, circle switcher, Check in, sharing switch, map type and 5 round tab buttons are drawn'
         : 'missing: ${missing.join(', ')}',
   ));
   // A picture of the home screen next to the results, for visual review.

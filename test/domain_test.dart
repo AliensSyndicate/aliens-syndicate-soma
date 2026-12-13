@@ -2,13 +2,10 @@ import 'dart:math';
 
 import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/location_point.dart';
-import 'package:bruci/data/models/membership_tier.dart';
 import 'package:bruci/data/models/place.dart';
 import 'package:bruci/domain/circles/invite_code.dart';
-import 'package:bruci/domain/driving/drive_detector.dart';
 import 'package:bruci/domain/geofence/geofence_engine.dart';
 import 'package:bruci/domain/history/history_timeline.dart';
-import 'package:bruci/domain/membership/membership_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,38 +45,6 @@ void main() {
     });
   });
 
-  group('DriveDetector', () {
-    test('detects a drive and its distance', () {
-      final DriveDetector d = DriveDetector();
-      DateTime t = DateTime(2026, 1, 1, 8);
-      GeoCoordinate p = home;
-      DetectedDrive? result;
-      for (int i = 0; i < 40; i++) {
-        p = p.offset(150, 0);
-        t = t.add(const Duration(seconds: 10));
-        result ??= d.add(MotionSample(p, 15, t));
-      }
-      expect(d.isDriving, isTrue);
-      for (int i = 0; i < 30 && result == null; i++) {
-        t = t.add(const Duration(seconds: 10));
-        result = d.add(MotionSample(p, 0, t));
-      }
-      expect(result, isNotNull);
-      expect(result!.distanceMeters, greaterThan(5000));
-      expect(result.topSpeedMps, 15);
-    });
-
-    test('walking never starts a drive', () {
-      final DriveDetector d = DriveDetector();
-      DateTime t = DateTime(2026);
-      for (int i = 0; i < 100; i++) {
-        t = t.add(const Duration(seconds: 10));
-        expect(d.add(MotionSample(home, 1.5, t)), isNull);
-      }
-      expect(d.isDriving, isFalse);
-    });
-  });
-
   group('InviteCode', () {
     test('generates six unambiguous characters', () {
       final String code = InviteCode.generate(Random(1));
@@ -92,16 +57,6 @@ void main() {
       expect(InviteCode.normalize(' abc-def '), 'ABCDEF');
       expect(InviteCode.display('abcdef'), 'ABC-DEF');
       expect(InviteCode.isWellFormed('ABC-DE'), isFalse);
-    });
-  });
-
-  group('MembershipRules', () {
-    test('free plan limits place alerts and history', () {
-      expect(MembershipRules.placeAlertLimit(MembershipTier.free), 2);
-      expect(MembershipRules.placeAlertLimit(MembershipTier.gold), isNull);
-      expect(MembershipRules.historyDays(MembershipTier.free), lessThan(MembershipRules.historyDays(MembershipTier.gold)));
-      expect(MembershipRules.allows(MembershipTier.free, PremiumFeature.crashDetection), isFalse);
-      expect(MembershipRules.allows(MembershipTier.platinum, PremiumFeature.driverReports), isTrue);
     });
   });
 

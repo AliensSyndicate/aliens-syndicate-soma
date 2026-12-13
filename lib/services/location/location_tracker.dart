@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../../core/utils/clock.dart';
 import '../../core/utils/geo.dart';
 import '../../data/models/circle_event.dart';
-import '../../data/models/drive.dart';
 import '../../data/models/location_point.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
@@ -13,7 +12,6 @@ import '../../data/repositories/circle_repository.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/history_repository.dart';
 import '../../data/repositories/pending_sync_repository.dart';
-import '../../domain/driving/drive_detector.dart';
 import '../../domain/geofence/geofence_engine.dart';
 import '../../domain/presence/member_status.dart';
 import '../device/battery_source.dart';
@@ -27,7 +25,6 @@ class TrackingContext {
     required this.displayName,
     required this.sharingCircleIds,
     required this.placesByCircle,
-    required this.driveDetectionEnabled,
     required this.lowBatteryAlertsEnabled,
   });
 
@@ -37,12 +34,11 @@ class TrackingContext {
   /// Circles where this person currently shares their location.
   final List<String> sharingCircleIds;
   final Map<String, List<Place>> placesByCircle;
-  final bool driveDetectionEnabled;
   final bool lowBatteryAlertsEnabled;
 }
 
-/// Turns device fixes into published locations, history, place events,
-/// drives and low-battery alerts.
+/// Turns device fixes into published locations, history, place events
+/// and low-battery alerts.
 class LocationTracker extends ChangeNotifier {
   LocationTracker({
     required LocationSource source,
@@ -82,7 +78,6 @@ class LocationTracker extends ChangeNotifier {
   StreamSubscription<LocationFix>? _subscription;
   Timer? _restartTimer;
   final Map<String, GeofenceEngine> _geofences = <String, GeofenceEngine>{};
-  final DriveDetector _drives = DriveDetector();
   LocationAccess _access = LocationAccess.denied;
   LocationFix? _lastFix;
   GeoCoordinate? _sinceAnchor;
@@ -97,7 +92,6 @@ class LocationTracker extends ChangeNotifier {
   LocationAccess get access => _access;
   LocationFix? get lastFix => _lastFix;
   bool get isTracking => _subscription != null;
-  bool get isDriving => _drives.isDriving;
   String? get lastAddress => _address;
 
   Future<LocationAccess> refreshAccess() async {
@@ -172,9 +166,6 @@ class LocationTracker extends ChangeNotifier {
       final BatteryReading battery = await _battery.read();
       _updateSince(fix);
       await _maybeGeocode(fix.coordinate);
-      final DetectedDrive? finishedDrive = ctx.driveDetectionEnabled
-          ? _drives.add(MotionSample(fix.coordinate, fix.speedMps, fix.timestamp))
-          : null;
 
       for (final String circleId in ctx.sharingCircleIds) {
         final List<Place> places = ctx.placesByCircle[circleId] ?? const <Place>[];
@@ -193,16 +184,12 @@ class LocationTracker extends ChangeNotifier {
           address: _address,
           placeId: current?.id,
           placeName: current?.name,
-          isDriving: _drives.isDriving,
         );
         await _safe(() => _circles.publishLocation(circleId, ctx.uid, location));
         for (final GeofenceTransition t in transitions) {
           await _emit(circleId, ctx,
               t.type == GeofenceTransitionType.enter ? CircleEventType.arrival : CircleEventType.departure,
               place: t.place, coordinate: fix.coordinate);
-        }
-        if (finishedDrive != null) {
-          await _safe(() => _history.saveDrive(circleId, _toDrive(ctx.uid, finishedDrive)));
         }
         if (ctx.lowBatteryAlertsEnabled && _crossedLowBattery(battery)) {
           await _emit(circleId, ctx, CircleEventType.lowBattery,
@@ -312,17 +299,6 @@ class LocationTracker extends ChangeNotifier {
             address: _address,
             batteryLevel: battery,
           )));
-
-  Drive _toDrive(String uid, DetectedDrive d) => Drive(
-        id: '${d.startedAt.millisecondsSinceEpoch}',
-        uid: uid,
-        startedAt: d.startedAt,
-        endedAt: d.endedAt,
-        distanceMeters: d.distanceMeters,
-        topSpeedMps: d.topSpeedMps,
-        start: d.start,
-        end: d.end,
-      );
 
   Future<void> _safe(Future<void> Function() action) async {
     try {

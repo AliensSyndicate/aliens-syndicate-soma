@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum HomeTab { location, driving, safety, membership }
+enum HomeTab { location, feed, search, connections, profile }
 
 enum SheetTab { people, items, places }
 

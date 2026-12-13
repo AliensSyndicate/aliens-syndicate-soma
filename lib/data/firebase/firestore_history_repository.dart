@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/drive.dart';
 import '../models/location_point.dart';
 import '../repositories/history_repository.dart';
 import 'firebase_error_mapper.dart';
@@ -44,22 +43,4 @@ class FirestoreHistoryRepository implements HistoryRepository {
       throw FirebaseErrorMapper.map(e);
     }
   }
-
-  @override
-  Future<void> saveDrive(String circleId, Drive drive) async {
-    try {
-      await _db.collection(FirestorePaths.drives(circleId, drive.uid)).doc(drive.id).set(drive.toMap());
-    } on Object catch (e) {
-      throw FirebaseErrorMapper.map(e);
-    }
-  }
-
-  @override
-  Stream<List<Drive>> watchDrives(String circleId, String uid, DateTime since) => _db
-      .collection(FirestorePaths.drives(circleId, uid))
-      .where('startedAt', isGreaterThanOrEqualTo: since.millisecondsSinceEpoch)
-      .orderBy('startedAt', descending: true)
-      .snapshots()
-      .map((QuerySnapshot<Map<String, dynamic>> q) =>
-          q.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> d) => Drive.fromMap(d.data())).toList());
 }

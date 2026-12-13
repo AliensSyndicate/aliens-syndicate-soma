@@ -14,7 +14,6 @@ class MemberLocation {
     this.address,
     this.placeId,
     this.placeName,
-    this.isDriving = false,
   });
 
   final GeoCoordinate coordinate;
@@ -33,7 +32,6 @@ class MemberLocation {
   final String? address;
   final String? placeId;
   final String? placeName;
-  final bool isDriving;
 
   MemberLocation copyWith({
     String? address,
@@ -41,7 +39,6 @@ class MemberLocation {
     String? placeName,
     bool clearPlace = false,
     DateTime? since,
-    bool? isDriving,
   }) =>
       MemberLocation(
         coordinate: coordinate,
@@ -54,7 +51,6 @@ class MemberLocation {
         address: address ?? this.address,
         placeId: clearPlace ? null : (placeId ?? this.placeId),
         placeName: clearPlace ? null : (placeName ?? this.placeName),
-        isDriving: isDriving ?? this.isDriving,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -68,7 +64,6 @@ class MemberLocation {
         'address': address,
         'placeId': placeId,
         'placeName': placeName,
-        'driving': isDriving,
       };
 
   static MemberLocation fromMap(Map<String, dynamic> map) => MemberLocation(
@@ -82,6 +77,5 @@ class MemberLocation {
         address: map.strOrNull('address'),
         placeId: map.strOrNull('placeId'),
         placeName: map.strOrNull('placeName'),
-        isDriving: map.boolean('driving'),
       );
 }

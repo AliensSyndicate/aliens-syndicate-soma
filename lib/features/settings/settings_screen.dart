@@ -23,7 +23,11 @@ String unitLabel(AppLocalizations l10n, DistanceUnit u) => switch (u) {
 
 /// Settings hub: circle-specific settings first, then universal ones.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.embedded = false});
+
+  /// True when shown as the Profile tab of the home shell: the floating tab
+  /// buttons overlap the list bottom, so it keeps extra room below.
+  final bool embedded;
 
   Future<void> _pickUnits(BuildContext context) async {
     final AppLocalizations l10n = context.l10n;
@@ -73,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
                 AppListTile(
                   leading: AppAvatar(
                     seed: user.uid,
-                    initials: '${user.firstName.isEmpty ? '' : user.firstName[0]}${user.lastName.isEmpty ? '' : user.lastName[0]}'.toUpperCase(),
+                    initials: user.initials,
                     photoUrl: user.photoUrl,
                     size: Sizes.avatarLg,
                   ),
@@ -109,12 +113,6 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).pushNamed(AppRoutes.account),
               ),
               AppListTile(
-                leadingIcon: AppIcons.driveDetection,
-                title: l10n.driveDetection,
-                showChevron: true,
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.driveDetection),
-              ),
-              AppListTile(
                 leadingIcon: AppIcons.route,
                 title: l10n.distanceUnits,
                 subtitle: unitLabel(l10n, context.services.settings.value.distanceUnit),
@@ -142,7 +140,11 @@ class SettingsScreen extends StatelessWidget {
                 showDivider: false,
                 onTap: () => _signOut(context),
               ),
-              const SizedBox(height: Spacings.xxl),
+              SizedBox(
+                height: embedded
+                    ? Sizes.navButton + Spacings.xl + MediaQuery.paddingOf(context).bottom + Spacings.xl
+                    : Spacings.xxl,
+              ),
             ],
           );
         },

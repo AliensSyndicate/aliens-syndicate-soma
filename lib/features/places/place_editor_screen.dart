@@ -256,8 +256,6 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
             ),
             if (editing) ...<Widget>[
               SectionHeader(l10n.placeAlertsHeader),
-              if (!circles.canEnableAlertsFor(widget.placeId!))
-                Padding(padding: Paddings.screen, child: InfoBanner(message: l10n.placeAlertsLimitBanner)),
               for (final CircleMember m in circles.members.where((CircleMember m) => m.uid != circles.uid))
                 _AlertRow(
                   member: m,

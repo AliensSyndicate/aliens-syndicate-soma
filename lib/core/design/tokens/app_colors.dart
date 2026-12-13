@@ -20,10 +20,6 @@ abstract final class AppColors {
   static const Color dangerSoft = PaletteColors.red50;
   static const Color info = PaletteColors.blue500;
 
-  static const Color tierFree = PaletteColors.gray500;
-  static const Color tierSilver = PaletteColors.silver500;
-  static const Color tierGold = PaletteColors.gold500;
-  static const Color tierPlatinum = PaletteColors.platinum500;
 
   static const Color scrim = PaletteColors.black;
   static const Color shadow = PaletteColors.black;

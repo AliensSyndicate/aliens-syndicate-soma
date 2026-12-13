@@ -4,7 +4,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import '../models/app_user.dart';
-import '../models/emergency_contact.dart';
 import '../repositories/user_repository.dart';
 import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
@@ -57,35 +56,9 @@ class FirestoreUserRepository implements UserRepository {
   }
 
   @override
-  Stream<List<EmergencyContact>> watchEmergencyContacts(String uid) => _db
-      .collection(FirestorePaths.emergencyContacts(uid))
-      .snapshots()
-      .map((QuerySnapshot<Map<String, dynamic>> q) =>
-          q.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> d) => EmergencyContact.fromMap(d.data())).toList());
-
-  @override
-  Future<void> saveEmergencyContact(String uid, EmergencyContact contact) {
-    final CollectionReference<Map<String, dynamic>> col =
-        _db.collection(FirestorePaths.emergencyContacts(uid));
-    final String id = contact.id.isEmpty ? col.doc().id : contact.id;
-    return _guard(() => col.doc(id).set(EmergencyContact(id: id, name: contact.name, phone: contact.phone).toMap()));
-  }
-
-  @override
-  Future<void> deleteEmergencyContact(String uid, String contactId) =>
-      _guard(() => _db.collection(FirestorePaths.emergencyContacts(uid)).doc(contactId).delete());
-
-  @override
   Future<void> deleteUserData(String uid) async {
     await _guard(() async {
-      final QuerySnapshot<Map<String, dynamic>> contacts =
-          await _db.collection(FirestorePaths.emergencyContacts(uid)).get();
-      final WriteBatch batch = _db.batch();
-      for (final QueryDocumentSnapshot<Map<String, dynamic>> d in contacts.docs) {
-        batch.delete(d.reference);
-      }
-      batch.delete(_db.doc(FirestorePaths.user(uid)));
-      await batch.commit();
+      await _db.doc(FirestorePaths.user(uid)).delete();
     });
     try {
       await _storage.ref(FirestorePaths.photo(uid)).delete();

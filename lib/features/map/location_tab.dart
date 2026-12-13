@@ -6,11 +6,12 @@ import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/circle_member.dart';
+import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
-import '../../domain/presence/member_status.dart';
+import '../../core/utils/geo.dart';
+import '../../domain/map/pin_clustering.dart';
 import '../../services/location/location_source.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_icon.dart';
@@ -18,7 +19,10 @@ import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/floating_map_button.dart';
 import '../../shared/widgets/glass_surface.dart';
+import '../../shared/widgets/edge_pin_layer.dart';
+import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_markers.dart';
+import '../../shared/widgets/map_pin_layer.dart';
 import '../../shared/widgets/option_selector.dart';
 import '../../shared/widgets/segmented_tabs.dart';
 import '../circles/circle_controller.dart';
@@ -36,23 +40,38 @@ class LocationTab extends StatefulWidget {
   State<LocationTab> createState() => _LocationTabState();
 }
 
-class _LocationTabState extends State<LocationTab> {
+class _LocationTabState extends State<LocationTab> with SingleTickerProviderStateMixin {
   final MapController _map = MapController();
+  late final MapCameraAnimator _camera = MapCameraAnimator(controller: _map, vsync: this);
   final DraggableScrollableController _sheet = DraggableScrollableController();
   double _sheetExtent = MapTokens.sheetInitialSize;
   int _handledFocus = -1;
   bool _framedOnce = false;
   bool _mapReady = false;
+  final ValueNotifier<int> _cameraTick = ValueNotifier<int>(0);
 
   @override
   void dispose() {
+    _camera.dispose();
+    _cameraTick.dispose();
     _sheet.dispose();
     super.dispose();
   }
 
+  /// Members to draw: everyone with a location being shared, plus the person
+  /// themself from their last known location when none is published (paused).
   List<CircleMember> _locatedMembers(CircleController circles) => circles.members
-      .where((CircleMember m) => m.sharingLocation && m.location != null)
+      .where((CircleMember m) => _locationOf(m, circles) != null)
       .toList();
+
+  /// Where a member is drawn: the published location, or for the person
+  /// themself, the last location kept on this phone.
+  MemberLocation? _locationOf(CircleMember m, CircleController circles) {
+    if (m.location != null && m.sharingLocation) return m.location;
+    final String? circleId = circles.activeCircle?.id;
+    if (m.uid != circles.uid || circleId == null) return null;
+    return circles.lastOwnLocationIn(circleId);
+  }
 
   /// Insets that keep framed pins clear of the top bar and the sheet.
   EdgeInsets _visibleInsets() {
@@ -65,32 +84,80 @@ class _LocationTabState extends State<LocationTab> {
     );
   }
 
-  void _frame(CircleController circles, HomeController home) {
-    if (!_mapReady) return;
+  /// Frames the selected member, or the circle: when members are far apart
+  /// only the biggest group is framed (the others stay reachable from the
+  /// People list). Returns false when there was nothing to frame.
+  bool _frame(CircleController circles, HomeController home, {required bool animate}) {
+    if (!_mapReady) return false;
     final String? selected = home.selectedMemberUid;
     final List<CircleMember> located = _locatedMembers(circles);
-    final List<CircleMember> targets = selected == null
-        ? located
-        : located.where((CircleMember x) => x.uid == selected).toList();
-    if (targets.isEmpty) return;
-    _map.fitCamera(CameraFit.coordinates(
-      coordinates: targets.map((CircleMember m) => toLatLng(m.location!.coordinate)).toList(),
-      padding: _visibleInsets(),
+    final List<CircleMember> targets;
+    if (selected != null) {
+      targets = located.where((CircleMember x) => x.uid == selected).toList();
+    } else {
+      final Set<String> group = PinClustering.focusGroup(
+        <ClusterPin>[
+          for (final CircleMember m in located)
+            ClusterPin(id: m.uid, coordinate: _locationOf(m, circles)!.coordinate, isSelf: m.uid == circles.uid),
+        ],
+        linkMeters: MapTokens.groupLinkMeters,
+      ).map((ClusterPin p) => p.id).toSet();
+      targets = located.where((CircleMember m) => group.contains(m.uid)).toList();
+    }
+    if (targets.isEmpty) return false;
+    _fit(
+      targets.map((CircleMember m) => _locationOf(m, circles)!.coordinate).toList(),
       maxZoom: selected == null && targets.length > 1 ? MapTokens.circleOverviewMaxZoom : MapTokens.memberFocusZoom,
-    ));
+      animate: animate,
+    );
+    return true;
+  }
+
+  void _fit(List<GeoCoordinate> coordinates, {required double maxZoom, required bool animate}) {
+    if (!_mapReady || coordinates.isEmpty) return;
+    _camera.fit(
+      CameraFit.coordinates(
+        coordinates: coordinates.map(toLatLng).toList(),
+        padding: _visibleInsets(),
+        maxZoom: maxZoom,
+      ),
+      animate: animate && !reduceMotion(context),
+    );
   }
 
   void _afterBuild(CircleController circles, HomeController home) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // The very first framing jumps; later ones glide.
       if (home.focusRequest != _handledFocus) {
         _handledFocus = home.focusRequest;
-        _frame(circles, home);
+        if (_frame(circles, home, animate: _framedOnce)) _framedOnce = true;
       } else if (!_framedOnce && _locatedMembers(circles).isNotEmpty) {
-        _framedOnce = true;
-        _frame(circles, home);
+        _framedOnce = _frame(circles, home, animate: false);
       }
     });
+  }
+
+  MapPin _pinFor(CircleMember m, CircleController circles, HomeController home, DateTime now) {
+    final MemberLocation location = _locationOf(m, circles)!;
+    final bool selected = m.uid == home.selectedMemberUid;
+    return MapPin(
+      id: m.uid,
+      coordinate: location.coordinate,
+      isSelf: m.uid == circles.uid,
+      selected: selected,
+      sharing: m.sharingLocation,
+      avatar: ClusterAvatar(seed: m.uid, initials: m.initials, photoUrl: m.photoUrl),
+      child: GestureDetector(
+        onTap: () => home.selectMember(m.uid),
+        child: MemberMarker(
+          seed: m.uid,
+          initials: m.initials,
+          photoUrl: m.photoUrl,
+          sharing: m.sharingLocation,
+        ),
+      ),
+    );
   }
 
   Future<void> _checkIn() async {
@@ -150,6 +217,18 @@ class _LocationTabState extends State<LocationTab> {
         final bool locationOff = access != LocationAccess.always && access != LocationAccess.whileInUse;
         final bool sharing = circles.sharingAnywhere;
         final double sheetTop = MediaQuery.sizeOf(context).height * _sheetExtent;
+        // Off-screen members sit on the real screen border, clear only of the
+        // system bars. Buttons, menu and sheet are drawn over the pins and
+        // the pins pass behind them: nothing here reacts to that UI. The
+        // view's own padding is used because the Scaffold adds the height of
+        // the bottom menu to MediaQuery.padding for the body.
+        final EdgeInsets systemInsets = MediaQueryData.fromView(View.of(context)).padding;
+        final EdgeInsets edgeInsets = EdgeInsets.fromLTRB(
+          Spacings.xs,
+          systemInsets.top + Spacings.xs,
+          Spacings.xs,
+          systemInsets.bottom + Spacings.xs,
+        );
         return Stack(
           children: <Widget>[
             Positioned.fill(
@@ -157,7 +236,7 @@ class _LocationTabState extends State<LocationTab> {
                 controller: _map,
                 attribution: l10n.mapAttribution,
                 style: context.services.settings.value.mapStyle,
-                initialCenter: located.isEmpty ? null : located.first.location!.coordinate,
+                initialCenter: located.isEmpty ? null : _locationOf(located.first, circles)!.coordinate,
                 onTap: (_) => home.selectMember(null),
                 circles: <AppMapCircle>[
                   for (final Place p in circles.places) AppMapCircle(center: p.center, radiusMeters: p.radiusMeters),
@@ -172,27 +251,64 @@ class _LocationTabState extends State<LocationTab> {
                       anchorBottom: false,
                       child: GestureDetector(onTap: () => openPlace(context, p), child: const PlaceMarker()),
                     ),
-                  for (final CircleMember m in located)
-                    AppMapMarker(
-                      id: 'member-${m.uid}',
-                      coordinate: m.location!.coordinate,
-                      child: GestureDetector(
-                        onTap: () => home.selectMember(m.uid),
-                        child: MemberMarker(
-                          seed: m.uid,
-                          initials: m.initials,
-                          photoUrl: m.photoUrl,
-                          selected: m.uid == home.selectedMemberUid,
-                          stale: MemberStatusRules.presenceOf(m, now) != MemberPresence.live,
-                        ),
-                      ),
-                    ),
                 ],
+                pins: <MapPin>[
+                  for (final CircleMember m in located) _pinFor(m, circles, home, now),
+                ],
+                clusterBuilder: (BuildContext context, List<MapPin> members) => ClusterMarker(
+                  count: members.length,
+                  // A group is red only when every member in it is paused.
+                  sharing: members.any((MapPin pin) => pin.sharing),
+                  avatars: <ClusterAvatar>[
+                    for (final MapPin pin in members)
+                      if (circles.memberById(pin.id) case final CircleMember m)
+                        ClusterAvatar(seed: m.uid, initials: m.initials, photoUrl: m.photoUrl),
+                  ],
+                ),
+                edgeInsets: edgeInsets,
+                cameraTick: _cameraTick,
+                onClusterTap: (List<MapPin> members) => _fit(
+                  members.map((MapPin p) => p.coordinate).toList(),
+                  maxZoom: MapTokens.maxZoom,
+                  animate: true,
+                ),
+              ),
+            ),
+            // Bubbles for members off the visible map. Right above the map and
+            // before every button, sheet and menu below, so all of those draw
+            // over them.
+            Positioned.fill(
+              child: EdgePinOverlay(
+                controller: _map,
+                camera: _cameraTick,
+                ready: () => _mapReady,
+                pins: <MapPin>[
+                  for (final CircleMember m in located) _pinFor(m, circles, home, now),
+                ],
+                insets: edgeInsets,
+                onTap: (List<MapPin> members) {
+                  if (members.length == 1) {
+                    home.selectMember(members.single.id);
+                  } else {
+                    _fit(
+                      members.map((MapPin p) => p.coordinate).toList(),
+                      maxZoom: MapTokens.circleOverviewMaxZoom,
+                      animate: true,
+                    );
+                  }
+                },
               ),
             ),
             // Marks the map as ready after the first frame so camera moves are safe.
             Builder(builder: (_) {
-              WidgetsBinding.instance.addPostFrameCallback((_) => _mapReady = true);
+              if (!_mapReady) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  _mapReady = true;
+                  // The edge pins read the camera: tell them it exists now.
+                  _cameraTick.value++;
+                });
+              }
               return const SizedBox.shrink();
             }),
             SafeArea(
@@ -202,12 +318,9 @@ class _LocationTabState extends State<LocationTab> {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        FloatingMapButton(
-                          key: const ValueKey<String>('open-settings'),
-                          icon: AppIcons.settings,
-                          tooltip: l10n.settings,
-                          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
-                        ),
+                        // Same width as the sharing button on the right so the
+                        // circle name stays centred.
+                        const SizedBox(width: Sizes.floatingButton),
                         const Spacer(),
                         _CircleSwitcherPill(
                           name: circles.activeCircle?.name ?? '',

@@ -30,5 +30,4 @@ abstract final class Paddings {
       EdgeInsets.symmetric(horizontal: Spacings.md, vertical: Spacings.sm);
   static const EdgeInsets badge =
       EdgeInsets.symmetric(horizontal: Spacings.xs, vertical: Spacings.xxxs);
-  static const EdgeInsets bottomNavItem = EdgeInsets.symmetric(vertical: Spacings.sm);
 }

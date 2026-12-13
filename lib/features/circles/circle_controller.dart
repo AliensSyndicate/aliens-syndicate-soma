@@ -8,15 +8,14 @@ import '../../data/models/app_user.dart';
 import '../../data/models/circle.dart';
 import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
+import '../../data/models/member_location.dart';
 import '../../data/models/member_role.dart';
-import '../../data/models/membership_tier.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_alert.dart';
 import '../../data/repositories/cache_repository.dart';
 import '../../data/repositories/circle_repository.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/place_repository.dart';
-import '../../domain/membership/membership_rules.dart';
 import '../../services/location/location_tracker.dart';
 import '../../services/notifications/alert_dispatcher.dart';
 import '../session/session_controller.dart';
@@ -62,13 +61,20 @@ class CircleController extends ChangeNotifier {
   final Map<String, StreamSubscription<List<PlaceAlert>>> _alertSubs =
       <String, StreamSubscription<List<PlaceAlert>>>{};
   final Map<String, List<CircleMember>> _members = <String, List<CircleMember>>{};
+
+  /// The person's own last known location per circle, kept on this phone only
+  /// (it is never published to the circle). Set when sharing is paused, since
+  /// the circle drops the location then; the map draws the own pin from it.
+  final Map<String, MemberLocation> _lastOwnLocation = <String, MemberLocation>{};
+
+  /// Own last known location in [circleId], or null if none was seen yet.
+  MemberLocation? lastOwnLocationIn(String circleId) => _lastOwnLocation[circleId];
   final Map<String, List<Place>> _placesByCircle = <String, List<Place>>{};
   final Map<String, List<PlaceAlert>> _alertsByCircle = <String, List<PlaceAlert>>{};
   String? _trackedUid;
 
   String? get uid => _session.session?.uid;
   AppUser? get user => _session.user;
-  MembershipTier get tier => _session.user?.tier ?? MembershipTier.free;
   List<Circle> get circles => _session.circles;
 
   Circle? get activeCircle {
@@ -188,7 +194,6 @@ class CircleController extends ChangeNotifier {
       displayName: u.firstName,
       sharingCircleIds: sharing,
       placesByCircle: Map<String, List<Place>>.of(_placesByCircle),
-      driveDetectionEnabled: _settings.value.driveDetectionEnabled,
       lowBatteryAlertsEnabled: _settings.value.lowBatteryAlertsEnabled,
     )));
   }
@@ -240,8 +245,21 @@ class CircleController extends ChangeNotifier {
           ?.sharingLocation ??
       true;
 
-  Future<void> setLocationSharing(String circleId, {required bool enabled}) =>
-      _circles.setLocationSharing(circleId, _requireUser().uid, enabled: enabled);
+  Future<void> setLocationSharing(String circleId, {required bool enabled}) async {
+    _rememberOwnLocation(circleId, enabled: enabled);
+    await _circles.setLocationSharing(circleId, _requireUser().uid, enabled: enabled);
+  }
+
+  /// Keeps the own location on this phone before sharing is paused, so it can
+  /// still be drawn afterwards.
+  void _rememberOwnLocation(String circleId, {required bool enabled}) {
+    if (enabled) return;
+    final MemberLocation? last = (_members[circleId] ?? const <CircleMember>[])
+        .where((CircleMember m) => m.uid == uid)
+        .firstOrNull
+        ?.location;
+    if (last != null) _lastOwnLocation[circleId] = last;
+  }
 
   /// True once every circle's member list has arrived, so [sharingAnywhere]
   /// reflects what is stored rather than the optimistic default.
@@ -256,6 +274,7 @@ class CircleController extends ChangeNotifier {
     final String ownUid = _requireUser().uid;
     for (final Circle c in circles) {
       if (sharingIn(c.id) == enabled) continue;
+      _rememberOwnLocation(c.id, enabled: enabled);
       await _circles.setLocationSharing(c.id, ownUid, enabled: enabled);
     }
   }
@@ -288,7 +307,7 @@ class CircleController extends ChangeNotifier {
           createdAt: DateTime.now(),
         );
     final Place saved = await _places.savePlace(place);
-    if (existing == null && canEnableAlertsFor(saved.id)) {
+    if (existing == null) {
       for (final CircleMember m in members.where((CircleMember m) => m.uid != uid)) {
         await _places.saveAlert(alertFor(saved.id, m.uid).copyWith(onArrive: true, onLeave: true));
       }
@@ -298,18 +317,8 @@ class CircleController extends ChangeNotifier {
 
   Future<void> deletePlace(String placeId) => _places.deletePlace(_requireCircle().id, placeId);
 
-  bool canEnableAlertsFor(String placeId) {
-    final int? limit = MembershipRules.placeAlertLimit(tier);
-    if (limit == null) return true;
-    final Set<String> active = placesWithAlerts;
-    return active.contains(placeId) || active.length < limit;
-  }
-
   Future<void> setAlert(String placeId, String memberUid, {bool? onArrive, bool? onLeave}) async {
     final PlaceAlert updated = alertFor(placeId, memberUid).copyWith(onArrive: onArrive, onLeave: onLeave);
-    if (updated.isActive && !canEnableAlertsFor(placeId)) {
-      throw const AppException(AppErrorCode.placeAlertLimitReached);
-    }
     await _places.saveAlert(updated);
   }
 

@@ -8,9 +8,9 @@ typedef AppIconData = List<List<dynamic>>;
 abstract final class AppIcons {
   // Navigation tabs
   static const AppIconData tabLocation = HugeIcons.strokeRoundedLocation01;
-  static const AppIconData tabDriving = HugeIcons.strokeRoundedCar01;
-  static const AppIconData tabSafety = HugeIcons.strokeRoundedShield01;
-  static const AppIconData tabMembership = HugeIcons.strokeRoundedCrown;
+  static const AppIconData tabFeed = HugeIcons.strokeRoundedLocationCheck01;
+  static const AppIconData tabSearch = HugeIcons.strokeRoundedSearch01;
+  static const AppIconData tabConnections = HugeIcons.strokeRoundedUserMultiple;
 
   // Generic actions
   static const AppIconData back = HugeIcons.strokeRoundedArrowLeft01;
@@ -87,7 +87,6 @@ abstract final class AppIcons {
   static const AppIconData privacy = HugeIcons.strokeRoundedLockKey;
   static const AppIconData circleManagement = HugeIcons.strokeRoundedUserMultiple;
   static const AppIconData locationSharing = HugeIcons.strokeRoundedLocationUser01;
-  static const AppIconData driveDetection = HugeIcons.strokeRoundedCar02;
   static const AppIconData language = HugeIcons.strokeRoundedTranslate;
   static const AppIconData about = HugeIcons.strokeRoundedInformationCircle;
   static const AppIconData support = HugeIcons.strokeRoundedHelpCircle;

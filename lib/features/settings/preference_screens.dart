@@ -114,37 +114,6 @@ class SmartNotificationsScreen extends StatelessWidget {
   }
 }
 
-/// Turn drive detection on this phone on or off.
-class DriveDetectionScreen extends StatelessWidget {
-  const DriveDetectionScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final SettingsController settings = context.services.settings;
-    return Scaffold(
-      backgroundColor: BackgroundColors.grouped,
-      appBar: AppTopBar(title: l10n.driveDetection),
-      body: ListenableBuilder(
-        listenable: settings,
-        builder: (BuildContext context, _) => ListView(
-          children: <Widget>[
-            Padding(padding: Paddings.screenAll, child: Text(l10n.driveDetectionBody, style: TextStyles.bodySecondary)),
-            AppListTile(
-              title: l10n.driveDetection,
-              showDivider: false,
-              trailing: AppSwitch(
-                value: settings.value.driveDetectionEnabled,
-                onChanged: (bool v) => settings.update((AppSettings x) => x.copyWith(driveDetectionEnabled: v)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Permission status and data handling.
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});

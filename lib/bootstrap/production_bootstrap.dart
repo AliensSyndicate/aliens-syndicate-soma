@@ -28,6 +28,7 @@ import '../services/notifications/notification_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
+import 'temporary_fake_members.dart';
 
 /// Wires the real backends: Hive, Firebase and device services.
 abstract final class ProductionBootstrap {
@@ -45,7 +46,10 @@ abstract final class ProductionBootstrap {
       // Without Firebase nobody can sign in, so these are never reached; the
       // in-memory versions only keep the object graph valid.
       users: firebaseReady ? FirestoreUserRepository() : MemoryUserRepository(),
-      circles: firebaseReady ? FirestoreCircleRepository() : MemoryCircleRepository(),
+      // TEMPORARY: fictional members on this phone for layout checks.
+      circles: firebaseReady
+          ? FakeMembersCircleRepository(FirestoreCircleRepository())
+          : MemoryCircleRepository(),
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),

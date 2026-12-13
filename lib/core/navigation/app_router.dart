@@ -7,11 +7,9 @@ import '../../features/circles/invite_code_screen.dart';
 import '../../features/circles/join_circle_screen.dart';
 import '../../features/history/member_history_screen.dart';
 import '../../features/places/place_editor_screen.dart';
-import '../../features/safety/emergency_contacts_screen.dart';
 import '../../features/settings/account_screen.dart';
 import '../../features/settings/circle_management_screen.dart';
 import '../../features/settings/preference_screens.dart';
-import '../../features/settings/settings_screen.dart';
 import 'app_routes.dart';
 
 /// Builds pushed screens from route names.
@@ -19,12 +17,10 @@ abstract final class AppRouter {
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? args = settings.arguments;
     final Widget? page = switch (settings.name) {
-      AppRoutes.settings => const SettingsScreen(),
       AppRoutes.account => const AccountScreen(),
       AppRoutes.circleManagement => const CircleManagementScreen(),
       AppRoutes.locationSharing => const LocationSharingScreen(),
       AppRoutes.smartNotifications => const SmartNotificationsScreen(),
-      AppRoutes.driveDetection => const DriveDetectionScreen(),
       AppRoutes.privacy => const PrivacyScreen(),
       AppRoutes.about => const AboutScreen(),
       AppRoutes.createCircle => const CreateCircleScreen(),
@@ -37,7 +33,6 @@ abstract final class AppRouter {
       ),
       AppRoutes.memberHistory when args is MemberHistoryArgs =>
         MemberHistoryScreen(memberUid: args.memberUid),
-      AppRoutes.emergencyContacts => const EmergencyContactsScreen(),
       _ => null,
     };
     if (page == null) return null;
@@ -50,11 +45,9 @@ abstract final class AppRouter {
 
   /// Background of each pushed screen, so the status and navigation bars match it.
   static Color _systemBarColor(String? name) => switch (name) {
-    AppRoutes.settings ||
     AppRoutes.circleManagement ||
     AppRoutes.locationSharing ||
     AppRoutes.smartNotifications ||
-    AppRoutes.driveDetection ||
     AppRoutes.privacy ||
     AppRoutes.about => BackgroundColors.grouped,
     _ => BackgroundColors.screen,

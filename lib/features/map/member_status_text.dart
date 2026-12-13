@@ -27,8 +27,6 @@ class MemberStatusText {
         final String when;
         if (presence == MemberPresence.stale) {
           when = l10n.updatedAgo(fmt.relative(loc.timestamp, now));
-        } else if (loc.isDriving) {
-          when = l10n.drivingAt(fmt.speed(loc.speedMps));
         } else {
           when = l10n.sinceTime(fmt.time(loc.since));
         }

@@ -17,6 +17,21 @@ abstract final class MapTokens {
   static const double maxZoom = 19;
   static const double worldZoom = 3;
   static const double fitPadding = 72;
+
+  /// Pins closer than this on screen merge into a cluster (estimated).
+  static const double clusterRadiusPx = 56;
+
+  /// From this zoom a small cluster fans its members out instead of merging.
+  static const double fanZoom = 18;
+  static const int fanMaxMembers = 6;
+  static const double fanRadiusPx = 44;
+
+  /// Members farther apart than this are different groups when framing the
+  /// whole circle: the biggest group is framed (estimated).
+  static const double groupLinkMeters = 100000;
+
+  /// Sliding duration = min + distance * this, clamped (estimated).
+  static const double pinSlideMillisPerMeter = 2;
   static const double sheetMinSize = 0.18;
   static const double sheetInitialSize = 0.40;
   static const double sheetMaxSize = 0.92;
