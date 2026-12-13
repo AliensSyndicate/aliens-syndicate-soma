@@ -28,7 +28,7 @@ class BruciApp extends StatelessWidget {
             navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,
             onGenerateTitle: (BuildContext context) => context.l10n.appName,
-            theme: AppTheme.light(),
+            theme: AppTheme.dark(),
             localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,

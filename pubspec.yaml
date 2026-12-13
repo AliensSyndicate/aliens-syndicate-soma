@@ -123,11 +123,17 @@ flutter_launcher_icons:
   adaptive_icon_background: "#F6F6F6"
   adaptive_icon_foreground: "assets/images/app_adaptive.png"
 
-# Launch screen (assets/images/launcher.png: mascot on the brand green).
+# Native launch screen (iOS and Android): brand lime with the Bruci logo.
+# splash_logo.png is logo.svg recoloured to brand800 on a transparent square,
+# with a margin so the Android 12 circular mask does not cut it.
 flutter_native_splash:
-  color: "#47714C"
-  image: "assets/images/launcher.png"
+  color: "#DEFFA9"
+  image: "assets/images/splash_logo.png"
   android_12:
-    color: "#47714C"
-    image: "assets/images/launcher.png"
+    color: "#DEFFA9"
+    # Android 12+'s system SplashScreen icon silently fails to draw an
+    # oversized icon on some OEM skins (confirmed on a Samsung/One UI device);
+    # keep this one small and square, well under the ~240dp guidance.
+    image: "assets/images/splash_logo_android12.png"
+    icon_background_color: "#DEFFA9"
   fullscreen: true

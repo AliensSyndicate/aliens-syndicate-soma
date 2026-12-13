@@ -191,7 +191,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                   ),
                   const IgnorePointer(
                     child: Center(
-                      child: AppIcon(AppIcons.place, size: Sizes.placeCenterPin, color: AppColors.primaryInk),
+                      child: AppIcon(AppIcons.place, size: Sizes.placeCenterPin, color: AppColors.primary),
                     ),
                   ),
                 ],

@@ -174,7 +174,7 @@ class _PremiumDrivingCard extends StatelessWidget {
       onTap: unlocked ? null : () => context.services.home.selectTab(HomeTab.membership),
       child: Row(
         children: <Widget>[
-          const AppIcon(AppIcons.speed, size: IconSizes.lg, color: AppColors.primaryInk),
+          const AppIcon(AppIcons.speed, size: IconSizes.lg, color: AppColors.primary),
           const SizedBox(width: Spacings.md),
           Expanded(
             child: Column(

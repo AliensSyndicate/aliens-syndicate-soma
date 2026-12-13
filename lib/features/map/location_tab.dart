@@ -16,6 +16,7 @@ import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/floating_map_button.dart';
+import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/option_selector.dart';
 import '../../shared/widgets/segmented_tabs.dart';
@@ -258,60 +259,54 @@ class _LocationTabState extends State<LocationTab> {
                 maxChildSize: MapTokens.sheetMaxSize,
                 snap: true,
                 snapSizes: MapTokens.sheetSnapSizes,
-                builder: (BuildContext context, ScrollController scroll) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: BackgroundColors.sheet,
-                    borderRadius: Radii.sheetTop,
-                    boxShadow: Shadows.sheet,
-                  ),
-                  child: ClipRRect(
-                    borderRadius: Radii.sheetTop,
-                    child: ListView(
-                      key: const ValueKey<String>('map-sheet'),
-                      controller: scroll,
-                      padding: Paddings.none,
-                      children: <Widget>[
-                        const SheetHandle(),
-                        if (selected != null)
-                          MemberDetailPanel(
-                            member: selected,
-                            isMe: selected.uid == circles.uid,
-                            fmt: fmt,
-                            onClose: () => home.selectMember(null),
-                            onCheckIn: _checkIn,
-                          )
-                        else ...<Widget>[
-                          Padding(
-                            padding: Paddings.screen,
-                            child: SegmentedTabs(
-                              labels: <String>[l10n.sheetPeople, l10n.sheetItems, l10n.sheetPlaces],
-                              keys: const <Key>[
-                                ValueKey<String>('sheet-people'),
-                                ValueKey<String>('sheet-items'),
-                                ValueKey<String>('sheet-places'),
-                              ],
-                              selected: home.sheetTab.index,
-                              onChanged: (int i) => home.selectSheetTab(SheetTab.values[i]),
-                            ),
+                builder: (BuildContext context, ScrollController scroll) => GlassSurface(
+                  borderRadius: Radii.sheetTop,
+                  color: Glass.sheetTint,
+                  child: ListView(
+                    key: const ValueKey<String>('map-sheet'),
+                    controller: scroll,
+                    padding: Paddings.none,
+                    children: <Widget>[
+                      const SheetHandle(),
+                      if (selected != null)
+                        MemberDetailPanel(
+                          member: selected,
+                          isMe: selected.uid == circles.uid,
+                          fmt: fmt,
+                          onClose: () => home.selectMember(null),
+                          onCheckIn: _checkIn,
+                        )
+                      else ...<Widget>[
+                        Padding(
+                          padding: Paddings.screen,
+                          child: SegmentedTabs(
+                            labels: <String>[l10n.sheetPeople, l10n.sheetItems, l10n.sheetPlaces],
+                            keys: const <Key>[
+                              ValueKey<String>('sheet-people'),
+                              ValueKey<String>('sheet-items'),
+                              ValueKey<String>('sheet-places'),
+                            ],
+                            selected: home.sheetTab.index,
+                            onChanged: (int i) => home.selectSheetTab(SheetTab.values[i]),
                           ),
-                          const SizedBox(height: Spacings.sm),
-                          ...switch (home.sheetTab) {
-                            SheetTab.people => peopleRows(
-                                context,
-                                circles: circles,
-                                fmt: fmt,
-                                onSelect: (CircleMember m) => home.selectMember(m.uid),
-                              ),
-                            SheetTab.items => itemRows(context),
-                            SheetTab.places => placeRows(
-                                context,
-                                circles: circles,
-                                onSelect: (Place p) => openPlace(context, p),
-                              ),
-                          },
-                        ],
+                        ),
+                        const SizedBox(height: Spacings.sm),
+                        ...switch (home.sheetTab) {
+                          SheetTab.people => peopleRows(
+                              context,
+                              circles: circles,
+                              fmt: fmt,
+                              onSelect: (CircleMember m) => home.selectMember(m.uid),
+                            ),
+                          SheetTab.items => itemRows(context),
+                          SheetTab.places => placeRows(
+                              context,
+                              circles: circles,
+                              onSelect: (Place p) => openPlace(context, p),
+                            ),
+                        },
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -330,27 +325,27 @@ class _CircleSwitcherPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context) => GlassSurface(
         key: const ValueKey<String>('circle-switcher'),
-        color: BackgroundColors.floatingButton,
-        shape: const StadiumBorder(),
-        elevation: Elevations.floating,
-        shadowColor: AppColors.shadow.withValues(alpha: Opacities.shadowStrong),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: Paddings.buttonSmall,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: Widths.dialogMax / 2),
-                  child: Text(name, style: TextStyles.bodyStrong, overflow: TextOverflow.ellipsis),
-                ),
-                const SizedBox(width: Spacings.xs),
-                const AppIcon(AppIcons.chevronDown, size: IconSizes.sm),
-              ],
+        borderRadius: Radii.chip,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: Paddings.buttonSmall,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: Widths.dialogMax / 2),
+                    child: Text(name, style: TextStyles.bodyStrong, overflow: TextOverflow.ellipsis),
+                  ),
+                  const SizedBox(width: Spacings.xs),
+                  const AppIcon(AppIcons.chevronDown, size: IconSizes.sm),
+                ],
+              ),
             ),
           ),
         ),

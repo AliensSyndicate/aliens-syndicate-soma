@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import 'app_button.dart';
+import 'glass_surface.dart';
 
-/// Rounded dialog with title, message and up to two actions.
+/// Glass dialog with title, message and up to two actions.
 class AppDialog extends StatelessWidget {
   const AppDialog({
     super.key,
@@ -24,38 +25,41 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-        backgroundColor: BackgroundColors.surface,
+        backgroundColor: Colors.transparent,
         insetPadding: Margins.dialogInset,
-        shape: const RoundedRectangleBorder(borderRadius: Radii.dialog),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Widths.dialogMax),
-          child: Padding(
-            padding: Paddings.dialog,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(title, style: TextStyles.title, textAlign: TextAlign.center),
-                if (message != null) ...<Widget>[
-                  const SizedBox(height: Spacings.sm),
-                  Text(message!, style: TextStyles.bodySecondary, textAlign: TextAlign.center),
-                ],
-                if (content != null) ...<Widget>[const SizedBox(height: Spacings.lg), content!],
-                const SizedBox(height: Spacings.xl),
-                AppButton(
-                  label: confirmLabel,
-                  variant: destructive ? AppButtonVariant.danger : AppButtonVariant.primary,
-                  onPressed: () => Navigator.of(context).pop(true),
-                ),
-                if (cancelLabel != null) ...<Widget>[
-                  const SizedBox(height: Spacings.sm),
+        child: GlassSurface(
+          borderRadius: Radii.dialog,
+          color: Glass.sheetTint,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Widths.dialogMax),
+            child: Padding(
+              padding: Paddings.dialog,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(title, style: TextStyles.title, textAlign: TextAlign.center),
+                  if (message != null) ...<Widget>[
+                    const SizedBox(height: Spacings.sm),
+                    Text(message!, style: TextStyles.bodySecondary, textAlign: TextAlign.center),
+                  ],
+                  if (content != null) ...<Widget>[const SizedBox(height: Spacings.lg), content!],
+                  const SizedBox(height: Spacings.xl),
                   AppButton(
-                    label: cancelLabel!,
-                    variant: AppButtonVariant.text,
-                    onPressed: () => Navigator.of(context).pop(false),
+                    label: confirmLabel,
+                    variant: destructive ? AppButtonVariant.danger : AppButtonVariant.primary,
+                    onPressed: () => Navigator.of(context).pop(true),
                   ),
+                  if (cancelLabel != null) ...<Widget>[
+                    const SizedBox(height: Spacings.sm),
+                    AppButton(
+                      label: cancelLabel!,
+                      variant: AppButtonVariant.text,
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

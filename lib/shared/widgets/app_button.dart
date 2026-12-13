@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
+import 'glass_surface.dart';
 import 'loading_indicator.dart';
 
 enum AppButtonVariant { primary, secondary, outline, text, danger, google, apple, onBrand }
 
 class _ButtonColors {
-  const _ButtonColors(this.background, this.foreground, this.border);
+  const _ButtonColors(this.background, this.foreground, this.border, {this.glass = false});
 
   final Color background;
   final Color foreground;
   final Color? border;
+
+  /// Frosted glass button: [background] is the glass tint, the edge is [border].
+  final bool glass;
 }
 
-/// Pill-shaped button used for every call to action.
+/// Pill-shaped button used for every call to action. The primary action is
+/// solid lime; the others are frosted glass.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -38,16 +43,16 @@ class AppButton extends StatelessWidget {
   _ButtonColors get _colors => switch (variant) {
         AppButtonVariant.primary => const _ButtonColors(AppColors.primary, AppColors.onPrimary, null),
         AppButtonVariant.secondary =>
-          const _ButtonColors(BackgroundColors.brandSoft, TextColors.brand, null),
-        AppButtonVariant.outline =>
-          const _ButtonColors(BackgroundColors.surface, TextColors.brand, BorderColors.focus),
-        AppButtonVariant.text => const _ButtonColors(BackgroundColors.surface, TextColors.brand, null),
-        AppButtonVariant.danger => const _ButtonColors(AppColors.danger, TextColors.inverse, null),
+          const _ButtonColors(Glass.tint, TextColors.brand, null, glass: true),
+        AppButtonVariant.outline => const _ButtonColors(Glass.tint, TextColors.brand, null, glass: true),
+        AppButtonVariant.text => const _ButtonColors(Colors.transparent, TextColors.brand, null),
+        AppButtonVariant.danger => _ButtonColors(
+            AppColors.danger.withValues(alpha: 0.78), TextColors.inverse, null, glass: true),
         AppButtonVariant.google =>
           const _ButtonColors(BackgroundColors.googleButton, TextColors.googleButton, BorderColors.googleButton),
         AppButtonVariant.apple =>
-          const _ButtonColors(BackgroundColors.appleButton, TextColors.appleButton, null),
-        AppButtonVariant.onBrand => const _ButtonColors(BackgroundColors.surface, TextColors.brand, null),
+          const _ButtonColors(BackgroundColors.appleButton, TextColors.appleButton, BorderColors.subtle),
+        AppButtonVariant.onBrand => const _ButtonColors(Glass.tint, TextColors.brand, null, glass: true),
       };
 
   @override
@@ -73,29 +78,33 @@ class AppButton extends StatelessWidget {
             ],
           );
     final bool transparent = variant == AppButtonVariant.text;
+    final bool filled = !transparent && !c.glass;
+    final Widget ink = Material(
+      color: filled ? c.background : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: Radii.button,
+        side: c.border == null || c.glass
+            ? BorderSide.none
+            : BorderSide(color: c.border!, width: BorderWidths.thin),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enabled ? onPressed : null,
+        child: Padding(
+          padding: small ? Paddings.buttonSmall : Paddings.button,
+          child: Center(widthFactor: 1, child: content),
+        ),
+      ),
+    );
     return AnimatedOpacity(
       duration: MotionDurations.fast,
       opacity: enabled || loading ? 1 : Opacities.disabled,
       child: SizedBox(
         width: expand ? double.infinity : null,
         height: small ? Heights.buttonSmall : Heights.button,
-        child: Material(
-          color: transparent ? Colors.transparent : c.background,
-          shape: RoundedRectangleBorder(
-            borderRadius: Radii.button,
-            side: c.border == null
-                ? BorderSide.none
-                : BorderSide(color: c.border!, width: BorderWidths.thin),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: enabled ? onPressed : null,
-            child: Padding(
-              padding: small ? Paddings.buttonSmall : Paddings.button,
-              child: Center(widthFactor: 1, child: content),
-            ),
-          ),
-        ),
+        child: c.glass
+            ? GlassSurface(borderRadius: Radii.button, color: c.background, child: ink)
+            : ink,
       ),
     );
   }

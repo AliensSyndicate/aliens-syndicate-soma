@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
+import 'glass_surface.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -9,29 +10,25 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.padding = Paddings.card,
     this.margin = Margins.card,
-    this.color = BackgroundColors.surface,
+    this.color,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsets padding;
   final EdgeInsets margin;
-  final Color color;
+
+  /// Solid fill; defaults to the glass gradient.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: margin,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: Radii.card,
-            boxShadow: Shadows.card,
-            border: Border.all(color: BorderColors.divider, width: BorderWidths.thin),
-          ),
+        child: GlassSurface(
+          blur: false,
+          color: color,
           child: Material(
             type: MaterialType.transparency,
-            borderRadius: Radii.card,
-            clipBehavior: Clip.antiAlias,
             child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
           ),
         ),

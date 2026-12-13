@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'tokens.dart';
 
-/// Material theme assembled exclusively from design tokens.
+/// Dark-only Material theme assembled exclusively from design tokens.
 abstract final class AppTheme {
-  static ThemeData light() {
+  static ThemeData dark() {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
+      brightness: Brightness.dark,
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       error: AppColors.danger,
@@ -14,6 +16,7 @@ abstract final class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.dark,
       colorScheme: scheme,
       fontFamily: FontFamilies.primary,
       scaffoldBackgroundColor: BackgroundColors.screen,
@@ -37,22 +40,23 @@ abstract final class AppTheme {
         scrolledUnderElevation: Elevations.none,
         centerTitle: true,
         titleTextStyle: TextStyles.subtitle,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: TextColors.primary,
+        backgroundColor: BackgroundColors.surfaceMuted,
         contentTextStyle: TextStyle(
-          color: TextColors.inverse,
+          color: TextColors.primary,
           fontSize: FontSizes.body,
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: AppColors.primaryInk,
-        thumbColor: AppColors.primaryInk,
+        activeTrackColor: AppColors.primary,
+        thumbColor: AppColors.primary,
         inactiveTrackColor: BorderColors.subtle,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primaryInk),
-      textSelectionTheme: const TextSelectionThemeData(cursorColor: AppColors.primaryInk),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
+      textSelectionTheme: const TextSelectionThemeData(cursorColor: AppColors.primary),
     );
   }
 }

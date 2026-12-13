@@ -37,7 +37,7 @@ class AppListTile extends StatelessWidget {
     final Widget? lead = leading ??
         (leadingIcon == null ? null : AppIcon(leadingIcon!, size: IconSizes.md, color: leadingIconColor));
     return Material(
-      color: BackgroundColors.surface,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(

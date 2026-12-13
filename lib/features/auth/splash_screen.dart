@@ -11,16 +11,16 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: BackgroundColors.brand,
+        backgroundColor: BackgroundColors.screen,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               const BrandMark(inverted: true),
               const SizedBox(height: Spacings.lg),
-              Text(context.l10n.appName, style: TextStyles.display.copyWith(color: TextColors.onBrand)),
+              Text(context.l10n.appName, style: TextStyles.display.copyWith(color: TextColors.primary)),
               const SizedBox(height: Spacings.xl),
-              const LoadingIndicator(color: AppColors.onPrimary),
+              const LoadingIndicator(color: AppColors.primary),
             ],
           ),
         ),

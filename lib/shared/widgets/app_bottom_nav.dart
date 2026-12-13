@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
+import 'glass_surface.dart';
 
 class AppBottomNavItem {
   const AppBottomNavItem({required this.icon, required this.label, this.key});
@@ -11,7 +12,7 @@ class AppBottomNavItem {
   final Key? key;
 }
 
-/// Bottom tab bar of the home shell.
+/// Bottom tab bar of the home shell: a glass panel over the map.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({super.key, required this.items, required this.currentIndex, required this.onTap});
 
@@ -20,11 +21,8 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          color: BackgroundColors.navigationBar,
-          border: Border(top: BorderSide(color: BorderColors.divider, width: BorderWidths.thin)),
-        ),
+  Widget build(BuildContext context) => GlassSurface(
+        borderRadius: Radii.sheetTop,
         child: SafeArea(
           top: false,
           child: SizedBox(

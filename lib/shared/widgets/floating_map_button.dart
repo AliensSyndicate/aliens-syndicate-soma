@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
+import 'glass_surface.dart';
 
-/// Round white button floating over the map (settings, layers, recenter).
+/// Round glass button floating over the map (settings, layers, recenter).
 class FloatingMapButton extends StatelessWidget {
   const FloatingMapButton({
     super.key,
     required this.icon,
     required this.onPressed,
     this.size = Sizes.floatingButton,
-    this.background = BackgroundColors.floatingButton,
+    this.background = Glass.tint,
     this.foreground = TextColors.primary,
     this.label,
     this.tooltip,
@@ -26,29 +27,31 @@ class FloatingMapButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget body = Material(
+    final BorderRadius radius = BorderRadius.circular(size / 2);
+    final Widget body = GlassSurface(
+      borderRadius: radius,
       color: background,
-      shape: label == null ? const CircleBorder() : const StadiumBorder(),
-      elevation: Elevations.floating,
-      shadowColor: AppColors.shadow.withValues(alpha: Opacities.shadowStrong),
-      child: InkWell(
-        customBorder: label == null ? const CircleBorder() : const StadiumBorder(),
-        onTap: onPressed,
-        child: SizedBox(
-          height: size,
-          width: label == null ? size : null,
-          child: Padding(
-            padding: label == null ? Paddings.none : Paddings.buttonSmall,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                AppIcon(icon, size: IconSizes.md, color: foreground),
-                if (label != null) ...<Widget>[
-                  const SizedBox(width: Spacings.xs),
-                  Text(label!, style: TextStyles.bodyStrong.copyWith(color: foreground)),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onPressed,
+          child: SizedBox(
+            height: size,
+            width: label == null ? size : null,
+            child: Padding(
+              padding: label == null ? Paddings.none : Paddings.buttonSmall,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  AppIcon(icon, size: IconSizes.md, color: foreground),
+                  if (label != null) ...<Widget>[
+                    const SizedBox(width: Spacings.xs),
+                    Text(label!, style: TextStyles.bodyStrong.copyWith(color: foreground)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

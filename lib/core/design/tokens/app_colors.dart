@@ -7,9 +7,7 @@ abstract final class AppColors {
   static const Color primary = PaletteColors.brand500;
   static const Color primaryPressed = PaletteColors.brand600;
   static const Color primaryDark = PaletteColors.brand800;
-  /// Dark green for icons, lines and routes on light surfaces (the lime fill is too pale there).
-  static const Color primaryInk = PaletteColors.brandInk;
-  static const Color primarySoft = PaletteColors.brand50;
+  static const Color primarySoft = PaletteColors.limeSoft;
   static const Color primaryMuted = PaletteColors.brand300;
   static const Color onPrimary = PaletteColors.brand800;
 
@@ -29,8 +27,8 @@ abstract final class AppColors {
 
   static const Color scrim = PaletteColors.black;
   static const Color shadow = PaletteColors.black;
-  static const Color mapPlaceFill = PaletteColors.brandInk;
-  static const Color mapRoute = PaletteColors.brandInk;
+  static const Color mapPlaceFill = PaletteColors.brand500;
+  static const Color mapRoute = PaletteColors.brand500;
   static const Color mapAccuracy = PaletteColors.blue500;
 
   static const List<Color> avatarPalette = PaletteColors.avatarPalette;
