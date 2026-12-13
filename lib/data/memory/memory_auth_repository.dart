@@ -4,13 +4,15 @@ import '../models/auth_session.dart';
 import '../repositories/auth_repository.dart';
 
 class MemoryAuthRepository implements AuthRepository {
-  MemoryAuthRepository({AuthSession? initial, this.nextSession}) : _session = initial;
+  MemoryAuthRepository({AuthSession? initial, this.nextSession})
+    : _session = initial;
 
   AuthSession? _session;
 
   /// Session returned by the next sign-in call.
   AuthSession? nextSession;
-  final StreamController<AuthSession?> _changes = StreamController<AuthSession?>.broadcast();
+  final StreamController<AuthSession?> _changes =
+      StreamController<AuthSession?>.broadcast();
   final StreamController<void> _expired = StreamController<void>.broadcast();
 
   @override
@@ -32,8 +34,13 @@ class MemoryAuthRepository implements AuthRepository {
   bool get supportsAppleSignIn => true;
 
   Future<AuthSession> _signIn(AuthProvider provider) async {
-    final AuthSession session = nextSession ??
-        AuthSession(uid: 'memory-user', provider: provider, email: 'person@example.com');
+    final AuthSession session =
+        nextSession ??
+        AuthSession(
+          uid: 'memory-user',
+          provider: provider,
+          email: 'person@example.com',
+        );
     _session = session;
     _changes.add(session);
     return session;

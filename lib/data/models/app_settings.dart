@@ -32,14 +32,14 @@ class AppSettings {
     bool? checkInNotificationsEnabled,
     bool? permissionsPrimerSeen,
     String? lastSeenCircleId,
-  }) =>
-      AppSettings(
-        distanceUnit: distanceUnit ?? this.distanceUnit,
-        mapStyle: mapStyle ?? this.mapStyle,
-        lowBatteryAlertsEnabled: lowBatteryAlertsEnabled ?? this.lowBatteryAlertsEnabled,
-        checkInNotificationsEnabled:
-            checkInNotificationsEnabled ?? this.checkInNotificationsEnabled,
-        permissionsPrimerSeen: permissionsPrimerSeen ?? this.permissionsPrimerSeen,
-        lastSeenCircleId: lastSeenCircleId ?? this.lastSeenCircleId,
-      );
+  }) => AppSettings(
+    distanceUnit: distanceUnit ?? this.distanceUnit,
+    mapStyle: mapStyle ?? this.mapStyle,
+    lowBatteryAlertsEnabled:
+        lowBatteryAlertsEnabled ?? this.lowBatteryAlertsEnabled,
+    checkInNotificationsEnabled:
+        checkInNotificationsEnabled ?? this.checkInNotificationsEnabled,
+    permissionsPrimerSeen: permissionsPrimerSeen ?? this.permissionsPrimerSeen,
+    lastSeenCircleId: lastSeenCircleId ?? this.lastSeenCircleId,
+  );
 }

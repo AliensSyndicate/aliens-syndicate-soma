@@ -44,9 +44,13 @@ class _CreateCircleScreenState extends State<CreateCircleScreen> {
       _error = null;
     });
     try {
-      final Circle circle = await context.services.circles.createCircle(_name.text, role);
+      final Circle circle = await context.services.circles.createCircle(
+        _name.text,
+        role,
+      );
       if (mounted) {
-        await Navigator.of(context).pushReplacementNamed(AppRoutes.inviteCode, arguments: circle.id);
+        await Navigator.of(context)
+            .pushReplacementNamed(AppRoutes.inviteCode, arguments: circle.id);
       }
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);
@@ -74,7 +78,9 @@ class _CreateCircleScreenState extends State<CreateCircleScreen> {
             autofocus: true,
             maxLength: CreateCircleScreen.maxNameLength,
             textCapitalization: TextCapitalization.words,
-            errorText: _submitted && _name.text.trim().isEmpty ? l10n.validationCircleNameRequired : null,
+            errorText: _submitted && _name.text.trim().isEmpty
+                ? l10n.validationCircleNameRequired
+                : null,
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _create(),
           ),

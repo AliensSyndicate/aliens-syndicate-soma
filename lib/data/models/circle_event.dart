@@ -14,7 +14,8 @@ enum CircleEventType {
   /// An event written by a newer or older version that this one does not know.
   unknown;
 
-  static CircleEventType parse(String? value) => CircleEventType.values.firstWhere(
+  static CircleEventType parse(String? value) =>
+      CircleEventType.values.firstWhere(
         (CircleEventType t) => t.name == value,
         orElse: () => CircleEventType.unknown,
       );
@@ -49,18 +50,18 @@ class CircleEvent {
   final int? batteryLevel;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'circleId': circleId,
-        'type': type.name,
-        'actorUid': actorUid,
-        'actorName': actorName,
-        'createdAt': createdAt.millisecondsSinceEpoch,
-        'placeId': placeId,
-        'placeName': placeName,
-        'coordinate': coordinate?.toMap(),
-        'address': address,
-        'battery': batteryLevel,
-      };
+    'id': id,
+    'circleId': circleId,
+    'type': type.name,
+    'actorUid': actorUid,
+    'actorName': actorName,
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'placeId': placeId,
+    'placeName': placeName,
+    'coordinate': coordinate?.toMap(),
+    'address': address,
+    'battery': batteryLevel,
+  };
 
   static CircleEvent fromMap(Map<String, dynamic> map) {
     final Map<String, dynamic>? coord = map.mapOrNull('coordinate');

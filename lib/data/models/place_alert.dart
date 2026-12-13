@@ -23,29 +23,29 @@ class PlaceAlert {
   bool get isActive => onArrive || onLeave;
 
   PlaceAlert copyWith({bool? onArrive, bool? onLeave}) => PlaceAlert(
-        circleId: circleId,
-        placeId: placeId,
-        subscriberUid: subscriberUid,
-        memberUid: memberUid,
-        onArrive: onArrive ?? this.onArrive,
-        onLeave: onLeave ?? this.onLeave,
-      );
+    circleId: circleId,
+    placeId: placeId,
+    subscriberUid: subscriberUid,
+    memberUid: memberUid,
+    onArrive: onArrive ?? this.onArrive,
+    onLeave: onLeave ?? this.onLeave,
+  );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'circleId': circleId,
-        'placeId': placeId,
-        'subscriberUid': subscriberUid,
-        'memberUid': memberUid,
-        'onArrive': onArrive,
-        'onLeave': onLeave,
-      };
+    'circleId': circleId,
+    'placeId': placeId,
+    'subscriberUid': subscriberUid,
+    'memberUid': memberUid,
+    'onArrive': onArrive,
+    'onLeave': onLeave,
+  };
 
   static PlaceAlert fromMap(Map<String, dynamic> map) => PlaceAlert(
-        circleId: map.str('circleId'),
-        placeId: map.str('placeId'),
-        subscriberUid: map.str('subscriberUid'),
-        memberUid: map.str('memberUid'),
-        onArrive: map.boolean('onArrive'),
-        onLeave: map.boolean('onLeave'),
-      );
+    circleId: map.str('circleId'),
+    placeId: map.str('placeId'),
+    subscriberUid: map.str('subscriberUid'),
+    memberUid: map.str('memberUid'),
+    onArrive: map.boolean('onArrive'),
+    onLeave: map.boolean('onLeave'),
+  );
 }

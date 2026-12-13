@@ -234,7 +234,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabLocation => 'Localização';
 
   @override
+  String get tabFeed => 'Feed';
+
+  @override
   String get tabSearch => 'Busca';
+
+  @override
+  String get tabConnections => 'Conexões';
 
   @override
   String get tabProfile => 'Perfil';
@@ -272,13 +278,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get checkInFailed => 'Sua localização ainda não está disponível';
-
-  @override
-  String get locationOffBanner =>
-      'Sua localização está desativada. Seu círculo não consegue ver você.';
-
-  @override
-  String get turnOn => 'Ativar';
 
   @override
   String get sheetPeople => 'Pessoas';
@@ -663,10 +662,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha quais círculos podem ver sua localização. Com o compartilhamento desativado, o círculo vê que sua localização está pausada.';
 
   @override
-  String get sharingOn => 'Compartilhando sua localização';
+  String get sharingToastOn => 'Compartilhamento de localização ligado';
 
   @override
-  String get sharingOff => 'Localização pausada';
+  String get sharingToastOff => 'Compartilhamento de localização desligado';
+
+  @override
+  String get sharingOn => 'Localização compartilhada';
+
+  @override
+  String get sharingOff => 'Localização não compartilhada';
 
   @override
   String get sharingPauseTooltip => 'Pausar compartilhamento de localização';

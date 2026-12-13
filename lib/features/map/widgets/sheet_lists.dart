@@ -42,14 +42,17 @@ List<Widget> peopleRows(
   final AppLocalizations l10n = context.l10n;
   final DateTime now = DateTime.now();
   return <Widget>[
+    // Someone who paused sharing is hidden from everyone else; the person
+    // still sees their own row, marked as paused.
     for (final CircleMember m in circles.members)
-      MemberRow(
-        member: m,
-        isMe: m.uid == circles.uid,
-        fmt: fmt,
-        now: now,
-        onTap: () => onSelect(m),
-      ),
+      if (m.uid == circles.uid || m.sharingLocation)
+        MemberRow(
+          member: m,
+          isMe: m.uid == circles.uid,
+          fmt: fmt,
+          now: now,
+          onTap: () => onSelect(m),
+        ),
     AppListTile(
       key: const ValueKey<String>('add-member'),
       leading: const AddRowIcon(icon: AppIcons.userAdd),

@@ -6,15 +6,15 @@ import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/option_selector.dart';
 
 String roleLabel(AppLocalizations l10n, MemberRole role) => switch (role) {
-      MemberRole.mom => l10n.roleMom,
-      MemberRole.dad => l10n.roleDad,
-      MemberRole.son => l10n.roleSon,
-      MemberRole.daughter => l10n.roleDaughter,
-      MemberRole.grandparent => l10n.roleGrandparent,
-      MemberRole.partner => l10n.rolePartner,
-      MemberRole.friend => l10n.roleFriend,
-      MemberRole.other => l10n.roleOther,
-    };
+  MemberRole.mom => l10n.roleMom,
+  MemberRole.dad => l10n.roleDad,
+  MemberRole.son => l10n.roleSon,
+  MemberRole.daughter => l10n.roleDaughter,
+  MemberRole.grandparent => l10n.roleGrandparent,
+  MemberRole.partner => l10n.rolePartner,
+  MemberRole.friend => l10n.roleFriend,
+  MemberRole.other => l10n.roleOther,
+};
 
 /// "What's your role in this circle?" picker.
 Future<MemberRole?> pickRole(BuildContext context) {

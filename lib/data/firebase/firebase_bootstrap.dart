@@ -14,10 +14,18 @@ abstract final class FirebaseBootstrap {
   static const String _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const String _appId = String.fromEnvironment('FIREBASE_APP_ID');
   static const String _senderId = String.fromEnvironment('FIREBASE_SENDER_ID');
-  static const String _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const String _storageBucket = String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
-  static const String _iosClientId = String.fromEnvironment('FIREBASE_IOS_CLIENT_ID');
-  static const String _iosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
+  static const String _projectId = String.fromEnvironment(
+    'FIREBASE_PROJECT_ID',
+  );
+  static const String _storageBucket = String.fromEnvironment(
+    'FIREBASE_STORAGE_BUCKET',
+  );
+  static const String _iosClientId = String.fromEnvironment(
+    'FIREBASE_IOS_CLIENT_ID',
+  );
+  static const String _iosBundleId = String.fromEnvironment(
+    'FIREBASE_IOS_BUNDLE_ID',
+  );
 
   static FirebaseOptions? get _definedOptions {
     if (_apiKey.isEmpty || _appId.isEmpty || _projectId.isEmpty) return null;
@@ -35,7 +43,8 @@ abstract final class FirebaseBootstrap {
   static Future<bool> initialize() async {
     try {
       if (Firebase.apps.isNotEmpty) return true;
-      await Firebase.initializeApp(options: _definedOptions).timeout(const Duration(seconds: 10));
+      await Firebase.initializeApp(options: _definedOptions)
+          .timeout(const Duration(seconds: 10));
       return true;
     } on Object catch (error) {
       debugPrint('Firebase unavailable: $error');

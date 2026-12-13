@@ -236,7 +236,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLocation => 'Location';
 
   @override
+  String get tabFeed => 'Feed';
+
+  @override
   String get tabSearch => 'Search';
+
+  @override
+  String get tabConnections => 'Connections';
 
   @override
   String get tabProfile => 'Profile';
@@ -274,13 +280,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkInFailed => 'Your location isn\'t available yet';
-
-  @override
-  String get locationOffBanner =>
-      'Your location is off. Your circle can\'t see you.';
-
-  @override
-  String get turnOn => 'Turn on';
 
   @override
   String get sheetPeople => 'People';
@@ -665,10 +664,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose which circles can see your location. When sharing is off, the circle sees that your location is paused.';
 
   @override
-  String get sharingOn => 'Sharing your location';
+  String get sharingToastOn => 'Location sharing is on';
 
   @override
-  String get sharingOff => 'Location paused';
+  String get sharingToastOff => 'Location sharing is off';
+
+  @override
+  String get sharingOn => 'Location shared';
+
+  @override
+  String get sharingOff => 'Location not shared';
 
   @override
   String get sharingPauseTooltip => 'Pause location sharing';

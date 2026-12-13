@@ -1,6 +1,7 @@
 import '../models/app_settings.dart';
 import '../models/circle.dart';
 import '../models/circle_member.dart';
+import '../models/member_location.dart';
 import '../repositories/cache_repository.dart';
 import '../repositories/pending_sync_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -32,24 +33,38 @@ class MemoryPendingSyncRepository implements PendingSyncRepository {
 
 class MemoryCacheRepository implements CacheRepository {
   final Map<String, List<Circle>> _circles = <String, List<Circle>>{};
-  final Map<String, List<CircleMember>> _members = <String, List<CircleMember>>{};
+  final Map<String, List<CircleMember>> _members =
+      <String, List<CircleMember>>{};
+  final Map<String, MemberLocation> _ownLocations = <String, MemberLocation>{};
 
   @override
   List<Circle> circles(String uid) => _circles[uid] ?? const <Circle>[];
 
   @override
-  Future<void> saveCircles(String uid, List<Circle> circles) async => _circles[uid] = circles;
+  Future<void> saveCircles(String uid, List<Circle> circles) async =>
+      _circles[uid] = circles;
 
   @override
-  List<CircleMember> members(String circleId) => _members[circleId] ?? const <CircleMember>[];
+  List<CircleMember> members(String circleId) =>
+      _members[circleId] ?? const <CircleMember>[];
 
   @override
   Future<void> saveMembers(String circleId, List<CircleMember> members) async =>
       _members[circleId] = members;
 
   @override
+  MemberLocation? ownLocation(String circleId) => _ownLocations[circleId];
+
+  @override
+  Future<void> saveOwnLocation(
+    String circleId,
+    MemberLocation location,
+  ) async => _ownLocations[circleId] = location;
+
+  @override
   Future<void> clear() async {
     _circles.clear();
     _members.clear();
+    _ownLocations.clear();
   }
 }

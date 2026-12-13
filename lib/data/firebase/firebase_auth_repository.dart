@@ -18,13 +18,16 @@ import 'firebase_error_mapper.dart';
 /// Firebase persists and restores the session itself (secure platform
 /// storage); nothing sensitive is written to Hive.
 class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  FirebaseAuthRepository({FirebaseAuth? auth})
+    : _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseAuth _auth;
   final StreamController<void> _expired = StreamController<void>.broadcast();
   bool _googleReady = false;
 
-  static const String _googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+  static const String _googleClientId = String.fromEnvironment(
+    'GOOGLE_CLIENT_ID',
+  );
   static const String _googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
     // Web OAuth client of Firebase project bruci-edc57 (public identifier, not a secret).
@@ -38,14 +41,16 @@ class FirebaseAuthRepository implements AuthRepository {
   AuthSession? get currentSession => _toSession(_auth.currentUser);
 
   @override
-  Stream<AuthSession?> sessionChanges() => _auth.authStateChanges().map(_toSession);
+  Stream<AuthSession?> sessionChanges() =>
+      _auth.authStateChanges().map(_toSession);
 
   @override
   Stream<void> sessionExpired() => _expired.stream;
 
   @override
   bool get supportsAppleSignIn =>
-      !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS ||
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.macOS ||
           defaultTargetPlatform == TargetPlatform.android);
 
@@ -55,22 +60,32 @@ class FirebaseAuthRepository implements AuthRepository {
       if (!_googleReady) {
         await GoogleSignIn.instance.initialize(
           clientId: _googleClientId.isEmpty ? null : _googleClientId,
-          serverClientId: _googleServerClientId.isEmpty ? null : _googleServerClientId,
+          serverClientId: _googleServerClientId.isEmpty
+              ? null
+              : _googleServerClientId,
         );
         _googleReady = true;
       }
       if (!GoogleSignIn.instance.supportsAuthenticate()) {
         throw const AppException(AppErrorCode.authProviderUnsupported);
       }
-      final GoogleSignInAccount account = await GoogleSignIn.instance.authenticate();
+      final GoogleSignInAccount account = await GoogleSignIn.instance
+          .authenticate();
       final String? idToken = account.authentication.idToken;
-      if (idToken == null) throw const AppException(AppErrorCode.authFailed, details: 'no id token');
-      final UserCredential result =
-          await _auth.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
+      if (idToken == null)
+        throw const AppException(
+          AppErrorCode.authFailed,
+          details: 'no id token',
+        );
+      final UserCredential result = await _auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
       return _toSession(result.user)!;
     } on GoogleSignInException catch (e) {
       throw AppException(
-        e.code == GoogleSignInExceptionCode.canceled ? AppErrorCode.authCancelled : AppErrorCode.authFailed,
+        e.code == GoogleSignInExceptionCode.canceled
+            ? AppErrorCode.authCancelled
+            : AppErrorCode.authFailed,
         details: e.code.name,
       );
     } on AppException {
@@ -84,26 +99,31 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<AuthSession> signInWithApple() async {
     try {
       final String rawNonce = _nonce();
-      final String hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
-      final AuthorizationCredentialAppleID apple = await SignInWithApple.getAppleIDCredential(
-        scopes: <AppleIDAuthorizationScopes>[
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-        nonce: hashedNonce,
-      );
+      final String hashedNonce = sha256
+          .convert(utf8.encode(rawNonce))
+          .toString();
+      final AuthorizationCredentialAppleID apple =
+          await SignInWithApple.getAppleIDCredential(
+            scopes: <AppleIDAuthorizationScopes>[
+              AppleIDAuthorizationScopes.email,
+              AppleIDAuthorizationScopes.fullName,
+            ],
+            nonce: hashedNonce,
+          );
       final OAuthCredential credential = OAuthProvider('apple.com').credential(
         idToken: apple.identityToken,
         rawNonce: rawNonce,
         accessToken: apple.authorizationCode,
       );
-      final UserCredential result = await _auth.signInWithCredential(credential);
+      final UserCredential result = await _auth.signInWithCredential(
+        credential,
+      );
       final User? user = result.user;
       // Apple returns the name only on the first authorisation.
-      final String name = <String?>[apple.givenName, apple.familyName]
-          .whereType<String>()
-          .join(' ')
-          .trim();
+      final String name = <String?>[
+        apple.givenName,
+        apple.familyName,
+      ].whereType<String>().join(' ').trim();
       if (user != null && name.isNotEmpty && (user.displayName ?? '').isEmpty) {
         await user.updateDisplayName(name);
         await user.reload();
@@ -111,7 +131,9 @@ class FirebaseAuthRepository implements AuthRepository {
       return _toSession(_auth.currentUser ?? user)!;
     } on SignInWithAppleAuthorizationException catch (e) {
       throw AppException(
-        e.code == AuthorizationErrorCode.canceled ? AppErrorCode.authCancelled : AppErrorCode.authFailed,
+        e.code == AuthorizationErrorCode.canceled
+            ? AppErrorCode.authCancelled
+            : AppErrorCode.authFailed,
         details: e.code.name,
       );
     } on SignInWithAppleNotSupportedException {
@@ -129,7 +151,8 @@ class FirebaseAuthRepository implements AuthRepository {
       await user.getIdToken(true);
     } on FirebaseAuthException catch (e) {
       final AppException mapped = FirebaseErrorMapper.map(e);
-      if (mapped.code == AppErrorCode.sessionExpired || mapped.code == AppErrorCode.accountDisabled) {
+      if (mapped.code == AppErrorCode.sessionExpired ||
+          mapped.code == AppErrorCode.accountDisabled) {
         _expired.add(null);
         await signOut();
       }
@@ -160,14 +183,16 @@ class FirebaseAuthRepository implements AuthRepository {
 
   AuthSession? _toSession(User? user) {
     if (user == null) return null;
-    final Iterable<String> providers = user.providerData.map((UserInfo i) => i.providerId);
+    final Iterable<String> providers = user.providerData.map(
+      (UserInfo i) => i.providerId,
+    );
     return AuthSession(
       uid: user.uid,
       provider: providers.contains('apple.com')
           ? AuthProvider.apple
           : providers.contains('google.com')
-              ? AuthProvider.google
-              : AuthProvider.unknown,
+          ? AuthProvider.google
+          : AuthProvider.unknown,
       email: user.email,
       displayName: user.displayName,
       photoUrl: user.photoURL,
@@ -175,8 +200,12 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   String _nonce([int length = 32]) {
-    const String charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    const String charset =
+        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
     final Random random = Random.secure();
-    return List<String>.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
+    return List<String>.generate(
+      length,
+      (_) => charset[random.nextInt(charset.length)],
+    ).join();
   }
 }

@@ -9,11 +9,19 @@ abstract interface class CircleRepository {
 
   Stream<List<CircleMember>> watchMembers(String circleId);
 
-  Future<Circle> createCircle({required String name, required AppUser owner, required MemberRole role});
+  Future<Circle> createCircle({
+    required String name,
+    required AppUser owner,
+    required MemberRole role,
+  });
 
   /// Joins the circle that currently owns [code]. Throws
   /// `AppErrorCode.invalidInviteCode` / `expiredInviteCode` / `alreadyMember`.
-  Future<Circle> joinWithCode({required String code, required AppUser user, required MemberRole role});
+  Future<Circle> joinWithCode({
+    required String code,
+    required AppUser user,
+    required MemberRole role,
+  });
 
   Future<void> renameCircle(String circleId, String name);
 
@@ -25,11 +33,19 @@ abstract interface class CircleRepository {
 
   Future<void> setAdmin(String circleId, String uid, {required bool isAdmin});
 
-  Future<void> setLocationSharing(String circleId, String uid, {required bool enabled});
+  Future<void> setLocationSharing(
+    String circleId,
+    String uid, {
+    required bool enabled,
+  });
 
   Future<void> updateMemberProfile(String circleId, AppUser user);
 
   /// Writes the latest location for [uid] in [circleId]. Older fixes than the
   /// stored one are rejected (last-writer-wins by fix time).
-  Future<void> publishLocation(String circleId, String uid, MemberLocation location);
+  Future<void> publishLocation(
+    String circleId,
+    String uid,
+    MemberLocation location,
+  );
 }

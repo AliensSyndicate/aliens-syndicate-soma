@@ -23,12 +23,14 @@ class UnavailableAuthRepository implements AuthRepository {
   bool get supportsAppleSignIn => true;
 
   @override
-  Future<AuthSession> signInWithGoogle() =>
-      Future<AuthSession>.error(const AppException(AppErrorCode.backendUnavailable));
+  Future<AuthSession> signInWithGoogle() => Future<AuthSession>.error(
+    const AppException(AppErrorCode.backendUnavailable),
+  );
 
   @override
-  Future<AuthSession> signInWithApple() =>
-      Future<AuthSession>.error(const AppException(AppErrorCode.backendUnavailable));
+  Future<AuthSession> signInWithApple() => Future<AuthSession>.error(
+    const AppException(AppErrorCode.backendUnavailable),
+  );
 
   @override
   Future<void> validateSession() async {}

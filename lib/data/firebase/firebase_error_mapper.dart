@@ -10,7 +10,9 @@ abstract final class FirebaseErrorMapper {
       return AppException(switch (error.code) {
         'network-request-failed' => AppErrorCode.network,
         'user-disabled' => AppErrorCode.accountDisabled,
-        'user-token-expired' || 'invalid-user-token' || 'user-not-found' => AppErrorCode.sessionExpired,
+        'user-token-expired' ||
+        'invalid-user-token' ||
+        'user-not-found' => AppErrorCode.sessionExpired,
         'requires-recent-login' => AppErrorCode.requiresRecentLogin,
         'operation-not-allowed' => AppErrorCode.authProviderUnsupported,
         'web-context-canceled' || 'canceled' => AppErrorCode.authCancelled,

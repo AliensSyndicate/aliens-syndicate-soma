@@ -17,4 +17,8 @@ abstract final class MotionDurations {
   static const Duration pinSlideMax = Duration(milliseconds: 2000);
   static const Duration carouselAutoAdvance = Duration(seconds: 4);
   static const Duration snackBar = Duration(seconds: 3);
+
+  /// How long a centre-screen toast ([showCenterToast]) stays fully visible
+  /// before it fades out on its own.
+  static const Duration centerToast = Duration(seconds: 2);
 }

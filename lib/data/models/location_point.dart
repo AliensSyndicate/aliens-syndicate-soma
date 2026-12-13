@@ -22,22 +22,22 @@ class LocationPoint {
   final String? address;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        ...coordinate.toMap(),
-        'accuracy': accuracyMeters,
-        'speed': speedMps,
-        'timestamp': timestamp.millisecondsSinceEpoch,
-        'battery': batteryLevel,
-        'address': address,
-      };
+    'id': id,
+    ...coordinate.toMap(),
+    'accuracy': accuracyMeters,
+    'speed': speedMps,
+    'timestamp': timestamp.millisecondsSinceEpoch,
+    'battery': batteryLevel,
+    'address': address,
+  };
 
   static LocationPoint fromMap(Map<String, dynamic> map) => LocationPoint(
-        id: map.str('id'),
-        coordinate: GeoCoordinate.fromMap(map),
-        accuracyMeters: map.dbl('accuracy'),
-        speedMps: map.dbl('speed'),
-        timestamp: map.time('timestamp'),
-        batteryLevel: map.intOrNull('battery'),
-        address: map.strOrNull('address'),
-      );
+    id: map.str('id'),
+    coordinate: GeoCoordinate.fromMap(map),
+    accuracyMeters: map.dbl('accuracy'),
+    speedMps: map.dbl('speed'),
+    timestamp: map.time('timestamp'),
+    batteryLevel: map.intOrNull('battery'),
+    address: map.strOrNull('address'),
+  );
 }

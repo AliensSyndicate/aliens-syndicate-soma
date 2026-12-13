@@ -4,7 +4,8 @@ import '../repositories/pending_sync_repository.dart';
 import 'hive_schema.dart';
 
 class HivePendingSyncRepository implements PendingSyncRepository {
-  HivePendingSyncRepository() : _box = Hive.box<PendingPoint>(HiveSchema.pendingBox);
+  HivePendingSyncRepository()
+    : _box = Hive.box<PendingPoint>(HiveSchema.pendingBox);
 
   /// Oldest points are dropped beyond this many (about two days of fixes).
   static const int maxPending = 2000;
@@ -18,7 +19,9 @@ class HivePendingSyncRepository implements PendingSyncRepository {
   Future<void> enqueue(PendingPoint point) async {
     await _box.put(point.key, point);
     if (_box.length > maxPending) {
-      final List<dynamic> keys = _box.keys.take(_box.length - maxPending).toList();
+      final List<dynamic> keys = _box.keys
+          .take(_box.length - maxPending)
+          .toList();
       await _box.deleteAll(keys);
     }
   }

@@ -254,6 +254,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   // ---- hud: map pins, people list, battery, circle name and tabs are drawn.
   services.home.selectSheetTab(SheetTab.people);
   services.home.selectMember(null);
+  services.home.requestExpandSheet();
   await _frames(20);
   final Set<String> keys = _drawnKeys();
   final List<String> expected = <String>[
@@ -263,11 +264,11 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'people-row-$_otherUid',
     'battery-$_otherUid',
     'circle-switcher',
-    'check-in',
+    'home-search',
     'sharing-toggle',
+    'profile-avatar',
+    'check-in',
     'map-style',
-    'open-search',
-    'open-profile',
   ];
   final List<String> missing = expected
       .where((String k) => !keys.contains(k))
@@ -277,7 +278,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       'hud',
       missing.isEmpty,
       missing.isEmpty
-          ? 'map pins for both members, People list with battery, circle switcher, Check in, sharing switch, map type and the search and profile buttons are drawn'
+          ? 'map pins for both members, People list with battery, circle switcher, Check in, search, sharing switch, profile avatar, map type and check in are drawn'
           : 'missing: ${missing.join(', ')}',
     ),
   );

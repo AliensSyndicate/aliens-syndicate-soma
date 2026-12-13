@@ -7,6 +7,8 @@ typedef AppIconData = List<List<dynamic>>;
 /// names only; the glyph behind a name can be swapped here.
 abstract final class AppIcons {
   static const AppIconData tabLocation = HugeIcons.strokeRoundedLocation01;
+  static const AppIconData tabFeed = HugeIcons.strokeRoundedLocationCheck01;
+  static const AppIconData tabConnections = HugeIcons.strokeRoundedUserMultiple;
 
   // Generic actions
   static const AppIconData back = HugeIcons.strokeRoundedArrowLeft01;

@@ -27,8 +27,9 @@ class InviteCodeScreen extends StatefulWidget {
 class _InviteCodeScreenState extends State<InviteCodeScreen> {
   bool _renewing = false;
 
-  Circle? _circle(CircleController c) =>
-      c.circles.where((Circle x) => x.id == (widget.circleId ?? c.activeCircle?.id)).firstOrNull;
+  Circle? _circle(CircleController c) => c.circles
+      .where((Circle x) => x.id == (widget.circleId ?? c.activeCircle?.id))
+      .firstOrNull;
 
   Future<void> _renew() async {
     setState(() => _renewing = true);
@@ -55,13 +56,17 @@ class _InviteCodeScreenState extends State<InviteCodeScreen> {
           l10n,
           context.services.settings.value.distanceUnit,
         );
-        final bool expired = circle.inviteCodeExpiresAt.isBefore(DateTime.now());
+        final bool expired = circle.inviteCodeExpiresAt.isBefore(
+          DateTime.now(),
+        );
         final String code = InviteCode.display(circle.inviteCode);
         return StepScaffold(
           title: l10n.inviteTitle(circle.name),
           subtitle: l10n.inviteSubtitle,
           primaryLabel: l10n.shareCode,
-          onPrimary: () => context.services.backends.actions.shareText(l10n.inviteShareMessage(circle.name, code)),
+          onPrimary: () => context.services.backends.actions.shareText(
+            l10n.inviteShareMessage(circle.name, code),
+          ),
           secondaryLabel: l10n.actionDone,
           onSecondary: () => Navigator.of(context).pop(),
           child: Column(
@@ -69,8 +74,14 @@ class _InviteCodeScreenState extends State<InviteCodeScreen> {
               InviteCodeView(code: circle.inviteCode),
               const SizedBox(height: Spacings.md),
               Text(
-                expired ? l10n.inviteExpired : l10n.inviteValidUntil(fmt.date(circle.inviteCodeExpiresAt)),
-                style: TextStyles.caption.copyWith(color: expired ? TextColors.danger : TextColors.tertiary),
+                expired
+                    ? l10n.inviteExpired
+                    : l10n.inviteValidUntil(
+                        fmt.date(circle.inviteCodeExpiresAt),
+                      ),
+                style: TextStyles.caption.copyWith(
+                  color: expired ? TextColors.danger : TextColors.tertiary,
+                ),
               ),
               const SizedBox(height: Spacings.xl),
               Row(
@@ -83,7 +94,8 @@ class _InviteCodeScreenState extends State<InviteCodeScreen> {
                       small: true,
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: code));
-                        if (context.mounted) showAppSnack(context, l10n.codeCopied);
+                        if (context.mounted)
+                          showAppSnack(context, l10n.codeCopied);
                       },
                     ),
                   ),

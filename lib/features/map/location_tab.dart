@@ -3,17 +3,17 @@ import 'package:flutter_map/flutter_map.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
-import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/formatters.dart';
+import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_settings.dart';
+import '../../data/models/app_user.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
-import '../../core/navigation/app_routes.dart';
 import '../../core/utils/geo.dart';
 import '../../domain/map/pin_clustering.dart';
-import '../../services/location/location_source.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_icon.dart';
@@ -59,7 +59,16 @@ class _LocationTabState extends State<LocationTab>
   String? _prevSelectedUid;
   double? _extentBeforeSelect;
   int _handledFocus = -1;
+  int _handledExpand = -1;
   bool _framedOnce = false;
+
+  /// Set when sharing is turned on: the map follows the person's own pin as
+  /// soon as it has a published location.
+  bool _focusMePending = false;
+
+  /// Whether the map has been framed on the person's own pin at least once, so
+  /// a first framing on other people (own pin not known yet) is corrected.
+  bool _framedOnMe = false;
   bool _mapReady = false;
   final ValueNotifier<int> _cameraTick = ValueNotifier<int>(0);
 
@@ -152,7 +161,7 @@ class _LocationTabState extends State<LocationTab>
   );
 
   /// Centres the map on the signed-in person and nothing else.
-  void _recenterOnMe(CircleController circles) {
+  void _recenterOnMe(CircleController circles, {bool animate = true}) {
     final String? uid = circles.uid;
     final CircleMember? me = uid == null ? null : circles.memberById(uid);
     final MemberLocation? location = me == null
@@ -162,7 +171,7 @@ class _LocationTabState extends State<LocationTab>
     _fit(
       <GeoCoordinate>[location.coordinate],
       maxZoom: MapTokens.memberFocusZoom,
-      animate: true,
+      animate: animate,
     );
   }
 
@@ -264,8 +273,30 @@ class _LocationTabState extends State<LocationTab>
       }
       _prevSelectedUid = nowSelected;
     }
+    if (home.expandSheetRequest != _handledExpand) {
+      _handledExpand = home.expandSheetRequest;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _sheet.isAttached) {
+          _sheet.animateTo(
+            MapTokens.sheetMaxSize,
+            duration: MotionDurations.fast,
+            curve: Curves.easeOut,
+          );
+        }
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if ((_focusMePending || !_framedOnMe) && home.selectedMemberUid == null) {
+        final CircleMember? me = circles.me;
+        if (me != null && me.sharingLocation && me.location != null) {
+          _focusMePending = false;
+          _framedOnMe = true;
+          _recenterOnMe(circles, animate: _framedOnce);
+          _framedOnce = true;
+          return;
+        }
+      }
       // The very first framing jumps; later ones glide.
       if (home.focusRequest != _handledFocus) {
         _handledFocus = home.focusRequest;
@@ -438,10 +469,6 @@ class _LocationTabState extends State<LocationTab>
         final CircleMember? selected = home.selectedMemberUid == null
             ? null
             : circles.memberById(home.selectedMemberUid!);
-        final LocationAccess access = context.services.tracker.access;
-        final bool locationOff =
-            access != LocationAccess.always &&
-            access != LocationAccess.whileInUse;
         final bool sharing = circles.sharingAnywhere;
         final double sheetTop = _sheetTopFromBottom();
         // Off-screen members sit on the real screen border, clear only of the
@@ -565,24 +592,12 @@ class _LocationTabState extends State<LocationTab>
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: _CircleSwitcherPill(
-                              name: circles.activeCircle?.name ?? '',
-                              onTap: () => showCircleSwitcher(context),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: Spacings.lg),
-                        FloatingMapButton(
-                          key: const ValueKey<String>('open-search'),
-                          icon: AppIcons.search,
-                          tooltip: l10n.tabSearch,
-                          onPressed: () =>
+                        _SearchPill(
+                          label: l10n.tabSearch,
+                          onTap: () =>
                               Navigator.of(context).pushNamed(AppRoutes.search),
                         ),
-                        const SizedBox(width: Spacings.lg),
+                        const Spacer(),
                         FloatingMapButton(
                           key: const ValueKey<String>('sharing-toggle'),
                           icon: AppIcons.mapLocation,
@@ -597,40 +612,22 @@ class _LocationTabState extends State<LocationTab>
                               : TextColors.primary,
                           onPressed: () => _toggleSharing(!sharing),
                         ),
-                        const SizedBox(width: Spacings.lg),
-                        Tooltip(
-                          message: l10n.tabProfile,
-                          child: GestureDetector(
-                            key: const ValueKey<String>('open-profile'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () =>
-                                Navigator.of(context)
-                                    .pushNamed(AppRoutes.settings),
-                            child: AppAvatar(
-                              seed: circles.user?.uid ?? '',
-                              initials: circles.user?.initials ?? '?',
-                              photoUrl: circles.user?.photoUrl,
-                              size: Sizes.floatingButton,
-                            ),
-                          ),
+                        const SizedBox(width: Sizes.navGap),
+                        _ProfileButton(
+                          user: circles.user,
+                          tooltip: l10n.tabProfile,
+                          onTap: () =>
+                              Navigator.of(context)
+                                  .pushNamed(AppRoutes.settings),
                         ),
                       ],
                     ),
-                    if (locationOff) ...<Widget>[
-                      const SizedBox(height: Spacings.lg),
-                      InfoBanner(
-                        icon: AppIcons.locationOff,
-                        message: l10n.locationOffBanner,
-                        actionLabel: l10n.turnOn,
-                        onAction: access == LocationAccess.denied
-                            ? context.services.tracker.requestAccess
-                            : context.services.tracker.openSettings,
-                      ),
-                    ],
                   ],
                 ),
               ),
             ),
+            // Bottom row: check-in on the left, the circle switcher on the
+            // right.
             Positioned(
               left: Spacings.lg,
               right: Spacings.lg,
@@ -649,12 +646,35 @@ class _LocationTabState extends State<LocationTab>
                         onPressed: _checkIn,
                       ),
                       const Spacer(),
+                      _CircleSwitcherPill(
+                        name: circles.activeCircle?.name ?? '',
+                        onTap: () => showCircleSwitcher(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Right edge, stacked above the bottom row: recenter and map type.
+            Positioned(
+              right: Spacings.lg,
+              bottom:
+                  sheetTop + Spacings.lg + Sizes.floatingButton + Sizes.navGap,
+              child: AnimatedOpacity(
+                opacity: _sheetExpanded ? 0 : 1,
+                duration: MotionDurations.fast,
+                child: IgnorePointer(
+                  ignoring: _sheetExpanded,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
                       FloatingMapButton(
                         icon: AppIcons.recenter,
                         tooltip: l10n.recenter,
                         onPressed: () => _recenterOnMe(circles),
                       ),
-                      const SizedBox(width: Spacings.lg),
+                      const SizedBox(height: Sizes.navGap),
                       FloatingMapButton(
                         key: const ValueKey<String>('map-style'),
                         icon: AppIcons.layers,
@@ -795,6 +815,79 @@ class _LocationTabState extends State<LocationTab>
       },
     );
   }
+}
+
+/// Search entry in the top bar: looks like the circle pill, opens the search
+/// screen on tap.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GlassSurface(
+    key: const ValueKey<String>('home-search'),
+    borderRadius: Radii.chip,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          height: Sizes.floatingButton,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacings.xl),
+            child: Row(
+              children: <Widget>[
+                const AppIcon(
+                  AppIcons.search,
+                  size: IconSizes.sm,
+                  color: TextColors.secondary,
+                ),
+                const SizedBox(width: Spacings.xs),
+                Text(
+                  label,
+                  style: TextStyles.bodyStrong.copyWith(
+                    color: TextColors.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Profile avatar in the top bar, round like the other floating buttons.
+class _ProfileButton extends StatelessWidget {
+  const _ProfileButton({
+    required this.user,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final AppUser? user;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: GestureDetector(
+      key: const ValueKey<String>('profile-avatar'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AppAvatar(
+        seed: user?.uid ?? '',
+        initials: user?.initials ?? '?',
+        photoUrl: user?.photoUrl,
+        size: Sizes.floatingButton,
+      ),
+    ),
+  );
 }
 
 class _CircleSwitcherPill extends StatelessWidget {

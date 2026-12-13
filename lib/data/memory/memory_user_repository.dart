@@ -20,11 +20,18 @@ class MemoryUserRepository implements UserRepository {
   Future<void> setActiveCircle(String uid, String? circleId) async {
     final AppUser? user = users[uid];
     if (user == null) return;
-    users.put(uid, user.copyWith(activeCircleId: circleId, clearActiveCircle: circleId == null));
+    users.put(
+      uid,
+      user.copyWith(
+        activeCircleId: circleId,
+        clearActiveCircle: circleId == null,
+      ),
+    );
   }
 
   @override
-  Future<String> uploadPhoto(String uid, Uint8List bytes) async => 'memory://photo/$uid';
+  Future<String> uploadPhoto(String uid, Uint8List bytes) async =>
+      'memory://photo/$uid';
 
   @override
   Future<void> deleteUserData(String uid) async {

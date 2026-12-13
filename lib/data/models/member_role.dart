@@ -10,7 +10,7 @@ enum MemberRole {
   other;
 
   static MemberRole parse(String? value) => MemberRole.values.firstWhere(
-        (MemberRole r) => r.name == value,
-        orElse: () => MemberRole.other,
-      );
+    (MemberRole r) => r.name == value,
+    orElse: () => MemberRole.other,
+  );
 }

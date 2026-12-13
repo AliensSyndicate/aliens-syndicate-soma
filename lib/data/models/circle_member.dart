@@ -45,32 +45,31 @@ class CircleMember {
     bool? isAdmin,
     bool? sharingLocation,
     MemberLocation? location,
-  }) =>
-      CircleMember(
-        uid: uid,
-        circleId: circleId,
-        firstName: firstName ?? this.firstName,
-        lastName: lastName ?? this.lastName,
-        photoUrl: photoUrl ?? this.photoUrl,
-        role: role ?? this.role,
-        isAdmin: isAdmin ?? this.isAdmin,
-        sharingLocation: sharingLocation ?? this.sharingLocation,
-        location: location ?? this.location,
-        joinedAt: joinedAt,
-      );
+  }) => CircleMember(
+    uid: uid,
+    circleId: circleId,
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    photoUrl: photoUrl ?? this.photoUrl,
+    role: role ?? this.role,
+    isAdmin: isAdmin ?? this.isAdmin,
+    sharingLocation: sharingLocation ?? this.sharingLocation,
+    location: location ?? this.location,
+    joinedAt: joinedAt,
+  );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'uid': uid,
-        'circleId': circleId,
-        'firstName': firstName,
-        'lastName': lastName,
-        'photoUrl': photoUrl,
-        'role': role.name,
-        'isAdmin': isAdmin,
-        'sharingLocation': sharingLocation,
-        'location': location?.toMap(),
-        'joinedAt': joinedAt.millisecondsSinceEpoch,
-      };
+    'uid': uid,
+    'circleId': circleId,
+    'firstName': firstName,
+    'lastName': lastName,
+    'photoUrl': photoUrl,
+    'role': role.name,
+    'isAdmin': isAdmin,
+    'sharingLocation': sharingLocation,
+    'location': location?.toMap(),
+    'joinedAt': joinedAt.millisecondsSinceEpoch,
+  };
 
   static CircleMember fromMap(Map<String, dynamic> map) {
     final Map<String, dynamic>? loc = map.mapOrNull('location');

@@ -514,11 +514,23 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get tabLocation;
 
+  /// No description provided for @tabFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get tabFeed;
+
   /// No description provided for @tabSearch.
   ///
   /// In en, this message translates to:
   /// **'Search'**
   String get tabSearch;
+
+  /// No description provided for @tabConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get tabConnections;
 
   /// No description provided for @tabProfile.
   ///
@@ -591,18 +603,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your location isn\'t available yet'**
   String get checkInFailed;
-
-  /// No description provided for @locationOffBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Your location is off. Your circle can\'t see you.'**
-  String get locationOffBanner;
-
-  /// No description provided for @turnOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on'**
-  String get turnOn;
 
   /// No description provided for @sheetPeople.
   ///
@@ -1174,16 +1174,28 @@ abstract class AppLocalizations {
   /// **'Choose which circles can see your location. When sharing is off, the circle sees that your location is paused.'**
   String get locationSharingBody;
 
+  /// No description provided for @sharingToastOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Location sharing is on'**
+  String get sharingToastOn;
+
+  /// No description provided for @sharingToastOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location sharing is off'**
+  String get sharingToastOff;
+
   /// No description provided for @sharingOn.
   ///
   /// In en, this message translates to:
-  /// **'Sharing your location'**
+  /// **'Location shared'**
   String get sharingOn;
 
   /// No description provided for @sharingOff.
   ///
   /// In en, this message translates to:
-  /// **'Location paused'**
+  /// **'Location not shared'**
   String get sharingOff;
 
   /// No description provided for @sharingPauseTooltip.

@@ -91,7 +91,11 @@ class _JoinCircleScreenState extends State<JoinCircleScreen> {
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: Spacings.sm),
-          Text(l10n.inviteCodeHelp, style: TextStyles.caption, textAlign: TextAlign.center),
+          Text(
+            l10n.inviteCodeHelp,
+            style: TextStyles.caption,
+            textAlign: TextAlign.center,
+          ),
           if (_error != null) ...<Widget>[
             const SizedBox(height: Spacings.lg),
             ErrorMessage(message: l10n.errorMessage(_error)),

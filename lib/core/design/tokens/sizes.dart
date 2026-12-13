@@ -29,6 +29,7 @@ abstract final class Sizes {
   static const double edgeAvatar = 28;
   static const double placeMarker = 34;
   static const double floatingButton = 40;
+  static const double navGap = 20;
   static const double checkbox = 22;
   static const double batteryBadgeWidth = 24;
   static const double batteryBadgeHeight = 12;

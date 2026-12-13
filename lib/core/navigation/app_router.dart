@@ -5,6 +5,7 @@ import '../design/tokens.dart';
 import '../../features/circles/create_circle_screen.dart';
 import '../../features/circles/invite_code_screen.dart';
 import '../../features/circles/join_circle_screen.dart';
+import '../../features/feed/feed_screen.dart';
 import '../../features/history/member_history_screen.dart';
 import '../../features/places/place_editor_screen.dart';
 import '../../features/search/search_screen.dart';
@@ -21,6 +22,7 @@ abstract final class AppRouter {
     final Widget? page = switch (settings.name) {
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.search => const SearchScreen(),
+      AppRoutes.feed => const FeedScreen(),
       AppRoutes.account => const AccountScreen(),
       AppRoutes.circleManagement => const CircleManagementScreen(),
       AppRoutes.locationSharing => const LocationSharingScreen(),

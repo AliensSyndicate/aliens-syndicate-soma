@@ -39,43 +39,42 @@ class MemberLocation {
     String? placeName,
     bool clearPlace = false,
     DateTime? since,
-  }) =>
-      MemberLocation(
-        coordinate: coordinate,
-        accuracyMeters: accuracyMeters,
-        speedMps: speedMps,
-        timestamp: timestamp,
-        since: since ?? this.since,
-        batteryLevel: batteryLevel,
-        isCharging: isCharging,
-        address: address ?? this.address,
-        placeId: clearPlace ? null : (placeId ?? this.placeId),
-        placeName: clearPlace ? null : (placeName ?? this.placeName),
-      );
+  }) => MemberLocation(
+    coordinate: coordinate,
+    accuracyMeters: accuracyMeters,
+    speedMps: speedMps,
+    timestamp: timestamp,
+    since: since ?? this.since,
+    batteryLevel: batteryLevel,
+    isCharging: isCharging,
+    address: address ?? this.address,
+    placeId: clearPlace ? null : (placeId ?? this.placeId),
+    placeName: clearPlace ? null : (placeName ?? this.placeName),
+  );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        ...coordinate.toMap(),
-        'accuracy': accuracyMeters,
-        'speed': speedMps,
-        'timestamp': timestamp.millisecondsSinceEpoch,
-        'since': since.millisecondsSinceEpoch,
-        'battery': batteryLevel,
-        'charging': isCharging,
-        'address': address,
-        'placeId': placeId,
-        'placeName': placeName,
-      };
+    ...coordinate.toMap(),
+    'accuracy': accuracyMeters,
+    'speed': speedMps,
+    'timestamp': timestamp.millisecondsSinceEpoch,
+    'since': since.millisecondsSinceEpoch,
+    'battery': batteryLevel,
+    'charging': isCharging,
+    'address': address,
+    'placeId': placeId,
+    'placeName': placeName,
+  };
 
   static MemberLocation fromMap(Map<String, dynamic> map) => MemberLocation(
-        coordinate: GeoCoordinate.fromMap(map),
-        accuracyMeters: map.dbl('accuracy'),
-        speedMps: map.dbl('speed'),
-        timestamp: map.time('timestamp'),
-        since: map.time('since'),
-        batteryLevel: map.intOrNull('battery'),
-        isCharging: map.boolean('charging'),
-        address: map.strOrNull('address'),
-        placeId: map.strOrNull('placeId'),
-        placeName: map.strOrNull('placeName'),
-      );
+    coordinate: GeoCoordinate.fromMap(map),
+    accuracyMeters: map.dbl('accuracy'),
+    speedMps: map.dbl('speed'),
+    timestamp: map.time('timestamp'),
+    since: map.time('since'),
+    batteryLevel: map.intOrNull('battery'),
+    isCharging: map.boolean('charging'),
+    address: map.strOrNull('address'),
+    placeId: map.strOrNull('placeId'),
+    placeName: map.strOrNull('placeName'),
+  );
 }

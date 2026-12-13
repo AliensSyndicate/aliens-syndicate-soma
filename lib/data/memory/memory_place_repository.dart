@@ -9,9 +9,10 @@ class MemoryPlaceRepository implements PlaceRepository {
 
   @override
   Stream<List<Place>> watchPlaces(String circleId) => places.watch(
-        (Iterable<Place> all) => all.where((Place p) => p.circleId == circleId).toList()
+    (Iterable<Place> all) =>
+        all.where((Place p) => p.circleId == circleId).toList()
           ..sort((Place a, Place b) => a.createdAt.compareTo(b.createdAt)),
-      );
+  );
 
   @override
   String newPlaceId(String circleId) => places.newId('place');
@@ -30,8 +31,9 @@ class MemoryPlaceRepository implements PlaceRepository {
 
   @override
   Stream<List<PlaceAlert>> watchAlerts(String circleId) => alerts.watch(
-        (Iterable<PlaceAlert> all) => all.where((PlaceAlert a) => a.circleId == circleId).toList(),
-      );
+    (Iterable<PlaceAlert> all) =>
+        all.where((PlaceAlert a) => a.circleId == circleId).toList(),
+  );
 
   @override
   Future<void> saveAlert(PlaceAlert alert) async => alerts.put(alert.id, alert);

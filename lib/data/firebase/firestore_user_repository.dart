@@ -9,22 +9,30 @@ import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
 
 class FirestoreUserRepository implements UserRepository {
-  FirestoreUserRepository({FirebaseFirestore? firestore, FirebaseStorage? storage})
-      : _db = firestore ?? FirebaseFirestore.instance,
-        _storage = storage ?? FirebaseStorage.instance;
+  FirestoreUserRepository({
+    FirebaseFirestore? firestore,
+    FirebaseStorage? storage,
+  }) : _db = firestore ?? FirebaseFirestore.instance,
+       _storage = storage ?? FirebaseStorage.instance;
 
   final FirebaseFirestore _db;
   final FirebaseStorage _storage;
 
   @override
-  Stream<AppUser?> watchUser(String uid) => _db.doc(FirestorePaths.user(uid)).snapshots().map(
-        (DocumentSnapshot<Map<String, dynamic>> s) => s.exists ? AppUser.fromMap(s.data()!) : null,
+  Stream<AppUser?> watchUser(String uid) => _db
+      .doc(FirestorePaths.user(uid))
+      .snapshots()
+      .map(
+        (DocumentSnapshot<Map<String, dynamic>> s) =>
+            s.exists ? AppUser.fromMap(s.data()!) : null,
       );
 
   @override
   Future<AppUser?> fetchUser(String uid) async {
     try {
-      final DocumentSnapshot<Map<String, dynamic>> s = await _db.doc(FirestorePaths.user(uid)).get();
+      final DocumentSnapshot<Map<String, dynamic>> s = await _db
+          .doc(FirestorePaths.user(uid))
+          .get();
       return s.exists ? AppUser.fromMap(s.data()!) : null;
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
@@ -33,16 +41,18 @@ class FirestoreUserRepository implements UserRepository {
 
   @override
   Future<void> saveUser(AppUser user) => _guard(
-        () => _db.doc(FirestorePaths.user(user.uid)).set(user.toMap(), SetOptions(merge: true)),
-      );
+    () => _db
+        .doc(FirestorePaths.user(user.uid))
+        .set(user.toMap(), SetOptions(merge: true)),
+  );
 
   @override
   Future<void> setActiveCircle(String uid, String? circleId) => _guard(
-        () => _db.doc(FirestorePaths.user(uid)).update(<String, Object?>{
-          'activeCircleId': circleId,
-          'updatedAt': DateTime.now().millisecondsSinceEpoch,
-        }),
-      );
+    () => _db.doc(FirestorePaths.user(uid)).update(<String, Object?>{
+      'activeCircleId': circleId,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    }),
+  );
 
   @override
   Future<String> uploadPhoto(String uid, Uint8List bytes) async {

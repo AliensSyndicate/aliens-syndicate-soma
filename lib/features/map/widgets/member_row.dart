@@ -47,9 +47,10 @@ class MemberRow extends StatelessWidget {
         dimmed: stale,
       ),
       title: name,
-      subtitle: status.secondary == null
-          ? status.primary
-          : '${status.primary}\n${status.secondary}',
+      // Always two lines, even without a second one: so a status change
+      // (e.g. pausing sharing) never resizes the row and shifts the list or
+      // the sheet around it.
+      subtitle: '${status.primary}\n${status.secondary ?? ''}',
       trailing: member.location?.batteryLevel == null
           ? null
           : BatteryIndicator(

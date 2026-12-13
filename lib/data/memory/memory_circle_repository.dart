@@ -10,23 +10,30 @@ import 'memory_store.dart';
 
 class MemoryCircleRepository implements CircleRepository {
   final MemoryCollection<Circle> circles = MemoryCollection<Circle>();
-  final MemoryCollection<CircleMember> members = MemoryCollection<CircleMember>();
+  final MemoryCollection<CircleMember> members =
+      MemoryCollection<CircleMember>();
 
   String _memberKey(String circleId, String uid) => '$circleId/$uid';
 
   @override
   Stream<List<Circle>> watchCircles(String uid) => circles.watch(
-        (Iterable<Circle> all) => all.where((Circle c) => c.hasMember(uid)).toList()
+    (Iterable<Circle> all) =>
+        all.where((Circle c) => c.hasMember(uid)).toList()
           ..sort((Circle a, Circle b) => a.createdAt.compareTo(b.createdAt)),
-      );
+  );
 
   @override
   Stream<List<CircleMember>> watchMembers(String circleId) => members.watch(
-        (Iterable<CircleMember> all) => all.where((CircleMember m) => m.circleId == circleId).toList(),
-      );
+    (Iterable<CircleMember> all) =>
+        all.where((CircleMember m) => m.circleId == circleId).toList(),
+  );
 
   @override
-  Future<Circle> createCircle({required String name, required AppUser owner, required MemberRole role}) async {
+  Future<Circle> createCircle({
+    required String name,
+    required AppUser owner,
+    required MemberRole role,
+  }) async {
     final DateTime now = DateTime.now();
     final Circle circle = Circle(
       id: circles.newId('circle'),
@@ -44,22 +51,38 @@ class MemoryCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<Circle> joinWithCode({required String code, required AppUser user, required MemberRole role}) async {
+  Future<Circle> joinWithCode({
+    required String code,
+    required AppUser user,
+    required MemberRole role,
+  }) async {
     final String normalized = InviteCode.normalize(code);
-    if (!InviteCode.isWellFormed(normalized)) throw const AppException(AppErrorCode.invalidInviteCode);
-    final Circle? circle = circles.values.where((Circle c) => c.inviteCode == normalized).firstOrNull;
-    if (circle == null) throw const AppException(AppErrorCode.invalidInviteCode);
+    if (!InviteCode.isWellFormed(normalized))
+      throw const AppException(AppErrorCode.invalidInviteCode);
+    final Circle? circle = circles.values
+        .where((Circle c) => c.inviteCode == normalized)
+        .firstOrNull;
+    if (circle == null)
+      throw const AppException(AppErrorCode.invalidInviteCode);
     if (circle.inviteCodeExpiresAt.isBefore(DateTime.now())) {
       throw const AppException(AppErrorCode.expiredInviteCode);
     }
-    if (circle.hasMember(user.uid)) throw const AppException(AppErrorCode.alreadyMember);
-    final Circle updated = circle.copyWith(memberIds: <String>[...circle.memberIds, user.uid]);
+    if (circle.hasMember(user.uid))
+      throw const AppException(AppErrorCode.alreadyMember);
+    final Circle updated = circle.copyWith(
+      memberIds: <String>[...circle.memberIds, user.uid],
+    );
     circles.put(circle.id, updated);
     _addMember(circle.id, user, role, isAdmin: false);
     return updated;
   }
 
-  void _addMember(String circleId, AppUser user, MemberRole role, {required bool isAdmin}) {
+  void _addMember(
+    String circleId,
+    AppUser user,
+    MemberRole role, {
+    required bool isAdmin,
+  }) {
     members.put(
       _memberKey(circleId, user.uid),
       CircleMember(
@@ -80,7 +103,10 @@ class MemoryCircleRepository implements CircleRepository {
     members.put(_memberKey(member.circleId, member.uid), member);
     final Circle? circle = circles[member.circleId];
     if (circle != null && !circle.hasMember(member.uid)) {
-      circles.put(circle.id, circle.copyWith(memberIds: <String>[...circle.memberIds, member.uid]));
+      circles.put(
+        circle.id,
+        circle.copyWith(memberIds: <String>[...circle.memberIds, member.uid]),
+      );
     }
   }
 
@@ -104,9 +130,14 @@ class MemoryCircleRepository implements CircleRepository {
   @override
   Future<void> leaveCircle(String circleId, String uid) async {
     final Circle c = circles[circleId]!;
-    final List<String> remaining = c.memberIds.where((String id) => id != uid).toList();
-    final List<String> admins = c.adminIds.where((String id) => id != uid).toList();
-    if (remaining.isNotEmpty && admins.isEmpty) throw const AppException(AppErrorCode.lastAdmin);
+    final List<String> remaining = c.memberIds
+        .where((String id) => id != uid)
+        .toList();
+    final List<String> admins = c.adminIds
+        .where((String id) => id != uid)
+        .toList();
+    if (remaining.isNotEmpty && admins.isEmpty)
+      throw const AppException(AppErrorCode.lastAdmin);
     members.remove(_memberKey(circleId, uid));
     if (remaining.isEmpty) {
       circles.remove(circleId);
@@ -129,17 +160,28 @@ class MemoryCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<void> setAdmin(String circleId, String uid, {required bool isAdmin}) async {
+  Future<void> setAdmin(
+    String circleId,
+    String uid, {
+    required bool isAdmin,
+  }) async {
     final Circle c = circles[circleId]!;
-    final List<String> admins = c.adminIds.where((String id) => id != uid).toList();
+    final List<String> admins = c.adminIds
+        .where((String id) => id != uid)
+        .toList();
     if (isAdmin) admins.add(uid);
     circles.put(circleId, c.copyWith(adminIds: admins));
     final CircleMember? m = members[_memberKey(circleId, uid)];
-    if (m != null) members.put(_memberKey(circleId, uid), m.copyWith(isAdmin: isAdmin));
+    if (m != null)
+      members.put(_memberKey(circleId, uid), m.copyWith(isAdmin: isAdmin));
   }
 
   @override
-  Future<void> setLocationSharing(String circleId, String uid, {required bool enabled}) async {
+  Future<void> setLocationSharing(
+    String circleId,
+    String uid, {
+    required bool enabled,
+  }) async {
     final CircleMember? m = members[_memberKey(circleId, uid)];
     if (m == null) return;
     members.put(
@@ -165,12 +207,20 @@ class MemoryCircleRepository implements CircleRepository {
     if (m == null) return;
     members.put(
       _memberKey(circleId, user.uid),
-      m.copyWith(firstName: user.firstName, lastName: user.lastName, photoUrl: user.photoUrl),
+      m.copyWith(
+        firstName: user.firstName,
+        lastName: user.lastName,
+        photoUrl: user.photoUrl,
+      ),
     );
   }
 
   @override
-  Future<void> publishLocation(String circleId, String uid, MemberLocation location) async {
+  Future<void> publishLocation(
+    String circleId,
+    String uid,
+    MemberLocation location,
+  ) async {
     final CircleMember? m = members[_memberKey(circleId, uid)];
     if (m == null || !m.sharingLocation) return;
     final MemberLocation? stored = m.location;

@@ -33,14 +33,14 @@ class CircleController extends ChangeNotifier {
     required CacheRepository cache,
     required LocationTracker tracker,
     required AlertDispatcher alerts,
-  })  : _session = session,
-        _settings = settings,
-        _circles = circles,
-        _places = places,
-        _events = events,
-        _cache = cache,
-        _tracker = tracker,
-        _dispatcher = alerts {
+  }) : _session = session,
+       _settings = settings,
+       _circles = circles,
+       _places = places,
+       _events = events,
+       _cache = cache,
+       _tracker = tracker,
+       _dispatcher = alerts {
     _session.addListener(_sync);
     _settings.addListener(_pushTrackingContext);
     _sync();
@@ -57,20 +57,25 @@ class CircleController extends ChangeNotifier {
 
   final Map<String, StreamSubscription<List<CircleMember>>> _memberSubs =
       <String, StreamSubscription<List<CircleMember>>>{};
-  final Map<String, StreamSubscription<List<Place>>> _placeSubs = <String, StreamSubscription<List<Place>>>{};
+  final Map<String, StreamSubscription<List<Place>>> _placeSubs =
+      <String, StreamSubscription<List<Place>>>{};
   final Map<String, StreamSubscription<List<PlaceAlert>>> _alertSubs =
       <String, StreamSubscription<List<PlaceAlert>>>{};
-  final Map<String, List<CircleMember>> _members = <String, List<CircleMember>>{};
+  final Map<String, List<CircleMember>> _members =
+      <String, List<CircleMember>>{};
 
   /// The person's own last known location per circle, kept on this phone only
   /// (it is never published to the circle). Set when sharing is paused, since
   /// the circle drops the location then; the map draws the own pin from it.
-  final Map<String, MemberLocation> _lastOwnLocation = <String, MemberLocation>{};
+  final Map<String, MemberLocation> _lastOwnLocation =
+      <String, MemberLocation>{};
 
   /// Own last known location in [circleId], or null if none was seen yet.
-  MemberLocation? lastOwnLocationIn(String circleId) => _lastOwnLocation[circleId];
+  MemberLocation? lastOwnLocationIn(String circleId) =>
+      _lastOwnLocation[circleId] ?? _cache.ownLocation(circleId);
   final Map<String, List<Place>> _placesByCircle = <String, List<Place>>{};
-  final Map<String, List<PlaceAlert>> _alertsByCircle = <String, List<PlaceAlert>>{};
+  final Map<String, List<PlaceAlert>> _alertsByCircle =
+      <String, List<PlaceAlert>>{};
   String? _trackedUid;
 
   String? get uid => _session.session?.uid;
@@ -80,7 +85,8 @@ class CircleController extends ChangeNotifier {
   Circle? get activeCircle {
     final List<Circle> all = circles;
     if (all.isEmpty) return null;
-    final String? preferred = user?.activeCircleId ?? _settings.value.lastSeenCircleId;
+    final String? preferred =
+        user?.activeCircleId ?? _settings.value.lastSeenCircleId;
     return all.where((Circle c) => c.id == preferred).firstOrNull ?? all.first;
   }
 
@@ -94,7 +100,9 @@ class CircleController extends ChangeNotifier {
   List<CircleMember> get members {
     final Circle? c = activeCircle;
     if (c == null) return const <CircleMember>[];
-    final List<CircleMember> list = List<CircleMember>.of(_members[c.id] ?? const <CircleMember>[]);
+    final List<CircleMember> list = List<CircleMember>.of(
+      _members[c.id] ?? const <CircleMember>[],
+    );
     list.sort((CircleMember a, CircleMember b) {
       if (a.uid == uid) return -1;
       if (b.uid == uid) return 1;
@@ -103,22 +111,28 @@ class CircleController extends ChangeNotifier {
     return list;
   }
 
-  CircleMember? get me => members.where((CircleMember m) => m.uid == uid).firstOrNull;
+  CircleMember? get me =>
+      members.where((CircleMember m) => m.uid == uid).firstOrNull;
 
   CircleMember? memberById(String memberUid) =>
       members.where((CircleMember m) => m.uid == memberUid).firstOrNull;
 
-  List<Place> get places => _placesByCircle[activeCircle?.id] ?? const <Place>[];
+  List<Place> get places =>
+      _placesByCircle[activeCircle?.id] ?? const <Place>[];
 
-  Place? placeById(String id) => places.where((Place p) => p.id == id).firstOrNull;
+  Place? placeById(String id) =>
+      places.where((Place p) => p.id == id).firstOrNull;
 
-  List<PlaceAlert> get myAlerts => (_alertsByCircle[activeCircle?.id] ?? const <PlaceAlert>[])
-      .where((PlaceAlert a) => a.subscriberUid == uid)
-      .toList();
+  List<PlaceAlert> get myAlerts =>
+      (_alertsByCircle[activeCircle?.id] ?? const <PlaceAlert>[])
+          .where((PlaceAlert a) => a.subscriberUid == uid)
+          .toList();
 
   PlaceAlert alertFor(String placeId, String memberUid) {
     final PlaceAlert? existing = myAlerts
-        .where((PlaceAlert a) => a.placeId == placeId && a.memberUid == memberUid)
+        .where(
+          (PlaceAlert a) => a.placeId == placeId && a.memberUid == memberUid,
+        )
         .firstOrNull;
     return existing ??
         PlaceAlert(
@@ -132,8 +146,10 @@ class CircleController extends ChangeNotifier {
   }
 
   /// Places for which this person has at least one active alert.
-  Set<String> get placesWithAlerts =>
-      myAlerts.where((PlaceAlert a) => a.isActive).map((PlaceAlert a) => a.placeId).toSet();
+  Set<String> get placesWithAlerts => myAlerts
+      .where((PlaceAlert a) => a.isActive)
+      .map((PlaceAlert a) => a.placeId)
+      .toSet();
 
   void _sync() {
     final String? currentUid = uid;
@@ -149,7 +165,9 @@ class CircleController extends ChangeNotifier {
       if (_memberSubs.containsKey(c.id)) continue;
       final List<CircleMember> cached = _cache.members(c.id);
       if (cached.isNotEmpty) _members[c.id] = cached;
-      _memberSubs[c.id] = _circles.watchMembers(c.id).listen((List<CircleMember> list) {
+      _memberSubs[c.id] = _circles.watchMembers(c.id).listen((
+        List<CircleMember> list,
+      ) {
         _members[c.id] = list;
         unawaited(_cache.saveMembers(c.id, list));
         _pushTrackingContext();
@@ -160,7 +178,9 @@ class CircleController extends ChangeNotifier {
         _pushTrackingContext();
         notifyListeners();
       }, onError: (Object e) => debugPrint('Places stream: $e'));
-      _alertSubs[c.id] = _places.watchAlerts(c.id).listen((List<PlaceAlert> list) {
+      _alertSubs[c.id] = _places.watchAlerts(c.id).listen((
+        List<PlaceAlert> list,
+      ) {
         _alertsByCircle[c.id] = list;
         notifyListeners();
       }, onError: (Object e) => debugPrint('Alerts stream: $e'));
@@ -181,45 +201,62 @@ class CircleController extends ChangeNotifier {
       return;
     }
     final List<String> sharing = circles
-        .where((Circle c) =>
-            (_members[c.id] ?? const <CircleMember>[])
-                .where((CircleMember m) => m.uid == id)
-                .firstOrNull
-                ?.sharingLocation ??
-            false)
+        .where(
+          (Circle c) =>
+              (_members[c.id] ?? const <CircleMember>[])
+                  .where((CircleMember m) => m.uid == id)
+                  .firstOrNull
+                  ?.sharingLocation ??
+              false,
+        )
         .map((Circle c) => c.id)
         .toList();
-    unawaited(_tracker.updateContext(TrackingContext(
-      uid: id,
-      displayName: u.firstName,
-      sharingCircleIds: sharing,
-      placesByCircle: Map<String, List<Place>>.of(_placesByCircle),
-      lowBatteryAlertsEnabled: _settings.value.lowBatteryAlertsEnabled,
-    )));
+    unawaited(
+      _tracker.updateContext(
+        TrackingContext(
+          uid: id,
+          displayName: u.firstName,
+          sharingCircleIds: sharing,
+          placesByCircle: Map<String, List<Place>>.of(_placesByCircle),
+          lowBatteryAlertsEnabled: _settings.value.lowBatteryAlertsEnabled,
+        ),
+      ),
+    );
   }
 
   // ---- Circle membership -------------------------------------------------
 
   Future<Circle> createCircle(String name, MemberRole role) async {
     final AppUser owner = _requireUser();
-    final Circle circle = await _circles.createCircle(name: name, owner: owner, role: role);
+    final Circle circle = await _circles.createCircle(
+      name: name,
+      owner: owner,
+      role: role,
+    );
     await _session.setActiveCircle(circle.id);
     return circle;
   }
 
   Future<Circle> joinCircle(String code, MemberRole role) async {
     final AppUser me = _requireUser();
-    final Circle circle = await _circles.joinWithCode(code: code, user: me, role: role);
+    final Circle circle = await _circles.joinWithCode(
+      code: code,
+      user: me,
+      role: role,
+    );
     await _session.setActiveCircle(circle.id);
     await _addEvent(circle.id, CircleEventType.memberJoined);
     return circle;
   }
 
-  Future<void> switchCircle(String circleId) => _session.setActiveCircle(circleId);
+  Future<void> switchCircle(String circleId) =>
+      _session.setActiveCircle(circleId);
 
-  Future<void> renameCircle(String name) => _circles.renameCircle(_requireCircle().id, name);
+  Future<void> renameCircle(String name) =>
+      _circles.renameCircle(_requireCircle().id, name);
 
-  Future<Circle> regenerateInviteCode() => _circles.regenerateInviteCode(_requireCircle().id);
+  Future<Circle> regenerateInviteCode() =>
+      _circles.regenerateInviteCode(_requireCircle().id);
 
   Future<void> leaveActiveCircle() async {
     final Circle c = _requireCircle();
@@ -245,9 +282,16 @@ class CircleController extends ChangeNotifier {
           ?.sharingLocation ??
       true;
 
-  Future<void> setLocationSharing(String circleId, {required bool enabled}) async {
+  Future<void> setLocationSharing(
+    String circleId, {
+    required bool enabled,
+  }) async {
     _rememberOwnLocation(circleId, enabled: enabled);
-    await _circles.setLocationSharing(circleId, _requireUser().uid, enabled: enabled);
+    await _circles.setLocationSharing(
+      circleId,
+      _requireUser().uid,
+      enabled: enabled,
+    );
   }
 
   /// Keeps the own location on this phone before sharing is paused, so it can
@@ -258,13 +302,16 @@ class CircleController extends ChangeNotifier {
         .where((CircleMember m) => m.uid == uid)
         .firstOrNull
         ?.location;
-    if (last != null) _lastOwnLocation[circleId] = last;
+    if (last == null) return;
+    _lastOwnLocation[circleId] = last;
+    unawaited(_cache.saveOwnLocation(circleId, last));
   }
 
   /// True once every circle's member list has arrived, so [sharingAnywhere]
   /// reflects what is stored rather than the optimistic default.
   bool get sharingLoaded =>
-      circles.isNotEmpty && circles.every((Circle c) => _members.containsKey(c.id));
+      circles.isNotEmpty &&
+      circles.every((Circle c) => _members.containsKey(c.id));
 
   /// Whether this person shares their location with at least one circle.
   bool get sharingAnywhere => circles.any((Circle c) => sharingIn(c.id));
@@ -290,7 +337,8 @@ class CircleController extends ChangeNotifier {
   }) async {
     final Circle c = _requireCircle();
     final Place? existing = id == null ? null : placeById(id);
-    final Place place = existing?.copyWith(
+    final Place place =
+        existing?.copyWith(
           name: name.trim(),
           center: center,
           radiusMeters: radiusMeters,
@@ -308,17 +356,30 @@ class CircleController extends ChangeNotifier {
         );
     final Place saved = await _places.savePlace(place);
     if (existing == null) {
-      for (final CircleMember m in members.where((CircleMember m) => m.uid != uid)) {
-        await _places.saveAlert(alertFor(saved.id, m.uid).copyWith(onArrive: true, onLeave: true));
+      for (final CircleMember m in members.where(
+        (CircleMember m) => m.uid != uid,
+      )) {
+        await _places.saveAlert(
+          alertFor(saved.id, m.uid).copyWith(onArrive: true, onLeave: true),
+        );
       }
     }
     return saved;
   }
 
-  Future<void> deletePlace(String placeId) => _places.deletePlace(_requireCircle().id, placeId);
+  Future<void> deletePlace(String placeId) =>
+      _places.deletePlace(_requireCircle().id, placeId);
 
-  Future<void> setAlert(String placeId, String memberUid, {bool? onArrive, bool? onLeave}) async {
-    final PlaceAlert updated = alertFor(placeId, memberUid).copyWith(onArrive: onArrive, onLeave: onLeave);
+  Future<void> setAlert(
+    String placeId,
+    String memberUid, {
+    bool? onArrive,
+    bool? onLeave,
+  }) async {
+    final PlaceAlert updated = alertFor(
+      placeId,
+      memberUid,
+    ).copyWith(onArrive: onArrive, onLeave: onLeave);
     await _places.saveAlert(updated);
   }
 
@@ -333,14 +394,16 @@ class CircleController extends ChangeNotifier {
   Future<void> _addEvent(String circleId, CircleEventType type) async {
     final AppUser u = _requireUser();
     try {
-      await _events.addEvent(CircleEvent(
-        id: _events.newEventId(circleId),
-        circleId: circleId,
-        type: type,
-        actorUid: u.uid,
-        actorName: u.firstName,
-        createdAt: DateTime.now(),
-      ));
+      await _events.addEvent(
+        CircleEvent(
+          id: _events.newEventId(circleId),
+          circleId: circleId,
+          type: type,
+          actorUid: u.uid,
+          actorName: u.firstName,
+          createdAt: DateTime.now(),
+        ),
+      );
     } on Object catch (e) {
       debugPrint('Event write failed: $e');
     }

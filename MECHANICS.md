@@ -46,14 +46,17 @@ is defined in exactly one place so the owner can change it.
 
 ## Controls and layout (estimated from the reference app's public layout)
 
-- Home has five bottom tabs, each its own round glass button with only an icon (no text): **Location, Feed (check-ins), Search, Connections (follow / unfollow), Profile** (the user's avatar, with the first and last name initials when there is no photo; opens profile and settings). Feed, Search and Connections are placeholders for now. Driving, Safety (emergency contacts, crash detection) and Membership (plans) were removed from the app.
-- Location tab: full-screen map; top row has an empty spacer (left), the **circle
-  switcher** pill (centre) and the **location sharing** on/off switch (right).
-  Above the sheet: **Check in** (left), **Recenter** and **map type** (right).
+- Home has a floating bottom nav over the map: five round glass buttons with only an icon (no text): **Location, Feed (check-ins), Search, Connections, Profile** (the user's avatar, with the first and last name initials when there is no photo; opens profile and settings). Feed and Search are placeholders for now; Connections opens the map's own sheet fully (People / Places) instead of a separate screen. Driving, Safety (emergency contacts, crash detection) and Membership (plans) were removed from the app.
+- Location tab: full-screen map; top row has the **circle switcher** pill
+  (left) and the **location sharing** on/off switch (right). The switch does
+  only four things: changes the status, changes the button, shows a centered
+  "sharing on / off" notice, and turns the pin frame green or red. Above the sheet:
+  **Check in** (left), **Recenter** and **map type** (right).
 - Android Quick Settings has a **Share location** tile with the same switch.
-- Draggable sheet with **People / Items / Places**. Tapping a person (row or
-  pin) focuses the map and shows their details with **History** and
-  **Directions** (or **Check in** for yourself).
+- Draggable sheet with **People / Places**, opening closed (one row) and
+  expanding to the full list. Tapping a person (row or pin) focuses the map
+  and shows their details with **History** and **Directions** (or **Check
+  in** for yourself).
 - Settings: profile row, circle settings (Circle management, Smart
   notifications, Location sharing), universal settings (Account, Drive
   detection, Distance units, Privacy & security, About, Log out).
