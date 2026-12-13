@@ -1,11 +1,11 @@
 {
   "version": "1.0",
-  "pid": 96818,
+  "pid": 55291,
   "transport": "streamable-http",
-  "url": "http://127.0.0.1:59264/mcp",
-  "sessionToken": "e92f00e3b516a486d57ced59781035444393e8f0aed3645daeef634fc4a0648f",
+  "url": "http://127.0.0.1:53228/mcp",
+  "sessionToken": "0af26d4656c7fa60c53f1a05520c1b2ba6fa51890cc2f7929cc071e36c8a8c65",
   "workspaceFolders": [
     "/Users/charlessantos/Workspace/aliens-syndicate-bruci"
   ],
-  "createdAt": "2026-12-13T03:55:31.334Z"
+  "createdAt": "2026-12-13T14:27:35.516Z"
 }
