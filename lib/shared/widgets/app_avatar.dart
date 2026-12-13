@@ -30,7 +30,10 @@ class AppAvatar extends StatelessWidget {
   final double? cornerRadius;
 
   static Color colorFor(String seed) {
-    final int hash = seed.codeUnits.fold<int>(0, (int a, int b) => (a * 31 + b) & 0x7fffffff);
+    final int hash = seed.codeUnits.fold<int>(
+      0,
+      (int a, int b) => (a * 31 + b) & 0x7fffffff,
+    );
     return AppColors.avatarPalette[hash % AppColors.avatarPalette.length];
   }
 
@@ -41,32 +44,54 @@ class AppAvatar extends StatelessWidget {
     final Widget fallback = Center(
       child: Text(
         initials,
-        style: TextStyles.bodyStrong.copyWith(color: TextColors.inverse, fontSize: size * 0.38),
+        style: TextStyles.bodyStrong.copyWith(
+          color: TextColors.inverse,
+          fontSize: size * 0.38,
+        ),
       ),
     );
-    final BorderSide ring = ringColor == null ? BorderSide.none : BorderSide(color: ringColor!, width: ringWidth);
-    final Decoration decoration = cornerRadius == null
-        ? BoxDecoration(
-            shape: BoxShape.circle,
-            color: colorFor(seed),
-            border: ringColor == null ? null : Border.all(color: ringColor!, width: ringWidth),
+    final ShapeBorder shape = cornerRadius == null
+        ? const CircleBorder()
+        : RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(cornerRadius!),
+          );
+    // The ring is painted as a foreground, so it sits over the picture and the
+    // picture is clipped to the same outline: the border outlines it exactly.
+    final ShapeBorder ringShape = cornerRadius == null
+        ? CircleBorder(
+            side: BorderSide(
+              color: ringColor ?? const Color(0x00000000),
+              width: ringWidth,
+            ),
           )
-        : ShapeDecoration(
-            color: colorFor(seed),
-            shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(cornerRadius!), side: ring),
+        : RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(cornerRadius!),
+            side: BorderSide(
+              color: ringColor ?? const Color(0x00000000),
+              width: ringWidth,
+            ),
           );
     final Widget avatar = Container(
       width: size,
       height: size,
-      decoration: decoration,
-      clipBehavior: Clip.antiAlias,
-      child: _hasNetworkPhoto
-          ? Image.network(
-              photoUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (BuildContext context, Object error, StackTrace? stack) => fallback,
-            )
-          : fallback,
+      decoration: ShapeDecoration(color: colorFor(seed), shape: shape),
+      foregroundDecoration: ringColor == null
+          ? null
+          : ShapeDecoration(shape: ringShape),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: _hasNetworkPhoto
+            ? Image.network(
+                photoUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (
+                  BuildContext context,
+                  Object error,
+                  StackTrace? stack,
+                ) => fallback,
+              )
+            : fallback,
+      ),
     );
     return Opacity(opacity: dimmed ? Opacities.staleMarker : 1, child: avatar);
   }

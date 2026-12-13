@@ -6,11 +6,7 @@ typedef AppIconData = List<List<dynamic>>;
 /// Every interface icon used by the app. Screens reference these semantic
 /// names only; the glyph behind a name can be swapped here.
 abstract final class AppIcons {
-  // Navigation tabs
   static const AppIconData tabLocation = HugeIcons.strokeRoundedLocation01;
-  static const AppIconData tabFeed = HugeIcons.strokeRoundedLocationCheck01;
-  static const AppIconData tabSearch = HugeIcons.strokeRoundedSearch01;
-  static const AppIconData tabConnections = HugeIcons.strokeRoundedUserMultiple;
 
   // Generic actions
   static const AppIconData back = HugeIcons.strokeRoundedArrowLeft01;
@@ -25,7 +21,8 @@ abstract final class AppIcons {
   static const AppIconData copy = HugeIcons.strokeRoundedCopy01;
   static const AppIconData share = HugeIcons.strokeRoundedShare01;
   static const AppIconData check = HugeIcons.strokeRoundedTick02;
-  static const AppIconData checkCircle = HugeIcons.strokeRoundedCheckmarkCircle02;
+  static const AppIconData checkCircle =
+      HugeIcons.strokeRoundedCheckmarkCircle02;
   static const AppIconData search = HugeIcons.strokeRoundedSearch01;
   static const AppIconData more = HugeIcons.strokeRoundedMoreVertical;
   static const AppIconData refresh = HugeIcons.strokeRoundedRefresh;
@@ -35,9 +32,10 @@ abstract final class AppIcons {
 
   // Map
   static const AppIconData settings = HugeIcons.strokeRoundedSettings01;
-  static const AppIconData layers = HugeIcons.strokeRoundedLayers01;
-  static const AppIconData recenter = HugeIcons.strokeRoundedGps01;
-  static const AppIconData checkIn = HugeIcons.strokeRoundedLocationCheck01;
+  static const AppIconData layers = HugeIcons.strokeRoundedMapsGlobal01;
+  static const AppIconData mapLocation = HugeIcons.strokeRoundedLocation06;
+  static const AppIconData recenter = HugeIcons.strokeRoundedTarget02;
+  static const AppIconData checkIn = HugeIcons.strokeRoundedCheckmarkCircle02;
   static const AppIconData place = HugeIcons.strokeRoundedMapPin;
   static const AppIconData placeHome = HugeIcons.strokeRoundedHome01;
   static const AppIconData placeSchool = HugeIcons.strokeRoundedSchool;
@@ -59,9 +57,11 @@ abstract final class AppIcons {
 
   // Status
   static const AppIconData batteryFull = HugeIcons.strokeRoundedBatteryFull;
-  static const AppIconData batteryMedium = HugeIcons.strokeRoundedBatteryMedium01;
+  static const AppIconData batteryMedium =
+      HugeIcons.strokeRoundedBatteryMedium01;
   static const AppIconData batteryLow = HugeIcons.strokeRoundedBatteryLow;
-  static const AppIconData batteryCharging = HugeIcons.strokeRoundedBatteryCharging01;
+  static const AppIconData batteryCharging =
+      HugeIcons.strokeRoundedBatteryCharging01;
   static const AppIconData offline = HugeIcons.strokeRoundedWifiOff01;
   static const AppIconData locationOff = HugeIcons.strokeRoundedLocationShare01;
   static const AppIconData phone = HugeIcons.strokeRoundedSmartPhone01;
@@ -82,11 +82,14 @@ abstract final class AppIcons {
   static const AppIconData star = HugeIcons.strokeRoundedStar;
 
   // Settings
-  static const AppIconData notifications = HugeIcons.strokeRoundedNotification01;
+  static const AppIconData notifications =
+      HugeIcons.strokeRoundedNotification01;
   static const AppIconData account = HugeIcons.strokeRoundedUserCircle;
   static const AppIconData privacy = HugeIcons.strokeRoundedLockKey;
-  static const AppIconData circleManagement = HugeIcons.strokeRoundedUserMultiple;
-  static const AppIconData locationSharing = HugeIcons.strokeRoundedLocationUser01;
+  static const AppIconData circleManagement =
+      HugeIcons.strokeRoundedUserMultiple;
+  static const AppIconData locationSharing =
+      HugeIcons.strokeRoundedLocationUser01;
   static const AppIconData language = HugeIcons.strokeRoundedTranslate;
   static const AppIconData about = HugeIcons.strokeRoundedInformationCircle;
   static const AppIconData support = HugeIcons.strokeRoundedHelpCircle;

@@ -23,6 +23,7 @@ abstract final class PaletteColors {
   static const Color night700 = Color(0xFF1E1F25);
   static const Color night600 = Color(0xFF2A2C33);
   static const Color night400 = Color(0xFF6E727B);
+  static const Color night200 = Color(0xFFC9CCD3);
   static const Color night300 = Color(0xFF9A9EA6);
   static const Color night100 = Color(0xFFF2F4F0);
 

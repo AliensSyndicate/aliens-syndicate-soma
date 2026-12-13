@@ -16,18 +16,14 @@ import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 
 String unitLabel(AppLocalizations l10n, DistanceUnit u) => switch (u) {
-      DistanceUnit.automatic => l10n.unitsAutomatic,
-      DistanceUnit.imperial => l10n.unitsImperial,
-      DistanceUnit.metric => l10n.unitsMetric,
-    };
+  DistanceUnit.automatic => l10n.unitsAutomatic,
+  DistanceUnit.imperial => l10n.unitsImperial,
+  DistanceUnit.metric => l10n.unitsMetric,
+};
 
 /// Settings hub: circle-specific settings first, then universal ones.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, this.embedded = false});
-
-  /// True when shown as the Profile tab of the home shell: the floating tab
-  /// buttons overlap the list bottom, so it keeps extra room below.
-  final bool embedded;
+  const SettingsScreen({super.key});
 
   Future<void> _pickUnits(BuildContext context) async {
     final AppLocalizations l10n = context.l10n;
@@ -42,7 +38,9 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (unit != null && context.mounted) {
-      await context.services.settings.update((AppSettings s) => s.copyWith(distanceUnit: unit));
+      await context.services.settings.update(
+        (AppSettings s) => s.copyWith(distanceUnit: unit),
+      );
     }
   }
 
@@ -68,7 +66,10 @@ class SettingsScreen extends StatelessWidget {
       backgroundColor: BackgroundColors.grouped,
       appBar: AppTopBar(title: l10n.settings),
       body: ListenableBuilder(
-        listenable: Listenable.merge(<Listenable>[circles, context.services.settings]),
+        listenable: Listenable.merge(<Listenable>[
+          circles,
+          context.services.settings,
+        ]),
         builder: (BuildContext context, _) {
           final AppUser? user = circles.user;
           return ListView(
@@ -84,26 +85,33 @@ class SettingsScreen extends StatelessWidget {
                   title: user.fullName,
                   subtitle: user.email,
                   showChevron: true,
-                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.account),
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.account),
                 ),
-              SectionHeader(l10n.circleSettingsHeader(circles.activeCircle?.name ?? '')),
+              SectionHeader(
+                l10n.circleSettingsHeader(circles.activeCircle?.name ?? ''),
+              ),
               AppListTile(
                 leadingIcon: AppIcons.circleManagement,
                 title: l10n.circleManagement,
                 showChevron: true,
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.circleManagement),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.circleManagement),
               ),
               AppListTile(
                 leadingIcon: AppIcons.notifications,
                 title: l10n.smartNotifications,
                 showChevron: true,
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.smartNotifications),
+                onTap: () =>
+                    Navigator.of(context)
+                        .pushNamed(AppRoutes.smartNotifications),
               ),
               AppListTile(
                 leadingIcon: AppIcons.locationSharing,
                 title: l10n.locationSharing,
                 showChevron: true,
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.locationSharing),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.locationSharing),
               ),
               SectionHeader(l10n.universalSettingsHeader),
               AppListTile(
@@ -115,7 +123,10 @@ class SettingsScreen extends StatelessWidget {
               AppListTile(
                 leadingIcon: AppIcons.route,
                 title: l10n.distanceUnits,
-                subtitle: unitLabel(l10n, context.services.settings.value.distanceUnit),
+                subtitle: unitLabel(
+                  l10n,
+                  context.services.settings.value.distanceUnit,
+                ),
                 showChevron: true,
                 onTap: () => _pickUnits(context),
               ),
@@ -140,11 +151,7 @@ class SettingsScreen extends StatelessWidget {
                 showDivider: false,
                 onTap: () => _signOut(context),
               ),
-              SizedBox(
-                height: embedded
-                    ? Sizes.navButton + Spacings.xl + MediaQuery.paddingOf(context).bottom + Spacings.xl
-                    : Spacings.xxl,
-              ),
+              const SizedBox(height: Spacings.xxl),
             ],
           );
         },

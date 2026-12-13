@@ -40,7 +40,9 @@ class FloatingMapButton extends StatelessWidget {
             height: size,
             width: label == null ? size : null,
             child: Padding(
-              padding: label == null ? Paddings.none : Paddings.buttonSmall,
+              padding: label == null
+                  ? Paddings.none
+                  : const EdgeInsets.symmetric(horizontal: Spacings.xl),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -48,7 +50,10 @@ class FloatingMapButton extends StatelessWidget {
                   AppIcon(icon, size: IconSizes.md, color: foreground),
                   if (label != null) ...<Widget>[
                     const SizedBox(width: Spacings.xs),
-                    Text(label!, style: TextStyles.bodyStrong.copyWith(color: foreground)),
+                    Text(
+                      label!,
+                      style: TextStyles.bodyStrong.copyWith(color: foreground),
+                    ),
                   ],
                 ],
               ),

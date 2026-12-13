@@ -31,7 +31,11 @@ class AppMapMarker {
 
 /// A shaded radius (places, accuracy).
 class AppMapCircle {
-  const AppMapCircle({required this.center, required this.radiusMeters, this.color = AppColors.mapPlaceFill});
+  const AppMapCircle({
+    required this.center,
+    required this.radiusMeters,
+    this.color = AppColors.mapPlaceFill,
+  });
 
   final GeoCoordinate center;
   final double radiusMeters;
@@ -94,7 +98,8 @@ class AppMap extends StatelessWidget {
   void _bump() {
     final ValueNotifier<int>? tick = cameraTick;
     if (tick == null) return;
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) => tick.value++);
     } else {
       tick.value++;
@@ -103,83 +108,104 @@ class AppMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-        color: BackgroundColors.mapFallback,
-        child: FlutterMap(
-          mapController: controller,
-          options: MapOptions(
-            initialCenter: initialCenter == null ? const LatLng(20, 0) : toLatLng(initialCenter!),
-            initialZoom: initialCenter == null ? MapTokens.worldZoom : initialZoom,
-            minZoom: MapTokens.minZoom,
-            maxZoom: MapTokens.maxZoom,
-            backgroundColor: BackgroundColors.mapFallback,
-            interactionOptions: InteractionOptions(
-              flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none,
-            ),
-            onTap: onTap == null ? null : (TapPosition _, LatLng p) => onTap!(fromLatLng(p)),
-            onPositionChanged: onPositionChanged == null && cameraTick == null
-                ? null
-                : (MapCamera camera, bool hasGesture) {
-                    onPositionChanged?.call(fromLatLng(camera.center));
-                    _bump();
-                  },
+    color: BackgroundColors.mapFallback,
+    child: FlutterMap(
+      mapController: controller,
+      options: MapOptions(
+        initialCenter: initialCenter == null
+            ? const LatLng(20, 0)
+            : toLatLng(initialCenter!),
+        initialZoom: initialCenter == null ? MapTokens.worldZoom : initialZoom,
+        minZoom: MapTokens.minZoom,
+        maxZoom: MapTokens.maxZoom,
+        backgroundColor: BackgroundColors.mapFallback,
+        interactionOptions: InteractionOptions(
+          flags: interactive
+              ? InteractiveFlag.all & ~InteractiveFlag.rotate
+              : InteractiveFlag.none,
+        ),
+        onTap: onTap == null
+            ? null
+            : (TapPosition _, LatLng p) => onTap!(fromLatLng(p)),
+        onPositionChanged: onPositionChanged == null && cameraTick == null
+            ? null
+            : (MapCamera camera, bool hasGesture) {
+                onPositionChanged?.call(fromLatLng(camera.center));
+                _bump();
+              },
+      ),
+      children: <Widget>[
+        TileLayer(
+          urlTemplate: style == MapStyle.satellite
+              ? MapTokens.tileUrlSatellite
+              : MapTokens.tileUrlStandard,
+          userAgentPackageName: MapTokens.userAgentPackage,
+          tileDimension: MapTokens.tileDimension,
+          zoomOffset: MapTokens.tileZoomOffset,
+          keepBuffer: MapTokens.tileKeepBuffer,
+          panBuffer: MapTokens.tilePanBuffer,
+          evictErrorTileStrategy:
+              EvictErrorTileStrategy.notVisibleRespectMargin,
+        ),
+        if (circles.isNotEmpty)
+          CircleLayer(
+            circles: <CircleMarker>[
+              for (final AppMapCircle c in circles)
+                CircleMarker(
+                  point: toLatLng(c.center),
+                  radius: c.radiusMeters,
+                  useRadiusInMeter: true,
+                  color: c.color.withValues(alpha: Opacities.placeFill),
+                  borderColor: c.color,
+                  borderStrokeWidth: BorderWidths.regular,
+                ),
+            ],
           ),
-          children: <Widget>[
-            TileLayer(
-              urlTemplate: style == MapStyle.satellite ? MapTokens.tileUrlSatellite : MapTokens.tileUrlStandard,
-              userAgentPackageName: MapTokens.userAgentPackage,
-            ),
-            if (circles.isNotEmpty)
-              CircleLayer(
-                circles: <CircleMarker>[
-                  for (final AppMapCircle c in circles)
-                    CircleMarker(
-                      point: toLatLng(c.center),
-                      radius: c.radiusMeters,
-                      useRadiusInMeter: true,
-                      color: c.color.withValues(alpha: Opacities.placeFill),
-                      borderColor: c.color,
-                      borderStrokeWidth: BorderWidths.regular,
-                    ),
-                ],
+        if (route.length > 1)
+          PolylineLayer(
+            polylines: <Polyline>[
+              Polyline(
+                points: route.map(toLatLng).toList(),
+                strokeWidth: Sizes.routeStroke,
+                color: AppColors.mapRoute,
               ),
-            if (route.length > 1)
-              PolylineLayer(
-                polylines: <Polyline>[
-                  Polyline(
-                    points: route.map(toLatLng).toList(),
-                    strokeWidth: Sizes.routeStroke,
-                    color: AppColors.mapRoute,
-                  ),
-                ],
+            ],
+          ),
+        MarkerLayer(
+          markers: <Marker>[
+            for (final AppMapMarker m in markers)
+              Marker(
+                key: ValueKey<String>('marker-${m.id}'),
+                point: toLatLng(m.coordinate),
+                width: m.width,
+                height: m.height,
+                alignment: m.anchorBottom
+                    ? Alignment.topCenter
+                    : Alignment.center,
+                child: m.child,
               ),
-            MarkerLayer(
-              markers: <Marker>[
-                for (final AppMapMarker m in markers)
-                  Marker(
-                    key: ValueKey<String>('marker-${m.id}'),
-                    point: toLatLng(m.coordinate),
-                    width: m.width,
-                    height: m.height,
-                    alignment: m.anchorBottom ? Alignment.topCenter : Alignment.center,
-                    child: m.child,
-                  ),
-              ],
-            ),
-            if (pins.isNotEmpty && clusterBuilder != null)
-              MapPinLayer(
-                pins: pins,
-                clusterBuilder: clusterBuilder!,
-                onClusterTap: onClusterTap ?? (List<MapPin> _) {},
-                edgeInsets: edgeInsets,
-              ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: ColoredBox(
-                color: BackgroundColors.surface.withValues(alpha: Opacities.pressed),
-                child: Padding(padding: Paddings.badge, child: Text(attribution, style: TextStyles.micro)),
-              ),
-            ),
           ],
         ),
-      );
+        if (pins.isNotEmpty && clusterBuilder != null)
+          MapPinLayer(
+            pins: pins,
+            clusterBuilder: clusterBuilder!,
+            onClusterTap: onClusterTap ?? (List<MapPin> _) {},
+            edgeInsets: edgeInsets,
+          ),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: ColoredBox(
+            color: BackgroundColors.surface.withValues(
+              alpha: Opacities.pressed,
+            ),
+            child: Padding(
+              padding: Paddings.badge,
+              child: Text(attribution, style: TextStyles.micro),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

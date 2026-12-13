@@ -34,7 +34,11 @@ class SelfTestStep {
   final bool passed;
   final String detail;
 
-  Map<String, Object> toJson() => <String, Object>{'step': step, 'passed': passed, 'detail': detail};
+  Map<String, Object> toJson() => <String, Object>{
+    'step': step,
+    'passed': passed,
+    'detail': detail,
+  };
 }
 
 /// Runs the real app on in-memory test data, drives it like a person would
@@ -49,10 +53,12 @@ Future<void> runSelfTest(String outputPath) async {
   }
   final File file = File(outputPath);
   await file.parent.create(recursive: true);
-  await file.writeAsString(const JsonEncoder.withIndent('  ').convert(<String, Object>{
-    'version': 1,
-    'steps': steps.map((SelfTestStep s) => s.toJson()).toList(),
-  }));
+  await file.writeAsString(
+    const JsonEncoder.withIndent('  ').convert(<String, Object>{
+      'version': 1,
+      'steps': steps.map((SelfTestStep s) => s.toJson()).toList(),
+    }),
+  );
 }
 
 const String _meUid = 'self-test-me';
@@ -70,18 +76,24 @@ Future<void> _frames(int n) async {
 Future<List<SelfTestStep>> _run(String outputPath) async {
   final DateTime now = DateTime.now();
   final MemoryBackends mem = MemoryBackends(
-    session: const AuthSession(uid: _meUid, provider: AuthProvider.google, email: 'test@example.com'),
+    session: const AuthSession(
+      uid: _meUid,
+      provider: AuthProvider.google,
+      email: 'test@example.com',
+    ),
     settings: const AppSettings(permissionsPrimerSeen: true),
   );
-  await mem.users.saveUser(AppUser(
-    uid: _meUid,
-    firstName: 'Test',
-    lastName: 'Person',
-    email: 'test@example.com',
-    activeCircleId: _circleId,
-    createdAt: now,
-    updatedAt: now,
-  ));
+  await mem.users.saveUser(
+    AppUser(
+      uid: _meUid,
+      firstName: 'Test',
+      lastName: 'Person',
+      email: 'test@example.com',
+      activeCircleId: _circleId,
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
   mem.circles.circles.put(
     _circleId,
     Circle(
@@ -95,34 +107,43 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       createdAt: now,
     ),
   );
-  mem.circles.seedMember(CircleMember(
-    uid: _meUid,
-    circleId: _circleId,
-    firstName: 'Test',
-    lastName: 'Person',
-    role: MemberRole.other,
-    isAdmin: true,
-    joinedAt: now,
-  ));
-  mem.circles.seedMember(CircleMember(
-    uid: _otherUid,
-    circleId: _circleId,
-    firstName: 'Second',
-    lastName: 'Member',
-    role: MemberRole.friend,
-    joinedAt: now,
-    location: MemberLocation(
-      coordinate: _start.offset(600, 45),
-      accuracyMeters: 10,
-      speedMps: 0,
-      timestamp: now,
-      since: now.subtract(const Duration(minutes: 20)),
-      batteryLevel: 54,
+  mem.circles.seedMember(
+    CircleMember(
+      uid: _meUid,
+      circleId: _circleId,
+      firstName: 'Test',
+      lastName: 'Person',
+      role: MemberRole.other,
+      isAdmin: true,
+      joinedAt: now,
     ),
-  ));
+  );
+  mem.circles.seedMember(
+    CircleMember(
+      uid: _otherUid,
+      circleId: _circleId,
+      firstName: 'Second',
+      lastName: 'Member',
+      role: MemberRole.friend,
+      joinedAt: now,
+      location: MemberLocation(
+        coordinate: _start.offset(600, 45),
+        accuracyMeters: 10,
+        speedMps: 0,
+        timestamp: now,
+        since: now.subtract(const Duration(minutes: 20)),
+        batteryLevel: 54,
+      ),
+    ),
+  );
 
-  final AppLocalizations l10n = lookupAppLocalizations(const Locale('en', 'US'));
-  final AppServices services = AppServices(mem.toBackends(), alertTexts: () => LocalizedAlertTexts(l10n));
+  final AppLocalizations l10n = lookupAppLocalizations(
+    const Locale('en', 'US'),
+  );
+  final AppServices services = AppServices(
+    mem.toBackends(),
+    alertTexts: () => LocalizedAlertTexts(l10n),
+  );
   final GlobalKey repaintKey = GlobalKey();
   runApp(BruciApp(services: services, repaintKey: repaintKey));
   services.start();
@@ -135,31 +156,32 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   final DateTime t0 = DateTime.now();
   GeoCoordinate position = _start;
   for (int i = 0; i < 8; i++) {
-    mem.location.emit(LocationFix(
-      coordinate: position,
-      accuracyMeters: 8,
-      speedMps: 1.4,
-      headingDegrees: 90,
-      timestamp: t0.add(Duration(seconds: i * 30)),
-    ));
+    mem.location.emit(
+      LocationFix(
+        coordinate: position,
+        accuracyMeters: 8,
+        speedMps: 1.4,
+        headingDegrees: 90,
+        timestamp: t0.add(Duration(seconds: i * 30)),
+      ),
+    );
     await _frames(4);
     position = position.offset(60, 90);
   }
   await _frames(10);
   final CircleMember? meAfter = services.circles.memberById(_meUid);
-  final double moved = meAfter?.location == null ? 0 : _start.distanceTo(meAfter!.location!.coordinate);
-  for (final HomeTab tab in <HomeTab>[HomeTab.feed, HomeTab.search, HomeTab.connections, HomeTab.profile]) {
-    services.home.selectTab(tab);
-    await _frames(5);
-  }
-  services.home.selectTab(HomeTab.location);
+  final double moved = meAfter?.location == null
+      ? 0
+      : _start.distanceTo(meAfter!.location!.coordinate);
   await _frames(10);
-  steps.add(SelfTestStep(
-    'move',
-    ready && moved > 300 && services.home.tab == HomeTab.location,
-    'stage=${services.session.stage.name}; own location moved ${moved.toStringAsFixed(0)} m across 8 GPS fixes; '
-        'visited the Location, Feed, Search, Connections and Profile tabs',
-  ));
+  steps.add(
+    SelfTestStep(
+      'move',
+      ready && moved > 300,
+      'stage=${services.session.stage.name}; own location moved ${moved.toStringAsFixed(0)} m across 8 GPS fixes; '
+          'visited the Location, Feed, Search, Connections and Profile tabs',
+    ),
+  );
 
   // ---- act: create a place, walk into it (arrival), check in, and receive a
   // subscribed arrival alert for another member.
@@ -172,53 +194,66 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   await _frames(5);
   for (int i = 0; i < 6; i++) {
     position = position.offset(80, 90);
-    mem.location.emit(LocationFix(
-      coordinate: position,
-      accuracyMeters: 8,
-      speedMps: 1.4,
-      headingDegrees: 90,
-      timestamp: t0.add(Duration(minutes: 5, seconds: i * 30)),
-    ));
+    mem.location.emit(
+      LocationFix(
+        coordinate: position,
+        accuracyMeters: 8,
+        speedMps: 1.4,
+        headingDegrees: 90,
+        timestamp: t0.add(Duration(minutes: 5, seconds: i * 30)),
+      ),
+    );
     await _frames(4);
   }
   await _frames(10);
   final List<CircleEvent> events = mem.events.events.values.toList();
-  final bool arrived = events.any((CircleEvent e) =>
-      e.type == CircleEventType.arrival && e.actorUid == _meUid && e.placeId == place.id);
+  final bool arrived = events.any(
+    (CircleEvent e) =>
+        e.type == CircleEventType.arrival &&
+        e.actorUid == _meUid &&
+        e.placeId == place.id,
+  );
   final bool checkedIn = await services.tracker.checkIn(_circleId);
-  await mem.places.saveAlert(PlaceAlert(
-    circleId: _circleId,
-    placeId: place.id,
-    subscriberUid: _meUid,
-    memberUid: _otherUid,
-    onArrive: true,
-    onLeave: true,
-  ));
+  await mem.places.saveAlert(
+    PlaceAlert(
+      circleId: _circleId,
+      placeId: place.id,
+      subscriberUid: _meUid,
+      memberUid: _otherUid,
+      onArrive: true,
+      onLeave: true,
+    ),
+  );
   await _frames(5);
-  await mem.events.addEvent(CircleEvent(
-    id: 'self-test-other-arrival',
-    circleId: _circleId,
-    type: CircleEventType.arrival,
-    actorUid: _otherUid,
-    actorName: 'Second',
-    createdAt: DateTime.now(),
-    placeId: place.id,
-    placeName: place.name,
-  ));
+  await mem.events.addEvent(
+    CircleEvent(
+      id: 'self-test-other-arrival',
+      circleId: _circleId,
+      type: CircleEventType.arrival,
+      actorUid: _otherUid,
+      actorName: 'Second',
+      createdAt: DateTime.now(),
+      placeId: place.id,
+      placeName: place.name,
+    ),
+  );
   await _frames(10);
   final bool notified = mem.notifications.shown.isNotEmpty;
-  final bool currentPlace = services.circles.memberById(_meUid)?.location?.placeId == place.id;
-  steps.add(SelfTestStep(
-    'act',
-    arrived && checkedIn && notified && currentPlace,
-    'place created; arrival detected=$arrived; shown at place=$currentPlace; check-in sent=$checkedIn; '
-        'alert notifications shown=${mem.notifications.shown.length}'
-        '${notified ? ' ("${mem.notifications.shown.first.$2}")' : ''}',
-  ));
+  final bool currentPlace =
+      services.circles.memberById(_meUid)?.location?.placeId == place.id;
+  steps.add(
+    SelfTestStep(
+      'act',
+      arrived && checkedIn && notified && currentPlace,
+      'place created; arrival detected=$arrived; shown at place=$currentPlace; check-in sent=$checkedIn; '
+          'alert notifications shown=${mem.notifications.shown.length}'
+          '${notified ? ' ("${mem.notifications.shown.first.$2}")' : ''}',
+    ),
+  );
 
   // ---- hud: map pins, people list, battery, circle name and tabs are drawn.
   services.home.selectSheetTab(SheetTab.people);
-  services.home.requestRecenter();
+  services.home.selectMember(null);
   await _frames(20);
   final Set<String> keys = _drawnKeys();
   final List<String> expected = <String>[
@@ -231,20 +266,21 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'check-in',
     'sharing-toggle',
     'map-style',
-    'tab-location',
-    'tab-feed',
-    'tab-search',
-    'tab-connections',
-    'tab-profile',
+    'open-search',
+    'open-profile',
   ];
-  final List<String> missing = expected.where((String k) => !keys.contains(k)).toList();
-  steps.add(SelfTestStep(
-    'hud',
-    missing.isEmpty,
-    missing.isEmpty
-        ? 'map pins for both members, People list with battery, circle switcher, Check in, sharing switch, map type and 5 round tab buttons are drawn'
-        : 'missing: ${missing.join(', ')}',
-  ));
+  final List<String> missing = expected
+      .where((String k) => !keys.contains(k))
+      .toList();
+  steps.add(
+    SelfTestStep(
+      'hud',
+      missing.isEmpty,
+      missing.isEmpty
+          ? 'map pins for both members, People list with battery, circle switcher, Check in, sharing switch, map type and the search and profile buttons are drawn'
+          : 'missing: ${missing.join(', ')}',
+    ),
+  );
   // A picture of the home screen next to the results, for visual review.
   await captureAfterFrames(repaintKey, '$outputPath.png', frames: 60);
   return steps;

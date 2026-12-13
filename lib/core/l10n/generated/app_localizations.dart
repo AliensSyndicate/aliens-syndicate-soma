@@ -514,23 +514,11 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get tabLocation;
 
-  /// No description provided for @tabFeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Feed'**
-  String get tabFeed;
-
   /// No description provided for @tabSearch.
   ///
   /// In en, this message translates to:
   /// **'Search'**
   String get tabSearch;
-
-  /// No description provided for @tabConnections.
-  ///
-  /// In en, this message translates to:
-  /// **'Connections'**
-  String get tabConnections;
 
   /// No description provided for @tabProfile.
   ///

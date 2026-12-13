@@ -11,61 +11,89 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AppServices _services(MemoryBackends mem) => AppServices(
-      mem.toBackends(),
-      alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
-    );
+  mem.toBackends(),
+  alertTexts: () =>
+      LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+);
 
 void main() {
-  testWidgets('signed-out people see the welcome screen with Google and Apple', (WidgetTester tester) async {
-    final AppServices app = _services(MemoryBackends())..start();
-    await tester.pumpWidget(BruciApp(services: app));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byKey(const ValueKey<String>('sign-in-google')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('sign-in-apple')), findsOneWidget);
-    expect(find.text('Continue with Google'), findsOneWidget);
-    app.dispose();
-  });
+  testWidgets(
+    'signed-out people see the welcome screen with Google and Apple',
+    (WidgetTester tester) async {
+      final AppServices app = _services(MemoryBackends())..start();
+      await tester.pumpWidget(BruciApp(services: app));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.byKey(const ValueKey<String>('sign-in-google')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('sign-in-apple')),
+        findsOneWidget,
+      );
+      expect(find.text('Continue with Google'), findsOneWidget);
+      app.dispose();
+    },
+  );
 
-  testWidgets('signed-in person lands on the map with tabs, sheet and settings', (WidgetTester tester) async {
-    final MemoryBackends mem = MemoryBackends(
-      session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
-      settings: const AppSettings(permissionsPrimerSeen: true),
-    );
-    final DateTime now = DateTime.now();
-    await mem.users.saveUser(AppUser(
-      uid: 'owner',
-      firstName: 'Ana',
-      lastName: 'Silva',
-      email: 'ana@example.com',
-      createdAt: now,
-      updatedAt: now,
-    ));
-    final AppServices app = _services(mem)..start();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      await app.circles.createCircle('Family', MemberRole.mom);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    });
-    await tester.pumpWidget(BruciApp(services: app));
-    await tester.pump(const Duration(milliseconds: 500));
+  testWidgets(
+    'signed-in person lands on the map with tabs, sheet and settings',
+    (WidgetTester tester) async {
+      final MemoryBackends mem = MemoryBackends(
+        session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+        settings: const AppSettings(permissionsPrimerSeen: true),
+      );
+      final DateTime now = DateTime.now();
+      await mem.users.saveUser(
+        AppUser(
+          uid: 'owner',
+          firstName: 'Ana',
+          lastName: 'Silva',
+          email: 'ana@example.com',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final AppServices app = _services(mem)..start();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await app.circles.createCircle('Family', MemberRole.mom);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpWidget(BruciApp(services: app));
+      await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byKey(const ValueKey<String>('tab-location')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('people-row-owner')), findsOneWidget);
-    expect(find.text('Family'), findsWidgets);
+      expect(
+        find.byKey(const ValueKey<String>('open-profile')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('people-row-owner')),
+        findsOneWidget,
+      );
+      expect(find.text('Family'), findsWidgets);
 
-    await tester.tap(find.byKey(const ValueKey<String>('sheet-places')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey<String>('add-place')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('open-search')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Coming soon'), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    for (final String key in <String>['tab-feed', 'tab-search', 'tab-connections']) {
-      await tester.tap(find.byKey(ValueKey<String>(key)));
+      await tester.tap(find.byKey(const ValueKey<String>('open-profile')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Settings'), findsWidgets);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.byKey(const ValueKey<String>('sheet-places')));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Coming soon'), findsWidgets);
-    }
+      expect(find.byKey(const ValueKey<String>('add-place')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey<String>('tab-profile')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Settings'), findsWidgets);
-    app.dispose();
-  });
+      app.dispose();
+    },
+  );
 }

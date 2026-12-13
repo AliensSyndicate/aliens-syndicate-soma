@@ -3,9 +3,9 @@ import 'package:flutter/painting.dart';
 /// Frosted glass: a light translucent tint and a soft sheen over a background
 /// blur, so the content behind stays visible (no edges).
 abstract final class Glass {
-  /// Blur strength behind floating panels. Kept light so the content behind
-  /// stays recognisable.
-  static const double blur = 5;
+  /// Blur strength behind floating panels: frosted enough to read the panel
+  /// over the map, while the shapes behind stay recognisable.
+  static const double blur = 9;
 
   /// Base tint of a floating panel. Light, so the map shows through.
   static const Color tint = Color(0x3315161B);

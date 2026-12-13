@@ -234,13 +234,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabLocation => 'Localização';
 
   @override
-  String get tabFeed => 'Feed';
-
-  @override
   String get tabSearch => 'Busca';
-
-  @override
-  String get tabConnections => 'Conexões';
 
   @override
   String get tabProfile => 'Perfil';

@@ -7,7 +7,9 @@ import '../../features/circles/invite_code_screen.dart';
 import '../../features/circles/join_circle_screen.dart';
 import '../../features/history/member_history_screen.dart';
 import '../../features/places/place_editor_screen.dart';
+import '../../features/search/search_screen.dart';
 import '../../features/settings/account_screen.dart';
+import '../../features/settings/settings_screen.dart';
 import '../../features/settings/circle_management_screen.dart';
 import '../../features/settings/preference_screens.dart';
 import 'app_routes.dart';
@@ -17,6 +19,8 @@ abstract final class AppRouter {
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? args = settings.arguments;
     final Widget? page = switch (settings.name) {
+      AppRoutes.settings => const SettingsScreen(),
+      AppRoutes.search => const SearchScreen(),
       AppRoutes.account => const AccountScreen(),
       AppRoutes.circleManagement => const CircleManagementScreen(),
       AppRoutes.locationSharing => const LocationSharingScreen(),
@@ -45,6 +49,7 @@ abstract final class AppRouter {
 
   /// Background of each pushed screen, so the status and navigation bars match it.
   static Color _systemBarColor(String? name) => switch (name) {
+    AppRoutes.settings ||
     AppRoutes.circleManagement ||
     AppRoutes.locationSharing ||
     AppRoutes.smartNotifications ||

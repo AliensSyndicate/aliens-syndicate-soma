@@ -236,13 +236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLocation => 'Location';
 
   @override
-  String get tabFeed => 'Feed';
-
-  @override
   String get tabSearch => 'Search';
-
-  @override
-  String get tabConnections => 'Connections';
 
   @override
   String get tabProfile => 'Profile';

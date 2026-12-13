@@ -5,7 +5,8 @@ import '../repositories/settings_repository.dart';
 import 'hive_schema.dart';
 
 class HiveSettingsRepository implements SettingsRepository {
-  HiveSettingsRepository() : _box = Hive.box<AppSettings>(HiveSchema.settingsBox);
+  HiveSettingsRepository()
+    : _box = Hive.box<AppSettings>(HiveSchema.settingsBox);
 
   final Box<AppSettings> _box;
 
@@ -13,5 +14,9 @@ class HiveSettingsRepository implements SettingsRepository {
   AppSettings load() => _box.get(HiveSchema.settingsKey) ?? const AppSettings();
 
   @override
-  Future<void> save(AppSettings settings) => _box.put(HiveSchema.settingsKey, settings);
+  Future<void> save(AppSettings settings) async {
+    await _box.put(HiveSchema.settingsKey, settings);
+    // Forced to disk now so a choice survives the app being swiped away.
+    await _box.flush();
+  }
 }

@@ -78,9 +78,7 @@
   "allowNotifications": "Allow notifications",
 
   "tabLocation": "Location",
-  "tabFeed": "Feed",
   "tabSearch": "Search",
-  "tabConnections": "Connections",
   "tabProfile": "Profile",
   "comingSoonTitle": "Coming soon",
   "comingSoonBody": "This area is being built and will be available in a future update.",

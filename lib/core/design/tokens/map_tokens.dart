@@ -4,11 +4,23 @@ abstract final class MapTokens {
   static const String mapboxAccessToken =
       'pk.eyJ1IjoiY2hhcmxlc3NhbnRvcyIsImEiOiJjbXhsNWdsZDAxNTYwMnlwdm05cG1sYWtuIn0.dqXI0m9AtFg6fspzJpksmA';
   static const String _mapboxTiles = 'https://api.mapbox.com/styles/v1';
+
+  /// Raster tiles are 512 px, shown at 256 dp (see [tileDimension] and
+  /// [tileZoomOffset]): sharp on retina screens with a quarter of the requests
+  /// of 256 px `@2x` tiles, so the map fills in much faster while dragging.
+  static const int tileDimension = 512;
+  static const double tileZoomOffset = -1;
+
+  /// Extra rings of tiles kept loaded around the screen while panning, so the
+  /// edge is already drawn when the finger gets there.
+  static const int tileKeepBuffer = 4;
+  static const int tilePanBuffer = 2;
+
   /// Dark map (mapbox/dark-v11) used for the standard view.
   static const String tileUrlStandard =
-      '$_mapboxTiles/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=$mapboxAccessToken';
+      '$_mapboxTiles/mapbox/dark-v11/tiles/512/{z}/{x}/{y}?access_token=$mapboxAccessToken';
   static const String tileUrlSatellite =
-      '$_mapboxTiles/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=$mapboxAccessToken';
+      '$_mapboxTiles/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}?access_token=$mapboxAccessToken';
   static const String userAgentPackage = 'com.alienssyndicate.bruci';
   static const double defaultZoom = 15;
   static const double memberFocusZoom = 16;
