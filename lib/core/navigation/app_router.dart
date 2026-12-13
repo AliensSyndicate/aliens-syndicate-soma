@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/widgets/system_bars.dart';
+import '../design/tokens.dart';
 import '../../features/circles/create_circle_screen.dart';
 import '../../features/circles/invite_code_screen.dart';
 import '../../features/circles/join_circle_screen.dart';
@@ -28,9 +30,14 @@ abstract final class AppRouter {
       AppRoutes.about => const AboutScreen(),
       AppRoutes.createCircle => const CreateCircleScreen(),
       AppRoutes.joinCircle => const JoinCircleScreen(),
-      AppRoutes.inviteCode => InviteCodeScreen(circleId: args is String ? args : null),
-      AppRoutes.placeEditor => PlaceEditorScreen(placeId: args is PlaceEditorArgs ? args.placeId : null),
-      AppRoutes.memberHistory when args is MemberHistoryArgs => MemberHistoryScreen(memberUid: args.memberUid),
+      AppRoutes.inviteCode => InviteCodeScreen(
+        circleId: args is String ? args : null,
+      ),
+      AppRoutes.placeEditor => PlaceEditorScreen(
+        placeId: args is PlaceEditorArgs ? args.placeId : null,
+      ),
+      AppRoutes.memberHistory when args is MemberHistoryArgs =>
+        MemberHistoryScreen(memberUid: args.memberUid),
       AppRoutes.emergencyContacts => const EmergencyContactsScreen(),
       AppRoutes.sos => const SosScreen(),
       _ => null,
@@ -39,7 +46,20 @@ abstract final class AppRouter {
     return MaterialPageRoute<dynamic>(
       settings: settings,
       fullscreenDialog: settings.name == AppRoutes.sos,
-      builder: (_) => page,
+      builder: (_) =>
+          SystemBars(color: _systemBarColor(settings.name), child: page),
     );
   }
+
+  /// Background of each pushed screen, so the status and navigation bars match it.
+  static Color _systemBarColor(String? name) => switch (name) {
+    AppRoutes.settings ||
+    AppRoutes.circleManagement ||
+    AppRoutes.locationSharing ||
+    AppRoutes.smartNotifications ||
+    AppRoutes.driveDetection ||
+    AppRoutes.privacy ||
+    AppRoutes.about => BackgroundColors.grouped,
+    _ => BackgroundColors.screen,
+  };
 }

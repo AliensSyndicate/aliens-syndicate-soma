@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'app/app_services.dart';
@@ -11,6 +12,8 @@ import 'bootstrap/self_test.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind the status and navigation bars so the screen colour shows there.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final LaunchOptions options = LaunchOptions.parse(args);
 
   if (options.selfTestPath != null) {
@@ -24,7 +27,11 @@ Future<void> main(List<String> args) async {
   services.start();
 
   if (options.screenshotPath != null) {
-    await captureAfterFrames(repaintKey, options.screenshotPath!, frames: LaunchOptions.screenshotFrames);
+    await captureAfterFrames(
+      repaintKey,
+      options.screenshotPath!,
+      frames: LaunchOptions.screenshotFrames,
+    );
     exit(0);
   }
 }
