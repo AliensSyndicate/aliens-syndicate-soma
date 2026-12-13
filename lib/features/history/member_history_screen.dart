@@ -142,7 +142,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
                 selected: i == _dayOffset,
                 selectedColor: BackgroundColors.chipSelected,
                 labelStyle: TextStyles.footnote.copyWith(
-                  color: i == _dayOffset ? TextColors.inverse : TextColors.primary,
+                  color: i == _dayOffset ? TextColors.onBrand : TextColors.primary,
                 ),
                 onSelected: (_) {
                   setState(() => _dayOffset = i);
@@ -183,7 +183,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
         for (final TimelineEntry e in _timeline)
           switch (e) {
             TimelineStay() => AppListTile(
-                leading: const AppIcon(AppIcons.place, color: AppColors.primary),
+                leading: const AppIcon(AppIcons.place, color: AppColors.primaryInk),
                 title: e.place?.name ?? e.address ?? l10n.locationCoordinates(e.center.toString()),
                 subtitle: '${fmt.time(e.start)} – ${fmt.time(e.end)}',
                 onTap: () => _map.move(toLatLng(e.center), MapTokens.memberFocusZoom),

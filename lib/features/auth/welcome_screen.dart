@@ -72,7 +72,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 children: <Widget>[
                   const BrandMark(size: Sizes.avatarSm, inverted: true),
                   const SizedBox(width: Spacings.sm),
-                  Text(l10n.appName, style: TextStyles.headline.copyWith(color: TextColors.inverse)),
+                  Text(l10n.appName, style: TextStyles.headline.copyWith(color: TextColors.onBrand)),
                 ],
               ),
               Expanded(
@@ -148,13 +148,13 @@ class _SlideView extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: BackgroundColors.surface.withValues(alpha: Opacities.subtleOverlay * 2),
               ),
-              child: Center(child: AppIcon(slide.icon, size: IconSizes.xxl * 1.5, color: TextColors.inverse)),
+              child: Center(child: AppIcon(slide.icon, size: IconSizes.xxl * 1.5, color: TextColors.onBrand)),
             ),
             const SizedBox(height: Spacings.xl),
             Text(
               slide.title,
               textAlign: TextAlign.center,
-              style: TextStyles.headline.copyWith(color: TextColors.inverse),
+              style: TextStyles.headline.copyWith(color: TextColors.onBrand),
             ),
             const SizedBox(height: Spacings.sm),
             Text(

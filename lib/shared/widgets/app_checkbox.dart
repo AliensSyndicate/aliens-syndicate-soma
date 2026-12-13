@@ -21,7 +21,7 @@ class AppCheckbox extends StatelessWidget {
             shape: BoxShape.circle,
             color: value ? AppColors.primary : BackgroundColors.surface,
             border: Border.all(
-              color: value ? AppColors.primary : BorderColors.strong,
+              color: value ? AppColors.primaryInk : BorderColors.strong,
               width: BorderWidths.regular,
             ),
           ),

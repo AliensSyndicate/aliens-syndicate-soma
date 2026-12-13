@@ -3,12 +3,15 @@ import 'package:flutter/painting.dart';
 /// Raw brand and neutral palette. Semantic tokens (background, text, border)
 /// reference these values; screens never use them directly.
 abstract final class PaletteColors {
-  static const Color purple50 = Color(0xFFF4EEFF);
-  static const Color purple100 = Color(0xFFE6D9FE);
-  static const Color purple300 = Color(0xFFB794F8);
-  static const Color purple500 = Color(0xFF8037F0);
-  static const Color purple600 = Color(0xFF6F28DD);
-  static const Color purple800 = Color(0xFF4A169C);
+  // Brand: light lime fill (#DEFFA9) with dark green "ink" for anything that
+  // sits on a light surface (text, icons, outlines) or on the lime itself.
+  static const Color brand50 = Color(0xFFF4FFDF);
+  static const Color brand100 = Color(0xFFE7F4D3);
+  static const Color brand300 = Color(0xFF86A86F);
+  static const Color brand500 = Color(0xFFDEFFA9);
+  static const Color brand600 = Color(0xFFC5FA78);
+  static const Color brand800 = Color(0xFF23341B);
+  static const Color brandInk = Color(0xFF315724);
 
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);

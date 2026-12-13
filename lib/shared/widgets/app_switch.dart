@@ -13,7 +13,7 @@ class AppSwitch extends StatelessWidget {
         value: value,
         onChanged: onChanged,
         activeTrackColor: AppColors.primary,
-        activeThumbColor: AppColors.onPrimary,
+        activeThumbColor: AppColors.primaryInk,
         inactiveTrackColor: BorderColors.subtle,
         inactiveThumbColor: BackgroundColors.surface,
         trackOutlineColor: const WidgetStatePropertyAll<Color>(BorderColors.subtle),

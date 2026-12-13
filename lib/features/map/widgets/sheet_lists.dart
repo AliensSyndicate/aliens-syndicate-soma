@@ -24,7 +24,7 @@ class AddRowIcon extends StatelessWidget {
         width: Sizes.avatarMd,
         height: Sizes.avatarMd,
         decoration: const BoxDecoration(color: BackgroundColors.brandSoft, shape: BoxShape.circle),
-        child: Center(child: AppIcon(icon, size: IconSizes.md, color: AppColors.primary)),
+        child: Center(child: AppIcon(icon, size: IconSizes.md, color: AppColors.primaryInk)),
       );
 }
 
@@ -75,7 +75,7 @@ List<Widget> placeRows(
         title: p.name,
         subtitle: p.address,
         trailing: withAlerts.contains(p.id)
-            ? const AppIcon(AppIcons.notifications, size: IconSizes.sm, color: AppColors.primary)
+            ? const AppIcon(AppIcons.notifications, size: IconSizes.sm, color: AppColors.primaryInk)
             : null,
         showChevron: true,
         onTap: () => onSelect(p),

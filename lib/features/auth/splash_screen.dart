@@ -18,7 +18,7 @@ class SplashScreen extends StatelessWidget {
             children: <Widget>[
               const BrandMark(inverted: true),
               const SizedBox(height: Spacings.lg),
-              Text(context.l10n.appName, style: TextStyles.display.copyWith(color: TextColors.inverse)),
+              Text(context.l10n.appName, style: TextStyles.display.copyWith(color: TextColors.onBrand)),
               const SizedBox(height: Spacings.xl),
               const LoadingIndicator(color: AppColors.onPrimary),
             ],

@@ -25,7 +25,11 @@ class FirebaseAuthRepository implements AuthRepository {
   bool _googleReady = false;
 
   static const String _googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
-  static const String _googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static const String _googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    // Web OAuth client of Firebase project bruci-edc57 (public identifier, not a secret).
+    defaultValue: '721493156271-jk60j4md10h7rocq1c05s3mhf5m17tno.apps.googleusercontent.com',
+  );
 
   @override
   bool get isAvailable => true;

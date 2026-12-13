@@ -47,12 +47,12 @@ abstract final class AppTheme {
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: AppColors.primary,
-        thumbColor: AppColors.primary,
+        activeTrackColor: AppColors.primaryInk,
+        thumbColor: AppColors.primaryInk,
         inactiveTrackColor: BorderColors.subtle,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
-      textSelectionTheme: const TextSelectionThemeData(cursorColor: AppColors.primary),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primaryInk),
+      textSelectionTheme: const TextSelectionThemeData(cursorColor: AppColors.primaryInk),
     );
   }
 }

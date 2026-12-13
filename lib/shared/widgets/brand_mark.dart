@@ -22,7 +22,7 @@ class BrandMark extends StatelessWidget {
           child: AppIcon(
             AppIcons.tabLocation,
             size: size * 0.5,
-            color: inverted ? AppColors.primary : AppColors.onPrimary,
+            color: inverted ? AppColors.primaryInk : AppColors.onPrimary,
           ),
         ),
       );
