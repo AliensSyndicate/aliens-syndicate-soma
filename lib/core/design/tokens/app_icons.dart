@@ -44,7 +44,6 @@ abstract final class AppIcons {
   static const AppIconData directions = HugeIcons.strokeRoundedNavigation03;
   static const AppIconData history = HugeIcons.strokeRoundedClock01;
   static const AppIconData route = HugeIcons.strokeRoundedRoute01;
-  static const AppIconData items = HugeIcons.strokeRoundedTag01;
   static const AppIconData calendar = HugeIcons.strokeRoundedCalendar03;
 
   // People

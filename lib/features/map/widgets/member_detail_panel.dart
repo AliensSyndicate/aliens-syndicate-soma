@@ -32,7 +32,12 @@ class MemberDetailPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final MemberStatusText status = MemberStatusText.of(member, l10n, fmt, DateTime.now());
+    final MemberStatusText status = MemberStatusText.of(
+      member,
+      l10n,
+      fmt,
+      DateTime.now(),
+    );
     final bool hasLocation = member.location != null && member.sharingLocation;
     return Padding(
       key: ValueKey<String>('member-detail-${member.uid}'),
@@ -42,7 +47,10 @@ class MemberDetailPanel extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              IconButton(onPressed: onClose, icon: const AppIcon(AppIcons.back)),
+              IconButton(
+                onPressed: onClose,
+                icon: const AppIcon(AppIcons.back),
+              ),
               const Spacer(),
               if (member.location?.batteryLevel != null)
                 BatteryIndicator(
@@ -54,16 +62,25 @@ class MemberDetailPanel extends StatelessWidget {
           ),
           Row(
             children: <Widget>[
-              AppAvatar(seed: member.uid, initials: member.initials, photoUrl: member.photoUrl, size: Sizes.avatarLg),
+              AppAvatar(
+                seed: member.uid,
+                initials: member.initials,
+                photoUrl: member.photoUrl,
+                size: Sizes.avatarLg,
+              ),
               const SizedBox(width: Spacings.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(isMe ? l10n.memberYou(member.firstName) : member.fullName, style: TextStyles.title),
+                    Text(
+                      isMe ? l10n.memberYou(member.firstName) : member.fullName,
+                      style: TextStyles.title,
+                    ),
                     const SizedBox(height: Spacings.xxs),
                     Text(status.primary, style: TextStyles.body),
-                    if (status.secondary != null) Text(status.secondary!, style: TextStyles.footnote),
+                    if (status.secondary != null)
+                      Text(status.secondary!, style: TextStyles.footnote),
                   ],
                 ),
               ),
@@ -79,8 +96,10 @@ class MemberDetailPanel extends StatelessWidget {
                   icon: AppIcons.history,
                   variant: AppButtonVariant.secondary,
                   small: true,
-                  onPressed: () => Navigator.of(context)
-                      .pushNamed(AppRoutes.memberHistory, arguments: MemberHistoryArgs(member.uid)),
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    AppRoutes.memberHistory,
+                    arguments: MemberHistoryArgs(member.uid),
+                  ),
                 ),
               ),
               const SizedBox(width: Spacings.sm),
@@ -99,7 +118,8 @@ class MemberDetailPanel extends StatelessWidget {
                         variant: AppButtonVariant.secondary,
                         small: true,
                         onPressed: hasLocation
-                            ? () => context.services.backends.actions.openDirections(member.location!.coordinate)
+                            ? () => context.services.backends.actions
+                                  .openDirections(member.location!.coordinate)
                             : null,
                       ),
               ),

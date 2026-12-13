@@ -51,7 +51,6 @@ class AppMap extends StatelessWidget {
   const AppMap({
     super.key,
     required this.controller,
-    required this.attribution,
     this.markers = const <AppMapMarker>[],
     this.circles = const <AppMapCircle>[],
     this.route = const <GeoCoordinate>[],
@@ -69,7 +68,6 @@ class AppMap extends StatelessWidget {
   });
 
   final MapController controller;
-  final String attribution;
   final List<AppMapMarker> markers;
   final List<AppMapCircle> circles;
   final List<GeoCoordinate> route;
@@ -193,18 +191,6 @@ class AppMap extends StatelessWidget {
             onClusterTap: onClusterTap ?? (List<MapPin> _) {},
             edgeInsets: edgeInsets,
           ),
-        Align(
-          alignment: Alignment.bottomRight,
-          child: ColoredBox(
-            color: BackgroundColors.surface.withValues(
-              alpha: Opacities.pressed,
-            ),
-            child: Padding(
-              padding: Paddings.badge,
-              child: Text(attribution, style: TextStyles.micro),
-            ),
-          ),
-        ),
       ],
     ),
   );

@@ -286,9 +286,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetPeople => 'People';
 
   @override
-  String get sheetItems => 'Items';
-
-  @override
   String get sheetPlaces => 'Places';
 
   @override
@@ -300,13 +297,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placesEmptyHint =>
       'Save places like home, school or work to get arrival and departure alerts.';
-
-  @override
-  String get itemsEmptyTitle => 'No items yet';
-
-  @override
-  String get itemsEmptyBody =>
-      'Bluetooth item trackers aren\'t supported in this version.';
 
   @override
   String get circlesTitle => 'Your circles';

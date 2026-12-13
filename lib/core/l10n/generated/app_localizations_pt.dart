@@ -284,9 +284,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetPeople => 'Pessoas';
 
   @override
-  String get sheetItems => 'Itens';
-
-  @override
   String get sheetPlaces => 'Lugares';
 
   @override
@@ -298,13 +295,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get placesEmptyHint =>
       'Salve lugares como casa, escola ou trabalho para receber alertas de chegada e saída.';
-
-  @override
-  String get itemsEmptyTitle => 'Nenhum item ainda';
-
-  @override
-  String get itemsEmptyBody =>
-      'Rastreadores Bluetooth de objetos não são compatíveis nesta versão.';
 
   @override
   String get circlesTitle => 'Seus círculos';

@@ -9,7 +9,6 @@ import '../../../data/models/circle_member.dart';
 import '../../../data/models/place.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_list_tile.dart';
-import '../../../shared/widgets/feedback_views.dart';
 import '../../circles/circle_controller.dart';
 import 'member_row.dart';
 
@@ -21,11 +20,16 @@ class AddRowIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: Sizes.avatarMd,
-        height: Sizes.avatarMd,
-        decoration: const BoxDecoration(color: BackgroundColors.brandSoft, shape: BoxShape.circle),
-        child: Center(child: AppIcon(icon, size: IconSizes.md, color: AppColors.primary)),
-      );
+    width: Sizes.avatarMd,
+    height: Sizes.avatarMd,
+    decoration: const BoxDecoration(
+      color: BackgroundColors.brandSoft,
+      shape: BoxShape.circle,
+    ),
+    child: Center(
+      child: AppIcon(icon, size: IconSizes.md, color: AppColors.primary),
+    ),
+  );
 }
 
 /// People tab of the map sheet.
@@ -39,7 +43,13 @@ List<Widget> peopleRows(
   final DateTime now = DateTime.now();
   return <Widget>[
     for (final CircleMember m in circles.members)
-      MemberRow(member: m, isMe: m.uid == circles.uid, fmt: fmt, now: now, onTap: () => onSelect(m)),
+      MemberRow(
+        member: m,
+        isMe: m.uid == circles.uid,
+        fmt: fmt,
+        now: now,
+        onTap: () => onSelect(m),
+      ),
     AppListTile(
       key: const ValueKey<String>('add-member'),
       leading: const AddRowIcon(icon: AppIcons.userAdd),
@@ -51,11 +61,24 @@ List<Widget> peopleRows(
   ];
 }
 
-/// Items tab: Bluetooth trackers are not supported in this version.
-List<Widget> itemRows(BuildContext context) {
-  final AppLocalizations l10n = context.l10n;
+/// Single row shown when the sheet is closed: the first person in the
+/// circle, full and uncropped.
+List<Widget> closedPreviewRow(
+  BuildContext context, {
+  required CircleController circles,
+  required Formatters fmt,
+  required ValueChanged<CircleMember> onSelect,
+}) {
+  if (circles.members.isEmpty) return const <Widget>[];
+  final CircleMember first = circles.members.first;
   return <Widget>[
-    EmptyState(icon: AppIcons.items, title: l10n.itemsEmptyTitle, message: l10n.itemsEmptyBody),
+    MemberRow(
+      member: first,
+      isMe: first.uid == circles.uid,
+      fmt: fmt,
+      now: DateTime.now(),
+      onTap: () => onSelect(first),
+    ),
   ];
 }
 
@@ -75,7 +98,11 @@ List<Widget> placeRows(
         title: p.name,
         subtitle: p.address,
         trailing: withAlerts.contains(p.id)
-            ? const AppIcon(AppIcons.notifications, size: IconSizes.sm, color: AppColors.primary)
+            ? const AppIcon(
+                AppIcons.notifications,
+                size: IconSizes.sm,
+                color: AppColors.primary,
+              )
             : null,
         showChevron: true,
         onTap: () => onSelect(p),
@@ -86,7 +113,8 @@ List<Widget> placeRows(
       title: l10n.addPlace,
       titleColor: TextColors.brand,
       showDivider: false,
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.placeEditor, arguments: const PlaceEditorArgs()),
+      onTap: () => Navigator.of(context)
+          .pushNamed(AppRoutes.placeEditor, arguments: const PlaceEditorArgs()),
     ),
     if (circles.places.isEmpty)
       Padding(
@@ -98,7 +126,10 @@ List<Widget> placeRows(
 
 /// Shortcut used by rows that open a place.
 void openPlace(BuildContext context, Place place) => Navigator.of(context)
-    .pushNamed(AppRoutes.placeEditor, arguments: PlaceEditorArgs(placeId: place.id));
+    .pushNamed(
+      AppRoutes.placeEditor,
+      arguments: PlaceEditorArgs(placeId: place.id),
+    );
 
 /// Exposes the services' circle controller to builder helpers.
 CircleController circlesOf(BuildContext context) => context.services.circles;

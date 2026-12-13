@@ -31,8 +31,11 @@ class MemberRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final MemberStatusText status = MemberStatusText.of(member, l10n, fmt, now);
-    final bool stale = MemberStatusRules.presenceOf(member, now) != MemberPresence.live;
-    final String name = isMe ? l10n.memberYou(member.firstName) : member.fullName;
+    final bool stale =
+        MemberStatusRules.presenceOf(member, now) != MemberPresence.live;
+    final String name = isMe
+        ? l10n.memberYou(member.firstName)
+        : member.fullName;
     return AppListTile(
       key: ValueKey<String>('people-row-${member.uid}'),
       onTap: onTap,
@@ -44,7 +47,9 @@ class MemberRow extends StatelessWidget {
         dimmed: stale,
       ),
       title: name,
-      subtitle: status.secondary == null ? status.primary : '${status.primary}\n${status.secondary}',
+      subtitle: status.secondary == null
+          ? status.primary
+          : '${status.primary}\n${status.secondary}',
       trailing: member.location?.batteryLevel == null
           ? null
           : BatteryIndicator(

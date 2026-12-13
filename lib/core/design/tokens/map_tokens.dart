@@ -44,8 +44,9 @@ abstract final class MapTokens {
 
   /// Sliding duration = min + distance * this, clamped (estimated).
   static const double pinSlideMillisPerMeter = 2;
+
+  /// Fallback for the closed stage's extent, used only for the first frame
+  /// before [MapTokens] can be measured against the real screen height.
   static const double sheetMinSize = 0.18;
-  static const double sheetInitialSize = 0.40;
   static const double sheetMaxSize = 0.92;
-  static const List<double> sheetSnapSizes = <double>[0.18, 0.40, 0.92];
 }

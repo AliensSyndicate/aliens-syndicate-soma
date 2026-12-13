@@ -610,12 +610,6 @@ abstract class AppLocalizations {
   /// **'People'**
   String get sheetPeople;
 
-  /// No description provided for @sheetItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Items'**
-  String get sheetItems;
-
   /// No description provided for @sheetPlaces.
   ///
   /// In en, this message translates to:
@@ -639,18 +633,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save places like home, school or work to get arrival and departure alerts.'**
   String get placesEmptyHint;
-
-  /// No description provided for @itemsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No items yet'**
-  String get itemsEmptyTitle;
-
-  /// No description provided for @itemsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Bluetooth item trackers aren\'t supported in this version.'**
-  String get itemsEmptyBody;
 
   /// No description provided for @circlesTitle.
   ///

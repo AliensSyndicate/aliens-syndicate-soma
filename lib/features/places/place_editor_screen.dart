@@ -52,7 +52,9 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   List<AddressMatch> _matches = const <AddressMatch>[];
   Object? _error;
 
-  Place? get _existing => widget.placeId == null ? null : context.services.circles.placeById(widget.placeId!);
+  Place? get _existing => widget.placeId == null
+      ? null
+      : context.services.circles.placeById(widget.placeId!);
 
   @override
   void didChangeDependencies() {
@@ -65,7 +67,8 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       _radius = p.radiusMeters;
       _address = p.address;
     } else {
-      _center = context.services.tracker.lastFix?.coordinate ??
+      _center =
+          context.services.tracker.lastFix?.coordinate ??
           context.services.circles.me?.location?.coordinate;
       _address = context.services.tracker.lastAddress;
     }
@@ -79,7 +82,8 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   }
 
   Future<void> _runSearch() async {
-    final List<AddressMatch> matches = await context.services.backends.geocoding.search(_search.text);
+    final List<AddressMatch> matches = await context.services.backends.geocoding
+        .search(_search.text);
     if (!mounted) return;
     setState(() => _matches = matches);
     if (matches.isEmpty) showAppSnack(context, context.l10n.addressNotFound);
@@ -108,7 +112,9 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       _error = null;
     });
     try {
-      final String? address = await context.services.backends.geocoding.addressFor(center) ?? _address;
+      final String? address =
+          await context.services.backends.geocoding.addressFor(center) ??
+          _address;
       if (!mounted) return;
       await context.services.circles.savePlace(
         id: widget.placeId,
@@ -146,7 +152,12 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
 
   Future<void> _toggle(String memberUid, {bool? arrive, bool? leave}) async {
     try {
-      await context.services.circles.setAlert(widget.placeId!, memberUid, onArrive: arrive, onLeave: leave);
+      await context.services.circles.setAlert(
+        widget.placeId!,
+        memberUid,
+        onArrive: arrive,
+        onLeave: leave,
+      );
     } on Object catch (e) {
       if (mounted) showAppSnack(context, context.l10n.errorMessage(e));
     }
@@ -166,7 +177,11 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       appBar: AppTopBar(
         title: editing ? l10n.editPlace : l10n.addPlace,
         actions: <Widget>[
-          if (editing) IconButton(onPressed: _delete, icon: const AppIcon(AppIcons.delete, color: AppColors.danger)),
+          if (editing)
+            IconButton(
+              onPressed: _delete,
+              icon: const AppIcon(AppIcons.delete, color: AppColors.danger),
+            ),
         ],
       ),
       body: ListenableBuilder(
@@ -180,18 +195,22 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                   Positioned.fill(
                     child: AppMap(
                       controller: _map,
-                      attribution: l10n.mapAttribution,
                       initialCenter: _center,
                       style: context.services.settings.value.mapStyle,
                       onPositionChanged: _onMapMoved,
                       circles: <AppMapCircle>[
-                        if (_center != null) AppMapCircle(center: _center!, radiusMeters: _radius),
+                        if (_center != null)
+                          AppMapCircle(center: _center!, radiusMeters: _radius),
                       ],
                     ),
                   ),
                   const IgnorePointer(
                     child: Center(
-                      child: AppIcon(AppIcons.place, size: Sizes.placeCenterPin, color: AppColors.primary),
+                      child: AppIcon(
+                        AppIcons.place,
+                        size: Sizes.placeCenterPin,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                 ],
@@ -210,7 +229,9 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     label: l10n.placeName,
                     hint: l10n.placeNameHint,
                     textCapitalization: TextCapitalization.words,
-                    errorText: _submitted && _name.text.trim().isEmpty ? l10n.validationPlaceNameRequired : null,
+                    errorText: _submitted && _name.text.trim().isEmpty
+                        ? l10n.validationPlaceNameRequired
+                        : null,
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: Spacings.lg),
@@ -223,15 +244,30 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     onSubmitted: (_) => _runSearch(),
                   ),
                   for (final AddressMatch m in _matches)
-                    AppListTile(leadingIcon: AppIcons.address, title: m.label, dense: true, onTap: () => _useMatch(m)),
+                    AppListTile(
+                      leadingIcon: AppIcons.address,
+                      title: m.label,
+                      dense: true,
+                      onTap: () => _useMatch(m),
+                    ),
                   if (_submitted && _center == null) ...<Widget>[
                     const SizedBox(height: Spacings.sm),
-                    Text(l10n.validationPlaceLocationRequired, style: TextStyles.caption.copyWith(color: TextColors.danger)),
+                    Text(
+                      l10n.validationPlaceLocationRequired,
+                      style: TextStyles.caption.copyWith(
+                        color: TextColors.danger,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: Spacings.lg),
                   Row(
                     children: <Widget>[
-                      Expanded(child: Text(l10n.placeRadius, style: TextStyles.bodyStrong)),
+                      Expanded(
+                        child: Text(
+                          l10n.placeRadius,
+                          style: TextStyles.bodyStrong,
+                        ),
+                      ),
                       Text(fmt.distance(_radius), style: TextStyles.body),
                     ],
                   ),
@@ -256,7 +292,9 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
             ),
             if (editing) ...<Widget>[
               SectionHeader(l10n.placeAlertsHeader),
-              for (final CircleMember m in circles.members.where((CircleMember m) => m.uid != circles.uid))
+              for (final CircleMember m in circles.members.where(
+                (CircleMember m) => m.uid != circles.uid,
+              ))
                 _AlertRow(
                   member: m,
                   alert: circles.alertFor(widget.placeId!, m.uid),
@@ -264,7 +302,13 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                   onLeave: (bool v) => _toggle(m.uid, leave: v),
                 ),
               if (circles.members.length < 2)
-                Padding(padding: Paddings.listTile, child: Text(l10n.placeAlertsNoMembers, style: TextStyles.footnote)),
+                Padding(
+                  padding: Paddings.listTile,
+                  child: Text(
+                    l10n.placeAlertsNoMembers,
+                    style: TextStyles.footnote,
+                  ),
+                ),
               const SizedBox(height: Spacings.xl),
             ],
           ],
@@ -275,7 +319,12 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
 }
 
 class _AlertRow extends StatelessWidget {
-  const _AlertRow({required this.member, required this.alert, required this.onArrive, required this.onLeave});
+  const _AlertRow({
+    required this.member,
+    required this.alert,
+    required this.onArrive,
+    required this.onLeave,
+  });
 
   final CircleMember member;
   final PlaceAlert alert;
@@ -289,7 +338,12 @@ class _AlertRow extends StatelessWidget {
       padding: Paddings.listTile,
       child: Row(
         children: <Widget>[
-          AppAvatar(seed: member.uid, initials: member.initials, photoUrl: member.photoUrl, size: Sizes.avatarSm),
+          AppAvatar(
+            seed: member.uid,
+            initials: member.initials,
+            photoUrl: member.photoUrl,
+            size: Sizes.avatarSm,
+          ),
           const SizedBox(width: Spacings.md),
           Expanded(child: Text(member.firstName, style: TextStyles.bodyStrong)),
           Column(

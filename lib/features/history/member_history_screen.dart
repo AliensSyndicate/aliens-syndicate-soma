@@ -49,7 +49,11 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
 
   DateTime get _dayStart {
     final DateTime now = DateTime.now();
-    return DateTime(now.year, now.month, now.day).subtract(Duration(days: _dayOffset));
+    return DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: _dayOffset));
   }
 
   Future<void> _load() async {
@@ -61,16 +65,20 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
       _error = null;
     });
     try {
-      final List<LocationPoint> points = await context.services.backends.history.fetchPoints(
-        circleId,
-        widget.memberUid,
-        _dayStart,
-        _dayStart.add(const Duration(days: 1)),
-      );
+      final List<LocationPoint> points = await context.services.backends.history
+          .fetchPoints(
+            circleId,
+            widget.memberUid,
+            _dayStart,
+            _dayStart.add(const Duration(days: 1)),
+          );
       if (!mounted) return;
       setState(() {
         _points = points;
-        _timeline = const HistoryTimelineBuilder().build(points, circles.places);
+        _timeline = const HistoryTimelineBuilder().build(
+          points,
+          circles.places,
+        );
         _loading = false;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
@@ -87,11 +95,15 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
   void _fit() {
     if (_points.length < 2) return;
     try {
-      _map.fitCamera(CameraFit.coordinates(
-        coordinates: _points.map((LocationPoint p) => toLatLng(p.coordinate)).toList(),
-        padding: const EdgeInsets.all(MapTokens.fitPadding / 2),
-        maxZoom: MapTokens.circleOverviewMaxZoom,
-      ));
+      _map.fitCamera(
+        CameraFit.coordinates(
+          coordinates: _points
+              .map((LocationPoint p) => toLatLng(p.coordinate))
+              .toList(),
+          padding: const EdgeInsets.all(MapTokens.fitPadding / 2),
+          maxZoom: MapTokens.circleOverviewMaxZoom,
+        ),
+      );
     } on Object {
       // Map not laid out yet.
     }
@@ -108,7 +120,9 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
       context.services.settings.value.distanceUnit,
     );
     final DateTime now = DateTime.now();
-    final List<GeoCoordinate> route = _points.map((LocationPoint p) => p.coordinate).toList();
+    final List<GeoCoordinate> route = _points
+        .map((LocationPoint p) => p.coordinate)
+        .toList();
     return Scaffold(
       appBar: AppTopBar(title: l10n.historyTitle(member?.firstName ?? '')),
       body: Column(
@@ -117,16 +131,21 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
             height: Heights.historyMap,
             child: AppMap(
               controller: _map,
-              attribution: l10n.mapAttribution,
               style: context.services.settings.value.mapStyle,
-              initialCenter: route.isNotEmpty ? route.last : member?.location?.coordinate,
+              initialCenter: route.isNotEmpty
+                  ? route.last
+                  : member?.location?.coordinate,
               route: route,
               markers: <AppMapMarker>[
                 if (route.isNotEmpty && member != null)
                   AppMapMarker(
                     id: 'history-${member.uid}',
                     coordinate: route.last,
-                    child: MemberMarker(seed: member.uid, initials: member.initials, photoUrl: member.photoUrl),
+                    child: MemberMarker(
+                      seed: member.uid,
+                      initials: member.initials,
+                      photoUrl: member.photoUrl,
+                    ),
                   ),
               ],
             ),
@@ -143,7 +162,9 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
                 selected: i == _dayOffset,
                 selectedColor: BackgroundColors.chipSelected,
                 labelStyle: TextStyles.footnote.copyWith(
-                  color: i == _dayOffset ? TextColors.onBrand : TextColors.primary,
+                  color: i == _dayOffset
+                      ? TextColors.onBrand
+                      : TextColors.primary,
                 ),
                 onSelected: (_) {
                   setState(() => _dayOffset = i);
@@ -164,14 +185,22 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
       return Center(
         child: Padding(
           padding: Paddings.screenAll,
-          child: ErrorMessage(message: l10n.errorMessage(_error), retryLabel: l10n.actionRetry, onRetry: _load),
+          child: ErrorMessage(
+            message: l10n.errorMessage(_error),
+            retryLabel: l10n.actionRetry,
+            onRetry: _load,
+          ),
         ),
       );
     }
     if (_timeline.isEmpty) {
       return Center(
         child: SingleChildScrollView(
-          child: EmptyState(icon: AppIcons.history, title: l10n.historyEmptyTitle, message: l10n.historyEmptyBody),
+          child: EmptyState(
+            icon: AppIcons.history,
+            title: l10n.historyEmptyTitle,
+            message: l10n.historyEmptyBody,
+          ),
         ),
       );
     }
@@ -180,19 +209,28 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
         for (final TimelineEntry e in _timeline)
           switch (e) {
             TimelineStay() => AppListTile(
-                leading: const AppIcon(AppIcons.place, color: AppColors.primary),
-                title: e.place?.name ?? e.address ?? l10n.locationCoordinates(e.center.toString()),
-                subtitle: '${fmt.time(e.start)} – ${fmt.time(e.end)}',
-                onTap: () => _map.move(toLatLng(e.center), MapTokens.memberFocusZoom),
-              ),
+              leading: const AppIcon(AppIcons.place, color: AppColors.primary),
+              title:
+                  e.place?.name ??
+                  e.address ??
+                  l10n.locationCoordinates(e.center.toString()),
+              subtitle: '${fmt.time(e.start)} – ${fmt.time(e.end)}',
+              onTap: () =>
+                  _map.move(toLatLng(e.center), MapTokens.memberFocusZoom),
+            ),
             TimelineTrip() => AppListTile(
-                leading: const AppIcon(AppIcons.route, color: TextColors.secondary),
-                title: l10n.tripSummary(fmt.distance(e.distanceMeters), fmt.duration(e.end.difference(e.start))),
-                subtitle: l10n.topSpeed(fmt.speed(e.topSpeedMps)),
+              leading: const AppIcon(
+                AppIcons.route,
+                color: TextColors.secondary,
               ),
+              title: l10n.tripSummary(
+                fmt.distance(e.distanceMeters),
+                fmt.duration(e.end.difference(e.start)),
+              ),
+              subtitle: l10n.topSpeed(fmt.speed(e.topSpeedMps)),
+            ),
           },
       ],
     );
   }
 }
-

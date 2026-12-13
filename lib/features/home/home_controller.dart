@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum SheetTab { people, items, places }
+enum SheetTab { people, places }
 
 /// UI state of the home shell: the sheet tab and the member
 /// selected on the map.

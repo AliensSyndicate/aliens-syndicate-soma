@@ -7,6 +7,7 @@ import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/member_role.dart';
+import 'package:bruci/shared/widgets/app_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -89,6 +90,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
+      // The sheet opens closed (one row): open it before its tabs exist.
+      await tester.fling(find.byType(SheetHandle), const Offset(0, -300), 800);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey<String>('sheet-places')));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey<String>('add-place')), findsOneWidget);
