@@ -32,9 +32,15 @@ class _AccountScreenState extends State<AccountScreen> {
   bool _saving = false;
   bool _submitted = false;
 
+  bool _initialized = false;
+
+  // Reads inherited widgets here, not in initState: AppScope is not yet
+  // available to initState.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
     final AppUser? u = context.services.session.user;
     _first = TextEditingController(text: u?.firstName);
     _last = TextEditingController(text: u?.lastName);

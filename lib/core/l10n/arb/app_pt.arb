@@ -86,7 +86,7 @@
   "mapType": "Tipo de mapa",
   "mapTypeStandard": "Padrão",
   "mapTypeSatellite": "Satélite",
-  "mapAttribution": "© colaboradores do OpenStreetMap",
+  "mapAttribution": "© Mapbox © colaboradores do OpenStreetMap",
   "recenter": "Centralizar",
   "checkIn": "Check-in",
   "checkInSent": "Check-in enviado ao seu círculo",

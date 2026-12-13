@@ -29,9 +29,15 @@ class _ProfileFlowState extends State<ProfileFlow> {
   bool _submitted = false;
   Uint8List? _photo;
 
+  bool _initialized = false;
+
+  // Reads inherited widgets here, not in initState: AppScope is not yet
+  // available to initState.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
     final (String, String) name = context.services.session.suggestedName;
     _first = TextEditingController(text: name.$1);
     _last = TextEditingController(text: name.$2);

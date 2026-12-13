@@ -257,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapTypeSatellite => 'Satellite';
 
   @override
-  String get mapAttribution => '© OpenStreetMap contributors';
+  String get mapAttribution => '© Mapbox © OpenStreetMap contributors';
 
   @override
   String get recenter => 'Recenter';

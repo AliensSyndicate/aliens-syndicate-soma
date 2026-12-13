@@ -559,7 +559,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapAttribution.
   ///
   /// In en, this message translates to:
-  /// **'© OpenStreetMap contributors'**
+  /// **'© Mapbox © OpenStreetMap contributors'**
   String get mapAttribution;
 
   /// No description provided for @recenter.

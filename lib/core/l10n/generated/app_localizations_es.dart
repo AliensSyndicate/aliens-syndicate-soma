@@ -257,7 +257,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapTypeSatellite => 'Satélite';
 
   @override
-  String get mapAttribution => '© colaboradores de OpenStreetMap';
+  String get mapAttribution => '© Mapbox © colaboradores de OpenStreetMap';
 
   @override
   String get recenter => 'Centrar';

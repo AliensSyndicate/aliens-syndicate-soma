@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/design/tokens.dart';
-import 'app_icon.dart';
 
-/// Placeholder app mark (owner replaces it with the final Bruci logo).
+/// The Bruci mascot (assets/images/logo.svg) on a round badge.
+///
+/// [inverted] puts it on a white badge, for use over the brand colour.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = Sizes.brandMark, this.inverted = false});
+
+  static const String asset = 'assets/images/logo.svg';
 
   final double size;
   final bool inverted;
@@ -18,12 +22,7 @@ class BrandMark extends StatelessWidget {
           shape: BoxShape.circle,
           color: inverted ? BackgroundColors.surface : AppColors.primary,
         ),
-        child: Center(
-          child: AppIcon(
-            AppIcons.tabLocation,
-            size: size * 0.5,
-            color: inverted ? AppColors.primaryInk : AppColors.onPrimary,
-          ),
-        ),
+        padding: EdgeInsets.all(size * 0.12),
+        child: SvgPicture.asset(asset, fit: BoxFit.contain, semanticsLabel: 'Bruci'),
       );
 }

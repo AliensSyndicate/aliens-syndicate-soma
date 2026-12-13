@@ -1,8 +1,14 @@
 /// Map presentation properties (tiles, zoom levels, sheet snap points).
 abstract final class MapTokens {
-  static const String tileUrlStandard = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  /// Public Mapbox token (pk.*). Safe to ship in the app; never put a secret (sk.*) token here.
+  static const String mapboxAccessToken =
+      'pk.eyJ1IjoiY2hhcmxlc3NhbnRvcyIsImEiOiJjbXhsNWdsZDAxNTYwMnlwdm05cG1sYWtuIn0.dqXI0m9AtFg6fspzJpksmA';
+  static const String _mapboxTiles = 'https://api.mapbox.com/styles/v1';
+  /// Dark map (mapbox/dark-v11) used for the standard view.
+  static const String tileUrlStandard =
+      '$_mapboxTiles/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=$mapboxAccessToken';
   static const String tileUrlSatellite =
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      '$_mapboxTiles/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=$mapboxAccessToken';
   static const String userAgentPackage = 'com.alienssyndicate.bruci';
   static const double defaultZoom = 15;
   static const double memberFocusZoom = 16;

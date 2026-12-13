@@ -162,9 +162,15 @@ class PrivacyScreen extends StatefulWidget {
 }
 
 class _PrivacyScreenState extends State<PrivacyScreen> {
+  bool _refreshed = false;
+
+  // Reads inherited widgets here, not in initState: AppScope is not yet
+  // available to initState.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_refreshed) return;
+    _refreshed = true;
     context.services.tracker.refreshAccess();
   }
 
