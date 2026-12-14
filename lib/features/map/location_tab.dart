@@ -14,6 +14,7 @@ import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
 import '../../core/utils/geo.dart';
 import '../../domain/map/pin_clustering.dart';
+import '../../services/permissions/permission_service.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_icon.dart';
@@ -26,6 +27,7 @@ import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/map_pin_layer.dart';
 import '../../shared/widgets/option_selector.dart';
+import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/segmented_tabs.dart';
 import '../circles/circle_controller.dart';
 import '../circles/circle_switcher_sheet.dart';
@@ -438,10 +440,34 @@ class _LocationTabState extends State<LocationTab>
     );
   }
 
+  Future<void> _onRecenterTapped(CircleController circles) async {
+    final String? uid = circles.uid;
+    final CircleMember? me = uid == null ? null : circles.memberById(uid);
+    final MemberLocation? location = me == null
+        ? null
+        : _locationOf(me, circles);
+    if (location != null) {
+      _recenterOnMe(circles);
+      return;
+    }
+    final bool granted = await ensureAppPermission(
+      context,
+      AppPermission.location,
+    );
+    if (!granted || !mounted) return;
+    _focusMePending = true;
+    _recenterOnMe(circles);
+  }
+
   Future<void> _checkIn() async {
     final AppLocalizations l10n = context.l10n;
     final String? circleId = context.services.circles.activeCircle?.id;
     if (circleId == null) return;
+    final bool granted = await ensureAppPermission(
+      context,
+      AppPermission.location,
+    );
+    if (!granted || !mounted) return;
     final bool ok = await context.services.tracker.checkIn(circleId);
     if (mounted) {
       showAppSnack(context, ok ? l10n.checkInSent : l10n.checkInFailed);
@@ -450,6 +476,13 @@ class _LocationTabState extends State<LocationTab>
 
   Future<void> _toggleSharing(bool enabled) async {
     final AppLocalizations l10n = context.l10n;
+    if (enabled) {
+      final bool granted = await ensureAppPermission(
+        context,
+        AppPermission.location,
+      );
+      if (!granted || !mounted) return;
+    }
     try {
       await context.services.circles.setSharingEverywhere(enabled);
       if (mounted) {
@@ -803,7 +836,7 @@ class _LocationTabState extends State<LocationTab>
                       FloatingMapButton(
                         icon: AppIcons.recenter,
                         tooltip: l10n.recenter,
-                        onPressed: () => _recenterOnMe(circles),
+                        onPressed: () => _onRecenterTapped(circles),
                       ),
                       const SizedBox(height: Sizes.navGap),
                       FloatingMapButton(

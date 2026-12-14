@@ -1,9 +1,10 @@
 rules_version = '2';
 
-// Profile photos: anyone signed in may read (circle members show them on the
-// map); only the owner may write, images only, up to 5 MB.
+// Profile photos & ephemeral 24-hour Rastro videos.
 service firebase.storage {
   match /b/{bucket}/o {
+    // Profile photos: anyone signed in may read (circle members show them on the
+    // map); only the owner may write, images only, up to 5 MB.
     match /avatars/{fileName} {
       allow read: if request.auth != null;
       allow write: if request.auth != null
@@ -11,6 +12,18 @@ service firebase.storage {
         && (request.resource == null
             || (request.resource.size < 5 * 1024 * 1024
                 && request.resource.contentType.matches('image/.*')));
+    }
+
+    // Rastro videos: silent 3–5 s MP4s, up to 6 MB. Only the author may upload
+    // or delete their own file; authenticated users may stream.
+    match /rastros/{circleId}/{authorUid}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.uid == authorUid
+        && fileName.matches('.*\\.mp4$')
+        && (request.resource == null
+            || (request.resource.size <= 6 * 1024 * 1024
+                && request.resource.contentType == 'video/mp4'));
     }
   }
 }

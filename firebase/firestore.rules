@@ -35,6 +35,66 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
 
+    // Domain validator for circles/{cid}/rastros/{rastroId} (immutable 24h
+    // silent 3–5 s videos). Enforces strict schema, types, size bounds,
+    // duration limits, and storage path scoping.
+    function isValidRastro(cid, rastroId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'id',
+          'circleId',
+          'authorUid',
+          'authorName',
+          'authorPhotoUrl',
+          'videoUrl',
+          'storagePath',
+          'durationMs',
+          'createdAt',
+          'expiresAt',
+          'expiresAtTimestamp',
+          'placeName'
+        ])
+        && data.keys().hasAll([
+          'id',
+          'circleId',
+          'authorUid',
+          'authorName',
+          'videoUrl',
+          'storagePath',
+          'durationMs',
+          'createdAt',
+          'expiresAt',
+          'expiresAtTimestamp'
+        ])
+        && data.id is string
+        && data.id == rastroId
+        && data.circleId is string
+        && data.circleId == cid
+        && data.authorUid is string
+        && data.authorUid == request.auth.uid
+        && data.authorName is string
+        && data.authorName.size() <= 120
+        && (!('authorPhotoUrl' in data)
+            || data.authorPhotoUrl == null
+            || (data.authorPhotoUrl is string && data.authorPhotoUrl.size() <= 2048))
+        && data.videoUrl is string
+        && data.videoUrl.size() > 0
+        && data.videoUrl.size() <= 2048
+        && (data.videoUrl.matches('^https://.*') || data.videoUrl.matches('^http://.*'))
+        && data.storagePath is string
+        && data.storagePath == 'rastros/' + cid + '/' + request.auth.uid + '/' + rastroId + '.mp4'
+        && data.durationMs is int
+        && data.durationMs >= 3000
+        && data.durationMs <= 5000
+        && data.createdAt is int
+        && data.expiresAt is int
+        && data.expiresAt > data.createdAt
+        && data.expiresAtTimestamp is timestamp
+        && (!('placeName' in data)
+            || data.placeName == null
+            || (data.placeName is string && data.placeName.size() <= 200));
+    }
+
     // ---- Profiles --------------------------------------------------------
     match /users/{uid} {
       allow read: if isSelf(uid);
@@ -146,7 +206,34 @@ service cloud.firestore {
         allow create: if isMember(cid)
           && request.resource.data.actorUid == request.auth.uid
           && request.resource.data.circleId == cid;
-        allow update, delete: if false;
+        allow update: if isMember(cid)
+          && changesOnly(['commentCount'])
+          && request.resource.data.commentCount is int
+          && request.resource.data.commentCount >= 0;
+        allow delete: if false;
+
+        match /comments/{commentId} {
+          allow read: if isMember(cid);
+          allow create: if isMember(cid)
+            && request.resource.data.authorUid == request.auth.uid
+            && request.resource.data.circleId == cid
+            && request.resource.data.eventId == eventId
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 1000
+            && request.resource.data.createdAt is int;
+          allow update: if false;
+          allow delete: if isMember(cid)
+            && (resource.data.authorUid == request.auth.uid || isAdmin(cid));
+        }
+      }
+
+      // Ephemeral 24-hour 3–5 s silent Rastro videos (immutable once published).
+      match /rastros/{rastroId} {
+        allow read: if isMember(cid);
+        allow create: if isMember(cid) && isValidRastro(cid, rastroId);
+        allow update: if false;
+        allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
       }
     }
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/geo.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -15,6 +16,7 @@ class CheckInFeedCard extends StatefulWidget {
     required this.item,
     required this.fmt,
     required this.now,
+    this.userLocation,
     this.currentUid,
     this.myReaction,
     this.onSelectReaction,
@@ -25,6 +27,7 @@ class CheckInFeedCard extends StatefulWidget {
   final CheckInFeedItem item;
   final Formatters fmt;
   final DateTime now;
+  final GeoCoordinate? userLocation;
   final String? currentUid;
   final CheckInReaction? myReaction;
   final ValueChanged<CheckInReaction?>? onSelectReaction;
@@ -167,6 +170,20 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
     return l10n.feedReactionOthers(others);
   }
 
+  String? _locationSubtitle(AppLocalizations l10n) {
+    final List<String> parts = <String>[];
+    final String? address = widget.item.address?.trim();
+    if (address != null && address.isNotEmpty) {
+      parts.add(address);
+    }
+    final GeoCoordinate? me = widget.userLocation;
+    if (me != null) {
+      final double meters = me.distanceTo(widget.item.coordinate);
+      parts.add(l10n.feedDistanceFromYou(widget.fmt.distance(meters)));
+    }
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -174,6 +191,7 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
     final List<String> groups = item.resolvedGroupNames;
     final bool hasMessage =
         item.message != null && item.message!.trim().isNotEmpty;
+    final String? locationSubtitle = _locationSubtitle(l10n);
     final Map<String, CheckInReaction> reactions = _effectiveReactions();
     final List<CheckInReaction> topReactions = _topReactions(reactions);
 
@@ -243,80 +261,149 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
               ],
             ),
             const SizedBox(height: Spacings.md),
-            // Main content: check-in location with check-in icon, optional note
-            // below it, and optional photo thumbnail on the right.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // Dark inner location card: check-in icon, place name, city +
+            // distance from the user, and navigation arrow on the right.
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: ValueKey<String>('checkin-location-card-${item.id}'),
+                onTap: widget.onRoute,
+                borderRadius: Radii.dialog,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Spacings.md,
+                    vertical: Spacings.md,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: Glass.navSelected,
+                    borderRadius: Radii.dialog,
+                  ),
+                  child: Row(
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          const AppIcon(
-                            AppIcons.tabFeed,
-                            size: FontSizes.body,
-                            color: TextColors.brand,
-                          ),
-                          const SizedBox(width: Spacings.xs),
-                          Expanded(
-                            child: Text(
+                      const AppIcon(
+                        AppIcons.tabFeed,
+                        size: IconSizes.md,
+                        color: TextColors.inverse,
+                      ),
+                      const SizedBox(width: Spacings.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
                               item.placeName,
-                              style: TextStyles.body.copyWith(
-                                color: TextColors.brand,
+                              style: TextStyles.bodyStrong.copyWith(
+                                color: TextColors.inverse,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
-                      ),
-                      if (hasMessage) ...<Widget>[
-                        const SizedBox(height: Spacings.xs),
-                        Text(
-                          item.message!,
-                          style: TextStyles.body.copyWith(
-                            color: TextColors.secondary,
-                          ),
+                            if (locationSubtitle != null) ...<Widget>[
+                              const SizedBox(height: Spacings.xxxs),
+                              Text(
+                                locationSubtitle,
+                                style: TextStyles.footnote.copyWith(
+                                  color: TextColors.secondary,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: Spacings.sm),
+                      const AppIcon(
+                        AppIcons.directions,
+                        size: IconSizes.sm,
+                        color: TextColors.primary,
+                      ),
                     ],
                   ),
                 ),
-                if (_hasPhoto) ...<Widget>[
-                  const SizedBox(width: Spacings.md),
-                  ClipRRect(
-                    borderRadius: Radii.card,
-                    child: Image.network(
-                      item.photoUrl!,
-                      width: 72,
-                      height: 54,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
+            if (hasMessage || _hasPhoto) ...<Widget>[
+              const SizedBox(height: Spacings.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (hasMessage)
+                    Expanded(
+                      child: Text(
+                        item.message!,
+                        style: TextStyles.body.copyWith(
+                          color: TextColors.secondary,
+                        ),
+                      ),
+                    ),
+                  if (_hasPhoto) ...<Widget>[
+                    if (hasMessage) const SizedBox(width: Spacings.md),
+                    ClipRRect(
+                      borderRadius: Radii.card,
+                      child: Image.network(
+                        item.photoUrl!,
+                        width: 72,
+                        height: 54,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+            if (reactions.isNotEmpty || item.commentCount > 0) ...<Widget>[
+              const SizedBox(height: Spacings.md),
+              Row(
+                key: ValueKey<String>('checkin-meta-row-${item.id}'),
+                children: <Widget>[
+                  Expanded(
+                    child: reactions.isEmpty
+                        ? const SizedBox.shrink()
+                        : Row(
+                            key: ValueKey<String>(
+                              'checkin-reactions-summary-${item.id}',
+                            ),
+                            children: <Widget>[
+                              Text(
+                                topReactions
+                                    .map((CheckInReaction r) => r.emoji)
+                                    .join(),
+                                style: const TextStyle(
+                                  fontSize: FontSizes.caption,
+                                ),
+                              ),
+                              const SizedBox(width: Spacings.xxs),
+                              Expanded(
+                                child: Text(
+                                  _summaryText(l10n, reactions),
+                                  style: TextStyles.caption.copyWith(
+                                    color: TextColors.secondary,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                  if (item.commentCount > 0) ...<Widget>[
+                    const SizedBox(width: Spacings.sm),
+                    Text(
+                      l10n.feedCommentsCount(item.commentCount),
+                      key: ValueKey<String>(
+                        'checkin-comments-count-${item.id}',
+                      ),
+                      style: TextStyles.caption.copyWith(
+                        color: TextColors.secondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
             const SizedBox(height: Spacings.md),
-            // Compact borderless icon-only buttons (Route, Comment, React) with
-            // the reaction summary inline on the right side.
+            // Compact borderless icon-only buttons: React, Comment.
             Row(
               children: <Widget>[
-                _ActionButton(
-                  key: ValueKey<String>('checkin-route-${item.id}'),
-                  icon: AppIcons.directions,
-                  tooltip: l10n.feedRoute,
-                  onTap: widget.onRoute,
-                ),
-                const SizedBox(width: Spacings.xs),
-                _ActionButton(
-                  key: ValueKey<String>('checkin-comment-${item.id}'),
-                  icon: AppIcons.comment,
-                  tooltip: l10n.feedComment,
-                  onTap: widget.onComment,
-                ),
-                const SizedBox(width: Spacings.xs),
                 KeyedSubtree(
                   key: _reactButtonKey,
                   child: _ActionButton(
@@ -328,34 +415,13 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                     onTap: _togglePicker,
                   ),
                 ),
-                if (reactions.isNotEmpty) ...<Widget>[
-                  const SizedBox(width: Spacings.sm),
-                  Expanded(
-                    child: Row(
-                      key: ValueKey<String>(
-                        'checkin-reactions-summary-${item.id}',
-                      ),
-                      children: <Widget>[
-                        Text(
-                          topReactions
-                              .map((CheckInReaction r) => r.emoji)
-                              .join(),
-                          style: const TextStyle(fontSize: FontSizes.caption),
-                        ),
-                        const SizedBox(width: Spacings.xxs),
-                        Expanded(
-                          child: Text(
-                            _summaryText(l10n, reactions),
-                            style: TextStyles.caption.copyWith(
-                              color: TextColors.secondary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                const SizedBox(width: Spacings.xs),
+                _ActionButton(
+                  key: ValueKey<String>('checkin-comment-${item.id}'),
+                  icon: AppIcons.comment,
+                  tooltip: l10n.feedComment,
+                  onTap: widget.onComment,
+                ),
               ],
             ),
           ],

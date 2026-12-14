@@ -6,7 +6,6 @@ import '../features/auth/splash_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/circles/join_circle_screen.dart';
 import '../features/home/home_shell.dart';
-import '../features/onboarding/permissions_screen.dart';
 import '../features/onboarding/profile_flow.dart';
 import '../features/session/session_controller.dart';
 import '../shared/widgets/app_dialog.dart';
@@ -39,7 +38,6 @@ class AppRoot extends StatelessWidget {
           SessionStage.signedOut => const WelcomeScreen(),
           SessionStage.profile => const ProfileFlow(),
           SessionStage.circle => const JoinCircleScreen(onboarding: true),
-          SessionStage.permissions => const PermissionsScreen(),
           SessionStage.ready => const HomeShell(),
         };
         return AnimatedSwitcher(

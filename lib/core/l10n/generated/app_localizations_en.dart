@@ -206,31 +206,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newCode => 'New code';
 
   @override
-  String get permissionLocationTitle => 'Share your location';
+  String get permissionLocationTitle => 'Allow location access';
 
   @override
   String get permissionLocationBody =>
-      'Bruci needs your location \"Always\" so your circle can see where you are and get arrival alerts, even when the app is closed.';
+      'For this feature to work properly, please allow full (\"Always\") access to your location so your circle can see where you are and get alerts even when the app is closed.';
 
   @override
   String get allowLocation => 'Allow location';
 
   @override
   String get permissionLocationDenied =>
-      'Location access is off. Turn it on in Settings so your circle can see you.';
+      'Location access is off. Enable full access in your device Settings to continue.';
 
   @override
   String get openSettings => 'Open settings';
 
   @override
-  String get permissionNotificationsTitle => 'Turn on notifications';
+  String get permissionNotificationsTitle => 'Allow notifications';
 
   @override
   String get permissionNotificationsBody =>
-      'Get told when someone arrives or leaves, checks in or runs low on battery.';
+      'To receive arrival, departure, check-in and low-battery alerts, please allow full notification access on your device.';
 
   @override
   String get allowNotifications => 'Allow notifications';
+
+  @override
+  String get permissionNotificationsDenied =>
+      'Notifications are off. Enable them in your device Settings to receive alerts.';
+
+  @override
+  String get permissionCameraTitle => 'Allow camera access';
+
+  @override
+  String get permissionCameraBody =>
+      'To use this feature, please allow full access to your device camera.';
+
+  @override
+  String get allowCamera => 'Allow camera';
+
+  @override
+  String get permissionCameraDenied =>
+      'Camera access is off. Enable it in your device Settings to continue.';
+
+  @override
+  String get permissionPhotosTitle => 'Allow photo access';
+
+  @override
+  String get permissionPhotosBody =>
+      'To choose an image from your library, please allow access to your device photos.';
+
+  @override
+  String get allowPhotos => 'Allow photos';
+
+  @override
+  String get permissionPhotosDenied =>
+      'Photo access is off. Enable it in your device Settings to continue.';
 
   @override
   String get tabHome => 'Home';
@@ -299,6 +331,47 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 person reacted',
     );
     return '$_temp0';
+  }
+
+  @override
+  String feedCommentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedDistanceFromYou(String distance) {
+    return '$distance away';
+  }
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentsEmpty => 'Be the first to comment.';
+
+  @override
+  String get commentHint => 'Write a comment...';
+
+  @override
+  String get commentReply => 'Reply';
+
+  @override
+  String commentReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get commentSend => 'Send';
+
+  @override
+  String notifCommentReply(String name) {
+    return '$name replied to your comment';
   }
 
   @override
@@ -922,4 +995,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchEmptyBody => 'Try another name or place.';
+
+  @override
+  String get rastroTitle => 'Rastro';
+
+  @override
+  String get rastroFeedHeaderTitle => 'Check-ins';
+
+  @override
+  String get rastroYourSlot => 'Your rastro';
+
+  @override
+  String get rastroAddTooltip => 'Create rastro';
+
+  @override
+  String get rastroViewOwnOption => 'View my rastro';
+
+  @override
+  String get rastroRecordNewOption => 'Record new rastro';
+
+  @override
+  String get rastroRecordTitle => 'New rastro';
+
+  @override
+  String get rastroRecordHint => 'Silent looping video · 3 to 5 seconds';
+
+  @override
+  String get rastroDurationTooShort => 'Record at least 3 seconds.';
+
+  @override
+  String get rastroDurationTooLong => 'Video must be at most 5 seconds.';
+
+  @override
+  String get rastroHoldToRecord => 'Tap to record (3 to 5 s)';
+
+  @override
+  String get rastroStopRecording => 'Stop recording';
+
+  @override
+  String get rastroPublish => 'Publish rastro';
+
+  @override
+  String get rastroRetake => 'Retake';
+
+  @override
+  String get rastroUploading => 'Uploading rastro...';
+
+  @override
+  String get rastroPublished => 'Rastro live for 24h';
+
+  @override
+  String get rastroDeleted => 'Rastro deleted';
+
+  @override
+  String get rastroDeleteConfirmTitle => 'Delete rastro?';
+
+  @override
+  String get rastroDeleteConfirmBody =>
+      'It will be removed immediately for the whole group.';
+
+  @override
+  String get rastroExpiresBadge => '24h · Muted';
+
+  @override
+  String get rastroCameraUnavailable => 'Camera unavailable on this device.';
+
+  @override
+  String get rastroSwipeHint => 'Swipe up or down';
 }

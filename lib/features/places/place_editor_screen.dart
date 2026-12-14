@@ -11,6 +11,7 @@ import '../../data/models/circle_member.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_alert.dart';
 import '../../services/geocoding/geocoding_service.dart';
+import '../../services/permissions/permission_service.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_dialog.dart';
@@ -21,6 +22,7 @@ import '../../shared/widgets/app_switch.dart';
 import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
+import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 
@@ -151,6 +153,13 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   }
 
   Future<void> _toggle(String memberUid, {bool? arrive, bool? leave}) async {
+    if (arrive == true || leave == true) {
+      final bool granted = await ensureAppPermission(
+        context,
+        AppPermission.notifications,
+      );
+      if (!granted || !mounted) return;
+    }
     try {
       await context.services.circles.setAlert(
         widget.placeId!,

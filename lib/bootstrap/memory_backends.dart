@@ -5,6 +5,7 @@ import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_local_repositories.dart';
 import '../data/memory/memory_place_repository.dart';
+import '../data/memory/memory_rastro_repository.dart';
 import '../data/memory/memory_user_repository.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/auth_session.dart';
@@ -12,6 +13,7 @@ import '../services/device/battery_source.dart';
 import '../services/geocoding/geocoding_service.dart';
 import '../services/location/scripted_location_source.dart';
 import '../services/notifications/notification_service.dart';
+import '../services/permissions/permission_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 
@@ -27,12 +29,14 @@ class MemoryBackends {
   final MemoryPlaceRepository places = MemoryPlaceRepository();
   final MemoryHistoryRepository history = MemoryHistoryRepository();
   final MemoryEventRepository events = MemoryEventRepository();
+  final MemoryRastroRepository rastros = MemoryRastroRepository();
   final MemorySettingsRepository settingsRepo;
   final MemoryPendingSyncRepository pending = MemoryPendingSyncRepository();
   final MemoryCacheRepository cache = MemoryCacheRepository();
   final ScriptedLocationSource location = ScriptedLocationSource();
   final FixedBatterySource battery = FixedBatterySource(const BatteryReading(80, false));
   final RecordingNotificationService notifications = RecordingNotificationService();
+  final MemoryPermissionService permissions = MemoryPermissionService();
   final RecordingExternalActions actions = RecordingExternalActions();
 
   AppBackends toBackends() => AppBackends(
@@ -42,6 +46,7 @@ class MemoryBackends {
         places: places,
         history: history,
         events: events,
+        rastros: rastros,
         settings: settingsRepo,
         pending: pending,
         cache: cache,
@@ -49,6 +54,7 @@ class MemoryBackends {
         battery: battery,
         geocoding: const NoGeocodingService(),
         notifications: notifications,
+        permissions: permissions,
         actions: actions,
         photos: _NoPhotoPicker(),
       );

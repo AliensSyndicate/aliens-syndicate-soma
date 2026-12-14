@@ -109,6 +109,10 @@ class LocationTracker extends ChangeNotifier {
   Future<LocationAccess> refreshAccess() async {
     _access = await _source.checkAccess();
     notifyListeners();
+    if (_context != null &&
+        (_access == LocationAccess.always || _access == LocationAccess.whileInUse)) {
+      await _ensureRunning();
+    }
     return _access;
   }
 

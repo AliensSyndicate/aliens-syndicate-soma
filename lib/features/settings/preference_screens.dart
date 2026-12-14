@@ -9,10 +9,12 @@ import '../../data/models/app_settings.dart';
 import '../../data/models/circle.dart';
 import '../../data/models/place.dart';
 import '../../services/location/location_source.dart';
+import '../../services/permissions/permission_service.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_switch.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
+import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 import 'settings_controller.dart';
@@ -41,6 +43,13 @@ class LocationSharingScreen extends StatelessWidget {
                 trailing: AppSwitch(
                   value: circles.sharingIn(c.id),
                   onChanged: (bool v) async {
+                    if (v) {
+                      final bool granted = await ensureAppPermission(
+                        context,
+                        AppPermission.location,
+                      );
+                      if (!granted || !context.mounted) return;
+                    }
                     try {
                       await circles.setLocationSharing(c.id, enabled: v);
                     } on Object catch (e) {
@@ -93,7 +102,18 @@ class SmartNotificationsScreen extends StatelessWidget {
                 subtitle: l10n.lowBatteryAlertsBody,
                 trailing: AppSwitch(
                   value: s.lowBatteryAlertsEnabled,
-                  onChanged: (bool v) => settings.update((AppSettings x) => x.copyWith(lowBatteryAlertsEnabled: v)),
+                  onChanged: (bool v) async {
+                    if (v) {
+                      final bool granted = await ensureAppPermission(
+                        context,
+                        AppPermission.notifications,
+                      );
+                      if (!granted || !context.mounted) return;
+                    }
+                    await settings.update(
+                      (AppSettings x) => x.copyWith(lowBatteryAlertsEnabled: v),
+                    );
+                  },
                 ),
               ),
               AppListTile(
@@ -102,8 +122,18 @@ class SmartNotificationsScreen extends StatelessWidget {
                 showDivider: false,
                 trailing: AppSwitch(
                   value: s.checkInNotificationsEnabled,
-                  onChanged: (bool v) =>
-                      settings.update((AppSettings x) => x.copyWith(checkInNotificationsEnabled: v)),
+                  onChanged: (bool v) async {
+                    if (v) {
+                      final bool granted = await ensureAppPermission(
+                        context,
+                        AppPermission.notifications,
+                      );
+                      if (!granted || !context.mounted) return;
+                    }
+                    await settings.update(
+                      (AppSettings x) => x.copyWith(checkInNotificationsEnabled: v),
+                    );
+                  },
                 ),
               ),
             ],
@@ -158,14 +188,39 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               title: l10n.locationPermission,
               subtitle: _accessLabel(l10n, context.services.tracker.access),
               showChevron: true,
-              onTap: context.services.tracker.openSettings,
+              onTap: () async {
+                final AppPermissionStatus current =
+                    await context.services.backends.permissions.check(
+                      AppPermission.location,
+                    );
+                if (!context.mounted) return;
+                if (current == AppPermissionStatus.granted) {
+                  await context.services.tracker.openSettings();
+                } else {
+                  await ensureAppPermission(context, AppPermission.location);
+                }
+              },
             ),
             AppListTile(
               leadingIcon: AppIcons.notifications,
               title: l10n.notificationPermission,
               subtitle: l10n.notificationPermissionBody,
               showChevron: true,
-              onTap: context.services.backends.notifications.requestPermission,
+              onTap: () async {
+                final AppPermissionStatus current =
+                    await context.services.backends.permissions.check(
+                      AppPermission.notifications,
+                    );
+                if (!context.mounted) return;
+                if (current == AppPermissionStatus.granted) {
+                  await context.services.backends.permissions.openSettings();
+                } else {
+                  await ensureAppPermission(
+                    context,
+                    AppPermission.notifications,
+                  );
+                }
+              },
             ),
             SectionHeader(l10n.dataHeader),
             Padding(padding: Paddings.screenAll, child: Text(l10n.privacyBody, style: TextStyles.bodySecondary)),

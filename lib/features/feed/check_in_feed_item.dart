@@ -34,10 +34,12 @@ class CheckInFeedItem {
     required this.placeName,
     required this.createdAt,
     required this.coordinate,
+    this.address,
     this.authorPhotoUrl,
     this.groupName,
     this.groupNames = const <String>[],
     this.reactions = const <String, CheckInReaction>{},
+    this.commentCount = 0,
     this.message,
     this.photoUrl,
   });
@@ -48,6 +50,7 @@ class CheckInFeedItem {
   final String authorInitials;
   final String? authorPhotoUrl;
   final String placeName;
+  final String? address;
   final DateTime createdAt;
   final GeoCoordinate coordinate;
 
@@ -59,6 +62,9 @@ class CheckInFeedItem {
 
   /// Reactions keyed by member uid.
   final Map<String, CheckInReaction> reactions;
+
+  /// Number of comments on this check-in.
+  final int commentCount;
 
   List<String> get resolvedGroupNames {
     if (groupNames.isNotEmpty) return groupNames;
@@ -104,10 +110,12 @@ class CheckInFeedItem {
       authorInitials: _initialsOf(name),
       authorPhotoUrl: event.actorPhotoUrl ?? member?.photoUrl,
       placeName: place,
+      address: event.address,
       createdAt: event.createdAt,
       coordinate: coord,
       groupNames: event.resolvedGroupNames,
       reactions: parsedReactions,
+      commentCount: event.commentCount,
       message: event.message,
       photoUrl: event.photoUrl,
     );

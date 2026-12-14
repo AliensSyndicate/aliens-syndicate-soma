@@ -204,31 +204,63 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newCode => 'Novo código';
 
   @override
-  String get permissionLocationTitle => 'Compartilhe sua localização';
+  String get permissionLocationTitle => 'Permitir acesso à localização';
 
   @override
   String get permissionLocationBody =>
-      'O Bruci precisa da sua localização \"Sempre\" para que seu grupo veja onde você está e receba alertas de chegada, mesmo com o app fechado.';
+      'Para esse recurso funcionar por completo, é necessário permitir o acesso total (\"Sempre\") à sua localização. Assim seu grupo vê onde você está e recebe alertas mesmo com o app fechado.';
 
   @override
   String get allowLocation => 'Permitir localização';
 
   @override
   String get permissionLocationDenied =>
-      'O acesso à localização está desativado. Ative-o nos Ajustes para que seu grupo veja você.';
+      'O acesso à localização está desativado. Ative o acesso completo nos Ajustes do dispositivo para continuar.';
 
   @override
   String get openSettings => 'Abrir ajustes';
 
   @override
-  String get permissionNotificationsTitle => 'Ative as notificações';
+  String get permissionNotificationsTitle => 'Permitir notificações';
 
   @override
   String get permissionNotificationsBody =>
-      'Saiba quando alguém chega ou sai, faz check-in ou está com pouca bateria.';
+      'Para receber alertas de chegada, saída, check-in e bateria baixa, é necessário permitir o envio completo de notificações no seu dispositivo.';
 
   @override
   String get allowNotifications => 'Permitir notificações';
+
+  @override
+  String get permissionNotificationsDenied =>
+      'As notificações estão desativadas. Ative-as nos Ajustes do dispositivo para receber os alertas.';
+
+  @override
+  String get permissionCameraTitle => 'Permitir uso da câmera';
+
+  @override
+  String get permissionCameraBody =>
+      'Para usar este recurso, é necessário permitir o acesso completo à câmera do seu dispositivo.';
+
+  @override
+  String get allowCamera => 'Permitir câmera';
+
+  @override
+  String get permissionCameraDenied =>
+      'O acesso à câmera está desativado. Ative-o nos Ajustes do dispositivo para continuar.';
+
+  @override
+  String get permissionPhotosTitle => 'Permitir acesso às fotos';
+
+  @override
+  String get permissionPhotosBody =>
+      'Para escolher uma imagem da sua biblioteca, é necessário permitir o acesso às fotos do seu dispositivo.';
+
+  @override
+  String get allowPhotos => 'Permitir fotos';
+
+  @override
+  String get permissionPhotosDenied =>
+      'O acesso às fotos está desativado. Ative-o nos Ajustes do dispositivo para continuar.';
 
   @override
   String get tabHome => 'Home';
@@ -296,6 +328,47 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '1 pessoa reagiu',
     );
     return '$_temp0';
+  }
+
+  @override
+  String feedCommentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comentários',
+      one: '1 comentário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedDistanceFromYou(String distance) {
+    return '$distance de você';
+  }
+
+  @override
+  String get commentsTitle => 'Comentários';
+
+  @override
+  String get commentsEmpty => 'Seja o primeiro a comentar.';
+
+  @override
+  String get commentHint => 'Escreva um comentário...';
+
+  @override
+  String get commentReply => 'Responder';
+
+  @override
+  String commentReplyingTo(String name) {
+    return 'Respondendo a $name';
+  }
+
+  @override
+  String get commentSend => 'Enviar';
+
+  @override
+  String notifCommentReply(String name) {
+    return '$name respondeu seu comentário';
   }
 
   @override
@@ -922,4 +995,72 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchEmptyBody => 'Tente outro nome ou lugar.';
+
+  @override
+  String get rastroTitle => 'Rastro';
+
+  @override
+  String get rastroFeedHeaderTitle => 'Check-ins';
+
+  @override
+  String get rastroYourSlot => 'Seu rastro';
+
+  @override
+  String get rastroAddTooltip => 'Criar rastro';
+
+  @override
+  String get rastroViewOwnOption => 'Ver meu rastro';
+
+  @override
+  String get rastroRecordNewOption => 'Gravar novo rastro';
+
+  @override
+  String get rastroRecordTitle => 'Novo rastro';
+
+  @override
+  String get rastroRecordHint => 'Vídeo sem áudio em loop · 3 a 5 segundos';
+
+  @override
+  String get rastroDurationTooShort => 'Grave pelo menos 3 segundos.';
+
+  @override
+  String get rastroDurationTooLong => 'O vídeo deve ter no máximo 5 segundos.';
+
+  @override
+  String get rastroHoldToRecord => 'Toque para gravar (3 a 5 s)';
+
+  @override
+  String get rastroStopRecording => 'Parar gravação';
+
+  @override
+  String get rastroPublish => 'Publicar rastro';
+
+  @override
+  String get rastroRetake => 'Gravar de novo';
+
+  @override
+  String get rastroUploading => 'Enviando rastro...';
+
+  @override
+  String get rastroPublished => 'Rastro publicado por 24h';
+
+  @override
+  String get rastroDeleted => 'Rastro excluído';
+
+  @override
+  String get rastroDeleteConfirmTitle => 'Excluir rastro?';
+
+  @override
+  String get rastroDeleteConfirmBody =>
+      'Ele será removido imediatamente para todo o grupo.';
+
+  @override
+  String get rastroExpiresBadge => '24h · Sem áudio';
+
+  @override
+  String get rastroCameraUnavailable =>
+      'Câmera indisponível neste dispositivo.';
+
+  @override
+  String get rastroSwipeHint => 'Deslize para cima ou para baixo';
 }

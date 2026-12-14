@@ -463,13 +463,13 @@ abstract class AppLocalizations {
   /// No description provided for @permissionLocationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Share your location'**
+  /// **'Allow location access'**
   String get permissionLocationTitle;
 
   /// No description provided for @permissionLocationBody.
   ///
   /// In en, this message translates to:
-  /// **'Bruci needs your location \"Always\" so your circle can see where you are and get arrival alerts, even when the app is closed.'**
+  /// **'For this feature to work properly, please allow full (\"Always\") access to your location so your circle can see where you are and get alerts even when the app is closed.'**
   String get permissionLocationBody;
 
   /// No description provided for @allowLocation.
@@ -481,7 +481,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionLocationDenied.
   ///
   /// In en, this message translates to:
-  /// **'Location access is off. Turn it on in Settings so your circle can see you.'**
+  /// **'Location access is off. Enable full access in your device Settings to continue.'**
   String get permissionLocationDenied;
 
   /// No description provided for @openSettings.
@@ -493,13 +493,13 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Turn on notifications'**
+  /// **'Allow notifications'**
   String get permissionNotificationsTitle;
 
   /// No description provided for @permissionNotificationsBody.
   ///
   /// In en, this message translates to:
-  /// **'Get told when someone arrives or leaves, checks in or runs low on battery.'**
+  /// **'To receive arrival, departure, check-in and low-battery alerts, please allow full notification access on your device.'**
   String get permissionNotificationsBody;
 
   /// No description provided for @allowNotifications.
@@ -507,6 +507,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow notifications'**
   String get allowNotifications;
+
+  /// No description provided for @permissionNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. Enable them in your device Settings to receive alerts.'**
+  String get permissionNotificationsDenied;
+
+  /// No description provided for @permissionCameraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access'**
+  String get permissionCameraTitle;
+
+  /// No description provided for @permissionCameraBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To use this feature, please allow full access to your device camera.'**
+  String get permissionCameraBody;
+
+  /// No description provided for @allowCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get allowCamera;
+
+  /// No description provided for @permissionCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Enable it in your device Settings to continue.'**
+  String get permissionCameraDenied;
+
+  /// No description provided for @permissionPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access'**
+  String get permissionPhotosTitle;
+
+  /// No description provided for @permissionPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To choose an image from your library, please allow access to your device photos.'**
+  String get permissionPhotosBody;
+
+  /// No description provided for @allowPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photos'**
+  String get allowPhotos;
+
+  /// No description provided for @permissionPhotosDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is off. Enable it in your device Settings to continue.'**
+  String get permissionPhotosDenied;
 
   /// No description provided for @tabHome.
   ///
@@ -609,6 +663,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 person reacted} other{{count} people reacted}}'**
   String feedReactionOthers(int count);
+
+  /// No description provided for @feedCommentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
+  String feedCommentsCount(int count);
+
+  /// No description provided for @feedDistanceFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} away'**
+  String feedDistanceFromYou(String distance);
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get commentsTitle;
+
+  /// No description provided for @commentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to comment.'**
+  String get commentsEmpty;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment...'**
+  String get commentHint;
+
+  /// No description provided for @commentReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get commentReply;
+
+  /// No description provided for @commentReplyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String commentReplyingTo(String name);
+
+  /// No description provided for @commentSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get commentSend;
+
+  /// No description provided for @notifCommentReply.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} replied to your comment'**
+  String notifCommentReply(String name);
 
   /// No description provided for @settings.
   ///
@@ -1605,6 +1713,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try another name or place.'**
   String get searchEmptyBody;
+
+  /// No description provided for @rastroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rastro'**
+  String get rastroTitle;
+
+  /// No description provided for @rastroFeedHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins'**
+  String get rastroFeedHeaderTitle;
+
+  /// No description provided for @rastroYourSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rastro'**
+  String get rastroYourSlot;
+
+  /// No description provided for @rastroAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create rastro'**
+  String get rastroAddTooltip;
+
+  /// No description provided for @rastroViewOwnOption.
+  ///
+  /// In en, this message translates to:
+  /// **'View my rastro'**
+  String get rastroViewOwnOption;
+
+  /// No description provided for @rastroRecordNewOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Record new rastro'**
+  String get rastroRecordNewOption;
+
+  /// No description provided for @rastroRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New rastro'**
+  String get rastroRecordTitle;
+
+  /// No description provided for @rastroRecordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent looping video · 3 to 5 seconds'**
+  String get rastroRecordHint;
+
+  /// No description provided for @rastroDurationTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Record at least 3 seconds.'**
+  String get rastroDurationTooShort;
+
+  /// No description provided for @rastroDurationTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be at most 5 seconds.'**
+  String get rastroDurationTooLong;
+
+  /// No description provided for @rastroHoldToRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to record (3 to 5 s)'**
+  String get rastroHoldToRecord;
+
+  /// No description provided for @rastroStopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get rastroStopRecording;
+
+  /// No description provided for @rastroPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish rastro'**
+  String get rastroPublish;
+
+  /// No description provided for @rastroRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get rastroRetake;
+
+  /// No description provided for @rastroUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading rastro...'**
+  String get rastroUploading;
+
+  /// No description provided for @rastroPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Rastro live for 24h'**
+  String get rastroPublished;
+
+  /// No description provided for @rastroDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rastro deleted'**
+  String get rastroDeleted;
+
+  /// No description provided for @rastroDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rastro?'**
+  String get rastroDeleteConfirmTitle;
+
+  /// No description provided for @rastroDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed immediately for the whole group.'**
+  String get rastroDeleteConfirmBody;
+
+  /// No description provided for @rastroExpiresBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'24h · Muted'**
+  String get rastroExpiresBadge;
+
+  /// No description provided for @rastroCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable on this device.'**
+  String get rastroCameraUnavailable;
+
+  /// No description provided for @rastroSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up or down'**
+  String get rastroSwipeHint;
 }
 
 class _AppLocalizationsDelegate

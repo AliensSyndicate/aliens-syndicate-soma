@@ -13,7 +13,7 @@ import '../../data/repositories/user_repository.dart';
 import '../settings/settings_controller.dart';
 
 /// Where the person is in the app's lifecycle.
-enum SessionStage { loading, signedOut, profile, circle, permissions, ready }
+enum SessionStage { loading, signedOut, profile, circle, ready }
 
 /// Authentication, profile and circle membership of the signed-in person.
 class SessionController extends ChangeNotifier {
@@ -69,7 +69,6 @@ class SessionController extends ChangeNotifier {
     if (!_userResolved || !_circlesResolved) return SessionStage.loading;
     if (_user == null || !_user!.hasName) return SessionStage.profile;
     if (_circleList.isEmpty) return SessionStage.circle;
-    if (!_settings.value.permissionsPrimerSeen) return SessionStage.permissions;
     return SessionStage.ready;
   }
 

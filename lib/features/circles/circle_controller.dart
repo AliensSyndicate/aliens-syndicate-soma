@@ -8,6 +8,7 @@ import '../../data/models/app_user.dart';
 import '../../data/models/circle.dart';
 import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
+import '../../data/models/event_comment.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/member_role.dart';
 import '../../data/models/place.dart';
@@ -470,6 +471,61 @@ class CircleController extends ChangeNotifier {
     final Circle? c = activeCircle;
     if (c == null) return const Stream<List<CircleEvent>>.empty();
     return _events.watchEvents(c.id, DateTime.now().subtract(window));
+  }
+
+  Stream<List<EventComment>> watchComments(String eventId) {
+    final Circle? c = activeCircle;
+    if (c == null) return const Stream<List<EventComment>>.empty();
+    return _events.watchComments(c.id, eventId);
+  }
+
+  /// Adds a top-level comment or a single-level reply on [eventId].
+  /// When replying to another member's comment, also writes a
+  /// [CircleEventType.commentReply] event so [AlertDispatcher] notifies them.
+  Future<EventComment> addComment({
+    required String eventId,
+    required String text,
+    String? parentCommentId,
+    String? replyToUid,
+  }) async {
+    final Circle c = _requireCircle();
+    final AppUser u = _requireUser();
+    final String trimmed = text.trim();
+    final EventComment comment = EventComment(
+      id: _events.newCommentId(c.id, eventId),
+      circleId: c.id,
+      eventId: eventId,
+      authorUid: u.uid,
+      authorName: u.fullName,
+      authorPhotoUrl: u.photoUrl,
+      text: trimmed,
+      createdAt: DateTime.now(),
+      parentCommentId: parentCommentId,
+    );
+    await _events.addComment(comment);
+
+    if (parentCommentId != null &&
+        replyToUid != null &&
+        replyToUid.isNotEmpty &&
+        replyToUid != u.uid) {
+      try {
+        await _events.addEvent(
+          CircleEvent(
+            id: _events.newEventId(c.id),
+            circleId: c.id,
+            type: CircleEventType.commentReply,
+            actorUid: u.uid,
+            actorName: u.fullName,
+            targetUid: replyToUid,
+            message: trimmed,
+            createdAt: DateTime.now(),
+          ),
+        );
+      } on Object catch (e) {
+        debugPrint('Reply notification event failed: $e');
+      }
+    }
+    return comment;
   }
 
   Future<void> _addEvent(String circleId, CircleEventType type) async {

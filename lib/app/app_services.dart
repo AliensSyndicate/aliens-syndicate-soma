@@ -5,11 +5,13 @@ import '../data/repositories/event_repository.dart';
 import '../data/repositories/history_repository.dart';
 import '../data/repositories/pending_sync_repository.dart';
 import '../data/repositories/place_repository.dart';
+import '../data/repositories/rastro_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/user_repository.dart';
 import '../features/circles/circle_controller.dart';
 import '../features/circles/sharing_tile_sync.dart';
 import '../features/home/home_controller.dart';
+import '../features/rastro/rastro_controller.dart';
 import '../features/session/session_controller.dart';
 import '../features/settings/settings_controller.dart';
 import '../services/device/battery_source.dart';
@@ -18,6 +20,7 @@ import '../services/location/location_source.dart';
 import '../services/location/location_tracker.dart';
 import '../services/notifications/alert_dispatcher.dart';
 import '../services/notifications/notification_service.dart';
+import '../services/permissions/permission_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
@@ -32,6 +35,7 @@ class AppBackends {
     required this.places,
     required this.history,
     required this.events,
+    required this.rastros,
     required this.settings,
     required this.pending,
     required this.cache,
@@ -39,6 +43,7 @@ class AppBackends {
     required this.battery,
     required this.geocoding,
     required this.notifications,
+    required this.permissions,
     required this.actions,
     required this.photos,
   });
@@ -49,6 +54,7 @@ class AppBackends {
   final PlaceRepository places;
   final HistoryRepository history;
   final EventRepository events;
+  final RastroRepository rastros;
   final SettingsRepository settings;
   final PendingSyncRepository pending;
   final CacheRepository cache;
@@ -56,6 +62,7 @@ class AppBackends {
   final BatterySource battery;
   final GeocodingService geocoding;
   final NotificationService notifications;
+  final PermissionService permissions;
   final ExternalActions actions;
   final PhotoPicker photos;
 }
@@ -101,6 +108,10 @@ class AppServices {
       tracker: tracker,
       alerts: alerts,
     );
+    rastros = RastroController(
+      circles: circles,
+      repository: backends.rastros,
+    );
   }
 
   final AppBackends backends;
@@ -111,6 +122,7 @@ class AppServices {
   late final AlertDispatcher alerts;
   late final SessionController session;
   late final CircleController circles;
+  late final RastroController rastros;
   final HomeController home = HomeController();
 
   void start() {
@@ -121,6 +133,7 @@ class AppServices {
   void dispose() {
     _tileSync?.dispose();
     home.dispose();
+    rastros.dispose();
     circles.dispose();
     session.dispose();
     tracker.dispose();

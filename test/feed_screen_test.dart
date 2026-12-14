@@ -8,6 +8,7 @@ import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle_event.dart';
+import 'package:bruci/data/models/event_comment.dart';
 import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/features/feed/check_in_feed_item.dart';
 import 'package:bruci/features/feed/feed_screen.dart';
@@ -148,16 +149,22 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey<String>('checkin-route-c1')),
+        find.byKey(const ValueKey<String>('checkin-location-card-c1')),
         findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('checkin-route-c1')),
+        findsNothing,
       );
       expect(find.text('Reagir'), findsNothing);
       expect(find.text('Traçar rota'), findsNothing);
       expect(find.text('Pingar'), findsNothing);
       expect(find.text('Chegou bem'), findsNothing);
 
-      // Tapping Route opens directions to the check-in's coordinate.
-      await tester.tap(find.byKey(const ValueKey<String>('checkin-route-c1')));
+      // Tapping the location card opens directions to the check-in's coordinate.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('checkin-location-card-c1')),
+      );
       await tester.pump();
       expect(
         external.log,
@@ -264,6 +271,7 @@ void main() {
             'u2': CheckInReaction.love,
             'u3': CheckInReaction.celebrate,
           },
+          commentCount: 3,
         ),
       ];
 
@@ -271,6 +279,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('2 pessoas reagiram'), findsOneWidget);
+      expect(find.text('3 comentários'), findsOneWidget);
+      final double reactionsX = tester
+          .getTopLeft(
+            find.byKey(const ValueKey<String>('checkin-reactions-summary-c1')),
+          )
+          .dx;
+      final double commentsX = tester
+          .getTopLeft(
+            find.byKey(const ValueKey<String>('checkin-comments-count-c1')),
+          )
+          .dx;
+      final double metaY = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('checkin-meta-row-c1')))
+          .dy;
+      final double commentBtnY = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('checkin-comment-c1')))
+          .dy;
+      expect(reactionsX, lessThan(commentsX));
+      expect(metaY, lessThan(commentBtnY));
 
       // Tap React button -> floating menu with 6 real emojis appears.
       await tester.tap(find.byKey(const ValueKey<String>('checkin-react-c1')));
@@ -303,6 +330,121 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      app.dispose();
+    },
+  );
+
+  testWidgets(
+    'Comment button opens full-screen sheet, supports 1-level replies, and triggers reply notification event',
+    (WidgetTester tester) async {
+      final MemoryBackends mem = _memoryBackends();
+      final DateTime now = DateTime.now();
+      await mem.users.saveUser(
+        AppUser(
+          uid: 'owner',
+          firstName: 'Ana',
+          lastName: 'Silva',
+          email: 'ana@example.com',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final AppServices app = _buildServices(mem);
+      late String circleId;
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final circle = await app.circles.createCircle('Família', MemberRole.mom);
+        circleId = circle.id;
+        await mem.events.addEvent(
+          CircleEvent(
+            id: 'ev-1',
+            circleId: circleId,
+            type: CircleEventType.checkIn,
+            actorUid: 'fake-mariana',
+            actorName: 'Mariana Costa',
+            placeName: 'Parque Ibirapuera',
+            coordinate: const GeoCoordinate(-23.5874, -46.6576),
+            createdAt: now.subtract(const Duration(minutes: 15)),
+          ),
+        );
+        await mem.events.addComment(
+          EventComment(
+            id: 'cm-old',
+            circleId: circleId,
+            eventId: 'ev-1',
+            authorUid: 'fake-rodrigo',
+            authorName: 'Rodrigo Alves',
+            text: 'Comentário mais antigo',
+            createdAt: now.subtract(const Duration(minutes: 10)),
+          ),
+        );
+        await mem.events.addComment(
+          EventComment(
+            id: 'cm-new',
+            circleId: circleId,
+            eventId: 'ev-1',
+            authorUid: 'fake-fernanda',
+            authorName: 'Fernanda Dias',
+            text: 'Comentário mais recente',
+            createdAt: now.subtract(const Duration(minutes: 2)),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+
+      await tester.pumpWidget(_wrap(app, const FeedScreen()));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Tap Comment button -> full-screen modal sheet opens.
+      await tester.tap(find.byKey(const ValueKey<String>('checkin-comment-ev-1')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('checkin-comments-sheet')),
+        findsOneWidget,
+      );
+      // Newest comment appears above older comment.
+      final double newestY = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('comment-item-cm-new')))
+          .dy;
+      final double oldestY = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('comment-item-cm-old')))
+          .dy;
+      expect(newestY, lessThan(oldestY));
+
+      // Reply to Fernanda's comment -> shows replying banner, sends 1-level reply,
+      // and creates a commentReply event targeting Fernanda.
+      await tester.tap(find.byKey(const ValueKey<String>('comment-reply-cm-new')));
+      await tester.pump();
+      expect(find.text('Respondendo a Fernanda Dias'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('comment-input')),
+        'Com certeza!',
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('comment-send')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Com certeza!'), findsOneWidget);
+      // Replies have no nested Reply button (single-level nesting only).
+      final EventComment reply = mem.events.comments.values.firstWhere(
+        (EventComment c) => c.text == 'Com certeza!',
+      );
+      expect(reply.parentCommentId, 'cm-new');
+      expect(
+        find.byKey(ValueKey<String>('comment-reply-${reply.id}')),
+        findsNothing,
+      );
+
+      // Notification event created for Fernanda.
+      final bool hasReplyEvent = mem.events.events.values.any(
+        (CircleEvent e) =>
+            e.type == CircleEventType.commentReply &&
+            e.targetUid == 'fake-fernanda' &&
+            e.actorUid == 'owner',
+      );
+      expect(hasReplyEvent, isTrue);
 
       app.dispose();
     },

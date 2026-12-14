@@ -11,12 +11,24 @@ import '../../core/l10n/l10n.dart';
 import '../../core/utils/geo.dart';
 import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
+import '../../data/models/rastro.dart';
+import '../../domain/rastro/rastro_rules.dart';
+import '../../services/permissions/permission_service.dart';
+import '../../shared/widgets/app_bottom_sheet.dart';
+import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/map_pin_layer.dart';
+import '../../shared/widgets/permission_sheet.dart';
 import '../circles/circle_controller.dart';
+import '../rastro/rastro_controller.dart';
+import '../rastro/rastro_record_screen.dart';
+import '../rastro/rastro_reels_screen.dart';
+import '../rastro/widgets/rastro_stories_header.dart';
 import 'check_in_feed_item.dart';
+import 'widgets/check_in_comments_sheet.dart';
 import 'widgets/check_in_feed_card.dart';
 
 /// Check-in feed: full-screen map with a vertical feed of check-in cards below.
@@ -30,10 +42,12 @@ class FeedScreen extends StatefulWidget {
     super.key,
     this.items,
     this.onActiveCheckInChanged,
+    this.rastroVideoBuilder,
   });
 
   final List<CheckInFeedItem>? items;
   final ValueChanged<CheckInFeedItem>? onActiveCheckInChanged;
+  final RastroVideoBuilder? rastroVideoBuilder;
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -312,9 +326,85 @@ class _FeedScreenState extends State<FeedScreen>
     ];
   }
 
+  Future<void> _openRastroRecorder() async {
+    final bool granted = await ensureAppPermission(
+      context,
+      AppPermission.camera,
+    );
+    if (!granted || !mounted) return;
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => const RastroRecordScreen(),
+      ),
+    );
+  }
+
+  void _openRastroReels(RastroController rastros, String startingAuthorUid) {
+    final ({List<Rastro> playlist, int initialIndex}) built =
+        RastroRules.buildReelsPlaylist(
+          groups: rastros.allAuthorGroups,
+          startingAuthorUid: startingAuthorUid,
+          seenIds: rastros.seenIds,
+        );
+    if (built.playlist.isEmpty) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => RastroReelsScreen(
+          initialPlaylist: built.playlist,
+          initialIndex: built.initialIndex,
+          videoBuilder: widget.rastroVideoBuilder,
+        ),
+      ),
+    );
+  }
+
+  void _onTapOwnRastroSlot(RastroController rastros) {
+    if (!rastros.hasOwnActiveRastro) {
+      _openRastroRecorder();
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    showAppBottomSheet<void>(
+      context,
+      title: l10n.rastroYourSlot,
+      builder: (BuildContext sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          AppListTile(
+            leading: const AppIcon(
+              AppIcons.camera,
+              size: IconSizes.md,
+              color: BackgroundColors.brand,
+            ),
+            title: l10n.rastroViewOwnOption,
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              final String? uid = rastros.currentUid;
+              if (uid != null) _openRastroReels(rastros, uid);
+            },
+          ),
+          AppListTile(
+            leading: const AppIcon(
+              AppIcons.add,
+              size: IconSizes.md,
+              color: TextColors.primary,
+            ),
+            title: l10n.rastroRecordNewOption,
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              _openRastroRecorder();
+            },
+          ),
+          const SizedBox(height: Spacings.md),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final CircleController circles = context.services.circles;
+    final RastroController rastros = context.services.rastros;
     final Formatters fmt = Formatters(
       Localizations.localeOf(context),
       context.l10n,
@@ -325,6 +415,7 @@ class _FeedScreenState extends State<FeedScreen>
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[
         circles,
+        rastros,
         context.services.settings,
       ]),
       builder: (BuildContext context, _) {
@@ -440,8 +531,13 @@ class _FeedScreenState extends State<FeedScreen>
                         child: ListenableBuilder(
                           listenable: _scroll,
                           builder: (BuildContext context, Widget? child) {
+                            if (!_isScrolling &&
+                                !_isSnapping &&
+                                index >= _activeIndex) {
+                              return child!;
+                            }
                             final double passed = _cardTopOverflow(item.id);
-                            if (passed <= 0.5) return child!;
+                            if (passed <= 2.0) return child!;
                             return AnimatedOpacity(
                               opacity: hidePreviousAtRest ? 0 : 1,
                               duration: MotionDurations.fast,
@@ -465,13 +561,19 @@ class _FeedScreenState extends State<FeedScreen>
                             item: item,
                             fmt: fmt,
                             now: now,
+                            userLocation: _fallbackCenter(circles),
                             currentUid: currentUid,
                             myReaction: myReaction,
                             onSelectReaction: (CheckInReaction? reaction) =>
                                 setState(
                                   () => _localReactions[item.id] = reaction,
                                 ),
-                            onComment: () {},
+                            onComment: () => showCheckInCommentsSheet(
+                              context,
+                              item: item,
+                              circles: circles,
+                              fmt: fmt,
+                            ),
                             onRoute: () => context.services.backends.actions
                                 .openDirections(item.coordinate),
                           ),
@@ -481,6 +583,27 @@ class _FeedScreenState extends State<FeedScreen>
                   ),
                 ),
               ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: Spacings.sm),
+                  child: RastroStoriesHeader(
+                    currentUser: rastros.currentUser,
+                    hasOwnActiveRastro: rastros.hasOwnActiveRastro,
+                    hasUnseenOwnRastro: rastros.hasUnseenOwnRastro,
+                    authorGroups: rastros.otherAuthorGroups,
+                    uploading: rastros.uploading,
+                    onTapOwnSlot: () => _onTapOwnRastroSlot(rastros),
+                    onTapAuthor: (RastroAuthorGroup group) =>
+                        _openRastroReels(rastros, group.authorUid),
+                  ),
+                ),
+              ),
+            ),
           ],
         );
       },

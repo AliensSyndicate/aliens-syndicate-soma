@@ -10,6 +10,7 @@ enum CircleEventType {
   memberLeft,
   driveStarted,
   driveEnded,
+  commentReply,
 
   /// An event written by a newer or older version that this one does not know.
   unknown;
@@ -31,9 +32,11 @@ class CircleEvent {
     required this.actorName,
     required this.createdAt,
     this.actorPhotoUrl,
+    this.targetUid,
     this.groupName,
     this.groupNames = const <String>[],
     this.reactions = const <String, String>{},
+    this.commentCount = 0,
     this.message,
     this.photoUrl,
     this.placeId,
@@ -50,9 +53,11 @@ class CircleEvent {
   final String actorName;
   final DateTime createdAt;
   final String? actorPhotoUrl;
+  final String? targetUid;
   final String? groupName;
   final List<String> groupNames;
   final Map<String, String> reactions;
+  final int commentCount;
   final String? message;
   final String? photoUrl;
   final String? placeId;
@@ -77,9 +82,11 @@ class CircleEvent {
     'actorName': actorName,
     'createdAt': createdAt.millisecondsSinceEpoch,
     'actorPhotoUrl': actorPhotoUrl,
+    'targetUid': targetUid,
     'groupName': groupName,
     'groupNames': groupNames,
     'reactions': reactions,
+    'commentCount': commentCount,
     'message': message,
     'photoUrl': photoUrl,
     'placeId': placeId,
@@ -107,9 +114,11 @@ class CircleEvent {
       actorName: map.str('actorName'),
       createdAt: map.time('createdAt'),
       actorPhotoUrl: map.strOrNull('actorPhotoUrl'),
+      targetUid: map.strOrNull('targetUid'),
       groupName: map.strOrNull('groupName'),
       groupNames: groups,
       reactions: reactions,
+      commentCount: map.integer('commentCount'),
       message: map.strOrNull('message'),
       photoUrl: map.strOrNull('photoUrl'),
       placeId: map.strOrNull('placeId'),
