@@ -60,6 +60,16 @@ class FirestoreRastroRepository implements RastroRepository {
   }
 
   @override
+  Future<String> uploadThumbnail({
+    required String storagePath,
+    required Uint8List bytes,
+  }) => uploadVideo(
+    storagePath: storagePath,
+    bytes: bytes,
+    contentType: 'image/jpeg',
+  );
+
+  @override
   Future<void> addRastro(Rastro rastro) async {
     try {
       final Map<String, dynamic> data = rastro.toMap()
@@ -78,12 +88,17 @@ class FirestoreRastroRepository implements RastroRepository {
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
     }
-    if (rastro.storagePath.isEmpty) return;
-    try {
-      await _storage.ref(rastro.storagePath).delete();
-    } on FirebaseException catch (e) {
-      if (e.code != 'object-not-found') {
-        throw FirebaseErrorMapper.map(e);
+    for (final String path in <String>[
+      rastro.storagePath,
+      if (rastro.thumbnailPath != null) rastro.thumbnailPath!,
+    ]) {
+      if (path.isEmpty) continue;
+      try {
+        await _storage.ref(path).delete();
+      } on FirebaseException catch (e) {
+        if (e.code != 'object-not-found') {
+          throw FirebaseErrorMapper.map(e);
+        }
       }
     }
   }

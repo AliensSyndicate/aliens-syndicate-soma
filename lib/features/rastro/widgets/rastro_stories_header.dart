@@ -253,10 +253,7 @@ class _RastroAvatarRing extends StatelessWidget {
                 ),
               ]
             : const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x33000000),
-                  blurRadius: 6,
-                ),
+                BoxShadow(color: Color(0x33000000), blurRadius: 6),
               ],
       ),
       child: CustomPaint(

@@ -40,11 +40,21 @@ class MemoryRastroRepository implements RastroRepository {
   }
 
   @override
+  Future<String> uploadThumbnail({
+    required String storagePath,
+    required Uint8List bytes,
+  }) async {
+    videos[storagePath] = bytes;
+    return 'memory://$storagePath';
+  }
+
+  @override
   Future<void> addRastro(Rastro rastro) async => rastros.put(rastro.id, rastro);
 
   @override
   Future<void> deleteRastro(Rastro rastro) async {
     rastros.remove(rastro.id);
     videos.remove(rastro.storagePath);
+    if (rastro.thumbnailPath != null) videos.remove(rastro.thumbnailPath);
   }
 }

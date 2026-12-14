@@ -32,6 +32,7 @@ import '../services/permissions/permission_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
+import '../services/rastro/rastro_thumbnailer.dart';
 import '../services/rastro/rastro_video_compressor.dart';
 import 'temporary_fake_members.dart';
 import 'temporary_fake_rastros.dart';
@@ -77,6 +78,7 @@ abstract final class ProductionBootstrap {
       ),
       rastroCache: HiveRastroCacheRepository(),
       rastroCompressor: const PlatformRastroVideoCompressor(),
+      rastroThumbnailer: const PlatformRastroThumbnailer(),
       settings: HiveSettingsRepository(),
       pending: HivePendingSyncRepository(),
       cache: HiveCacheRepository(),

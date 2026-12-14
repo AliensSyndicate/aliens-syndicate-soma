@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../check_in_feed_item.dart';
+import 'reaction_picker.dart';
 
 /// Borderless frosted-glass card representing one check-in in the vertical feed.
 class CheckInFeedCard extends StatefulWidget {
@@ -67,68 +68,21 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
       _closePicker();
       return;
     }
-    final RenderBox? button =
-        _reactButtonKey.currentContext?.findRenderObject() as RenderBox?;
-    if (button == null || !button.hasSize) return;
     final OverlayState overlay = Overlay.of(context);
-    final Size screen = MediaQuery.sizeOf(context);
-    final Offset buttonPos = button.localToGlobal(Offset.zero);
-    const double pickerWidth = 264;
-    const double pickerHeight = 48;
-    final double left = (buttonPos.dx + button.size.width / 2 - pickerWidth / 2)
-        .clamp(Spacings.lg, screen.width - pickerWidth - Spacings.lg);
-    final double top = (buttonPos.dy - pickerHeight - Spacings.sm).clamp(
-      MediaQuery.paddingOf(context).top + Spacings.sm,
-      screen.height - pickerHeight - Spacings.lg,
+    final OverlayEntry? entry = buildReactionPickerEntry(
+      context,
+      anchorKey: _reactButtonKey,
+      itemId: widget.item.id,
+      selected: widget.myReaction,
+      onClose: _closePicker,
+      onSelect: (CheckInReaction? next) {
+        _closePicker();
+        widget.onSelectReaction?.call(next);
+      },
     );
-
-    _pickerEntry = OverlayEntry(
-      builder: (BuildContext context) => Stack(
-        children: <Widget>[
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: _closePicker,
-            ),
-          ),
-          Positioned(
-            left: left,
-            top: top,
-            width: pickerWidth,
-            height: pickerHeight,
-            child: Material(
-              type: MaterialType.transparency,
-              child: GlassSurface(
-                key: ValueKey<String>('reaction-picker-${widget.item.id}'),
-                borderRadius: Radii.chip,
-                color: Glass.sheetTint,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: <Widget>[
-                    for (final CheckInReaction reaction
-                        in CheckInReaction.values)
-                      _ReactionOption(
-                        key: ValueKey<String>(
-                          'reaction-option-${widget.item.id}-${reaction.name}',
-                        ),
-                        reaction: reaction,
-                        selected: widget.myReaction == reaction,
-                        onTap: () {
-                          final CheckInReaction? next =
-                              widget.myReaction == reaction ? null : reaction;
-                          _closePicker();
-                          widget.onSelectReaction?.call(next);
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    overlay.insert(_pickerEntry!);
+    if (entry == null) return;
+    _pickerEntry = entry;
+    overlay.insert(entry);
   }
 
   /// Combines stored reactions with the signed-in person's local reaction so
@@ -444,35 +398,6 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
       ),
     );
   }
-}
-
-class _ReactionOption extends StatelessWidget {
-  const _ReactionOption({
-    super.key,
-    required this.reaction,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final CheckInReaction reaction;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: selected ? Glass.selected : Colors.transparent,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(reaction.emoji, style: const TextStyle(fontSize: 22)),
-    ),
-  );
 }
 
 class _ActionButton extends StatelessWidget {

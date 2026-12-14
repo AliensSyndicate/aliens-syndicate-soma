@@ -20,6 +20,11 @@ abstract final class FirestorePaths {
       '${rastros(circleId)}/$rastroId';
   static String rastroVideo(String circleId, String authorUid, String rastroId) =>
       'rastros/$circleId/$authorUid/$rastroId.mp4';
+  static String rastroThumbnail(
+    String circleId,
+    String authorUid,
+    String rastroId,
+  ) => 'rastros/$circleId/$authorUid/$rastroId.jpg';
   static String history(String circleId, String uid) =>
       '${member(circleId, uid)}/history';
   static String inviteCode(String code) => '$inviteCodes/$code';

@@ -1,6 +1,8 @@
 package com.alienssyndicate.bruci
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.net.Uri
@@ -41,6 +43,9 @@ object RastroVideoCompressorBridge {
     private const val TAG = "RastroCompressor"
     private const val CHANNEL_NAME = "com.alienssyndicate.bruci/rastro_video_compressor"
     private const val CONTAINER_OVERHEAD_TOLERANCE_BYTES = 45 * 1024
+    private const val THUMBNAIL_WIDTH = 360
+    private const val THUMBNAIL_HEIGHT = 640
+    private const val THUMBNAIL_QUALITY = 80
 
     private var channel: MethodChannel? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -51,6 +56,7 @@ object RastroVideoCompressorBridge {
         methodChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "compress" -> handleCompress(appContext, call, result)
+                "thumbnail" -> handleThumbnail(appContext, call, result)
                 else -> result.notImplemented()
             }
         }
@@ -60,6 +66,23 @@ object RastroVideoCompressorBridge {
     fun detach(messenger: BinaryMessenger) {
         channel?.setMethodCallHandler(null)
         channel = null
+    }
+
+    /** First-frame JPEG of any local video (poster fallback), off the main thread. */
+    private fun handleThumbnail(
+        context: Context,
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
+        val videoPath = call.argument<String>("videoPath")
+        if (videoPath.isNullOrBlank() || !File(videoPath).exists()) {
+            result.success(null)
+            return
+        }
+        Thread {
+            val path = createThumbnail(context, File(videoPath))
+            mainHandler.post { result.success(path) }
+        }.start()
     }
 
     private fun handleCompress(
@@ -130,6 +153,7 @@ object RastroVideoCompressorBridge {
                                     "bitrateBps" to retryBitrate,
                                     "processingMs" to elapsedMs,
                                     "hasAudio" to false,
+                                    "thumbnailPath" to createThumbnail(context, secondFile),
                                 )
                             )
                         },
@@ -154,6 +178,7 @@ object RastroVideoCompressorBridge {
                             "bitrateBps" to clampedBitrate,
                             "processingMs" to elapsedMs,
                             "hasAudio" to false,
+                            "thumbnailPath" to createThumbnail(context, outputFile),
                         )
                     )
                 }
@@ -246,6 +271,48 @@ object RastroVideoCompressorBridge {
                 outputFile.delete()
                 onError(t)
             }
+        }
+    }
+
+    /**
+     * First frame of the compressed video as a small JPEG, so the app can show
+     * it instantly while the video itself is prepared. Taken from the final
+     * file, so it is exactly the frame the video starts on. Returns null when
+     * it can not be produced (the video is still valid without it).
+     */
+    private fun createThumbnail(context: Context, video: File): String? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(video.absolutePath)
+            val frame = retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                ?: return null
+            // Fit inside 360x640 keeping the video's own proportions.
+            val ratio = minOf(
+                THUMBNAIL_WIDTH.toFloat() / frame.width,
+                THUMBNAIL_HEIGHT.toFloat() / frame.height,
+                1f,
+            )
+            val scaled = if (ratio < 1f) {
+                Bitmap.createScaledBitmap(
+                    frame,
+                    (frame.width * ratio).toInt().coerceAtLeast(1),
+                    (frame.height * ratio).toInt().coerceAtLeast(1),
+                    true,
+                )
+            } else {
+                frame
+            }
+            val outDir = File(context.cacheDir, "rastro_compressed").apply { mkdirs() }
+            val out = File(outDir, "rastro_thumb_${UUID.randomUUID()}.jpg")
+            out.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, THUMBNAIL_QUALITY, it) }
+            if (scaled !== frame) frame.recycle()
+            scaled.recycle()
+            out.absolutePath
+        } catch (t: Throwable) {
+            Log.w(TAG, "Thumbnail generation failed", t)
+            null
+        } finally {
+            try { retriever.release() } catch (_: Throwable) {}
         }
     }
 

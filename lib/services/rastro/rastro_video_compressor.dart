@@ -17,6 +17,7 @@ class CompressedRastroVideo {
     required this.bitrateBps,
     required this.processingMs,
     this.hasAudio = false,
+    this.thumbnailPath,
   });
 
   final String outputPath;
@@ -28,6 +29,9 @@ class CompressedRastroVideo {
   final int bitrateBps;
   final int processingMs;
   final bool hasAudio;
+
+  /// JPEG of the first frame, generated while the video was processed.
+  final String? thumbnailPath;
 
   Duration get duration => Duration(milliseconds: durationMs);
 }
@@ -46,9 +50,8 @@ abstract interface class RastroVideoCompressor {
 /// - Android: Media3 Transformer (H.264 hardware encoder, 720x1280, 15 fps, audio stripped)
 /// - iOS: AVFoundation / VideoToolbox (H.264 hardware encoder, 720x1280, 15 fps, audio stripped)
 class PlatformRastroVideoCompressor implements RastroVideoCompressor {
-  const PlatformRastroVideoCompressor({
-    MethodChannel channel = _defaultChannel,
-  }) : _channel = channel;
+  const PlatformRastroVideoCompressor({MethodChannel channel = _defaultChannel})
+    : _channel = channel;
 
   static const MethodChannel _defaultChannel = MethodChannel(
     'com.alienssyndicate.bruci/rastro_video_compressor',
@@ -107,7 +110,10 @@ class PlatformRastroVideoCompressor implements RastroVideoCompressor {
 
     final File outputFile = File(outputPath);
     if (!await outputFile.exists()) {
-      throw FileSystemException('Compressed Rastro output missing.', outputPath);
+      throw FileSystemException(
+        'Compressed Rastro output missing.',
+        outputPath,
+      );
     }
     final int sizeBytes =
         (raw['sizeBytes'] as num?)?.toInt() ?? await outputFile.length();
@@ -135,7 +141,8 @@ class PlatformRastroVideoCompressor implements RastroVideoCompressor {
     return CompressedRastroVideo(
       outputPath: outputPath,
       sizeBytes: sizeBytes,
-      durationMs: (raw['durationMs'] as num?)?.toInt() ??
+      durationMs:
+          (raw['durationMs'] as num?)?.toInt() ??
           duration.inMilliseconds.clamp(
             RastroRules.minDuration.inMilliseconds,
             RastroRules.maxDuration.inMilliseconds,
@@ -146,7 +153,13 @@ class PlatformRastroVideoCompressor implements RastroVideoCompressor {
       bitrateBps: (raw['bitrateBps'] as num?)?.toInt() ?? adaptiveBitrateBps,
       processingMs: (raw['processingMs'] as num?)?.toInt() ?? 0,
       hasAudio: false,
+      thumbnailPath: _validThumbnail(raw['thumbnailPath'] as String?),
     );
+  }
+
+  static String? _validThumbnail(String? path) {
+    if (path == null || path.isEmpty) return null;
+    return File(path).existsSync() ? path : null;
   }
 }
 

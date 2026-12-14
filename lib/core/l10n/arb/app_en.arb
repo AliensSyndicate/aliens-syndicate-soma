@@ -352,5 +352,7 @@
   "rastroDeleteConfirmBody": "It will be removed immediately for the whole group.",
   "rastroExpiresBadge": "24h · Muted",
   "rastroCameraUnavailable": "Camera unavailable on this device.",
-  "rastroSwipeHint": "Swipe up or down"
+  "rastroSwipeHint": "Swipe up or down",
+  "rastroVideoUnavailable": "Video unavailable right now.",
+  "rastroOptions": "Options"
 }

@@ -65,17 +65,29 @@ class FirestoreEventRepository implements EventRepository {
   @override
   Future<void> addComment(EventComment comment) async {
     try {
+      // A Rastro published without a check-in has no event document to count
+      // comments on: the comment is still stored, only the counter is skipped.
+      final bool eventExists =
+          (await _db
+                  .collection(FirestorePaths.events(comment.circleId))
+                  .doc(comment.eventId)
+                  .get())
+              .exists;
       final WriteBatch batch = _db.batch();
       final DocumentReference<Map<String, dynamic>> commentRef = _db
-          .collection(FirestorePaths.comments(comment.circleId, comment.eventId))
+          .collection(
+            FirestorePaths.comments(comment.circleId, comment.eventId),
+          )
           .doc(comment.id);
       final DocumentReference<Map<String, dynamic>> eventRef = _db
           .collection(FirestorePaths.events(comment.circleId))
           .doc(comment.eventId);
       batch.set(commentRef, comment.toMap());
-      batch.update(eventRef, <String, dynamic>{
-        'commentCount': FieldValue.increment(1),
-      });
+      if (eventExists) {
+        batch.update(eventRef, <String, dynamic>{
+          'commentCount': FieldValue.increment(1),
+        });
+      }
       await batch.commit();
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);

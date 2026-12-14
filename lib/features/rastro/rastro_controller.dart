@@ -13,6 +13,7 @@ import '../../data/repositories/rastro_cache_repository.dart';
 import '../../data/repositories/rastro_repository.dart';
 import '../../domain/rastro/rastro_rules.dart';
 import '../../services/rastro/rastro_media_cache_service.dart';
+import '../../services/rastro/rastro_preload_coordinator.dart';
 import '../circles/circle_controller.dart';
 
 /// Manages ephemeral 24-hour Rastros for the active group: streaming, Hive
@@ -24,12 +25,14 @@ class RastroController extends ChangeNotifier {
     required RastroRepository repository,
     RastroCacheRepository? cache,
     RastroMediaCacheService? mediaCache,
+    RastroPreloadCoordinator? preload,
     EventRepository? events,
     DateTime Function()? clock,
   }) : _circles = circles,
        _repo = repository,
        _cache = cache,
        _mediaCache = mediaCache,
+       _preload = preload,
        _events = events,
        _clock = clock ?? DateTime.now {
     if (_cache != null) {
@@ -43,11 +46,13 @@ class RastroController extends ChangeNotifier {
   final RastroRepository _repo;
   final RastroCacheRepository? _cache;
   final RastroMediaCacheService? _mediaCache;
+  final RastroPreloadCoordinator? _preload;
   final EventRepository? _events;
   final DateTime Function() _clock;
 
   StreamSubscription<List<Rastro>>? _sub;
   String? _subscribedCircleId;
+  String? _lastUid;
   List<Rastro> _raw = const <Rastro>[];
   final Set<String> _seenIds = <String>{};
   bool _uploading = false;
@@ -70,10 +75,9 @@ class RastroController extends ChangeNotifier {
   List<Rastro> get ownRastros {
     final String? uid = _circles.uid;
     if (uid == null) return const <Rastro>[];
-    final List<Rastro> mine = activeRastros
-        .where((Rastro r) => r.authorUid == uid)
-        .toList()
-      ..sort((Rastro a, Rastro b) => a.createdAt.compareTo(b.createdAt));
+    final List<Rastro> mine =
+        activeRastros.where((Rastro r) => r.authorUid == uid).toList()
+          ..sort((Rastro a, Rastro b) => a.createdAt.compareTo(b.createdAt));
     return mine;
   }
 
@@ -124,6 +128,7 @@ class RastroController extends ChangeNotifier {
   void markSeen(String rastroId) {
     if (_seenIds.add(rastroId)) {
       unawaited(_cache?.markSeen(rastroId));
+      _syncPreload();
       _notify();
     }
   }
@@ -135,6 +140,7 @@ class RastroController extends ChangeNotifier {
   Future<Rastro> publishVideo({
     required Uint8List bytes,
     required Duration duration,
+    Uint8List? thumbnailBytes,
     String? circleId,
     String? placeName,
     String? address,
@@ -178,6 +184,26 @@ class RastroController extends ChangeNotifier {
         storagePath: storagePath,
         bytes: bytes,
       );
+      // First-frame thumbnail (tiny JPEG): best effort, the video alone is
+      // still a valid Rastro if this upload fails.
+      String? thumbnailUrl;
+      String? thumbnailPath;
+      if (thumbnailBytes != null && thumbnailBytes.isNotEmpty) {
+        final String path = FirestorePaths.rastroThumbnail(
+          targetCircleId,
+          user.uid,
+          id,
+        );
+        try {
+          thumbnailUrl = await _repo.uploadThumbnail(
+            storagePath: path,
+            bytes: thumbnailBytes,
+          );
+          thumbnailPath = path;
+        } on Object {
+          thumbnailUrl = null;
+        }
+      }
       final DateTime createdAt = _clock();
       final Rastro rastro = Rastro(
         id: id,
@@ -198,8 +224,19 @@ class RastroController extends ChangeNotifier {
         fps: fps,
         bitrateBps: bitrateBps,
         sizeBytes: bytes.length,
+        thumbnailUrl: thumbnailUrl,
+        thumbnailPath: thumbnailPath,
       );
       await _repo.addRastro(rastro);
+      // The author already has both files: seed the shared cache so they are
+      // never downloaded back.
+      unawaited(
+        _mediaCache?.seedLocal(
+          rastro,
+          videoBytes: bytes,
+          thumbnailBytes: thumbnailUrl == null ? null : thumbnailBytes,
+        ),
+      );
 
       // Reuse the exact same Storage file in the check-in Feed body without
       // duplicating storage when location is available.
@@ -226,6 +263,7 @@ class RastroController extends ChangeNotifier {
               coordinate: coordinate,
               rastroId: id,
               rastroVideoUrl: videoUrl,
+              rastroThumbnailUrl: thumbnailUrl,
             ),
           );
         } on Object {
@@ -256,6 +294,23 @@ class RastroController extends ChangeNotifier {
   }
 
   void _onCirclesChanged() {
+    // Session ended: wipe every private Rastro file and record.
+    final String? uid = _circles.uid;
+    if (_lastUid != null && uid == null) {
+      unawaited(_mediaCache?.clearAll());
+      _preload?.updateFeed(const <Rastro>[]);
+      _seenIds.clear();
+      _raw = const <Rastro>[];
+    }
+    _lastUid = uid;
+    // Groups the user can no longer access lose their cached media.
+    if (uid != null && _circles.circles.isNotEmpty) {
+      unawaited(
+        _mediaCache?.retainCircles(
+          _circles.circles.map((Circle c) => c.id).toSet(),
+        ),
+      );
+    }
     final String? circleId = _circles.activeCircle?.id;
     if (circleId == _subscribedCircleId) return;
     _subscribedCircleId = circleId;
@@ -270,9 +325,11 @@ class RastroController extends ChangeNotifier {
     }
 
     // Hydrate from Hive cache immediately while waiting for live Firestore data.
-    final List<Rastro> cached = _cache?.cachedRastros(circleId) ?? const <Rastro>[];
+    final List<Rastro> cached =
+        _cache?.cachedRastros(circleId) ?? const <Rastro>[];
     if (cached.isNotEmpty) {
       _raw = cached;
+      _syncPreload();
       _notify();
     }
 
@@ -282,11 +339,14 @@ class RastroController extends ChangeNotifier {
           (List<Rastro> items) {
             _raw = items;
             unawaited(_cache?.saveRastros(circleId, items));
-            // Controlled prefetch: only up to 2 unseen Rastros at a time.
-            final List<Rastro> unseen = activeRastros
-                .where((Rastro r) => !_seenIds.contains(r.id))
-                .toList();
-            _mediaCache?.prefetch(unseen, maxCount: 2);
+            // Expired, deleted or revoked Rastros lose their local files.
+            unawaited(
+              _mediaCache?.reconcile(
+                circleId,
+                items.map((Rastro r) => r.id).toSet(),
+              ),
+            );
+            _syncPreload();
             _notify();
           },
           onError: (_) {
@@ -294,6 +354,39 @@ class RastroController extends ChangeNotifier {
           },
         );
   }
+
+  /// Feeds the pre-loading window as soon as the Feed has its Rastros, in the
+  /// exact order the viewer will play them (own first, then unseen authors).
+  void _syncPreload() {
+    final RastroPreloadCoordinator? preload = _preload;
+    if (preload == null) return;
+    final List<RastroAuthorGroup> groups = allAuthorGroups;
+    final List<Rastro> playlist = <Rastro>[
+      for (final RastroAuthorGroup g in groups) ...g.rastros,
+    ];
+    int focus = 0;
+    final Set<String> visible = <String>{};
+    int offset = 0;
+    bool focusSet = false;
+    for (int gi = 0; gi < groups.length; gi++) {
+      final RastroAuthorGroup g = groups[gi];
+      final int firstUnseen = g.rastros.indexWhere(
+        (Rastro r) => !_seenIds.contains(r.id),
+      );
+      final int pick = firstUnseen >= 0 ? firstUnseen : 0;
+      // Avatars at the start of the strip are the ones on screen.
+      if (gi < _visibleAvatars) visible.add(g.rastros[pick].id);
+      if (!focusSet && g.hasUnseen) {
+        focus = offset + pick;
+        focusSet = true;
+      }
+      offset += g.rastros.length;
+    }
+    preload.updateFeed(playlist, focusIndex: focus, visibleIds: visible);
+  }
+
+  /// How many avatars of the Stories strip are considered visible.
+  static const int _visibleAvatars = 6;
 
   void _notify() {
     if (!_disposed) notifyListeners();

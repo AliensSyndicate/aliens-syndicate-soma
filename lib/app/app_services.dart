@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cache_repository.dart';
 import '../data/repositories/circle_repository.dart';
@@ -26,6 +28,9 @@ import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
 import '../services/rastro/rastro_media_cache_service.dart';
+import '../services/rastro/rastro_player_pool.dart';
+import '../services/rastro/rastro_preload_coordinator.dart';
+import '../services/rastro/rastro_thumbnailer.dart';
 import '../services/rastro/rastro_video_compressor.dart';
 
 /// Backends the app runs on. Production uses Firebase + Hive + device
@@ -41,6 +46,7 @@ class AppBackends {
     required this.rastros,
     required this.rastroCache,
     required this.rastroCompressor,
+    this.rastroThumbnailer,
     required this.settings,
     required this.pending,
     required this.cache,
@@ -62,6 +68,9 @@ class AppBackends {
   final RastroRepository rastros;
   final RastroCacheRepository rastroCache;
   final RastroVideoCompressor rastroCompressor;
+
+  /// First-frame poster fallback; null where the platform has none (tests).
+  final RastroThumbnailer? rastroThumbnailer;
   final SettingsRepository settings;
   final PendingSyncRepository pending;
   final CacheRepository cache;
@@ -115,12 +124,18 @@ class AppServices {
       tracker: tracker,
       alerts: alerts,
     );
-    rastroMediaCache = RastroMediaCacheService(cache: backends.rastroCache);
+    rastroMediaCache = RastroMediaCacheService(
+      cache: backends.rastroCache,
+      thumbnailer: backends.rastroThumbnailer,
+    );
+    rastroPreload = RastroPreloadCoordinator(cache: rastroMediaCache);
+    rastroPlayers = RastroPlayerPool(cache: rastroMediaCache);
     rastros = RastroController(
       circles: circles,
       repository: backends.rastros,
       cache: backends.rastroCache,
       mediaCache: rastroMediaCache,
+      preload: rastroPreload,
       events: backends.events,
     );
   }
@@ -134,11 +149,15 @@ class AppServices {
   late final SessionController session;
   late final CircleController circles;
   late final RastroMediaCacheService rastroMediaCache;
+  late final RastroPreloadCoordinator rastroPreload;
+  late final RastroPlayerPool rastroPlayers;
   late final RastroController rastros;
   final HomeController home = HomeController();
 
   void start() {
     _tileSync ??= SharingTileSync(circles: circles, tile: _sharingTile);
+    // Drop files left over from a previous run that Hive no longer tracks.
+    unawaited(rastroMediaCache.sweepOrphans());
     session.start();
   }
 
@@ -146,6 +165,8 @@ class AppServices {
     _tileSync?.dispose();
     home.dispose();
     rastros.dispose();
+    rastroPlayers.dispose();
+    rastroPreload.dispose();
     rastroMediaCache.dispose();
     circles.dispose();
     session.dispose();

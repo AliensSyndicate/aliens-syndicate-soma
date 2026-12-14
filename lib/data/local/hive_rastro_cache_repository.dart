@@ -121,6 +121,10 @@ class HiveRastroCacheRepository implements RastroCacheRepository {
     }
     await _box.delete(_fileIndexKey);
     await _box.delete(_seenKey);
+    final List<dynamic> itemKeys = _box.keys
+        .where((dynamic k) => k is String && k.startsWith('rastro:items:'))
+        .toList();
+    await _box.deleteAll(itemKeys);
   }
 }
 

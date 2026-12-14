@@ -26,6 +26,7 @@ class GlassSurface extends StatelessWidget {
     this.borderRadius = Radii.card,
     this.blur = true,
     this.color,
+    this.shape,
   });
 
   final Widget child;
@@ -36,8 +37,34 @@ class GlassSurface extends StatelessWidget {
   /// tint for emphasis. The sheen is always applied on top.
   final Color? color;
 
+  /// Custom outline (e.g. the squircle of the navigation bar). When set it
+  /// replaces [borderRadius]; the glass recipe is the same.
+  final ShapeBorder? shape;
+
   @override
   Widget build(BuildContext context) {
+    final ShapeBorder? outline = shape;
+    if (outline != null) {
+      final Widget panel = DecoratedBox(
+        decoration: ShapeDecoration(color: color ?? Glass.tint, shape: outline),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(gradient: Glass.fill, shape: outline),
+          child: GlassScope(child: child),
+        ),
+      );
+      return ClipPath(
+        clipper: ShapeBorderClipper(shape: outline),
+        child: blur
+            ? BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: Glass.blur,
+                  sigmaY: Glass.blur,
+                ),
+                child: panel,
+              )
+            : panel,
+      );
+    }
     final Widget panel = DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? Glass.tint,

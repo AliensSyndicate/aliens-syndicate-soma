@@ -341,6 +341,24 @@ class _FeedScreenState extends State<FeedScreen>
     );
   }
 
+  /// Check-in tied to a Rastro: the viewer reuses its reactions and comments.
+  CheckInFeedItem? _checkInForRastro(Rastro rastro) {
+    for (final CheckInFeedItem item in _items) {
+      if (item.rastroId == rastro.id) return item;
+    }
+    return null;
+  }
+
+  CheckInReaction? _reactionFor(CheckInFeedItem item) {
+    if (_localReactions.containsKey(item.id)) return _localReactions[item.id];
+    final String? uid = context.services.circles.uid;
+    return uid == null ? null : item.reactions[uid];
+  }
+
+  void _setReaction(CheckInFeedItem item, CheckInReaction? reaction) {
+    if (mounted) setState(() => _localReactions[item.id] = reaction);
+  }
+
   void _openRastroReels(RastroController rastros, String startingAuthorUid) {
     final ({List<Rastro> playlist, int initialIndex}) built =
         RastroRules.buildReelsPlaylist(
@@ -355,6 +373,9 @@ class _FeedScreenState extends State<FeedScreen>
           initialPlaylist: built.playlist,
           initialIndex: built.initialIndex,
           videoBuilder: widget.rastroVideoBuilder,
+          checkInFor: _checkInForRastro,
+          reactionFor: _reactionFor,
+          onReact: _setReaction,
         ),
       ),
     );
@@ -375,6 +396,7 @@ class _FeedScreenState extends State<FeedScreen>
           authorName: item.authorName,
           authorPhotoUrl: item.authorPhotoUrl,
           videoUrl: videoUrl,
+          thumbnailUrl: item.rastroThumbnailUrl,
           storagePath: '',
           durationMs: RastroRules.targetDuration.inMilliseconds,
           createdAt: item.createdAt,
@@ -389,6 +411,9 @@ class _FeedScreenState extends State<FeedScreen>
           initialPlaylist: <Rastro>[target],
           initialIndex: 0,
           videoBuilder: widget.rastroVideoBuilder,
+          checkInFor: _checkInForRastro,
+          reactionFor: _reactionFor,
+          onReact: _setReaction,
         ),
       ),
     );

@@ -43,6 +43,19 @@ private enum RastroVideoCompressorBridge {
   )
 
   static func handle(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    if call.method == "thumbnail" {
+      guard let args = call.arguments as? [String: Any],
+            let videoPath = args["videoPath"] as? String,
+            FileManager.default.fileExists(atPath: videoPath) else {
+        result(nil)
+        return
+      }
+      queue.async {
+        let path = createThumbnail(for: URL(fileURLWithPath: videoPath))
+        DispatchQueue.main.async { result(path) }
+      }
+      return
+    }
     guard call.method == "compress" else {
       result(FlutterMethodNotImplemented)
       return
@@ -108,7 +121,7 @@ private enum RastroVideoCompressorBridge {
         }
 
         let processingMs = Int((CFAbsoluteTimeGetCurrent() - startedAt) * 1000)
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
           "outputPath": outURL.path,
           "sizeBytes": sizeBytes,
           "durationMs": durationMs,
@@ -119,6 +132,9 @@ private enum RastroVideoCompressorBridge {
           "processingMs": processingMs,
           "hasAudio": false,
         ]
+        if let thumbnailPath = createThumbnail(for: outURL) {
+          payload["thumbnailPath"] = thumbnailPath
+        }
         DispatchQueue.main.async {
           result(payload)
         }
@@ -273,6 +289,30 @@ private enum RastroVideoCompressorBridge {
 
     let durationMs = max(1, Int((CMTimeGetSeconds(clipDuration) * 1000.0).rounded()))
     return (outputURL, durationMs)
+  }
+
+  /// First frame of the compressed video as a small JPEG (360x640), taken from
+  /// the final file so it is exactly the frame the video starts on. Returns nil
+  /// when it can not be produced; the video is still valid without it.
+  private static func createThumbnail(for videoURL: URL) -> String? {
+    let asset = AVURLAsset(url: videoURL)
+    let generator = AVAssetImageGenerator(asset: asset)
+    generator.appliesPreferredTrackTransform = true
+    generator.maximumSize = CGSize(width: 360, height: 640)
+    generator.requestedTimeToleranceBefore = .zero
+    generator.requestedTimeToleranceAfter = .zero
+    guard let cgImage = try? generator.copyCGImage(at: .zero, actualTime: nil),
+          let data = UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.8) else {
+      return nil
+    }
+    let outputURL = videoURL.deletingLastPathComponent()
+      .appendingPathComponent("rastro_thumb_\(UUID().uuidString).jpg")
+    do {
+      try data.write(to: outputURL, options: .atomic)
+      return outputURL.path
+    } catch {
+      return nil
+    }
   }
 
   private static func aspectFillTransform(

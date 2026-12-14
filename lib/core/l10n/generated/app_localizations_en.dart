@@ -1075,4 +1075,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rastroSwipeHint => 'Swipe up or down';
+
+  @override
+  String get rastroVideoUnavailable => 'Video unavailable right now.';
+
+  @override
+  String get rastroOptions => 'Options';
 }

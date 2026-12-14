@@ -1081,4 +1081,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rastroSwipeHint => 'Desliza hacia arriba o abajo';
+
+  @override
+  String get rastroVideoUnavailable => 'Video no disponible por ahora.';
+
+  @override
+  String get rastroOptions => 'Opciones';
 }

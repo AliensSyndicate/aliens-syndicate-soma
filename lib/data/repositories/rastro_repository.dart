@@ -17,6 +17,12 @@ abstract interface class RastroRepository {
     String contentType = 'video/mp4',
   });
 
+  /// Uploads the first-frame JPEG of a Rastro and returns its download URL.
+  Future<String> uploadThumbnail({
+    required String storagePath,
+    required Uint8List bytes,
+  });
+
   Future<void> addRastro(Rastro rastro);
 
   /// Permanently removes the Rastro metadata and its video file from cloud

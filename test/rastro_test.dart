@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:bruci/app/app_scope.dart';
 import 'package:bruci/app/app_services.dart';
 import 'package:bruci/bootstrap/memory_backends.dart';
@@ -16,6 +14,8 @@ import 'package:bruci/domain/rastro/rastro_rules.dart';
 import 'package:bruci/features/feed/check_in_feed_item.dart';
 import 'package:bruci/features/feed/feed_screen.dart';
 import 'package:bruci/features/rastro/rastro_record_screen.dart';
+import 'package:bruci/features/rastro/rastro_reels_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -431,4 +431,306 @@ void main() {
       seeded.app.dispose();
     },
   );
+
+  group('Rastro viewer', () {
+    Rastro sample(String id, String circleId, int minutesAgo) {
+      final DateTime now = DateTime.now();
+      return Rastro(
+        id: id,
+        circleId: circleId,
+        authorUid: 'u-$id',
+        authorName: 'Pessoa $id',
+        videoUrl: 'memory://$id.mp4',
+        storagePath: 'rastros/$circleId/u-$id/$id.mp4',
+        durationMs: 3000,
+        createdAt: now.subtract(Duration(minutes: minutesAgo)),
+        expiresAt: now.add(const Duration(hours: 23)),
+      );
+    }
+
+    testWidgets(
+      'keeps video inside black system bars, shows no circular loader and '
+      'hands the window to the shared player pool',
+      (WidgetTester tester) async {
+        final seeded = await _seedSignedInCircle(pumpMicrotasks: false);
+        final List<Rastro> playlist = <Rastro>[
+          sample('v1', seeded.circleId, 5),
+          sample('v2', seeded.circleId, 6),
+          sample('v3', seeded.circleId, 7),
+        ];
+        await tester.pumpWidget(
+          AppScope(
+            services: seeded.app,
+            child: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(400, 800),
+                padding: EdgeInsets.only(top: 40, bottom: 30),
+              ),
+              child: MaterialApp(
+                locale: const Locale('pt'),
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                home: RastroReelsScreen(
+                  initialPlaylist: playlist,
+                  initialIndex: 0,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // Never a circular loader over a Rastro.
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+
+        // The pager (and therefore the video) stays between the bars.
+        final Rect pager = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-reels-pager')),
+        );
+        expect(pager.top, greaterThanOrEqualTo(40));
+        expect(pager.bottom, lessThanOrEqualTo(800 - 30));
+
+        // Same bar treatment as the recorder: black, light icons.
+        final AnnotatedRegion<SystemUiOverlayStyle> region = tester.widget(
+          find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+        );
+        expect(region.value.statusBarColor, Colors.black);
+        expect(region.value.systemNavigationBarColor, Colors.black);
+        expect(region.value.statusBarIconBrightness, Brightness.light);
+
+        // One player for the selected Rastro + the next ones, nothing more.
+        expect(seeded.app.rastroPlayers.activePlayers, 3);
+        // The download window is centred on the selected Rastro.
+        expect(
+          seeded.app.rastroPreload.lastPlan!.targets.first.rastro.id,
+          'v1',
+        );
+
+        // Leaving the viewer releases every decoder.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(seeded.app.rastroPlayers.activePlayers, 0);
+        seeded.app.dispose();
+      },
+    );
+
+    testWidgets(
+      'layout: 9:16 video at the top, black leftover, only a back button on '
+      'top, actions bottom-right (vertical), info bottom-left, no counter',
+      (WidgetTester tester) async {
+        final seeded = await _seedSignedInCircle(pumpMicrotasks: false);
+        final Rastro own = Rastro(
+          id: 'mine',
+          circleId: seeded.circleId,
+          authorUid: 'owner',
+          authorName: 'Carlos Silva',
+          videoUrl: 'memory://mine.mp4',
+          storagePath: 'rastros/${seeded.circleId}/owner/mine.mp4',
+          durationMs: 3000,
+          createdAt: DateTime.now().subtract(const Duration(minutes: 2)),
+          expiresAt: DateTime.now().add(const Duration(hours: 23)),
+          placeName: 'Parque Ibirapuera',
+          coordinate: const GeoCoordinate(-23.58, -46.65),
+        );
+        final Rastro other = sample('other', seeded.circleId, 9);
+        final CheckInFeedItem checkIn = CheckInFeedItem(
+          id: 'ci-mine',
+          authorUid: 'owner',
+          authorName: 'Carlos Silva',
+          authorInitials: 'CS',
+          placeName: 'Parque Ibirapuera',
+          coordinate: const GeoCoordinate(-23.58, -46.65),
+          createdAt: own.createdAt,
+          rastroId: 'mine',
+          rastroVideoUrl: own.videoUrl,
+        );
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _wrap(
+            seeded.app,
+            RastroReelsScreen(
+              initialPlaylist: <Rastro>[own, other],
+              initialIndex: 0,
+              videoBuilder: (_, Rastro r, bool a, bool p) =>
+                  const ColoredBox(color: Colors.black),
+              checkInFor: (Rastro r) => r.id == 'mine' ? checkIn : null,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // Video: full width, 9:16, glued to the top of the safe area.
+        final Rect video = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-reel-page-mine')),
+        );
+        expect(video.top, 0);
+        expect(video.width, 400);
+        expect(video.height, closeTo(400 * 16 / 9, 0.5));
+        expect(video.bottom, lessThan(900), reason: 'leftover stays black below');
+
+        // Only a back button at the top, fixed over the video.
+        final Rect back = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-back-button')),
+        );
+        expect(back.top, lessThan(video.top + 24));
+        expect(back.left, lessThan(24));
+        expect(find.byKey(const ValueKey<String>('rastro-close-button')), findsNothing);
+        expect(find.byKey(const ValueKey<String>('rastro-delete-button')), findsNothing);
+
+        // "Rastro" title right beside the back button; 3 px progress bar at the
+        // end of the content (bottom edge of the video).
+        final Rect title = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-title')),
+        );
+        expect(title.left, closeTo(back.right + 20, 0.5));
+        expect(title.center.dy, closeTo(back.center.dy, 2));
+        final Rect bar = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-progress-bar')),
+        );
+        expect(bar.height, 3);
+        expect(bar.bottom, closeTo(video.bottom, 0.5));
+        expect(bar.left, video.left + 16);
+        expect(bar.right, video.right - 16);
+
+        // Actions: bottom-right, stacked vertically (react > comment > options).
+        final Rect react = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-react-button')),
+        );
+        final Rect comment = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-comment-button')),
+        );
+        final Rect options = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-options-button')),
+        );
+        expect(react.center.dx, closeTo(comment.center.dx, 0.5));
+        expect(comment.center.dx, closeTo(options.center.dx, 0.5));
+        expect(react.bottom, lessThan(comment.top));
+        expect(comment.bottom, lessThan(options.top));
+        expect(options.right, greaterThan(400 - 24));
+
+        // Info: bottom-left with the place.
+        final Rect info = tester.getRect(
+          find.byKey(const ValueKey<String>('rastro-info-mine')),
+        );
+        expect(info.left, lessThan(24));
+        expect(info.bottom, greaterThan(video.bottom - 40));
+        // The data bar spans the whole width and the actions rise above it.
+        expect(info.width, video.width - 32);
+        expect(options.bottom, lessThanOrEqualTo(info.top));
+        expect(find.text('Parque Ibirapuera'), findsOneWidget);
+        expect(find.text('Carlos Silva'), findsOneWidget);
+
+        // No page counter.
+        expect(find.text('1/2'), findsNothing);
+
+        // Options: route + delete (own Rastro).
+        await tester.tap(
+          find.byKey(const ValueKey<String>('rastro-options-button')),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byKey(const ValueKey<String>('rastro-option-route')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('rastro-option-delete')), findsOneWidget);
+        await tester.tapAt(const Offset(200, 30)); // dismiss
+        await tester.pump(const Duration(milliseconds: 400));
+
+        // Reaction picker reused from the check-in card.
+        await tester.tap(
+          find.byKey(const ValueKey<String>('rastro-react-button')),
+        );
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey<String>('reaction-picker-ci-mine')),
+          findsOneWidget,
+        );
+        seeded.app.dispose();
+      },
+    );
+
+    testWidgets(
+      'every Rastro has reaction and comment buttons (also without a check-in '
+      'card); options exist only on the author\'s own Rastro',
+      (WidgetTester tester) async {
+        final seeded = await _seedSignedInCircle(pumpMicrotasks: false);
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final Rastro own = Rastro(
+          id: 'own',
+          circleId: seeded.circleId,
+          authorUid: 'owner',
+          authorName: 'Carlos Silva',
+          videoUrl: 'memory://own.mp4',
+          storagePath: 'rastros/${seeded.circleId}/owner/own.mp4',
+          durationMs: 3000,
+          createdAt: DateTime.now(),
+          expiresAt: DateTime.now().add(const Duration(hours: 24)),
+        );
+        await tester.pumpWidget(
+          _wrap(
+            seeded.app,
+            RastroReelsScreen(
+              initialPlaylist: <Rastro>[
+                sample('x', seeded.circleId, 4),
+                own,
+              ],
+              initialIndex: 0,
+              videoBuilder: (_, Rastro r, bool a, bool p) =>
+                  const ColoredBox(color: Colors.black),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        Finder inPage(String id, String key) => find.descendant(
+          of: find.byKey(ValueKey<String>('rastro-actions-$id')),
+          matching: find.byKey(ValueKey<String>(key)),
+        );
+
+        // Someone else's Rastro, no check-in card: react + comment, no options.
+        expect(inPage('x', 'rastro-react-button'), findsOneWidget);
+        expect(inPage('x', 'rastro-comment-button'), findsOneWidget);
+        expect(inPage('x', 'rastro-options-button'), findsNothing);
+        expect(find.byKey(const ValueKey<String>('rastro-back-button')), findsOneWidget);
+
+        // Own Rastro (next page): all three.
+        await tester.drag(
+          find.byKey(const ValueKey<String>('rastro-reels-pager')),
+          const Offset(0, -500),
+        );
+        await tester.pumpAndSettle();
+        expect(inPage('own', 'rastro-react-button'), findsOneWidget);
+        expect(inPage('own', 'rastro-comment-button'), findsOneWidget);
+        expect(inPage('own', 'rastro-options-button'), findsOneWidget);
+
+        // Comments open for a Rastro with no check-in card.
+        await tester.tap(inPage('own', 'rastro-comment-button'));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byKey(const ValueKey<String>('checkin-comments-sheet')), findsOneWidget);
+        seeded.app.dispose();
+      },
+    );
+
+    testWidgets(
+      'the Feed window is planned as soon as Rastros arrive, before any '
+      'viewer is opened',
+      (WidgetTester tester) async {
+        final seeded = await _seedSignedInCircle(pumpMicrotasks: false);
+        await seeded.mem.rastros.addRastro(sample('f1', seeded.circleId, 3));
+        await seeded.mem.rastros.addRastro(sample('f2', seeded.circleId, 9));
+        await tester.pumpWidget(_wrap(seeded.app, const FeedScreen()));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final plan = seeded.app.rastroPreload.lastPlan;
+        expect(plan, isNotNull);
+        expect(
+          plan!.targets.map((t) => t.rastro.id).toSet(),
+          <String>{'f1', 'f2'},
+        );
+        seeded.app.dispose();
+      },
+    );
+  });
 }

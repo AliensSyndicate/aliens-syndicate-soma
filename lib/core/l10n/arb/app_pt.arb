@@ -352,5 +352,7 @@
   "rastroDeleteConfirmBody": "Ele será removido imediatamente para todo o grupo.",
   "rastroExpiresBadge": "24h · Sem áudio",
   "rastroCameraUnavailable": "Câmera indisponível neste dispositivo.",
-  "rastroSwipeHint": "Deslize para cima ou para baixo"
+  "rastroSwipeHint": "Deslize para cima ou para baixo",
+  "rastroVideoUnavailable": "Vídeo indisponível no momento.",
+  "rastroOptions": "Opções"
 }

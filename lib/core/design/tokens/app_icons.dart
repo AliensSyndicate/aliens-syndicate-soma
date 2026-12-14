@@ -29,6 +29,7 @@ abstract final class AppIcons {
       HugeIcons.strokeRoundedCheckmarkCircle02;
   static const AppIconData search = HugeIcons.strokeRoundedSearch01;
   static const AppIconData more = HugeIcons.strokeRoundedMoreVertical;
+  static const AppIconData options = HugeIcons.strokeRoundedMenu02;
   static const AppIconData refresh = HugeIcons.strokeRoundedRefresh;
   static const AppIconData info = HugeIcons.strokeRoundedInformationCircle;
   static const AppIconData help = HugeIcons.strokeRoundedHelpCircle;

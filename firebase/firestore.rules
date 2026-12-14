@@ -61,7 +61,9 @@ service cloud.firestore {
           'fps',
           'bitrateBps',
           'sizeBytes',
-          'eventId'
+          'eventId',
+          'thumbnailUrl',
+          'thumbnailPath'
         ])
         && data.keys().hasAll([
           'id',
@@ -133,7 +135,15 @@ service cloud.firestore {
             || (data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 3145728))
         && (!('eventId' in data)
             || data.eventId == null
-            || (data.eventId is string && data.eventId.size() <= 128));
+            || (data.eventId is string && data.eventId.size() <= 128))
+        && (!('thumbnailUrl' in data)
+            || data.thumbnailUrl == null
+            || (data.thumbnailUrl is string
+                && data.thumbnailUrl.size() <= 2048
+                && data.thumbnailUrl.matches('^https?://.*')))
+        && (!('thumbnailPath' in data)
+            || data.thumbnailPath == null
+            || data.thumbnailPath == 'rastros/' + cid + '/' + request.auth.uid + '/' + rastroId + '.jpg');
     }
 
     // ---- Profiles --------------------------------------------------------

@@ -1,6 +1,7 @@
 import '../models/rastro.dart';
 
-/// Metadata for a locally cached Rastro MP4 video file tracked in Hive.
+/// Metadata for a locally cached Rastro (MP4 + first-frame thumbnail) tracked
+/// in Hive. One entry per Rastro [rastroId] and [version].
 class CachedRastroFile {
   const CachedRastroFile({
     required this.rastroId,
@@ -10,6 +11,10 @@ class CachedRastroFile {
     required this.cachedAt,
     required this.lastAccessedAt,
     this.expiresAt,
+    this.circleId,
+    this.version,
+    this.thumbnailPath,
+    this.thumbnailBytes = 0,
   });
 
   final String rastroId;
@@ -19,16 +24,37 @@ class CachedRastroFile {
   final DateTime cachedAt;
   final DateTime lastAccessedAt;
   final DateTime? expiresAt;
+  final String? circleId;
 
-  CachedRastroFile touch(DateTime now) => CachedRastroFile(
+  /// Version of the remote file this entry was downloaded from.
+  final String? version;
+  final String? thumbnailPath;
+  final int thumbnailBytes;
+
+  /// Disk usage of this entry (video + thumbnail).
+  int get totalBytes => sizeBytes + thumbnailBytes;
+
+  CachedRastroFile copyWith({
+    String? localPath,
+    int? sizeBytes,
+    DateTime? lastAccessedAt,
+    String? thumbnailPath,
+    int? thumbnailBytes,
+  }) => CachedRastroFile(
     rastroId: rastroId,
     videoUrl: videoUrl,
-    localPath: localPath,
-    sizeBytes: sizeBytes,
+    localPath: localPath ?? this.localPath,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
     cachedAt: cachedAt,
-    lastAccessedAt: now,
+    lastAccessedAt: lastAccessedAt ?? this.lastAccessedAt,
     expiresAt: expiresAt,
+    circleId: circleId,
+    version: version,
+    thumbnailPath: thumbnailPath ?? this.thumbnailPath,
+    thumbnailBytes: thumbnailBytes ?? this.thumbnailBytes,
   );
+
+  CachedRastroFile touch(DateTime now) => copyWith(lastAccessedAt: now);
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'rastroId': rastroId,
@@ -38,6 +64,10 @@ class CachedRastroFile {
     'cachedAt': cachedAt.millisecondsSinceEpoch,
     'lastAccessedAt': lastAccessedAt.millisecondsSinceEpoch,
     if (expiresAt != null) 'expiresAt': expiresAt!.millisecondsSinceEpoch,
+    if (circleId != null) 'circleId': circleId,
+    if (version != null) 'version': version,
+    if (thumbnailPath != null) 'thumbnailPath': thumbnailPath,
+    if (thumbnailBytes > 0) 'thumbnailBytes': thumbnailBytes,
   };
 
   factory CachedRastroFile.fromMap(Map<String, dynamic> map) => CachedRastroFile(
@@ -56,6 +86,10 @@ class CachedRastroFile {
         : DateTime.fromMillisecondsSinceEpoch(
             (map['expiresAt'] as num).toInt(),
           ),
+    circleId: map['circleId'] as String?,
+    version: map['version'] as String?,
+    thumbnailPath: map['thumbnailPath'] as String?,
+    thumbnailBytes: (map['thumbnailBytes'] as num?)?.toInt() ?? 0,
   );
 }
 

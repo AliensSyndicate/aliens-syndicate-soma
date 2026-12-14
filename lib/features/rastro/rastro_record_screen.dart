@@ -15,6 +15,7 @@ import '../../data/models/circle.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/member_location.dart';
 import '../../domain/rastro/rastro_rules.dart';
+import '../../services/rastro/rastro_performance_monitor.dart';
 import '../../services/rastro/rastro_video_compressor.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_button.dart';
@@ -234,13 +235,18 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
   Future<void> _compressAndOpenPreview(XFile rawFile, Duration duration) async {
     setState(() => _compressing = true);
     CompressedRastroVideo? compressed;
+    final RastroPerformanceMonitor monitor =
+        context.services.rastroMediaCache.monitor;
     try {
       compressed = await context.services.backends.rastroCompressor.compress(
         inputPath: rawFile.path,
         duration: duration,
       );
+      monitor.recordCompressedSize(compressed.sizeBytes);
       if (!mounted) {
         await _deleteLocalFile(compressed.outputPath);
+        final String? thumb = compressed.thumbnailPath;
+        if (thumb != null) await _deleteLocalFile(thumb);
         return;
       }
       await _openPreview(compressed);
@@ -296,10 +302,12 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
 
   Future<void> _retake() async {
     final String? path = _compressedVideo?.outputPath;
+    final String? thumb = _compressedVideo?.thumbnailPath;
     await _disposePreview();
     if (path != null) {
       await _deleteLocalFile(path);
     }
+    if (thumb != null) await _deleteLocalFile(thumb);
     if (mounted) {
       _recordProgress.reset();
       setState(() {
@@ -322,7 +330,8 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     String? address,
     String? geoLabel,
     GeoCoordinate? coordinate,
-  }) _currentLocationInfo(BuildContext context) {
+  })
+  _currentLocationInfo(BuildContext context) {
     final circles = context.services.circles;
     final String? uid = circles.uid;
     MemberLocation? loc;
@@ -415,10 +424,15 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     try {
       final File compressedFile = File(compressed.outputPath);
       final Uint8List bytes = await compressedFile.readAsBytes();
+      final String? thumbPath = compressed.thumbnailPath;
+      final Uint8List? thumbBytes = thumbPath == null
+          ? null
+          : await File(thumbPath).readAsBytes();
       await _disposePreview();
       if (!mounted) return;
       await context.services.rastros.publishVideo(
         bytes: bytes,
+        thumbnailBytes: thumbBytes,
         duration: compressed.duration,
         circleId: targetCircle?.id,
         placeName: locInfo.placeLabel ?? locInfo.geoLabel,
@@ -430,6 +444,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
         bitrateBps: compressed.bitrateBps,
       );
       await _deleteLocalFile(compressed.outputPath);
+      if (thumbPath != null) await _deleteLocalFile(thumbPath);
       _compressedVideo = null;
       if (!mounted) return;
       showCenterToast(context, l10n.rastroPublished, positive: true);
@@ -468,6 +483,8 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     _recordProgress.removeStatusListener(_onProgressStatusChanged);
     _recordProgress.dispose();
     final String? leftoverPath = _compressedVideo?.outputPath;
+    final String? leftoverThumb = _compressedVideo?.thumbnailPath;
+    if (leftoverThumb != null) _deleteLocalFile(leftoverThumb);
     _previewController?.dispose();
     _camera?.dispose();
     if (leftoverPath != null) {
@@ -526,8 +543,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                   0,
                   constraints.maxHeight - minBottomBarHeight,
                 );
-                final double idealCameraHeight =
-                    constraints.maxWidth * 16 / 9;
+                final double idealCameraHeight = constraints.maxWidth * 16 / 9;
                 final double cameraHeight = math.min(
                   idealCameraHeight,
                   maxCameraHeight,
@@ -792,8 +808,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                                               label: _publishing
                                                   ? l10n.rastroUploading
                                                   : l10n.rastroPublish,
-                                              variant:
-                                                  AppButtonVariant.primary,
+                                              variant: AppButtonVariant.primary,
                                               expand: false,
                                               loading: _publishing,
                                               onPressed: _publishing
@@ -986,11 +1001,7 @@ class _LocationGlassPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            AppIcon(
-              AppIcons.tabFeed,
-              size: IconSizes.sm,
-              color: iconColor,
-            ),
+            AppIcon(AppIcons.tabFeed, size: IconSizes.sm, color: iconColor),
             const SizedBox(width: Spacings.xs),
             Flexible(
               child: Column(
@@ -1155,10 +1166,8 @@ class _HoldRecordButton extends StatelessWidget {
 }
 
 class _RecordRingPainter extends CustomPainter {
-  const _RecordRingPainter({
-    required this.strokeWidth,
-    required this.progress,
-  }) : super(repaint: progress);
+  const _RecordRingPainter({required this.strokeWidth, required this.progress})
+    : super(repaint: progress);
 
   final double strokeWidth;
   final Animation<double> progress;
@@ -1237,7 +1246,12 @@ class _RecordRingPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..shader = const SweepGradient(
           transform: GradientRotation(startAngle),
-          colors: <Color>[_limeSpecular, _limeOrigin, _limeVibrant, _limeOrigin],
+          colors: <Color>[
+            _limeSpecular,
+            _limeOrigin,
+            _limeVibrant,
+            _limeOrigin,
+          ],
         ).createShader(arcRect);
       canvas.drawArc(arcRect, seg2Start, seg2Sweep, false, seg2Paint);
     }

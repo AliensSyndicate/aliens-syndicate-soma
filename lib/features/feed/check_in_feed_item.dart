@@ -1,6 +1,7 @@
 import '../../core/utils/geo.dart';
 import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
+import '../../data/models/rastro.dart';
 
 /// Six reactions supported on a check-in card, rendered with real emojis.
 enum CheckInReaction {
@@ -44,6 +45,7 @@ class CheckInFeedItem {
     this.photoUrl,
     this.rastroId,
     this.rastroVideoUrl,
+    this.rastroThumbnailUrl,
   });
 
   final String id;
@@ -86,6 +88,26 @@ class CheckInFeedItem {
   /// Firebase Storage file as the Stories strip without duplicating storage).
   final String? rastroId;
   final String? rastroVideoUrl;
+  final String? rastroThumbnailUrl;
+
+  /// Item standing for a Rastro that has no check-in card (published without
+  /// location, or a sample). It uses the canonical id of a Rastro's check-in
+  /// (`rastro-checkin-<rastroId>`), so reactions and comments of a Rastro are
+  /// always the same thread, with or without a card in the Feed.
+  factory CheckInFeedItem.fromRastro(Rastro rastro) => CheckInFeedItem(
+    id: 'rastro-checkin-${rastro.id}',
+    authorUid: rastro.authorUid,
+    authorName: rastro.authorName,
+    authorInitials: rastro.authorInitials,
+    authorPhotoUrl: rastro.authorPhotoUrl,
+    placeName: rastro.placeName ?? '',
+    address: rastro.address,
+    createdAt: rastro.createdAt,
+    coordinate: rastro.coordinate ?? const GeoCoordinate(0, 0),
+    rastroId: rastro.id,
+    rastroVideoUrl: rastro.videoUrl,
+    rastroThumbnailUrl: rastro.thumbnailUrl,
+  );
 
   /// Builds a feed item from a stored [CircleEvent] check-in.
   static CheckInFeedItem? fromEvent(
@@ -127,6 +149,7 @@ class CheckInFeedItem {
       photoUrl: event.photoUrl,
       rastroId: event.rastroId,
       rastroVideoUrl: event.rastroVideoUrl,
+      rastroThumbnailUrl: event.rastroThumbnailUrl,
     );
   }
 

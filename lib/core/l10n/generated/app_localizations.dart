@@ -1869,6 +1869,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swipe up or down'**
   String get rastroSwipeHint;
+
+  /// No description provided for @rastroVideoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Video unavailable right now.'**
+  String get rastroVideoUnavailable;
+
+  /// No description provided for @rastroOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get rastroOptions;
 }
 
 class _AppLocalizationsDelegate

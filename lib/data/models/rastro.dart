@@ -27,6 +27,8 @@ class Rastro {
     this.bitrateBps,
     this.sizeBytes,
     this.eventId,
+    this.thumbnailUrl,
+    this.thumbnailPath,
   });
 
   final String id;
@@ -48,6 +50,30 @@ class Rastro {
   final int? bitrateBps;
   final int? sizeBytes;
   final String? eventId;
+
+  /// First frame of the video (JPEG), generated on the author's device while
+  /// the video is processed. Shown instantly while the video is prepared.
+  final String? thumbnailUrl;
+  final String? thumbnailPath;
+
+  /// Version of the video file, used with [id] to key the local media cache.
+  ///
+  /// Rastros are immutable once published, so the version only has to change
+  /// if the file itself is replaced. It is derived from the video's storage
+  /// path (the URL without its query/token), which is the same wherever the
+  /// Rastro is built from (Firestore, Hive, a check-in) and never drifts with
+  /// timestamps or refreshed download tokens.
+  String get cacheVersion {
+    final Uri? uri = Uri.tryParse(videoUrl);
+    final String source = uri == null || uri.path.isEmpty ? videoUrl : uri.path;
+    int hash = 0x811c9dc5; // FNV-1a, stable across runs and platforms.
+    for (final int unit in source.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xFFFFFFFF;
+    }
+    return hash.toRadixString(36);
+  }
+
+  bool get hasThumbnail => thumbnailUrl != null && thumbnailUrl!.isNotEmpty;
 
   Duration get duration => Duration(milliseconds: durationMs);
 
@@ -96,6 +122,8 @@ class Rastro {
     if (bitrateBps != null) 'bitrateBps': bitrateBps,
     if (sizeBytes != null) 'sizeBytes': sizeBytes,
     if (eventId != null) 'eventId': eventId,
+    if (thumbnailUrl != null) 'thumbnailUrl': thumbnailUrl,
+    if (thumbnailPath != null) 'thumbnailPath': thumbnailPath,
   };
 
   factory Rastro.fromMap(Map<String, dynamic> map) {
@@ -124,6 +152,8 @@ class Rastro {
       bitrateBps: (map['bitrateBps'] as num?)?.toInt(),
       sizeBytes: (map['sizeBytes'] as num?)?.toInt(),
       eventId: map['eventId'] as String?,
+      thumbnailUrl: map['thumbnailUrl'] as String?,
+      thumbnailPath: map['thumbnailPath'] as String?,
     );
   }
 }

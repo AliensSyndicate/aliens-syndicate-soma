@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
@@ -757,11 +758,15 @@ class _LocationTabState extends State<LocationTab>
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        _SearchPill(
-                          label: l10n.tabSearch,
-                          onTap: () => _openSearch(circles, home, fmt),
-                        ),
+                        const _BrandLogo(),
                         const Spacer(),
+                        FloatingMapButton(
+                          key: const ValueKey<String>('home-search'),
+                          icon: AppIcons.search,
+                          tooltip: l10n.tabSearch,
+                          onPressed: () => _openSearch(circles, home, fmt),
+                        ),
+                        const SizedBox(width: Sizes.navGap),
                         FloatingMapButton(
                           key: const ValueKey<String>('sharing-toggle'),
                           icon: AppIcons.mapLocation,
@@ -981,47 +986,18 @@ class _LocationTabState extends State<LocationTab>
   }
 }
 
-/// Search entry in the top bar: looks like the circle pill, opens the search
-/// screen on tap.
-class _SearchPill extends StatelessWidget {
-  const _SearchPill({required this.label, required this.onTap});
+/// Brand wordmark in the top-left corner of the map.
+class _BrandLogo extends StatelessWidget {
+  const _BrandLogo();
 
-  final String label;
-  final VoidCallback onTap;
+  static const String asset = 'assets/images/brand.svg';
 
   @override
-  Widget build(BuildContext context) => GlassSurface(
-    key: const ValueKey<String>('home-search'),
-    borderRadius: Radii.chip,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          height: Sizes.floatingButton,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacings.xl),
-            child: Row(
-              children: <Widget>[
-                const AppIcon(
-                  AppIcons.search,
-                  size: IconSizes.sm,
-                  color: TextColors.secondary,
-                ),
-                const SizedBox(width: Spacings.xs),
-                Text(
-                  label,
-                  style: TextStyles.bodyStrong.copyWith(
-                    color: TextColors.secondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => SvgPicture.asset(
+    asset,
+    key: const ValueKey<String>('home-brand'),
+    height: Sizes.floatingButton * 0.7,
+    semanticsLabel: 'Bruci',
   );
 }
 
