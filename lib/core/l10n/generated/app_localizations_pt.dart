@@ -303,6 +303,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get feedComment => 'Comentar';
 
   @override
+  String get feedOpenRastro => 'Abrir rastro';
+
+  @override
   String get feedRoute => 'Traçar rota';
 
   @override
@@ -1027,16 +1030,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rastroDurationTooLong => 'O vídeo deve ter no máximo 5 segundos.';
 
   @override
-  String get rastroHoldToRecord => 'Toque para gravar (3 a 5 s)';
+  String get rastroHoldToRecord => 'Segure para gravar (3 a 5 s)';
 
   @override
   String get rastroStopRecording => 'Parar gravação';
 
   @override
-  String get rastroPublish => 'Publicar rastro';
+  String get rastroPublish => 'Publicar';
+
+  @override
+  String get rastroSelectGroupTitle => 'Escolher grupo';
 
   @override
   String get rastroRetake => 'Gravar de novo';
+
+  @override
+  String get rastroCompressing => 'Otimizando vídeo...';
+
+  @override
+  String get rastroCompressionFailed =>
+      'Não foi possível comprimir o vídeo. Tente novamente.';
 
   @override
   String get rastroUploading => 'Enviando rastro...';

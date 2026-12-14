@@ -1,4 +1,5 @@
 import '../app/app_services.dart';
+import '../data/local/hive_rastro_cache_repository.dart';
 import '../data/memory/memory_auth_repository.dart';
 import '../data/memory/memory_circle_repository.dart';
 import '../data/memory/memory_event_repository.dart';
@@ -16,6 +17,7 @@ import '../services/notifications/notification_service.dart';
 import '../services/permissions/permission_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
+import '../services/rastro/rastro_video_compressor.dart';
 
 /// In-memory backends for unit tests and the self-test run.
 class MemoryBackends {
@@ -30,6 +32,9 @@ class MemoryBackends {
   final MemoryHistoryRepository history = MemoryHistoryRepository();
   final MemoryEventRepository events = MemoryEventRepository();
   final MemoryRastroRepository rastros = MemoryRastroRepository();
+  final MemoryRastroCacheRepository rastroCache = MemoryRastroCacheRepository();
+  final MemoryRastroVideoCompressor rastroCompressor =
+      MemoryRastroVideoCompressor();
   final MemorySettingsRepository settingsRepo;
   final MemoryPendingSyncRepository pending = MemoryPendingSyncRepository();
   final MemoryCacheRepository cache = MemoryCacheRepository();
@@ -47,6 +52,8 @@ class MemoryBackends {
         history: history,
         events: events,
         rastros: rastros,
+        rastroCache: rastroCache,
+        rastroCompressor: rastroCompressor,
         settings: settingsRepo,
         pending: pending,
         cache: cache,

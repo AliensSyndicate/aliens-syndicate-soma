@@ -1,6 +1,6 @@
 import '../../data/models/rastro.dart';
 
-/// Result of validating a Rastro video duration against the strict 3–5 s rule.
+/// Result of validating a Rastro video duration against the 3-second rule.
 enum RastroDurationStatus { valid, tooShort, tooLong }
 
 /// Group of active Rastros belonging to one author, rendered as a single avatar
@@ -30,23 +30,76 @@ class RastroAuthorGroup {
   DateTime get latestCreatedAt => rastros.last.createdAt;
 }
 
-/// Pure business rules for Rastro recording, expiration, grouping, and Reels
-/// ordering.
+/// Pure business rules for Rastro capture, local compression, expiration,
+/// grouping, and Reels ordering.
+///
+/// Specification:
+/// - Capture: 1080x1920 (Full HD), 9:16 vertical, 30 fps, 3 s auto-stop,
+///   no audio, native camera bitrate.
+/// - Final compressed MP4: 720x1280 (720p), 9:16 vertical, 15 fps, H.264,
+///   no audio track, adaptive 600-1200 kbps bitrate (~225-450 KB target).
 abstract final class RastroRules {
-  /// Shortest allowed video length (inclusive).
+  /// Shortest allowed video length (inclusive). Releasing before 3 s cancels.
   static const Duration minDuration = Duration(seconds: 3);
 
-  /// Longest allowed video length (inclusive).
+  /// Longest allowed video length (inclusive). Recording auto-stops at 5 s.
   static const Duration maxDuration = Duration(seconds: 5);
+
+  /// Default target duration reference (3 s).
+  static const Duration targetDuration = Duration(seconds: 3);
 
   /// Time before a Rastro expires and is deleted from Firebase.
   static const Duration ttl = Duration(hours: 24);
 
-  /// Target encoding parameters: 720p @ 30 fps, ~2 Mbps, silent MP4 (~0.7–1.4 MB
-  /// for 3–5 seconds).
-  static const int targetFps = 30;
-  static const int targetVideoBitrate = 2000000;
-  static const int maxFileSizeBytes = 6 * 1024 * 1024;
+  /// Capture specs (original camera recording before local compression).
+  static const int captureWidth = 1080;
+  static const int captureHeight = 1920;
+  static const int captureFps = 30;
+  static const double aspectRatio = 9 / 16;
+
+  /// Compressed output specs (uploaded to Firebase Storage).
+  static const int outputWidth = 720;
+  static const int outputHeight = 1280;
+  static const int outputFps = 15;
+  static const int minVideoBitrateBps = 600000;
+  static const int defaultVideoBitrateBps = 900000;
+  static const int maxVideoBitrateBps = 1200000;
+
+  /// Target size range for 3 s (~225-450 KB + MP4 container overhead) and hard
+  /// upload ceiling (3 MB for up to 5 s, accommodating OEM VQApply floors on
+  /// devices like Samsung Android 12 while still rejecting raw Full HD clips).
+  static const int targetMinFileSizeBytes = 225 * 1024;
+  static const int targetMaxFileSizeBytes = 450 * 1024;
+  static const int maxFileSizeBytes = 3 * 1024 * 1024;
+
+  /// Proportional target size ceiling (~150 KB/s: ~450 KB for 3 s, ~750 KB for 5 s).
+  static int targetMaxFileSizeBytesFor(Duration duration) {
+    final double seconds = (duration.inMilliseconds / 1000.0).clamp(3.0, 5.0);
+    return (150 * 1024 * seconds).round();
+  }
+
+  /// Selects an adaptive H.264 target bitrate in [600 kbps, 1200 kbps] based on
+  /// the visual complexity implied by the camera's VBR Full HD output size.
+  static int selectAdaptiveBitrateBps({
+    required int sourceSizeBytes,
+    required Duration duration,
+  }) {
+    if (sourceSizeBytes <= 0 || duration.inMilliseconds <= 0) {
+      return defaultVideoBitrateBps;
+    }
+    final double seconds = duration.inMilliseconds / 1000.0;
+    final double sourceBps = (sourceSizeBytes * 8) / seconds;
+    // Typical 1080p@30fps VBR camera output spans ~4 Mbps (static/low-light)
+    // to ~14 Mbps (bright/high-motion). Map linearly to 600-1200 kbps.
+    const double lowComplexityBps = 4000000;
+    const double highComplexityBps = 14000000;
+    final double t = ((sourceBps - lowComplexityBps) /
+            (highComplexityBps - lowComplexityBps))
+        .clamp(0.0, 1.0);
+    return (minVideoBitrateBps +
+            (maxVideoBitrateBps - minVideoBitrateBps) * t)
+        .round();
+  }
 
   static RastroDurationStatus validateDuration(Duration duration) {
     if (duration < minDuration) return RastroDurationStatus.tooShort;

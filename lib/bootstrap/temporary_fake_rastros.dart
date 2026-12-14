@@ -97,7 +97,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Mariana Costa',
         place: 'Parque Ibirapuera',
         minutesAgo: 8,
-        durationMs: 4200,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
       ),
       (
@@ -105,7 +105,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Rodrigo Alves',
         place: 'Avenida Paulista',
         minutesAgo: 21,
-        durationMs: 3600,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
       ),
       (
@@ -113,7 +113,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Lucas Barros',
         place: 'Pinheiros',
         minutesAgo: 35,
-        durationMs: 4800,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
       ),
       (
@@ -121,7 +121,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Pedro Andrade',
         place: 'Vila Madalena',
         minutesAgo: 52,
-        durationMs: 3900,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
       ),
       (
@@ -129,7 +129,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Duda Ferreira',
         place: 'Faria Lima',
         minutesAgo: 74,
-        durationMs: 4500,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
       ),
       (
@@ -137,7 +137,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Ana Paula',
         place: 'Beco do Batman',
         minutesAgo: 105,
-        durationMs: 3200,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
       ),
       (
@@ -145,7 +145,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Bruno Lima',
         place: 'Moema',
         minutesAgo: 140,
-        durationMs: 5000,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
       ),
       (
@@ -153,7 +153,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Camila Rocha',
         place: 'Liberdade',
         minutesAgo: 195,
-        durationMs: 4100,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
       ),
       (
@@ -161,7 +161,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Rafael Mendes',
         place: 'Jardins',
         minutesAgo: 260,
-        durationMs: 3700,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
       ),
       (
@@ -169,7 +169,7 @@ class FakeRastrosRepository implements RastroRepository {
         name: 'Tiago Souza',
         place: 'Parque Villa-Lobos',
         minutesAgo: 320,
-        durationMs: 4400,
+        durationMs: 3000,
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
       ),
     ];

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
@@ -12,6 +11,7 @@ import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/system_bars.dart';
 import 'rastro_controller.dart';
+import 'widgets/rastro_video_player.dart';
 
 /// Signature for injecting a custom video surface in tests.
 typedef RastroVideoBuilder =
@@ -62,7 +62,17 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _playlist.isEmpty) return;
       context.services.rastros.markSeen(_playlist[_currentIndex].id);
+      _prefetchUpcoming(_currentIndex);
     });
+  }
+
+  void _prefetchUpcoming(int index) {
+    final List<Rastro> upcoming = <Rastro>[];
+    if (index + 1 < _playlist.length) upcoming.add(_playlist[index + 1]);
+    if (index + 2 < _playlist.length) upcoming.add(_playlist[index + 2]);
+    if (upcoming.isNotEmpty) {
+      context.services.rastroMediaCache.prefetch(upcoming, maxCount: 2);
+    }
   }
 
   @override
@@ -79,6 +89,7 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
     });
     if (index >= 0 && index < _playlist.length) {
       context.services.rastros.markSeen(_playlist[index].id);
+      _prefetchUpcoming(index);
     }
   }
 
@@ -158,9 +169,11 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                             _isPaused,
                           )
                         else
-                          _LoopingMutedVideo(
+                          RastroVideoPlayer(
                             key: ValueKey<String>('rastro-video-${rastro.id}'),
+                            rastroId: rastro.id,
                             videoUrl: rastro.videoUrl,
+                            expiresAt: rastro.expiresAt,
                             isActive: isActive,
                             isPaused: _isPaused,
                           ),
@@ -310,7 +323,7 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                                             mainAxisSize: MainAxisSize.min,
                                             children: <Widget>[
                                               const AppIcon(
-                                                AppIcons.place,
+                                                AppIcons.tabFeed,
                                                 size: IconSizes.sm,
                                                 color: BackgroundColors.brand,
                                               ),
@@ -358,137 +371,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                   );
                 },
               ),
-      ),
-    );
-  }
-}
-
-/// Hardware-accelerated muted looping video player that initializes only while
-/// active and disposes immediately when scrolled off screen.
-class _LoopingMutedVideo extends StatefulWidget {
-  const _LoopingMutedVideo({
-    super.key,
-    required this.videoUrl,
-    required this.isActive,
-    required this.isPaused,
-  });
-
-  final String videoUrl;
-  final bool isActive;
-  final bool isPaused;
-
-  @override
-  State<_LoopingMutedVideo> createState() => _LoopingMutedVideoState();
-}
-
-class _LoopingMutedVideoState extends State<_LoopingMutedVideo> {
-  VideoPlayerController? _controller;
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isActive) {
-      _initPlayer();
-    }
-  }
-
-  @override
-  void didUpdateWidget(_LoopingMutedVideo oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.isActive && !oldWidget.isActive) {
-      _initPlayer();
-    } else if (!widget.isActive && oldWidget.isActive) {
-      _disposePlayer();
-    } else if (widget.isActive && widget.isPaused != oldWidget.isPaused) {
-      if (widget.isPaused) {
-        _controller?.pause();
-      } else {
-        _controller?.play();
-      }
-    }
-  }
-
-  Future<void> _initPlayer() async {
-    _disposePlayer();
-    final Uri? uri = Uri.tryParse(widget.videoUrl);
-    if (uri == null || !uri.hasScheme) {
-      if (mounted) setState(() => _failed = true);
-      return;
-    }
-    final VideoPlayerController controller = VideoPlayerController.networkUrl(
-      uri,
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
-    _controller = controller;
-    try {
-      await controller.initialize();
-      await controller.setVolume(0);
-      await controller.setLooping(true);
-      if (!mounted || _controller != controller) {
-        await controller.dispose();
-        return;
-      }
-      if (!widget.isPaused) {
-        await controller.play();
-      }
-      setState(() => _failed = false);
-    } on Object {
-      if (mounted && _controller == controller) {
-        setState(() => _failed = true);
-      }
-    }
-  }
-
-  void _disposePlayer() {
-    final VideoPlayerController? c = _controller;
-    _controller = null;
-    if (c != null) {
-      c.dispose();
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposePlayer();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final VideoPlayerController? c = _controller;
-    if (_failed) {
-      return const ColoredBox(
-        color: BackgroundColors.screen,
-        child: Center(
-          child: AppIcon(
-            AppIcons.warning,
-            size: IconSizes.lg,
-            color: TextColors.secondary,
-          ),
-        ),
-      );
-    }
-    if (c == null || !c.value.isInitialized) {
-      return const ColoredBox(
-        color: Colors.black,
-        child: Center(
-          child: CircularProgressIndicator(
-            color: BackgroundColors.brand,
-            strokeWidth: Sizes.loaderStroke,
-          ),
-        ),
-      );
-    }
-    return SizedBox.expand(
-      child: FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: c.value.size.width,
-          height: c.value.size.height,
-          child: VideoPlayer(c),
-        ),
       ),
     );
   }

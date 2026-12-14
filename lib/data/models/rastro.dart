@@ -1,4 +1,8 @@
-/// A short (3–5 s), silent, looping video ("Rastro") shared within a group.
+import '../../core/utils/geo.dart';
+import '../../core/utils/map_reader.dart';
+
+/// A short (3 s), silent, 720p@15fps looping microvideo ("Rastro") linked to
+/// the author's location and shared within a private group.
 ///
 /// Expires automatically 24 hours after creation (both in Firestore via TTL
 /// and in Storage via lifecycle rules) and can be deleted early by its author.
@@ -15,6 +19,14 @@ class Rastro {
     required this.expiresAt,
     this.authorPhotoUrl,
     this.placeName,
+    this.address,
+    this.coordinate,
+    this.width,
+    this.height,
+    this.fps,
+    this.bitrateBps,
+    this.sizeBytes,
+    this.eventId,
   });
 
   final String id;
@@ -28,6 +40,14 @@ class Rastro {
   final DateTime createdAt;
   final DateTime expiresAt;
   final String? placeName;
+  final String? address;
+  final GeoCoordinate? coordinate;
+  final int? width;
+  final int? height;
+  final int? fps;
+  final int? bitrateBps;
+  final int? sizeBytes;
+  final String? eventId;
 
   Duration get duration => Duration(milliseconds: durationMs);
 
@@ -47,7 +67,9 @@ class Rastro {
         .toList();
     if (parts.isEmpty) return '?';
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
@@ -66,23 +88,42 @@ class Rastro {
     'createdAt': createdAt.millisecondsSinceEpoch,
     'expiresAt': expiresAt.millisecondsSinceEpoch,
     if (placeName != null) 'placeName': placeName,
+    if (address != null) 'address': address,
+    if (coordinate != null) 'coordinate': coordinate!.toMap(),
+    if (width != null) 'width': width,
+    if (height != null) 'height': height,
+    if (fps != null) 'fps': fps,
+    if (bitrateBps != null) 'bitrateBps': bitrateBps,
+    if (sizeBytes != null) 'sizeBytes': sizeBytes,
+    if (eventId != null) 'eventId': eventId,
   };
 
-  factory Rastro.fromMap(Map<String, dynamic> map) => Rastro(
-    id: map['id'] as String,
-    circleId: map['circleId'] as String,
-    authorUid: map['authorUid'] as String,
-    authorName: (map['authorName'] as String?) ?? '',
-    authorPhotoUrl: map['authorPhotoUrl'] as String?,
-    videoUrl: (map['videoUrl'] as String?) ?? '',
-    storagePath: (map['storagePath'] as String?) ?? '',
-    durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
-    createdAt: DateTime.fromMillisecondsSinceEpoch(
-      (map['createdAt'] as num).toInt(),
-    ),
-    expiresAt: DateTime.fromMillisecondsSinceEpoch(
-      (map['expiresAt'] as num).toInt(),
-    ),
-    placeName: map['placeName'] as String?,
-  );
+  factory Rastro.fromMap(Map<String, dynamic> map) {
+    final Map<String, dynamic>? coord = map.mapOrNull('coordinate');
+    return Rastro(
+      id: map['id'] as String,
+      circleId: map['circleId'] as String,
+      authorUid: map['authorUid'] as String,
+      authorName: (map['authorName'] as String?) ?? '',
+      authorPhotoUrl: map['authorPhotoUrl'] as String?,
+      videoUrl: (map['videoUrl'] as String?) ?? '',
+      storagePath: (map['storagePath'] as String?) ?? '',
+      durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['createdAt'] as num).toInt(),
+      ),
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['expiresAt'] as num).toInt(),
+      ),
+      placeName: map['placeName'] as String?,
+      address: map['address'] as String?,
+      coordinate: coord == null ? null : GeoCoordinate.fromMap(coord),
+      width: (map['width'] as num?)?.toInt(),
+      height: (map['height'] as num?)?.toInt(),
+      fps: (map['fps'] as num?)?.toInt(),
+      bitrateBps: (map['bitrateBps'] as num?)?.toInt(),
+      sizeBytes: (map['sizeBytes'] as num?)?.toInt(),
+      eventId: map['eventId'] as String?,
+    );
+  }
 }

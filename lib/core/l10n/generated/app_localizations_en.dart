@@ -306,6 +306,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedComment => 'Comment';
 
   @override
+  String get feedOpenRastro => 'Open rastro';
+
+  @override
   String get feedRoute => 'Directions';
 
   @override
@@ -1027,16 +1030,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rastroDurationTooLong => 'Video must be at most 5 seconds.';
 
   @override
-  String get rastroHoldToRecord => 'Tap to record (3 to 5 s)';
+  String get rastroHoldToRecord => 'Hold to record (3 to 5 s)';
 
   @override
   String get rastroStopRecording => 'Stop recording';
 
   @override
-  String get rastroPublish => 'Publish rastro';
+  String get rastroPublish => 'Publish';
+
+  @override
+  String get rastroSelectGroupTitle => 'Choose group';
 
   @override
   String get rastroRetake => 'Retake';
+
+  @override
+  String get rastroCompressing => 'Optimizing video...';
+
+  @override
+  String get rastroCompressionFailed =>
+      'Could not compress the video. Please try again.';
 
   @override
   String get rastroUploading => 'Uploading rastro...';

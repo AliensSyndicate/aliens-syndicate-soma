@@ -36,6 +36,8 @@ abstract final class AppIcons {
   static const AppIconData like = HugeIcons.strokeRoundedFavourite;
   static const AppIconData comment = HugeIcons.strokeRoundedThoughtBubble;
   static const AppIconData react = HugeIcons.strokeRoundedSmile;
+  static const AppIconData rastro = HugeIcons.strokeRoundedPlay;
+  static const AppIconData rastroCreate = HugeIcons.strokeRoundedPlus;
 
   // Map
   static const AppIconData settings = HugeIcons.strokeRoundedSettings01;
@@ -60,6 +62,7 @@ abstract final class AppIcons {
   static const AppIconData group = HugeIcons.strokeRoundedUserGroup;
   static const AppIconData admin = HugeIcons.strokeRoundedShieldUser;
   static const AppIconData camera = HugeIcons.strokeRoundedCamera01;
+  static const AppIconData switchCamera = HugeIcons.strokeRoundedSwitchCamera;
 
   // Status
   static const AppIconData batteryFull = HugeIcons.strokeRoundedBatteryFull;

@@ -39,6 +39,8 @@ class CircleEvent {
     this.commentCount = 0,
     this.message,
     this.photoUrl,
+    this.rastroId,
+    this.rastroVideoUrl,
     this.placeId,
     this.placeName,
     this.coordinate,
@@ -60,6 +62,8 @@ class CircleEvent {
   final int commentCount;
   final String? message;
   final String? photoUrl;
+  final String? rastroId;
+  final String? rastroVideoUrl;
   final String? placeId;
   final String? placeName;
   final GeoCoordinate? coordinate;
@@ -89,6 +93,8 @@ class CircleEvent {
     'commentCount': commentCount,
     'message': message,
     'photoUrl': photoUrl,
+    if (rastroId != null) 'rastroId': rastroId,
+    if (rastroVideoUrl != null) 'rastroVideoUrl': rastroVideoUrl,
     'placeId': placeId,
     'placeName': placeName,
     'coordinate': coordinate?.toMap(),
@@ -121,6 +127,8 @@ class CircleEvent {
       commentCount: map.integer('commentCount'),
       message: map.strOrNull('message'),
       photoUrl: map.strOrNull('photoUrl'),
+      rastroId: map.strOrNull('rastroId'),
+      rastroVideoUrl: map.strOrNull('rastroVideoUrl'),
       placeId: map.strOrNull('placeId'),
       placeName: map.strOrNull('placeName'),
       coordinate: coord == null ? null : GeoCoordinate.fromMap(coord),

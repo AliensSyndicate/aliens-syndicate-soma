@@ -16,6 +16,7 @@ import '../data/firebase/unavailable_auth_repository.dart';
 import '../data/local/hive_bootstrap.dart';
 import '../data/local/hive_cache_repository.dart';
 import '../data/local/hive_pending_sync_repository.dart';
+import '../data/local/hive_rastro_cache_repository.dart';
 import '../data/local/hive_settings_repository.dart';
 import '../data/memory/memory_circle_repository.dart';
 import '../data/memory/memory_event_repository.dart';
@@ -31,6 +32,7 @@ import '../services/permissions/permission_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
+import '../services/rastro/rastro_video_compressor.dart';
 import 'temporary_fake_members.dart';
 import 'temporary_fake_rastros.dart';
 
@@ -73,6 +75,8 @@ abstract final class ProductionBootstrap {
       rastros: FakeRastrosRepository(
         firebaseReady ? FirestoreRastroRepository() : MemoryRastroRepository(),
       ),
+      rastroCache: HiveRastroCacheRepository(),
+      rastroCompressor: const PlatformRastroVideoCompressor(),
       settings: HiveSettingsRepository(),
       pending: HivePendingSyncRepository(),
       cache: HiveCacheRepository(),

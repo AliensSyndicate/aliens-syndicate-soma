@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Profile photos & ephemeral 24-hour Rastro videos.
+// Profile photos & ephemeral 24-hour Rastro microvideos.
 service firebase.storage {
   match /b/{bucket}/o {
     // Profile photos: anyone signed in may read (circle members show them on the
@@ -14,15 +14,17 @@ service firebase.storage {
                 && request.resource.contentType.matches('image/.*')));
     }
 
-    // Rastro videos: silent 3–5 s MP4s, up to 6 MB. Only the author may upload
-    // or delete their own file; authenticated users may stream.
+    // Rastro microvideos: compressed 3–5 s silent 720p@15fps H.264 MP4s (hard
+    // ceiling 3 MB to reject raw Full HD). Only the authenticated author may
+    // upload or delete their own file; download URLs are gated in Firestore by
+    // circle membership (isMember(cid)).
     match /rastros/{circleId}/{authorUid}/{fileName} {
       allow read: if request.auth != null;
       allow write: if request.auth != null
         && request.auth.uid == authorUid
         && fileName.matches('.*\\.mp4$')
         && (request.resource == null
-            || (request.resource.size <= 6 * 1024 * 1024
+            || (request.resource.size <= 3 * 1024 * 1024
                 && request.resource.contentType == 'video/mp4'));
     }
   }

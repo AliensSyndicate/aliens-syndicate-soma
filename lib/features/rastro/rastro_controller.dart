@@ -2,29 +2,48 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/utils/geo.dart';
 import '../../data/firebase/firestore_paths.dart';
 import '../../data/models/app_user.dart';
+import '../../data/models/circle.dart';
+import '../../data/models/circle_event.dart';
 import '../../data/models/rastro.dart';
+import '../../data/repositories/event_repository.dart';
+import '../../data/repositories/rastro_cache_repository.dart';
 import '../../data/repositories/rastro_repository.dart';
 import '../../domain/rastro/rastro_rules.dart';
+import '../../services/rastro/rastro_media_cache_service.dart';
 import '../circles/circle_controller.dart';
 
-/// Manages ephemeral 24-hour Rastros for the active group: streaming, seen
-/// state, publishing (3–5 s silent video), and immediate manual deletion.
+/// Manages ephemeral 24-hour Rastros for the active group: streaming, Hive
+/// caching, seen state, publishing (3 s silent 720p@15fps microvideo), and
+/// immediate manual deletion.
 class RastroController extends ChangeNotifier {
   RastroController({
     required CircleController circles,
     required RastroRepository repository,
+    RastroCacheRepository? cache,
+    RastroMediaCacheService? mediaCache,
+    EventRepository? events,
     DateTime Function()? clock,
   }) : _circles = circles,
        _repo = repository,
+       _cache = cache,
+       _mediaCache = mediaCache,
+       _events = events,
        _clock = clock ?? DateTime.now {
+    if (_cache != null) {
+      _seenIds.addAll(_cache.seenIds());
+    }
     _circles.addListener(_onCirclesChanged);
     _onCirclesChanged();
   }
 
   final CircleController _circles;
   final RastroRepository _repo;
+  final RastroCacheRepository? _cache;
+  final RastroMediaCacheService? _mediaCache;
+  final EventRepository? _events;
   final DateTime Function() _clock;
 
   StreamSubscription<List<Rastro>>? _sub;
@@ -94,22 +113,40 @@ class RastroController extends ChangeNotifier {
     return groups;
   }
 
+  /// Finds an active Rastro by ID (used when opening a Rastro from a check-in).
+  Rastro? findById(String rastroId) {
+    for (final Rastro r in activeRastros) {
+      if (r.id == rastroId) return r;
+    }
+    return null;
+  }
+
   void markSeen(String rastroId) {
     if (_seenIds.add(rastroId)) {
+      unawaited(_cache?.markSeen(rastroId));
       _notify();
     }
   }
 
-  /// Validates the 3–5 s duration and file size cap, uploads the silent video
-  /// to Firebase Storage, and publishes the 24-hour Rastro document.
+  /// Validates the 3 s duration and compressed file size cap (never allowing
+  /// raw Full HD uploads), uploads the silent MP4 once to Firebase Storage,
+  /// publishes the 24-hour Rastro document linked to the capture location, and
+  /// optionally emits a check-in event referencing the same video URL.
   Future<Rastro> publishVideo({
     required Uint8List bytes,
     required Duration duration,
+    String? circleId,
     String? placeName,
+    String? address,
+    GeoCoordinate? coordinate,
+    int width = RastroRules.outputWidth,
+    int height = RastroRules.outputHeight,
+    int fps = RastroRules.outputFps,
+    int? bitrateBps,
   }) async {
-    final String? circleId = _circles.activeCircle?.id;
+    final String? targetCircleId = circleId ?? _circles.activeCircle?.id;
     final AppUser? user = _circles.user;
-    if (circleId == null || user == null) {
+    if (targetCircleId == null || user == null) {
       throw StateError('No active group or signed-in user.');
     }
     final RastroDurationStatus status = RastroRules.validateDuration(duration);
@@ -117,23 +154,23 @@ class RastroController extends ChangeNotifier {
       throw ArgumentError.value(
         duration,
         'duration',
-        'Rastro duration must be between 3 and 5 seconds ($status).',
+        'Rastro duration must be 3 seconds ($status).',
       );
     }
     if (bytes.isEmpty || bytes.length > RastroRules.maxFileSizeBytes) {
       throw ArgumentError.value(
         bytes.length,
         'bytes',
-        'Rastro video exceeds the ${RastroRules.maxFileSizeBytes} byte limit.',
+        'Rastro video exceeds the ${RastroRules.maxFileSizeBytes} byte compressed limit.',
       );
     }
 
     _uploading = true;
     _notify();
     try {
-      final String id = _repo.newRastroId(circleId);
+      final String id = _repo.newRastroId(targetCircleId);
       final String storagePath = FirestorePaths.rastroVideo(
-        circleId,
+        targetCircleId,
         user.uid,
         id,
       );
@@ -144,7 +181,7 @@ class RastroController extends ChangeNotifier {
       final DateTime createdAt = _clock();
       final Rastro rastro = Rastro(
         id: id,
-        circleId: circleId,
+        circleId: targetCircleId,
         authorUid: user.uid,
         authorName: user.fullName,
         authorPhotoUrl: user.photoUrl,
@@ -154,8 +191,48 @@ class RastroController extends ChangeNotifier {
         createdAt: createdAt,
         expiresAt: RastroRules.computeExpiresAt(createdAt),
         placeName: placeName,
+        address: address,
+        coordinate: coordinate,
+        width: width,
+        height: height,
+        fps: fps,
+        bitrateBps: bitrateBps,
+        sizeBytes: bytes.length,
       );
       await _repo.addRastro(rastro);
+
+      // Reuse the exact same Storage file in the check-in Feed body without
+      // duplicating storage when location is available.
+      if (coordinate != null && _events != null) {
+        final Circle? targetCircle = _circles.circles
+            .where((Circle c) => c.id == targetCircleId)
+            .firstOrNull;
+        try {
+          await _events.addEvent(
+            CircleEvent(
+              id: 'rastro-checkin-$id',
+              circleId: targetCircleId,
+              type: CircleEventType.checkIn,
+              actorUid: user.uid,
+              actorName: user.fullName,
+              actorPhotoUrl: user.photoUrl,
+              createdAt: createdAt,
+              groupName: targetCircle?.name,
+              groupNames: targetCircle == null
+                  ? const <String>[]
+                  : <String>[targetCircle.name],
+              placeName: placeName,
+              address: address,
+              coordinate: coordinate,
+              rastroId: id,
+              rastroVideoUrl: videoUrl,
+            ),
+          );
+        } on Object {
+          // Rastro itself is already published; check-in card attachment is best-effort.
+        }
+      }
+
       return rastro;
     } finally {
       _uploading = false;
@@ -163,14 +240,15 @@ class RastroController extends ChangeNotifier {
     }
   }
 
-  /// Immediately deletes a Rastro (Firestore doc + Storage video). Only the
-  /// author can delete their own Rastro.
+  /// Immediately deletes a Rastro (Firestore doc + Storage video + local cache).
+  /// Only the author can delete their own Rastro.
   Future<void> deleteRastro(Rastro rastro) async {
     if (rastro.authorUid != _circles.uid) return;
     _deleting = true;
     _notify();
     try {
       await _repo.deleteRastro(rastro);
+      await _mediaCache?.evict(rastro.id);
     } finally {
       _deleting = false;
       _notify();
@@ -190,11 +268,25 @@ class RastroController extends ChangeNotifier {
       }
       return;
     }
+
+    // Hydrate from Hive cache immediately while waiting for live Firestore data.
+    final List<Rastro> cached = _cache?.cachedRastros(circleId) ?? const <Rastro>[];
+    if (cached.isNotEmpty) {
+      _raw = cached;
+      _notify();
+    }
+
     _sub = _repo
         .watchRastros(circleId, _clock())
         .listen(
           (List<Rastro> items) {
             _raw = items;
+            unawaited(_cache?.saveRastros(circleId, items));
+            // Controlled prefetch: only up to 2 unseen Rastros at a time.
+            final List<Rastro> unseen = activeRastros
+                .where((Rastro r) => !_seenIds.contains(r.id))
+                .toList();
+            _mediaCache?.prefetch(unseen, maxCount: 2);
             _notify();
           },
           onError: (_) {

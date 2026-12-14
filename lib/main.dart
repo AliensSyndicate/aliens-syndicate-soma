@@ -12,6 +12,10 @@ import 'bootstrap/self_test.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Lock the app strictly to portrait orientation on all screens.
+  await SystemChrome.setPreferredOrientations(const <DeviceOrientation>[
+    DeviceOrientation.portraitUp,
+  ]);
   // Draw behind the status and navigation bars so the screen colour shows there.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final LaunchOptions options = LaunchOptions.parse(args);

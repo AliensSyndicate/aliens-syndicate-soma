@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/design/tokens.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/models/app_user.dart';
 import '../../../domain/rastro/rastro_rules.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_icon.dart';
@@ -12,24 +11,18 @@ import '../../../shared/widgets/app_icon.dart';
 /// Horizontal Stories-style strip of active Rastros floating at the top of the
 /// Feed screen — avatars, rings, and names only, with no card background.
 ///
-/// Tapping the first slot opens the Rastro recorder (or lets the user view
-/// their own active Rastro); tapping any member avatar opens the full-screen
-/// Reels-style vertical Rastro viewer.
+/// Tapping the first slot always opens the Rastro recorder; tapping any member
+/// avatar opens the full-screen Reels-style vertical Rastro viewer. Own Rastros
+/// are listed first among the member avatars.
 class RastroStoriesHeader extends StatelessWidget {
   const RastroStoriesHeader({
     super.key,
-    required this.currentUser,
-    required this.hasOwnActiveRastro,
-    required this.hasUnseenOwnRastro,
     required this.authorGroups,
     required this.onTapOwnSlot,
     required this.onTapAuthor,
     this.uploading = false,
   });
 
-  final AppUser? currentUser;
-  final bool hasOwnActiveRastro;
-  final bool hasUnseenOwnRastro;
   final List<RastroAuthorGroup> authorGroups;
   final VoidCallback onTapOwnSlot;
   final ValueChanged<RastroAuthorGroup> onTapAuthor;
@@ -40,12 +33,15 @@ class RastroStoriesHeader extends StatelessWidget {
   static const double _ringStroke = 2.5;
   static const double _slotWidth = 64;
 
+  /// Full height of the strip, so the feed can keep the map pin clear of it.
+  static const double height = _avatarSize + (_ringGap + _ringStroke) * 2 + 24;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     return SizedBox(
       key: const ValueKey<String>('rastro-stories-header'),
-      height: _avatarSize + (_ringGap + _ringStroke) * 2 + 24,
+      height: height,
       child: ListView.separated(
         key: const ValueKey<String>('rastro-stories-list'),
         scrollDirection: Axis.horizontal,
@@ -57,9 +53,6 @@ class RastroStoriesHeader extends StatelessWidget {
             return _OwnRastroSlot(
               key: const ValueKey<String>('rastro-own-slot'),
               label: l10n.rastroYourSlot,
-              user: currentUser,
-              hasActive: hasOwnActiveRastro,
-              hasUnseen: hasUnseenOwnRastro,
               uploading: uploading,
               onTap: onTapOwnSlot,
             );
@@ -80,17 +73,11 @@ class _OwnRastroSlot extends StatelessWidget {
   const _OwnRastroSlot({
     super.key,
     required this.label,
-    required this.user,
-    required this.hasActive,
-    required this.hasUnseen,
     required this.uploading,
     required this.onTap,
   });
 
   final String label;
-  final AppUser? user;
-  final bool hasActive;
-  final bool hasUnseen;
   final bool uploading;
   final VoidCallback onTap;
 
@@ -107,69 +94,44 @@ class _OwnRastroSlot extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                _RastroAvatarRing(
-                  size: outerSize,
-                  strokeWidth: RastroStoriesHeader._ringStroke,
-                  gap: RastroStoriesHeader._ringGap,
-                  unseen: hasActive && hasUnseen,
-                  child: uploading
-                      ? const Center(
-                          child: SizedBox(
-                            width: Sizes.loaderSmall,
-                            height: Sizes.loaderSmall,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: BackgroundColors.brand,
-                            ),
-                          ),
-                        )
-                      : (hasActive && user != null)
-                      ? AppAvatar(
-                          seed: user!.uid,
-                          initials: user!.initials,
-                          photoUrl: user!.photoUrl,
-                          size: RastroStoriesHeader._avatarSize,
-                        )
-                      : Container(
-                          decoration: const BoxDecoration(
-                            color: BackgroundColors.surfaceMuted,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: const AppIcon(
-                            AppIcons.add,
-                            size: IconSizes.md,
-                            color: TextColors.primary,
-                          ),
-                        ),
+            _RastroAvatarRing(
+              size: outerSize,
+              strokeWidth: RastroStoriesHeader._ringStroke,
+              gap: RastroStoriesHeader._ringGap,
+              unseen: true,
+              child: Container(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  // Same lime sweep as the ring, so the fill matches its border.
+                  gradient: SweepGradient(
+                    transform: GradientRotation(-math.pi * 0.75),
+                    colors: <Color>[
+                      _GradientGlassRingPainter._limeSpecular,
+                      _GradientGlassRingPainter._limeOrigin,
+                      _GradientGlassRingPainter._limeVibrant,
+                      _GradientGlassRingPainter._limeDeep,
+                      _GradientGlassRingPainter._limeOrigin,
+                      _GradientGlassRingPainter._limeSpecular,
+                    ],
+                    stops: <double>[0.0, 0.22, 0.48, 0.72, 0.88, 1.0],
+                  ),
                 ),
-                if (hasActive && !uploading)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: BackgroundColors.brand,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: BackgroundColors.surface,
-                          width: 2,
+                alignment: Alignment.center,
+                child: uploading
+                    ? const SizedBox(
+                        width: Sizes.loaderSmall,
+                        height: Sizes.loaderSmall,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: TextColors.onBrand,
                         ),
-                      ),
-                      alignment: Alignment.center,
-                      child: const AppIcon(
-                        AppIcons.add,
-                        size: 12,
+                      )
+                    : const AppIcon(
+                        AppIcons.rastroCreate,
+                        size: IconSizes.md,
                         color: TextColors.onBrand,
                       ),
-                    ),
-                  ),
-              ],
+              ),
             ),
             const SizedBox(height: Spacings.xs),
             Text(

@@ -14,9 +14,6 @@ import '../../data/models/circle_member.dart';
 import '../../data/models/rastro.dart';
 import '../../domain/rastro/rastro_rules.dart';
 import '../../services/permissions/permission_service.dart';
-import '../../shared/widgets/app_bottom_sheet.dart';
-import '../../shared/widgets/app_icon.dart';
-import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_markers.dart';
@@ -174,7 +171,12 @@ class _FeedScreenState extends State<FeedScreen>
   /// visible upper map region.
   EdgeInsets _visibleMapInsets() {
     final Size screen = MediaQuery.sizeOf(context);
-    final double topInset = MediaQuery.paddingOf(context).top;
+    // The Rastro strip floats over the top of the map, so the pin must centre
+    // below it: safe area + strip padding + strip height.
+    final double topInset =
+        MediaQuery.paddingOf(context).top +
+        Spacings.sm +
+        RastroStoriesHeader.height;
     final double feedHeight = _items.isEmpty
         ? MediaQuery.paddingOf(context).bottom + Spacings.lg + 112
         : screen.height * (1 - _mapHeaderFraction);
@@ -358,45 +360,36 @@ class _FeedScreenState extends State<FeedScreen>
     );
   }
 
-  void _onTapOwnRastroSlot(RastroController rastros) {
-    if (!rastros.hasOwnActiveRastro) {
-      _openRastroRecorder();
-      return;
-    }
-    final AppLocalizations l10n = context.l10n;
-    showAppBottomSheet<void>(
-      context,
-      title: l10n.rastroYourSlot,
-      builder: (BuildContext sheetContext) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          AppListTile(
-            leading: const AppIcon(
-              AppIcons.camera,
-              size: IconSizes.md,
-              color: BackgroundColors.brand,
-            ),
-            title: l10n.rastroViewOwnOption,
-            onTap: () {
-              Navigator.of(sheetContext).pop();
-              final String? uid = rastros.currentUid;
-              if (uid != null) _openRastroReels(rastros, uid);
-            },
-          ),
-          AppListTile(
-            leading: const AppIcon(
-              AppIcons.add,
-              size: IconSizes.md,
-              color: TextColors.primary,
-            ),
-            title: l10n.rastroRecordNewOption,
-            onTap: () {
-              Navigator.of(sheetContext).pop();
-              _openRastroRecorder();
-            },
-          ),
-          const SizedBox(height: Spacings.md),
-        ],
+  void _openRastroFromCheckIn(
+    RastroController rastros,
+    CheckInFeedItem item,
+  ) {
+    final String? videoUrl = item.rastroVideoUrl;
+    if (videoUrl == null || videoUrl.isEmpty) return;
+    final Rastro target =
+        (item.rastroId != null ? rastros.findById(item.rastroId!) : null) ??
+        Rastro(
+          id: item.rastroId ?? item.id,
+          circleId: context.services.circles.activeCircle?.id ?? '',
+          authorUid: item.authorUid,
+          authorName: item.authorName,
+          authorPhotoUrl: item.authorPhotoUrl,
+          videoUrl: videoUrl,
+          storagePath: '',
+          durationMs: RastroRules.targetDuration.inMilliseconds,
+          createdAt: item.createdAt,
+          expiresAt: RastroRules.computeExpiresAt(item.createdAt),
+          placeName: item.placeName,
+          address: item.address,
+          coordinate: item.coordinate,
+        );
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => RastroReelsScreen(
+          initialPlaylist: <Rastro>[target],
+          initialIndex: 0,
+          videoBuilder: widget.rastroVideoBuilder,
+        ),
       ),
     );
   }
@@ -576,6 +569,9 @@ class _FeedScreenState extends State<FeedScreen>
                             ),
                             onRoute: () => context.services.backends.actions
                                 .openDirections(item.coordinate),
+                            onOpenRastro: item.rastroVideoUrl != null
+                                ? () => _openRastroFromCheckIn(rastros, item)
+                                : null,
                           ),
                         ),
                       );
@@ -592,12 +588,11 @@ class _FeedScreenState extends State<FeedScreen>
                 child: Padding(
                   padding: const EdgeInsets.only(top: Spacings.sm),
                   child: RastroStoriesHeader(
-                    currentUser: rastros.currentUser,
-                    hasOwnActiveRastro: rastros.hasOwnActiveRastro,
-                    hasUnseenOwnRastro: rastros.hasUnseenOwnRastro,
-                    authorGroups: rastros.otherAuthorGroups,
+                    // Own Rastros come first (allAuthorGroups puts them at the
+                    // head), right after the "Seu Rastro" record button.
+                    authorGroups: rastros.allAuthorGroups,
                     uploading: rastros.uploading,
-                    onTapOwnSlot: () => _onTapOwnRastroSlot(rastros),
+                    onTapOwnSlot: _openRastroRecorder,
                     onTapAuthor: (RastroAuthorGroup group) =>
                         _openRastroReels(rastros, group.authorUid),
                   ),

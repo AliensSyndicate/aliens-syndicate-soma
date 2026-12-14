@@ -5,6 +5,7 @@ import '../data/repositories/event_repository.dart';
 import '../data/repositories/history_repository.dart';
 import '../data/repositories/pending_sync_repository.dart';
 import '../data/repositories/place_repository.dart';
+import '../data/repositories/rastro_cache_repository.dart';
 import '../data/repositories/rastro_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/user_repository.dart';
@@ -24,6 +25,8 @@ import '../services/permissions/permission_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
+import '../services/rastro/rastro_media_cache_service.dart';
+import '../services/rastro/rastro_video_compressor.dart';
 
 /// Backends the app runs on. Production uses Firebase + Hive + device
 /// services; tests and the self-test use in-memory equivalents.
@@ -36,6 +39,8 @@ class AppBackends {
     required this.history,
     required this.events,
     required this.rastros,
+    required this.rastroCache,
+    required this.rastroCompressor,
     required this.settings,
     required this.pending,
     required this.cache,
@@ -55,6 +60,8 @@ class AppBackends {
   final HistoryRepository history;
   final EventRepository events;
   final RastroRepository rastros;
+  final RastroCacheRepository rastroCache;
+  final RastroVideoCompressor rastroCompressor;
   final SettingsRepository settings;
   final PendingSyncRepository pending;
   final CacheRepository cache;
@@ -108,9 +115,13 @@ class AppServices {
       tracker: tracker,
       alerts: alerts,
     );
+    rastroMediaCache = RastroMediaCacheService(cache: backends.rastroCache);
     rastros = RastroController(
       circles: circles,
       repository: backends.rastros,
+      cache: backends.rastroCache,
+      mediaCache: rastroMediaCache,
+      events: backends.events,
     );
   }
 
@@ -122,6 +133,7 @@ class AppServices {
   late final AlertDispatcher alerts;
   late final SessionController session;
   late final CircleController circles;
+  late final RastroMediaCacheService rastroMediaCache;
   late final RastroController rastros;
   final HomeController home = HomeController();
 
@@ -134,6 +146,7 @@ class AppServices {
     _tileSync?.dispose();
     home.dispose();
     rastros.dispose();
+    rastroMediaCache.dispose();
     circles.dispose();
     session.dispose();
     tracker.dispose();

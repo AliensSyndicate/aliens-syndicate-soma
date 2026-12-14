@@ -22,6 +22,7 @@ class CheckInFeedCard extends StatefulWidget {
     this.onSelectReaction,
     this.onComment,
     this.onRoute,
+    this.onOpenRastro,
   });
 
   final CheckInFeedItem item;
@@ -33,6 +34,7 @@ class CheckInFeedCard extends StatefulWidget {
   final ValueChanged<CheckInReaction?>? onSelectReaction;
   final VoidCallback? onComment;
   final VoidCallback? onRoute;
+  final VoidCallback? onOpenRastro;
 
   @override
   State<CheckInFeedCard> createState() => _CheckInFeedCardState();
@@ -44,6 +46,10 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
 
   bool get _hasPhoto =>
       widget.item.photoUrl != null && widget.item.photoUrl!.startsWith('http');
+
+  bool get _hasRastro =>
+      widget.item.rastroVideoUrl != null &&
+      widget.item.rastroVideoUrl!.trim().isNotEmpty;
 
   @override
   void dispose() {
@@ -422,6 +428,15 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                   tooltip: l10n.feedComment,
                   onTap: widget.onComment,
                 ),
+                if (_hasRastro) ...<Widget>[
+                  const SizedBox(width: Spacings.xs),
+                  _ActionButton(
+                    key: ValueKey<String>('checkin-rastro-${item.id}'),
+                    icon: AppIcons.rastro,
+                    tooltip: l10n.feedOpenRastro,
+                    onTap: widget.onOpenRastro,
+                  ),
+                ],
               ],
             ),
           ],

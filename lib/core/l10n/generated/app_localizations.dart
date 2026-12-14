@@ -640,6 +640,12 @@ abstract class AppLocalizations {
   /// **'Comment'**
   String get feedComment;
 
+  /// No description provided for @feedOpenRastro.
+  ///
+  /// In en, this message translates to:
+  /// **'Open rastro'**
+  String get feedOpenRastro;
+
   /// No description provided for @feedRoute.
   ///
   /// In en, this message translates to:
@@ -1777,7 +1783,7 @@ abstract class AppLocalizations {
   /// No description provided for @rastroHoldToRecord.
   ///
   /// In en, this message translates to:
-  /// **'Tap to record (3 to 5 s)'**
+  /// **'Hold to record (3 to 5 s)'**
   String get rastroHoldToRecord;
 
   /// No description provided for @rastroStopRecording.
@@ -1789,14 +1795,32 @@ abstract class AppLocalizations {
   /// No description provided for @rastroPublish.
   ///
   /// In en, this message translates to:
-  /// **'Publish rastro'**
+  /// **'Publish'**
   String get rastroPublish;
+
+  /// No description provided for @rastroSelectGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose group'**
+  String get rastroSelectGroupTitle;
 
   /// No description provided for @rastroRetake.
   ///
   /// In en, this message translates to:
   /// **'Retake'**
   String get rastroRetake;
+
+  /// No description provided for @rastroCompressing.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimizing video...'**
+  String get rastroCompressing;
+
+  /// No description provided for @rastroCompressionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not compress the video. Please try again.'**
+  String get rastroCompressionFailed;
 
   /// No description provided for @rastroUploading.
   ///

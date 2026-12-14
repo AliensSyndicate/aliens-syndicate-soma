@@ -42,6 +42,8 @@ class CheckInFeedItem {
     this.commentCount = 0,
     this.message,
     this.photoUrl,
+    this.rastroId,
+    this.rastroVideoUrl,
   });
 
   final String id;
@@ -79,6 +81,11 @@ class CheckInFeedItem {
 
   /// Optional photo thumbnail attached to the check-in.
   final String? photoUrl;
+
+  /// Optional Rastro microvideo attached to this check-in (reuses the same
+  /// Firebase Storage file as the Stories strip without duplicating storage).
+  final String? rastroId;
+  final String? rastroVideoUrl;
 
   /// Builds a feed item from a stored [CircleEvent] check-in.
   static CheckInFeedItem? fromEvent(
@@ -118,6 +125,8 @@ class CheckInFeedItem {
       commentCount: event.commentCount,
       message: event.message,
       photoUrl: event.photoUrl,
+      rastroId: event.rastroId,
+      rastroVideoUrl: event.rastroVideoUrl,
     );
   }
 
