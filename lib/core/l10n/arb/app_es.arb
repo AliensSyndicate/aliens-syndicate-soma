@@ -77,8 +77,10 @@
   "permissionNotificationsBody": "Entérate cuando alguien llega o se va, hace check-in o tiene poca batería.",
   "allowNotifications": "Permitir notificaciones",
 
+  "tabHome": "Inicio",
   "tabLocation": "Ubicación",
   "tabFeed": "Feed",
+  "tabGroups": "Grupos",
   "tabSearch": "Buscar",
   "tabConnections": "Conexiones",
   "tabProfile": "Perfil",
@@ -287,5 +289,10 @@
   "errorLastAdmin": "Haz administrador a otra persona antes de salir.",
   "errorLocationServicesDisabled": "Los servicios de ubicación están desactivados en este dispositivo.",
   "errorLocationPermissionDenied": "Se necesita el permiso de ubicación para compartirla.",
-  "errorUnknown": "Algo ha fallado. Inténtalo de nuevo."
+  "errorUnknown": "Algo ha fallado. Inténtalo de nuevo.",
+  "searchTitle": "Buscar",
+  "searchHint": "Buscar personas o lugares",
+  "searchRecents": "Recientes",
+  "searchEmptyTitle": "Sin resultados",
+  "searchEmptyBody": "Prueba con otro nombre o lugar."
 }

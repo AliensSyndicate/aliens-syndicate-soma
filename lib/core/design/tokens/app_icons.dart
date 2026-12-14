@@ -6,9 +6,11 @@ typedef AppIconData = List<List<dynamic>>;
 /// Every interface icon used by the app. Screens reference these semantic
 /// names only; the glyph behind a name can be swapped here.
 abstract final class AppIcons {
+  static const AppIconData tabHome = HugeIcons.strokeRoundedHome09;
   static const AppIconData tabLocation = HugeIcons.strokeRoundedLocation01;
   static const AppIconData tabFeed = HugeIcons.strokeRoundedLocationCheck01;
-  static const AppIconData tabConnections = HugeIcons.strokeRoundedUserMultiple;
+  static const AppIconData tabGroups = HugeIcons.strokeRoundedUserGroup02;
+  static const AppIconData tabConnections = HugeIcons.strokeRoundedPlugSocket;
 
   // Generic actions
   static const AppIconData back = HugeIcons.strokeRoundedArrowLeft01;

@@ -77,8 +77,10 @@
   "permissionNotificationsBody": "Get told when someone arrives or leaves, checks in or runs low on battery.",
   "allowNotifications": "Allow notifications",
 
+  "tabHome": "Home",
   "tabLocation": "Location",
   "tabFeed": "Feed",
+  "tabGroups": "Groups",
   "tabSearch": "Search",
   "tabConnections": "Connections",
   "tabProfile": "Profile",
@@ -287,5 +289,10 @@
   "errorLastAdmin": "Make someone else an admin before you leave.",
   "errorLocationServicesDisabled": "Location services are turned off on this device.",
   "errorLocationPermissionDenied": "Location permission is needed to share your location.",
-  "errorUnknown": "Something went wrong. Try again."
+  "errorUnknown": "Something went wrong. Try again.",
+  "searchTitle": "Search",
+  "searchHint": "Search people or places",
+  "searchRecents": "Recents",
+  "searchEmptyTitle": "No results",
+  "searchEmptyBody": "Try another name or place."
 }

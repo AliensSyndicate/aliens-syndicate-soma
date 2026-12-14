@@ -5,6 +5,7 @@ abstract final class Heights {
   static const double listTile = 64;
   static const double listTileCompact = 52;
   static const double topBar = 56;
+  static const double navButton = 56;
   static const double sheetHandle = 4;
 
   /// Touch target of the sheet's drag handle: taller than the bar itself

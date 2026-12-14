@@ -232,10 +232,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get allowNotifications => 'Permitir notificaciones';
 
   @override
+  String get tabHome => 'Inicio';
+
+  @override
   String get tabLocation => 'Ubicación';
 
   @override
   String get tabFeed => 'Feed';
+
+  @override
+  String get tabGroups => 'Grupos';
 
   @override
   String get tabSearch => 'Buscar';
@@ -864,4 +870,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Algo ha fallado. Inténtalo de nuevo.';
+
+  @override
+  String get searchTitle => 'Buscar';
+
+  @override
+  String get searchHint => 'Buscar personas o lugares';
+
+  @override
+  String get searchRecents => 'Recientes';
+
+  @override
+  String get searchEmptyTitle => 'Sin resultados';
+
+  @override
+  String get searchEmptyBody => 'Prueba con otro nombre o lugar.';
 }

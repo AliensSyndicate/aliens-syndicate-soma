@@ -76,7 +76,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('home-search')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Coming soon'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('map-search-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('map-search-input')), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

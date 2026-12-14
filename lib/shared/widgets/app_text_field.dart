@@ -18,6 +18,7 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.prefixIcon,
+    this.suffixIcon,
     this.inputFormatters,
     this.maxLength,
     this.textInputAction,
@@ -35,6 +36,7 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final AppIconData? prefixIcon;
+  final Widget? suffixIcon;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
   final TextInputAction? textInputAction;
@@ -79,6 +81,7 @@ class AppTextField extends StatelessWidget {
                       padding: Paddings.iconButton,
                       child: AppIcon(prefixIcon!, size: IconSizes.sm, color: TextColors.tertiary),
                     ),
+              suffixIcon: suffixIcon,
               errorText: errorText,
               errorStyle: TextStyles.caption.copyWith(color: TextColors.danger),
               enabledBorder: _border(BorderColors.subtle, BorderWidths.thin),

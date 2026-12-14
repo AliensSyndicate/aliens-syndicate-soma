@@ -508,6 +508,12 @@ abstract class AppLocalizations {
   /// **'Allow notifications'**
   String get allowNotifications;
 
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
   /// No description provided for @tabLocation.
   ///
   /// In en, this message translates to:
@@ -519,6 +525,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feed'**
   String get tabFeed;
+
+  /// No description provided for @tabGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get tabGroups;
 
   /// No description provided for @tabSearch.
   ///
@@ -1515,6 +1527,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Try again.'**
   String get errorUnknown;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people or places'**
+  String get searchHint;
+
+  /// No description provided for @searchRecents.
+  ///
+  /// In en, this message translates to:
+  /// **'Recents'**
+  String get searchRecents;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or place.'**
+  String get searchEmptyBody;
 }
 
 class _AppLocalizationsDelegate

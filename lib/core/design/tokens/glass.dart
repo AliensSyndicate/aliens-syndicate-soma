@@ -22,4 +22,8 @@ abstract final class Glass {
 
   /// Fill of the selected item inside a glass control (segment, chip).
   static const Color selected = Color(0x33FFFFFF);
+
+  /// Translucent darker fill for the active button inside the floating glass
+  /// navigation bar.
+  static const Color navSelected = Color(0x4D15161B);
 }

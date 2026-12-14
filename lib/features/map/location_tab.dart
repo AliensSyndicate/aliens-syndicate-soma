@@ -30,6 +30,7 @@ import '../../shared/widgets/segmented_tabs.dart';
 import '../circles/circle_controller.dart';
 import '../circles/circle_switcher_sheet.dart';
 import '../home/home_controller.dart';
+import 'widgets/map_search_sheet.dart';
 import 'widgets/member_detail_panel.dart';
 import 'widgets/sheet_lists.dart';
 
@@ -121,9 +122,11 @@ class _LocationTabState extends State<LocationTab>
     return circles.lastOwnLocationIn(circleId);
   }
 
-  /// Gap under the sheet: it stops at the top of the system navigation bar.
+  /// Gap under the sheet: sits cleanly above the floating navigation bar
+  /// (whose height is already included in [MediaQuery.paddingOf]), matching
+  /// the gap between the sheet and the buttons above it.
   double _sheetBottomInset() =>
-      MediaQueryData.fromView(View.of(context)).padding.bottom;
+      MediaQuery.paddingOf(context).bottom + Spacings.lg;
 
   /// Distance from the bottom of the screen to the top of the sheet.
   double _sheetTopFromBottom() {
@@ -457,6 +460,31 @@ class _LocationTabState extends State<LocationTab>
     }
   }
 
+  Future<void> _openSearch(
+    CircleController circles,
+    HomeController home,
+    Formatters fmt,
+  ) async {
+    final MapSearchSelection? result = await showMapSearchSheet(
+      context,
+      circles: circles,
+      home: home,
+      fmt: fmt,
+    );
+    if (!mounted || result == null) return;
+    switch (result) {
+      case MapSearchMemberSelection(:final CircleMember member):
+        home.selectMember(member.uid);
+      case MapSearchPlaceSelection(:final Place place):
+        home.selectMember(null);
+        _fit(
+          <GeoCoordinate>[place.center],
+          maxZoom: MapTokens.memberFocusZoom,
+          animate: true,
+        );
+    }
+  }
+
   Future<void> _pickMapStyle() async {
     final AppLocalizations l10n = context.l10n;
     final MapStyle? style = await showAppBottomSheet<MapStyle>(
@@ -698,8 +726,7 @@ class _LocationTabState extends State<LocationTab>
                       children: <Widget>[
                         _SearchPill(
                           label: l10n.tabSearch,
-                          onTap: () =>
-                              Navigator.of(context).pushNamed(AppRoutes.search),
+                          onTap: () => _openSearch(circles, home, fmt),
                         ),
                         const Spacer(),
                         FloatingMapButton(

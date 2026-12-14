@@ -14,6 +14,11 @@ abstract final class Radii {
   /// Corner of the squircle used for off-screen members (32 dp).
   static const double edgeMarker = 14;
 
+  /// Concentric squircle corners of the floating navigation bar and its buttons
+  /// (outer = inner + bar padding).
+  static const double navBar = 28;
+  static const double navButton = 22;
+
   static const BorderRadius card = BorderRadius.all(Radius.circular(md));
   static const BorderRadius button = BorderRadius.all(Radius.circular(pill));
   static const BorderRadius input = BorderRadius.all(Radius.circular(md));

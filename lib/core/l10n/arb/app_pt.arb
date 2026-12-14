@@ -77,8 +77,10 @@
   "permissionNotificationsBody": "Saiba quando alguém chega ou sai, faz check-in ou está com pouca bateria.",
   "allowNotifications": "Permitir notificações",
 
+  "tabHome": "Home",
   "tabLocation": "Localização",
   "tabFeed": "Feed",
+  "tabGroups": "Grupos",
   "tabSearch": "Busca",
   "tabConnections": "Conexões",
   "tabProfile": "Perfil",
@@ -287,5 +289,10 @@
   "errorLastAdmin": "Torne outra pessoa administradora antes de sair.",
   "errorLocationServicesDisabled": "Os serviços de localização estão desativados neste aparelho.",
   "errorLocationPermissionDenied": "É preciso permitir a localização para compartilhá-la.",
-  "errorUnknown": "Algo deu errado. Tente novamente."
+  "errorUnknown": "Algo deu errado. Tente novamente.",
+  "searchTitle": "Buscar",
+  "searchHint": "Buscar pessoas ou lugares",
+  "searchRecents": "Recentes",
+  "searchEmptyTitle": "Nenhum resultado",
+  "searchEmptyBody": "Tente outro nome ou lugar."
 }

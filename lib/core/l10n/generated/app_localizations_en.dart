@@ -233,10 +233,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowNotifications => 'Allow notifications';
 
   @override
+  String get tabHome => 'Home';
+
+  @override
   String get tabLocation => 'Location';
 
   @override
   String get tabFeed => 'Feed';
+
+  @override
+  String get tabGroups => 'Groups';
 
   @override
   String get tabSearch => 'Search';
@@ -860,4 +866,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Search people or places';
+
+  @override
+  String get searchRecents => 'Recents';
+
+  @override
+  String get searchEmptyTitle => 'No results';
+
+  @override
+  String get searchEmptyBody => 'Try another name or place.';
 }
