@@ -9,7 +9,7 @@ import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle.dart';
 import 'package:bruci/data/models/circle_event.dart';
-import 'package:bruci/data/models/member_role.dart';
+import 'package:bruci/data/models/connection_profile.dart';
 import 'package:bruci/data/models/place.dart';
 import 'package:bruci/features/session/session_controller.dart';
 import 'package:bruci/services/location/location_source.dart';
@@ -52,7 +52,7 @@ class _FakeTile implements SharingTile {
 }
 
 void main() {
-  test('sign in, profile, create circle, then a second person joins with the code', () async {
+  test('sign in, profile, create group, then only a connection can be added', () async {
     final MemoryBackends mem = MemoryBackends(
       settings: const AppSettings(permissionsPrimerSeen: true),
     );
@@ -70,10 +70,9 @@ void main() {
     await _settle();
     expect(app.session.stage, SessionStage.circle);
 
-    final Circle circle = await app.circles.createCircle('Family', MemberRole.mom);
+    final Circle circle = await app.circles.createCircle('Family');
     await _settle();
     expect(app.session.stage, SessionStage.ready);
-    expect(app.circles.isAdmin, isTrue);
 
     final DateTime now = DateTime.now();
     final AppUser guest = AppUser(
@@ -84,16 +83,30 @@ void main() {
       createdAt: now,
       updatedAt: now,
     );
+    final AppUser me = app.session.user!;
+    final ConnectionProfile bia = ConnectionProfile.of(guest);
+
+    // Nobody can be added without being connected first.
     await expectLater(
-      mem.circles.joinWithCode(code: 'ZZZZZZ', user: guest, role: MemberRole.daughter),
-      throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.invalidInviteCode)),
+      app.circles.addMember(circle.id, bia),
+      throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.notConnected)),
     );
-    await mem.circles.joinWithCode(code: circle.inviteCode.toLowerCase(), user: guest, role: MemberRole.daughter);
+    expect(app.circles.members.map((m) => m.uid), <String>['owner']);
+
+    mem.connections.connect(me, guest);
+    await _settle();
+    expect(await app.circles.watchConnections().first, hasLength(1));
+    await app.circles.addMember(circle.id, bia);
     await _settle();
     expect(app.circles.members.map((m) => m.uid), containsAll(<String>['owner', 'guest']));
     expect(app.circles.members.first.uid, 'owner', reason: 'the signed-in person is listed first');
+    expect(
+      app.circles.members.firstWhere((m) => m.uid == 'guest').sharingLocation,
+      isFalse,
+      reason: 'someone added by another person shares nothing until they choose to',
+    );
     await expectLater(
-      mem.circles.joinWithCode(code: circle.inviteCode, user: guest, role: MemberRole.daughter),
+      app.circles.addMember(circle.id, bia),
       throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.alreadyMember)),
     );
     app.dispose();
@@ -203,7 +216,7 @@ Future<AppServices> _readyApp(MemoryBackends mem, {SharingTile tile = const Noop
   ));
   final AppServices app = _services(mem, tile: tile)..start();
   await _settle();
-  await app.circles.createCircle('Family', MemberRole.mom);
+  await app.circles.createCircle('Family');
   await _settle();
   expect(app.session.stage, SessionStage.ready);
   return app;

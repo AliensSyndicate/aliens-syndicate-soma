@@ -17,7 +17,6 @@ import '../data/models/circle.dart';
 import '../data/models/circle_event.dart';
 import '../data/models/circle_member.dart';
 import '../data/models/member_location.dart';
-import '../data/models/member_role.dart';
 import '../data/models/place.dart';
 import '../data/models/place_alert.dart';
 import '../features/home/home_controller.dart';
@@ -101,9 +100,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       name: 'Test Circle',
       ownerId: _meUid,
       memberIds: const <String>[_meUid],
-      adminIds: const <String>[_meUid],
-      inviteCode: 'ABCDEF',
-      inviteCodeExpiresAt: now.add(const Duration(days: 7)),
       createdAt: now,
     ),
   );
@@ -113,8 +109,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       circleId: _circleId,
       firstName: 'Test',
       lastName: 'Person',
-      role: MemberRole.other,
-      isAdmin: true,
       joinedAt: now,
     ),
   );
@@ -124,7 +118,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       circleId: _circleId,
       firstName: 'Second',
       lastName: 'Member',
-      role: MemberRole.friend,
       joinedAt: now,
       location: MemberLocation(
         coordinate: _start.offset(600, 45),

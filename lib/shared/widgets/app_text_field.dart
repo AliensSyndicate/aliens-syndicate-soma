@@ -24,6 +24,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.style,
     this.textAlign = TextAlign.start,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -42,6 +43,7 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final TextStyle? style;
   final TextAlign textAlign;
+  final int? maxLines;
 
   OutlineInputBorder _border(Color color, double width) => OutlineInputBorder(
         borderRadius: Radii.input,
@@ -67,6 +69,7 @@ class AppTextField extends StatelessWidget {
             maxLength: maxLength,
             textInputAction: textInputAction,
             textAlign: textAlign,
+            maxLines: maxLines,
             style: style ?? TextStyles.body,
             decoration: InputDecoration(
               hintText: hint,

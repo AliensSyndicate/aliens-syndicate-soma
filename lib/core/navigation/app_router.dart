@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../shared/widgets/system_bars.dart';
 import '../design/tokens.dart';
-import '../../features/circles/create_circle_screen.dart';
-import '../../features/circles/invite_code_screen.dart';
-import '../../features/circles/join_circle_screen.dart';
 import '../../features/feed/feed_screen.dart';
+import '../../features/groups/add_members_screen.dart';
+import '../../features/groups/group_detail_screen.dart';
+import '../../features/groups/group_create_screen.dart';
+import '../../features/groups/group_edit_screen.dart';
+import '../../features/groups/remove_members_screen.dart';
 import '../../features/history/member_history_screen.dart';
 import '../../features/places/place_editor_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/settings/account_screen.dart';
 import '../../features/settings/settings_screen.dart';
-import '../../features/settings/circle_management_screen.dart';
 import '../../features/settings/preference_screens.dart';
 import 'app_routes.dart';
 
@@ -24,16 +25,24 @@ abstract final class AppRouter {
       AppRoutes.search => const SearchScreen(),
       AppRoutes.feed => const FeedScreen(),
       AppRoutes.account => const AccountScreen(),
-      AppRoutes.circleManagement => const CircleManagementScreen(),
+      // The settings row manages the group on the map.
+      AppRoutes.circleManagement => const GroupDetailScreen(),
+      AppRoutes.groupDetail => GroupDetailScreen(
+        groupId: args is String ? args : null,
+      ),
+      AppRoutes.groupEdit when args is String => GroupEditScreen(groupId: args),
+      // null means the group on the map (the map sheet's "add" row).
+      AppRoutes.groupAddMembers => AddMembersScreen(
+        groupId: args is String ? args : null,
+      ),
+      AppRoutes.groupRemoveMembers => RemoveMembersScreen(
+        groupId: args is String ? args : null,
+      ),
       AppRoutes.locationSharing => const LocationSharingScreen(),
       AppRoutes.smartNotifications => const SmartNotificationsScreen(),
       AppRoutes.privacy => const PrivacyScreen(),
       AppRoutes.about => const AboutScreen(),
-      AppRoutes.createCircle => const CreateCircleScreen(),
-      AppRoutes.joinCircle => const JoinCircleScreen(),
-      AppRoutes.inviteCode => InviteCodeScreen(
-        circleId: args is String ? args : null,
-      ),
+      AppRoutes.createCircle => const GroupCreateScreen(),
       AppRoutes.placeEditor => PlaceEditorScreen(
         placeId: args is PlaceEditorArgs ? args.placeId : null,
       ),

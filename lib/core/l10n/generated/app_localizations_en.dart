@@ -53,7 +53,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeSlide1Body =>
-      'See your circle on one private map, in real time.';
+      'See your group on one private map, in real time.';
 
   @override
   String get welcomeSlide2Title => 'Know when they get there';
@@ -67,7 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeSlide3Body =>
-      'Check in with one tap so your circle knows you are okay.';
+      'Check in with one tap so your group knows you are okay.';
 
   @override
   String get continueWithGoogle => 'Continue with Google';
@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingNameSubtitle =>
-      'Your circle will see this name on the map.';
+      'Your group will see this name on the map.';
 
   @override
   String get firstName => 'First name';
@@ -100,7 +100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPhotoSubtitle =>
-      'A photo makes it easy for your circle to spot you on the map.';
+      'A photo makes it easy for your group to spot you on the map.';
 
   @override
   String get addPhoto => 'Add photo';
@@ -115,102 +115,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseFromLibrary => 'Choose from library';
 
   @override
-  String get joinCircleTitle => 'Enter your invite code';
-
-  @override
-  String get joinCircleSubtitle =>
-      'Ask the person who invited you for their six-character code.';
-
-  @override
-  String get inviteCodeHint => 'ABC-DEF';
-
-  @override
-  String get inviteCodeHelp => 'Codes are six letters or numbers.';
-
-  @override
-  String get createCircleInstead =>
-      'I don\'t have a code — create a new circle';
-
-  @override
-  String get createCircleTitle => 'Name your circle';
+  String get createCircleTitle => 'Name your group';
 
   @override
   String get createCircleSubtitle =>
       'For example: Family, Friends or Roommates.';
 
   @override
-  String get circleNameHint => 'Circle name';
+  String get circleNameHint => 'Group name';
 
   @override
-  String get validationCircleNameRequired => 'Enter a name for the circle';
-
-  @override
-  String get roleTitle => 'What\'s your role in this circle?';
-
-  @override
-  String get roleMom => 'Mom';
-
-  @override
-  String get roleDad => 'Dad';
-
-  @override
-  String get roleSon => 'Son';
-
-  @override
-  String get roleDaughter => 'Daughter';
-
-  @override
-  String get roleGrandparent => 'Grandparent';
-
-  @override
-  String get rolePartner => 'Partner';
-
-  @override
-  String get roleFriend => 'Friend';
-
-  @override
-  String get roleOther => 'Other';
-
-  @override
-  String inviteTitle(String circle) {
-    return 'Invite people to $circle';
-  }
-
-  @override
-  String get inviteSubtitle =>
-      'Share this code with the people you want to add.';
-
-  @override
-  String inviteValidUntil(String date) {
-    return 'Code active until $date';
-  }
-
-  @override
-  String get inviteExpired => 'This code has expired. Create a new one.';
-
-  @override
-  String inviteShareMessage(String circle, String code) {
-    return 'Join my circle \"$circle\" on Bruci with the code $code';
-  }
-
-  @override
-  String get shareCode => 'Send code';
-
-  @override
-  String get copyCode => 'Copy';
-
-  @override
-  String get codeCopied => 'Code copied';
-
-  @override
-  String get newCode => 'New code';
+  String get validationCircleNameRequired => 'Enter a name for the group';
 
   @override
   String get permissionLocationTitle => 'Allow location access';
 
   @override
   String get permissionLocationBody =>
-      'For this feature to work properly, please allow full (\"Always\") access to your location so your circle can see where you are and get alerts even when the app is closed.';
+      'For this feature to work properly, please allow full (\"Always\") access to your location so your group can see where you are and get alerts even when the app is closed.';
 
   @override
   String get allowLocation => 'Allow location';
@@ -399,7 +321,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn => 'Check in';
 
   @override
-  String get checkInSent => 'Check-in sent to your circle';
+  String get checkInSent => 'Check-in sent to your group';
 
   @override
   String get checkInFailed => 'Your location isn\'t available yet';
@@ -421,7 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save places like home, school or work to get arrival and departure alerts.';
 
   @override
-  String get circlesTitle => 'Your circles';
+  String get circlesTitle => 'Your groups';
 
   @override
   String membersCount(int count) {
@@ -435,10 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get createCircle => 'Create a circle';
-
-  @override
-  String get joinCircle => 'Join a circle';
+  String get createCircle => 'Create a group';
 
   @override
   String memberYou(String name) {
@@ -606,7 +525,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeAlertsNoMembers =>
-      'Invite people to your circle to get alerts for them.';
+      'Invite people to your group to get alerts for them.';
 
   @override
   String get alertArrives => 'Arrives';
@@ -619,7 +538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deletePlaceBody(String place) {
-    return '$place and its alerts will be removed for everyone in the circle.';
+    return '$place and its alerts will be removed for everyone in the group.';
   }
 
   @override
@@ -655,14 +574,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String circleSettingsHeader(String circle) {
-    return 'Circle settings · $circle';
+    return 'Group settings · $circle';
   }
 
   @override
   String get universalSettingsHeader => 'Universal settings';
 
   @override
-  String get circleManagement => 'Circle management';
+  String get circleManagement => 'Group management';
 
   @override
   String get smartNotifications => 'Smart notifications';
@@ -699,7 +618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutConfirmBody =>
-      'Your circle will keep seeing your last location until you sign in again.';
+      'Your group will keep seeing your last location until you sign in again.';
 
   @override
   String get accountDetails => 'Account details';
@@ -730,13 +649,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'You\'ll leave all your circles and your data will be erased. This can\'t be undone.';
+      'You\'ll leave all your groups and your data will be erased. This can\'t be undone.';
 
   @override
-  String get circleName => 'Circle name';
-
-  @override
-  String get renameCircle => 'Rename circle';
+  String get circleName => 'Group name';
 
   @override
   String membersHeader(int count) {
@@ -750,28 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminLabel => 'Admin';
-
-  @override
-  String get makeAdmin => 'Make admin';
-
-  @override
-  String get removeAdmin => 'Remove admin status';
-
-  @override
-  String get removeFromCircle => 'Remove from circle';
-
-  @override
-  String removeMemberTitle(String name) {
-    return 'Remove $name?';
-  }
-
-  @override
-  String get removeMemberBody =>
-      'They\'ll stop seeing this circle and you\'ll stop seeing their location.';
-
-  @override
-  String get leaveCircle => 'Leave circle';
+  String get leaveCircle => 'Leave group';
 
   @override
   String leaveCircleTitle(String circle) {
@@ -780,11 +675,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveCircleBody =>
-      'You\'ll stop sharing your location with this circle.';
+      'You\'ll stop sharing your location with this group.';
 
   @override
   String get locationSharingBody =>
-      'Choose which circles can see your location. When sharing is off, the circle sees that your location is paused.';
+      'Choose which groups can see your location. When sharing is off, the group sees that your location is paused.';
 
   @override
   String get sharingToastOn => 'Location sharing is on';
@@ -855,7 +750,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBody =>
-      'Your location is shared only with circles you belong to and only while sharing is on. Location history is kept per circle. Deleting your account erases your profile and removes you from every circle.';
+      'Your location is shared only with groups you belong to and only while sharing is on. Location history is kept per group. Deleting your account erases your profile and removes you from every group.';
 
   @override
   String versionLabel(String version) {
@@ -913,13 +808,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelBattery => 'Battery alerts';
 
   @override
-  String get channelCheckIns => 'Check-ins and circle updates';
+  String get channelCheckIns => 'Check-ins and group updates';
 
   @override
   String get backgroundNotificationTitle => 'Bruci is sharing your location';
 
   @override
-  String get backgroundNotificationText => 'Your circle can see where you are.';
+  String get backgroundNotificationText => 'Your group can see where you are.';
 
   @override
   String get errorNetwork =>
@@ -932,15 +827,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNotFound => 'We couldn\'t find that.';
 
   @override
-  String get errorInvalidInviteCode =>
-      'That code isn\'t valid. Check it and try again.';
-
-  @override
-  String get errorExpiredInviteCode =>
-      'That code has expired. Ask for a new one.';
-
-  @override
-  String get errorAlreadyMember => 'You\'re already in this circle.';
+  String get errorAlreadyMember => 'You\'re already in this group.';
 
   @override
   String get errorAuthCancelled => 'Sign-in was cancelled.';
@@ -966,12 +853,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorBackendUnavailable =>
       'Sign-in isn\'t available: the cloud service for this build isn\'t configured.';
-
-  @override
-  String get errorNotAdmin => 'Only circle admins can do that.';
-
-  @override
-  String get errorLastAdmin => 'Make someone else an admin before you leave.';
 
   @override
   String get errorLocationServicesDisabled =>
@@ -1081,4 +962,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rastroOptions => 'Options';
+
+  @override
+  String get groupsEmptyTitle => 'You are not in any group yet';
+
+  @override
+  String get groupsEmptyBody =>
+      'Create a group. Then you can add members from your connections.';
+
+  @override
+  String get groupDetailTitle => 'Group';
+
+  @override
+  String get groupEditTitle => 'Edit group';
+
+  @override
+  String get groupDescription => 'Description';
+
+  @override
+  String get groupDescriptionHint => 'What is this group about? (optional)';
+
+  @override
+  String get groupLocationHeader => 'Location';
+
+  @override
+  String get groupShareLocation => 'Share my location';
+
+  @override
+  String get groupShareLocationBody =>
+      'Applies to this group only. When off, the group sees that your location is paused.';
+
+  @override
+  String get groupAddPeople => 'Add members';
+
+  @override
+  String get groupAddConnectionsOnly =>
+      'Only your connections can be added to a group. To add someone new, connect with them first. Members you add start with location sharing off.';
+
+  @override
+  String get groupAddNoConnectionsTitle => 'No connections yet';
+
+  @override
+  String get groupAddNoConnectionsBody =>
+      'Only your connections can be added to a group. Connect with someone first, then add them here.';
+
+  @override
+  String get groupAddAction => 'Add';
+
+  @override
+  String get groupAddAlreadyIn => 'Already in the group';
+
+  @override
+  String groupMemberAdded(String name) {
+    return '$name was added to the group';
+  }
+
+  @override
+  String get errorNotConnected =>
+      'You can only add people you are connected with.';
+
+  @override
+  String get groupAddDescription => 'Add a description';
+
+  @override
+  String get groupShareLocationShort => 'Share in this group';
+
+  @override
+  String get groupAddPeopleSub => 'members';
+
+  @override
+  String get groupYou => 'You';
+
+  @override
+  String get groupRemoveMember => 'Remove member';
+
+  @override
+  String groupRemoveTitle(String name) {
+    return 'Remove $name from the group?';
+  }
+
+  @override
+  String get groupRemoveBody =>
+      'They leave the group right away and stop seeing everyone\'s location.';
+
+  @override
+  String get groupRemoveAction => 'Remove';
+
+  @override
+  String groupMemberRemoved(String name) {
+    return '$name was removed from the group';
+  }
+
+  @override
+  String get groupRemoveHint =>
+      'Any member can remove another. The person leaves the group right away.';
+
+  @override
+  String get groupRemoveNoMembersTitle => 'No one else in the group';
+
+  @override
+  String get groupRemoveNoMembersBody =>
+      'You are the only member, so there is no one to remove. To close the group, leave it.';
+
+  @override
+  String get groupLeaveLastBody =>
+      'You are the last member: the group and everything in it will be deleted.';
+
+  @override
+  String errorGroupFull(int max) {
+    return 'This group is full: it holds up to $max members.';
+  }
+
+  @override
+  String get groupCreateTitle => 'New group';
+
+  @override
+  String get groupCreateNoConnections =>
+      'You can create the group now and add members later, once you have connections.';
+
+  @override
+  String groupCreateWithMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Create with $count members',
+      one: 'Create with 1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupCreateWithoutMembers => 'Create without members';
 }

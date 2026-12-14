@@ -6,7 +6,6 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/features/session/session_controller.dart';
 import 'package:bruci/services/permissions/permission_service.dart';
 import 'package:bruci/shared/widgets/permission_sheet.dart';
@@ -53,7 +52,6 @@ void main() {
     await mem.circles.createCircle(
       owner: user,
       name: 'Casa',
-      role: MemberRole.other,
     );
 
     final AppServices app = _buildServices(mem);

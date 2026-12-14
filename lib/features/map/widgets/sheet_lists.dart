@@ -59,7 +59,7 @@ List<Widget> peopleRows(
       title: l10n.addMember,
       titleColor: TextColors.brand,
       showDivider: false,
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.inviteCode),
+      onTap: () => Navigator.of(context).pushNamed(AppRoutes.groupAddMembers),
     ),
   ];
 }

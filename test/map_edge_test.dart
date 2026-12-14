@@ -9,7 +9,7 @@ import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle.dart';
 import 'package:bruci/data/models/member_location.dart';
-import 'package:bruci/data/models/member_role.dart';
+import 'package:bruci/data/models/circle_member.dart';
 import 'package:bruci/shared/widgets/edge_pin_layer.dart';
 import 'package:bruci/shared/widgets/map_markers.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +47,6 @@ Future<AppServices> _openWithGuestAt(
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final Circle circle = await app.circles.createCircle(
       'Family',
-      MemberRole.mom,
     );
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final AppUser guest = AppUser(
@@ -58,10 +57,14 @@ Future<AppServices> _openWithGuestAt(
       createdAt: now,
       updatedAt: now,
     );
-    await mem.circles.joinWithCode(
-      code: circle.inviteCode,
-      user: guest,
-      role: MemberRole.daughter,
+    mem.circles.seedMember(
+      CircleMember(
+        uid: guest.uid,
+        circleId: circle.id,
+        firstName: guest.firstName,
+        lastName: guest.lastName,
+        joinedAt: now,
+      ),
     );
     MemberLocation at(GeoCoordinate c) => MemberLocation(
       coordinate: c,

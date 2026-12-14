@@ -26,9 +26,16 @@ is defined in exactly one place so the owner can change it.
 | Places | Exit hysteresis (extra distance before "left") | 50 m | estimated — `GeofenceEngine.exitBufferMeters` |
 | Places | Ignore fixes worse than | 200 m | estimated — `GeofenceEngine.maxAccuracyMeters` |
 | Places | New place: alerts for every other member | on (arrive + leave) | estimated — `CircleController.savePlace` |
-| Circles | Invite code length | 6 characters (shown ABC-DEF) | estimated — `InviteCode.length` |
-| Circles | Invite code validity | 7 days | estimated — `InviteCode.validity` |
-| Circles | Circle name max length | 40 | estimated — `CreateCircleScreen.maxNameLength` |
+| Circles | Circle name max length | 40 | estimated — `Circle.maxNameLength` |
+| Circles | Group description max length | 200 | estimated — `Circle.maxDescriptionLength` |
+| Circles | Who can edit the group and add people | every member (no administrator) | owner's rule |
+| Circles | Maximum members | 51 per group, checked in the app and in the security rules | owner's rule — `Circle.maxMembers` |
+| Circles | Removing a member | any member removes any other at once, no vote and no approval | owner's rule — `CircleRepository.removeMember` |
+| Circles | Deleting a group | only when the last member leaves; the group and everything inside it (places, alerts, check-ins with comments, Rastros, member history) are deleted in batches of 400 documents, then the group and the last member's own document in one final batch | owner's rule — `FirestoreCircleRepository._deleteGroup` |
+| Circles | Who can be added | only the adder's connections (both follow each other); nobody new is connected from a group, there is no invite code, link, QR, search or join request | owner's rule — `CircleRepository.addMember`, `connected()` in `firestore.rules` |
+| Circles | Visibility | groups are private and cannot be found or joined; strangers see nothing | owner's rule |
+| Circles | Added person's location sharing | starts off, they turn it on themselves | decision — `CircleRepository.addMember`, `firestore.rules` |
+| Connections | Creating one | not built yet: `connections/{pair}` is only read by the app, written by the backend once both sides agreed | owner's rule — `ConnectionRepository` |
 | Map | Default zoom / member focus zoom | 15 / 16 | estimated — `MapTokens` |
 | Map | Bottom sheet snap points | 18 % / 40 % / 92 % of the screen | estimated — `MapTokens.sheetSnapSizes` |
 | Map pins | Pin size / picture size | 56 / 52 dp, 2 dp frame; the same for every member, no enlargement when selected | observed in the reference app's resources (64 / 56 dp), then 8 dp smaller and a 2 dp frame by the owner's request — `Sizes.marker*` |

@@ -1,6 +1,5 @@
 import '../../core/utils/map_reader.dart';
 import 'member_location.dart';
-import 'member_role.dart';
 
 /// A person inside a circle, with the location they share with it.
 class CircleMember {
@@ -10,8 +9,6 @@ class CircleMember {
     required this.firstName,
     required this.lastName,
     this.photoUrl,
-    this.role = MemberRole.other,
-    this.isAdmin = false,
     this.sharingLocation = true,
     this.location,
     this.liveWatchUntil,
@@ -23,8 +20,6 @@ class CircleMember {
   final String firstName;
   final String lastName;
   final String? photoUrl;
-  final MemberRole role;
-  final bool isAdmin;
   final bool sharingLocation;
   final MemberLocation? location;
 
@@ -49,8 +44,6 @@ class CircleMember {
     String? firstName,
     String? lastName,
     String? photoUrl,
-    MemberRole? role,
-    bool? isAdmin,
     bool? sharingLocation,
     MemberLocation? location,
     DateTime? liveWatchUntil,
@@ -61,8 +54,6 @@ class CircleMember {
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
     photoUrl: photoUrl ?? this.photoUrl,
-    role: role ?? this.role,
-    isAdmin: isAdmin ?? this.isAdmin,
     sharingLocation: sharingLocation ?? this.sharingLocation,
     location: location ?? this.location,
     liveWatchUntil: clearLiveWatch
@@ -77,8 +68,6 @@ class CircleMember {
     'firstName': firstName,
     'lastName': lastName,
     'photoUrl': photoUrl,
-    'role': role.name,
-    'isAdmin': isAdmin,
     'sharingLocation': sharingLocation,
     'location': location?.toMap(),
     'liveWatchUntil': liveWatchUntil?.millisecondsSinceEpoch,
@@ -93,8 +82,6 @@ class CircleMember {
       firstName: map.str('firstName'),
       lastName: map.str('lastName'),
       photoUrl: map.strOrNull('photoUrl'),
-      role: MemberRole.parse(map.strOrNull('role')),
-      isAdmin: map.boolean('isAdmin'),
       sharingLocation: map.boolean('sharingLocation', true),
       location: loc == null ? null : MemberLocation.fromMap(loc),
       liveWatchUntil: map.timeOrNull('liveWatchUntil'),

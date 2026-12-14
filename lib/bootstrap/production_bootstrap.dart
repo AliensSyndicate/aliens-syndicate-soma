@@ -7,6 +7,7 @@ import '../core/l10n/localized_alert_texts.dart';
 import '../data/firebase/firebase_auth_repository.dart';
 import '../data/firebase/firebase_bootstrap.dart';
 import '../data/firebase/firestore_circle_repository.dart';
+import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_place_repository.dart';
@@ -19,6 +20,7 @@ import '../data/local/hive_pending_sync_repository.dart';
 import '../data/local/hive_rastro_cache_repository.dart';
 import '../data/local/hive_settings_repository.dart';
 import '../data/memory/memory_circle_repository.dart';
+import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_place_repository.dart';
@@ -69,6 +71,9 @@ abstract final class ProductionBootstrap {
       circles: firebaseReady
           ? FakeMembersCircleRepository(FirestoreCircleRepository())
           : MemoryCircleRepository(),
+      connections: firebaseReady
+          ? FirestoreConnectionRepository()
+          : MemoryConnectionRepository(),
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),

@@ -21,6 +21,7 @@ abstract final class AppIcons {
   static const AppIconData add = HugeIcons.strokeRoundedPlusSign;
   static const AppIconData remove = HugeIcons.strokeRoundedMinusSign;
   static const AppIconData edit = HugeIcons.strokeRoundedEdit02;
+  static const AppIconData description = HugeIcons.strokeRoundedTextAlignLeft;
   static const AppIconData delete = HugeIcons.strokeRoundedDelete02;
   static const AppIconData copy = HugeIcons.strokeRoundedCopy01;
   static const AppIconData share = HugeIcons.strokeRoundedShare01;

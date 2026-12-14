@@ -6,7 +6,7 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/member_role.dart';
+import 'package:bruci/data/models/circle_member.dart';
 import 'package:bruci/core/design/tokens/map_tokens.dart';
 import 'package:bruci/features/map/widgets/member_detail_panel.dart';
 import 'package:bruci/features/map/widgets/member_row.dart';
@@ -40,7 +40,7 @@ void main() {
     )..start();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      await app.circles.createCircle('Family', MemberRole.mom);
+      await app.circles.createCircle('Family');
       await Future<void>.delayed(const Duration(milliseconds: 20));
       for (int i = 0; i < 14; i++) {
         final AppUser guest = AppUser(
@@ -51,10 +51,14 @@ void main() {
           createdAt: now,
           updatedAt: now,
         );
-        await mem.circles.joinWithCode(
-          code: app.circles.activeCircle!.inviteCode,
-          user: guest,
-          role: MemberRole.daughter,
+        mem.circles.seedMember(
+          CircleMember(
+            uid: guest.uid,
+            circleId: app.circles.activeCircle!.id,
+            firstName: guest.firstName,
+            lastName: guest.lastName,
+            joinedAt: now,
+          ),
         );
       }
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -155,7 +159,7 @@ void main() {
       )..start();
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        await app.circles.createCircle('Family', MemberRole.mom);
+        await app.circles.createCircle('Family');
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       tester.view.padding = const FakeViewPadding(top: 50, bottom: 30);

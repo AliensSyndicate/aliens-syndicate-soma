@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import '../core/utils/geo.dart';
 import '../data/models/circle_member.dart';
 import '../data/models/member_location.dart';
-import '../data/models/member_role.dart';
 import '../data/models/app_user.dart';
 import '../data/models/circle.dart';
+import '../data/models/connection_profile.dart';
 import '../data/repositories/circle_repository.dart';
 
 /// TEMPORARY, for layout checks. Adds fictional members to the real circle
@@ -52,8 +53,9 @@ class FakeMembersCircleRepository implements CircleRepository {
     void scheduleNextTick() {
       tickTimer?.cancel();
       if (controller.isClosed) return;
-      final Duration delay =
-          _isMovingMemberLive(DateTime.now()) ? _liveTick : _standardTick;
+      final Duration delay = _isMovingMemberLive(DateTime.now())
+          ? _liveTick
+          : _standardTick;
       tickTimer = Timer(delay, () {
         if (controller.isClosed || latestReal == null) return;
         controller.add(<CircleMember>[
@@ -76,14 +78,16 @@ class FakeMembersCircleRepository implements CircleRepository {
     controller = StreamController<List<CircleMember>>(
       onListen: () {
         _refreshers[circleId] = emitNow;
-        innerSub = _inner.watchMembers(circleId).listen(
-          (List<CircleMember> real) {
-            latestReal = real;
-            emitNow();
-          },
-          onError: controller.addError,
-          onDone: controller.close,
-        );
+        innerSub = _inner
+            .watchMembers(circleId)
+            .listen(
+              (List<CircleMember> real) {
+                latestReal = real;
+                emitNow();
+              },
+              onError: controller.addError,
+              onDone: controller.close,
+            );
       },
       onCancel: () async {
         _refreshers.remove(circleId);
@@ -110,10 +114,7 @@ class FakeMembersCircleRepository implements CircleRepository {
     return _home;
   }
 
-  List<CircleMember> _fakeMembers(
-    String circleId,
-    GeoCoordinate anchor,
-  ) {
+  List<CircleMember> _fakeMembers(String circleId, GeoCoordinate anchor) {
     final DateTime now = DateTime.now();
     final double elapsedSeconds =
         now.difference(_startedAt).inMilliseconds / 1000.0;
@@ -140,7 +141,6 @@ class FakeMembersCircleRepository implements CircleRepository {
       circleId: circleId,
       firstName: p.first,
       lastName: p.last,
-      role: p.role,
       sharingLocation: true,
       liveWatchUntil: _fakeLiveWatch[movingMemberUid],
       location: MemberLocation(
@@ -182,8 +182,11 @@ class FakeMembersCircleRepository implements CircleRepository {
     }
     final GeoCoordinate a = _dudaStreetRoute[idx];
     final GeoCoordinate b = _dudaStreetRoute[idx + 1];
-    final double segLen = _routeCumulativeMeters[idx + 1] - _routeCumulativeMeters[idx];
-    final double t = segLen <= 0 ? 0 : ((target - _routeCumulativeMeters[idx]) / segLen).clamp(0.0, 1.0);
+    final double segLen =
+        _routeCumulativeMeters[idx + 1] - _routeCumulativeMeters[idx];
+    final double t = segLen <= 0
+        ? 0
+        : ((target - _routeCumulativeMeters[idx]) / segLen).clamp(0.0, 1.0);
     final GeoCoordinate pos = GeoCoordinate(
       a.latitude + (b.latitude - a.latitude) * t,
       a.longitude + (b.longitude - a.longitude) * t,
@@ -197,7 +200,8 @@ class FakeMembersCircleRepository implements CircleRepository {
     final double dLng = (b.longitude - a.longitude) * math.pi / 180;
     final double y = math.sin(dLng) * math.cos(lat2);
     final double x =
-        math.cos(lat1) * math.sin(lat2) - math.sin(lat1) * math.cos(lat2) * math.cos(dLng);
+        math.cos(lat1) * math.sin(lat2) -
+        math.sin(lat1) * math.cos(lat2) * math.cos(dLng);
     return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
   }
 
@@ -246,16 +250,6 @@ class FakeMembersCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<void> setAdmin(
-    String circleId,
-    String uid, {
-    required bool isAdmin,
-  }) async {
-    if (isFake(uid)) return;
-    return _inner.setAdmin(circleId, uid, isAdmin: isAdmin);
-  }
-
-  @override
   Future<void> leaveCircle(String circleId, String uid) async {
     if (isFake(uid)) return;
     return _inner.leaveCircle(circleId, uid);
@@ -268,26 +262,26 @@ class FakeMembersCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<Circle> createCircle({
-    required String name,
-    required AppUser owner,
-    required MemberRole role,
-  }) => _inner.createCircle(name: name, owner: owner, role: role);
+  Future<Circle> createCircle({required String name, required AppUser owner}) =>
+      _inner.createCircle(name: name, owner: owner);
 
   @override
-  Future<Circle> joinWithCode({
-    required String code,
-    required AppUser user,
-    required MemberRole role,
-  }) => _inner.joinWithCode(code: code, user: user, role: role);
+  Future<void> addMember(
+    String circleId, {
+    required AppUser adder,
+    required ConnectionProfile person,
+  }) => _inner.addMember(circleId, adder: adder, person: person);
 
   @override
-  Future<void> renameCircle(String circleId, String name) =>
-      _inner.renameCircle(circleId, name);
+  Future<void> updateGroup(
+    String circleId, {
+    String? name,
+    String? description,
+  }) => _inner.updateGroup(circleId, name: name, description: description);
 
   @override
-  Future<Circle> regenerateInviteCode(String circleId) =>
-      _inner.regenerateInviteCode(circleId);
+  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) =>
+      _inner.uploadGroupPhoto(circleId, bytes);
 }
 
 /// One fictional person. [at] is metres from the anchor, [bearing] in degrees.
@@ -295,8 +289,7 @@ class _Person {
   const _Person(
     this.id,
     this.first,
-    this.last,
-    this.role, {
+    this.last, {
     this.offset,
     this.bearing = 0,
     this.battery,
@@ -310,7 +303,6 @@ class _Person {
   final String id;
   final String first;
   final String last;
-  final MemberRole role;
 
   /// Distance from the anchor in metres; null means no location.
   final double? offset;
@@ -341,7 +333,6 @@ class _Person {
       circleId: circleId,
       firstName: first,
       lastName: last,
-      role: role,
       sharingLocation: !paused,
       location: location,
       joinedAt: now,
@@ -350,56 +341,29 @@ class _Person {
 }
 
 final List<_Person> _people = <_Person>[
-  _Person(
-    'bia',
-    'Bia',
-    'Lima',
-    MemberRole.daughter,
-    offset: 400,
-    bearing: 0,
-    battery: 64,
-  ),
+  _Person('bia', 'Bia', 'Lima', offset: 400, bearing: 0, battery: 64),
   _Person(
     'fernanda',
     'Fernanda',
     'Dias',
-    MemberRole.partner,
     offset: 250,
     bearing: 180,
     battery: 100,
     charging: true,
   ),
-  _Person(
-    'helena',
-    'Helena',
-    'Costa',
-    MemberRole.grandparent,
-    offset: 800,
-    bearing: 45,
-    battery: 58,
-  ),
+  _Person('helena', 'Helena', 'Costa', offset: 800, bearing: 45, battery: 58),
   _Person(
     'igor',
     'Igor',
     'Nunes',
-    MemberRole.son,
     exactAt: const GeoCoordinate(-23.55036, -46.63271),
     battery: 73,
   ),
-  _Person(
-    'eduardo',
-    'Eduardo',
-    'Reis',
-    MemberRole.friend,
-    offset: 500,
-    bearing: 270,
-    battery: 9,
-  ),
+  _Person('eduardo', 'Eduardo', 'Reis', offset: 500, bearing: 270, battery: 9),
   _Person(
     'carlos',
     'Carlos',
     'Souza',
-    MemberRole.dad,
     offset: 600,
     bearing: 90,
     battery: 40,
@@ -409,28 +373,18 @@ final List<_Person> _people = <_Person>[
     'duda',
     'Duda',
     'Melo',
-    MemberRole.friend,
     offset: 300,
     bearing: 135,
     battery: 55,
     speed: 35,
   ),
-  _Person('gabriel', 'Gabriel', 'Pinto', MemberRole.son, paused: true),
-  _Person('mariana', 'Mariana', 'Gomes', MemberRole.other),
-  _Person(
-    'lucas',
-    'Lucas',
-    'Moreira',
-    MemberRole.son,
-    offset: 3000,
-    bearing: 0,
-    battery: 30,
-  ),
+  _Person('gabriel', 'Gabriel', 'Pinto', paused: true),
+  _Person('mariana', 'Mariana', 'Gomes'),
+  _Person('lucas', 'Lucas', 'Moreira', offset: 3000, bearing: 0, battery: 30),
   _Person(
     'joao',
     'João',
     'Freitas',
-    MemberRole.other,
     exactAt: const GeoCoordinate(-22.9068, -43.1729),
     battery: 77,
   ),
@@ -438,7 +392,6 @@ final List<_Person> _people = <_Person>[
     'karen',
     'Karen',
     'Alves',
-    MemberRole.other,
     exactAt: const GeoCoordinate(35.6762, 139.6503),
     battery: 45,
   ),

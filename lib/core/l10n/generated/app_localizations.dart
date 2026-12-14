@@ -187,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSlide1Body.
   ///
   /// In en, this message translates to:
-  /// **'See your circle on one private map, in real time.'**
+  /// **'See your group on one private map, in real time.'**
   String get welcomeSlide1Body;
 
   /// No description provided for @welcomeSlide2Title.
@@ -211,7 +211,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSlide3Body.
   ///
   /// In en, this message translates to:
-  /// **'Check in with one tap so your circle knows you are okay.'**
+  /// **'Check in with one tap so your group knows you are okay.'**
   String get welcomeSlide3Body;
 
   /// No description provided for @continueWithGoogle.
@@ -241,7 +241,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNameSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your circle will see this name on the map.'**
+  /// **'Your group will see this name on the map.'**
   String get onboardingNameSubtitle;
 
   /// No description provided for @firstName.
@@ -271,7 +271,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPhotoSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'A photo makes it easy for your circle to spot you on the map.'**
+  /// **'A photo makes it easy for your group to spot you on the map.'**
   String get onboardingPhotoSubtitle;
 
   /// No description provided for @addPhoto.
@@ -298,40 +298,10 @@ abstract class AppLocalizations {
   /// **'Choose from library'**
   String get chooseFromLibrary;
 
-  /// No description provided for @joinCircleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your invite code'**
-  String get joinCircleTitle;
-
-  /// No description provided for @joinCircleSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask the person who invited you for their six-character code.'**
-  String get joinCircleSubtitle;
-
-  /// No description provided for @inviteCodeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'ABC-DEF'**
-  String get inviteCodeHint;
-
-  /// No description provided for @inviteCodeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Codes are six letters or numbers.'**
-  String get inviteCodeHelp;
-
-  /// No description provided for @createCircleInstead.
-  ///
-  /// In en, this message translates to:
-  /// **'I don\'t have a code — create a new circle'**
-  String get createCircleInstead;
-
   /// No description provided for @createCircleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Name your circle'**
+  /// **'Name your group'**
   String get createCircleTitle;
 
   /// No description provided for @createCircleSubtitle.
@@ -343,122 +313,14 @@ abstract class AppLocalizations {
   /// No description provided for @circleNameHint.
   ///
   /// In en, this message translates to:
-  /// **'Circle name'**
+  /// **'Group name'**
   String get circleNameHint;
 
   /// No description provided for @validationCircleNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter a name for the circle'**
+  /// **'Enter a name for the group'**
   String get validationCircleNameRequired;
-
-  /// No description provided for @roleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s your role in this circle?'**
-  String get roleTitle;
-
-  /// No description provided for @roleMom.
-  ///
-  /// In en, this message translates to:
-  /// **'Mom'**
-  String get roleMom;
-
-  /// No description provided for @roleDad.
-  ///
-  /// In en, this message translates to:
-  /// **'Dad'**
-  String get roleDad;
-
-  /// No description provided for @roleSon.
-  ///
-  /// In en, this message translates to:
-  /// **'Son'**
-  String get roleSon;
-
-  /// No description provided for @roleDaughter.
-  ///
-  /// In en, this message translates to:
-  /// **'Daughter'**
-  String get roleDaughter;
-
-  /// No description provided for @roleGrandparent.
-  ///
-  /// In en, this message translates to:
-  /// **'Grandparent'**
-  String get roleGrandparent;
-
-  /// No description provided for @rolePartner.
-  ///
-  /// In en, this message translates to:
-  /// **'Partner'**
-  String get rolePartner;
-
-  /// No description provided for @roleFriend.
-  ///
-  /// In en, this message translates to:
-  /// **'Friend'**
-  String get roleFriend;
-
-  /// No description provided for @roleOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get roleOther;
-
-  /// No description provided for @inviteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite people to {circle}'**
-  String inviteTitle(String circle);
-
-  /// No description provided for @inviteSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Share this code with the people you want to add.'**
-  String get inviteSubtitle;
-
-  /// No description provided for @inviteValidUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Code active until {date}'**
-  String inviteValidUntil(String date);
-
-  /// No description provided for @inviteExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'This code has expired. Create a new one.'**
-  String get inviteExpired;
-
-  /// No description provided for @inviteShareMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Join my circle \"{circle}\" on Bruci with the code {code}'**
-  String inviteShareMessage(String circle, String code);
-
-  /// No description provided for @shareCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Send code'**
-  String get shareCode;
-
-  /// No description provided for @copyCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get copyCode;
-
-  /// No description provided for @codeCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Code copied'**
-  String get codeCopied;
-
-  /// No description provided for @newCode.
-  ///
-  /// In en, this message translates to:
-  /// **'New code'**
-  String get newCode;
 
   /// No description provided for @permissionLocationTitle.
   ///
@@ -469,7 +331,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionLocationBody.
   ///
   /// In en, this message translates to:
-  /// **'For this feature to work properly, please allow full (\"Always\") access to your location so your circle can see where you are and get alerts even when the app is closed.'**
+  /// **'For this feature to work properly, please allow full (\"Always\") access to your location so your group can see where you are and get alerts even when the app is closed.'**
   String get permissionLocationBody;
 
   /// No description provided for @allowLocation.
@@ -769,7 +631,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkInSent.
   ///
   /// In en, this message translates to:
-  /// **'Check-in sent to your circle'**
+  /// **'Check-in sent to your group'**
   String get checkInSent;
 
   /// No description provided for @checkInFailed.
@@ -811,7 +673,7 @@ abstract class AppLocalizations {
   /// No description provided for @circlesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your circles'**
+  /// **'Your groups'**
   String get circlesTitle;
 
   /// No description provided for @membersCount.
@@ -823,14 +685,8 @@ abstract class AppLocalizations {
   /// No description provided for @createCircle.
   ///
   /// In en, this message translates to:
-  /// **'Create a circle'**
+  /// **'Create a group'**
   String get createCircle;
-
-  /// No description provided for @joinCircle.
-  ///
-  /// In en, this message translates to:
-  /// **'Join a circle'**
-  String get joinCircle;
 
   /// No description provided for @memberYou.
   ///
@@ -1045,7 +901,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeAlertsNoMembers.
   ///
   /// In en, this message translates to:
-  /// **'Invite people to your circle to get alerts for them.'**
+  /// **'Invite people to your group to get alerts for them.'**
   String get placeAlertsNoMembers;
 
   /// No description provided for @alertArrives.
@@ -1069,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @deletePlaceBody.
   ///
   /// In en, this message translates to:
-  /// **'{place} and its alerts will be removed for everyone in the circle.'**
+  /// **'{place} and its alerts will be removed for everyone in the group.'**
   String deletePlaceBody(String place);
 
   /// No description provided for @historyTitle.
@@ -1123,7 +979,7 @@ abstract class AppLocalizations {
   /// No description provided for @circleSettingsHeader.
   ///
   /// In en, this message translates to:
-  /// **'Circle settings · {circle}'**
+  /// **'Group settings · {circle}'**
   String circleSettingsHeader(String circle);
 
   /// No description provided for @universalSettingsHeader.
@@ -1135,7 +991,7 @@ abstract class AppLocalizations {
   /// No description provided for @circleManagement.
   ///
   /// In en, this message translates to:
-  /// **'Circle management'**
+  /// **'Group management'**
   String get circleManagement;
 
   /// No description provided for @smartNotifications.
@@ -1207,7 +1063,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Your circle will keep seeing your last location until you sign in again.'**
+  /// **'Your group will keep seeing your last location until you sign in again.'**
   String get signOutConfirmBody;
 
   /// No description provided for @accountDetails.
@@ -1267,20 +1123,14 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll leave all your circles and your data will be erased. This can\'t be undone.'**
+  /// **'You\'ll leave all your groups and your data will be erased. This can\'t be undone.'**
   String get deleteAccountBody;
 
   /// No description provided for @circleName.
   ///
   /// In en, this message translates to:
-  /// **'Circle name'**
+  /// **'Group name'**
   String get circleName;
-
-  /// No description provided for @renameCircle.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename circle'**
-  String get renameCircle;
 
   /// No description provided for @membersHeader.
   ///
@@ -1288,46 +1138,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 member} other{{count} members}}'**
   String membersHeader(int count);
 
-  /// No description provided for @adminLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get adminLabel;
-
-  /// No description provided for @makeAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Make admin'**
-  String get makeAdmin;
-
-  /// No description provided for @removeAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove admin status'**
-  String get removeAdmin;
-
-  /// No description provided for @removeFromCircle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from circle'**
-  String get removeFromCircle;
-
-  /// No description provided for @removeMemberTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name}?'**
-  String removeMemberTitle(String name);
-
-  /// No description provided for @removeMemberBody.
-  ///
-  /// In en, this message translates to:
-  /// **'They\'ll stop seeing this circle and you\'ll stop seeing their location.'**
-  String get removeMemberBody;
-
   /// No description provided for @leaveCircle.
   ///
   /// In en, this message translates to:
-  /// **'Leave circle'**
+  /// **'Leave group'**
   String get leaveCircle;
 
   /// No description provided for @leaveCircleTitle.
@@ -1339,13 +1153,13 @@ abstract class AppLocalizations {
   /// No description provided for @leaveCircleBody.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll stop sharing your location with this circle.'**
+  /// **'You\'ll stop sharing your location with this group.'**
   String get leaveCircleBody;
 
   /// No description provided for @locationSharingBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose which circles can see your location. When sharing is off, the circle sees that your location is paused.'**
+  /// **'Choose which groups can see your location. When sharing is off, the group sees that your location is paused.'**
   String get locationSharingBody;
 
   /// No description provided for @sharingToastOn.
@@ -1483,7 +1297,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Your location is shared only with circles you belong to and only while sharing is on. Location history is kept per circle. Deleting your account erases your profile and removes you from every circle.'**
+  /// **'Your location is shared only with groups you belong to and only while sharing is on. Location history is kept per group. Deleting your account erases your profile and removes you from every group.'**
   String get privacyBody;
 
   /// No description provided for @versionLabel.
@@ -1567,7 +1381,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelCheckIns.
   ///
   /// In en, this message translates to:
-  /// **'Check-ins and circle updates'**
+  /// **'Check-ins and group updates'**
   String get channelCheckIns;
 
   /// No description provided for @backgroundNotificationTitle.
@@ -1579,7 +1393,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundNotificationText.
   ///
   /// In en, this message translates to:
-  /// **'Your circle can see where you are.'**
+  /// **'Your group can see where you are.'**
   String get backgroundNotificationText;
 
   /// No description provided for @errorNetwork.
@@ -1600,22 +1414,10 @@ abstract class AppLocalizations {
   /// **'We couldn\'t find that.'**
   String get errorNotFound;
 
-  /// No description provided for @errorInvalidInviteCode.
-  ///
-  /// In en, this message translates to:
-  /// **'That code isn\'t valid. Check it and try again.'**
-  String get errorInvalidInviteCode;
-
-  /// No description provided for @errorExpiredInviteCode.
-  ///
-  /// In en, this message translates to:
-  /// **'That code has expired. Ask for a new one.'**
-  String get errorExpiredInviteCode;
-
   /// No description provided for @errorAlreadyMember.
   ///
   /// In en, this message translates to:
-  /// **'You\'re already in this circle.'**
+  /// **'You\'re already in this group.'**
   String get errorAlreadyMember;
 
   /// No description provided for @errorAuthCancelled.
@@ -1659,18 +1461,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign-in isn\'t available: the cloud service for this build isn\'t configured.'**
   String get errorBackendUnavailable;
-
-  /// No description provided for @errorNotAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Only circle admins can do that.'**
-  String get errorNotAdmin;
-
-  /// No description provided for @errorLastAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Make someone else an admin before you leave.'**
-  String get errorLastAdmin;
 
   /// No description provided for @errorLocationServicesDisabled.
   ///
@@ -1881,6 +1671,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Options'**
   String get rastroOptions;
+
+  /// No description provided for @groupsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in any group yet'**
+  String get groupsEmptyTitle;
+
+  /// No description provided for @groupsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a group. Then you can add members from your connections.'**
+  String get groupsEmptyBody;
+
+  /// No description provided for @groupDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get groupDetailTitle;
+
+  /// No description provided for @groupEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get groupEditTitle;
+
+  /// No description provided for @groupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get groupDescription;
+
+  /// No description provided for @groupDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this group about? (optional)'**
+  String get groupDescriptionHint;
+
+  /// No description provided for @groupLocationHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get groupLocationHeader;
+
+  /// No description provided for @groupShareLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my location'**
+  String get groupShareLocation;
+
+  /// No description provided for @groupShareLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to this group only. When off, the group sees that your location is paused.'**
+  String get groupShareLocationBody;
+
+  /// No description provided for @groupAddPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get groupAddPeople;
+
+  /// No description provided for @groupAddConnectionsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your connections can be added to a group. To add someone new, connect with them first. Members you add start with location sharing off.'**
+  String get groupAddConnectionsOnly;
+
+  /// No description provided for @groupAddNoConnectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No connections yet'**
+  String get groupAddNoConnectionsTitle;
+
+  /// No description provided for @groupAddNoConnectionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your connections can be added to a group. Connect with someone first, then add them here.'**
+  String get groupAddNoConnectionsBody;
+
+  /// No description provided for @groupAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get groupAddAction;
+
+  /// No description provided for @groupAddAlreadyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the group'**
+  String get groupAddAlreadyIn;
+
+  /// No description provided for @groupMemberAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was added to the group'**
+  String groupMemberAdded(String name);
+
+  /// No description provided for @errorNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only add people you are connected with.'**
+  String get errorNotConnected;
+
+  /// No description provided for @groupAddDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description'**
+  String get groupAddDescription;
+
+  /// No description provided for @groupShareLocationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Share in this group'**
+  String get groupShareLocationShort;
+
+  /// No description provided for @groupAddPeopleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'members'**
+  String get groupAddPeopleSub;
+
+  /// No description provided for @groupYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get groupYou;
+
+  /// No description provided for @groupRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get groupRemoveMember;
+
+  /// No description provided for @groupRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the group?'**
+  String groupRemoveTitle(String name);
+
+  /// No description provided for @groupRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They leave the group right away and stop seeing everyone\'s location.'**
+  String get groupRemoveBody;
+
+  /// No description provided for @groupRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get groupRemoveAction;
+
+  /// No description provided for @groupMemberRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was removed from the group'**
+  String groupMemberRemoved(String name);
+
+  /// No description provided for @groupRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any member can remove another. The person leaves the group right away.'**
+  String get groupRemoveHint;
+
+  /// No description provided for @groupRemoveNoMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No one else in the group'**
+  String get groupRemoveNoMembersTitle;
+
+  /// No description provided for @groupRemoveNoMembersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only member, so there is no one to remove. To close the group, leave it.'**
+  String get groupRemoveNoMembersBody;
+
+  /// No description provided for @groupLeaveLastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the last member: the group and everything in it will be deleted.'**
+  String get groupLeaveLastBody;
+
+  /// No description provided for @errorGroupFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This group is full: it holds up to {max} members.'**
+  String errorGroupFull(int max);
+
+  /// No description provided for @groupCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get groupCreateTitle;
+
+  /// No description provided for @groupCreateNoConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'You can create the group now and add members later, once you have connections.'**
+  String get groupCreateNoConnections;
+
+  /// No description provided for @groupCreateWithMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Create with 1 member} other{Create with {count} members}}'**
+  String groupCreateWithMembers(int count);
+
+  /// No description provided for @groupCreateWithoutMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Create without members'**
+  String get groupCreateWithoutMembers;
 }
 
 class _AppLocalizationsDelegate

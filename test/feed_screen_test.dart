@@ -9,7 +9,6 @@ import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle_event.dart';
 import 'package:bruci/data/models/event_comment.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/features/feed/check_in_feed_item.dart';
 import 'package:bruci/features/feed/feed_screen.dart';
 import 'package:bruci/services/platform/external_actions.dart';
@@ -223,7 +222,7 @@ void main() {
     final AppServices app = _buildServices(mem);
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      final circle = await app.circles.createCircle('Família', MemberRole.mom);
+      final circle = await app.circles.createCircle('Família');
       await mem.events.addEvent(
         CircleEvent(
           id: 'ev-1',
@@ -354,7 +353,7 @@ void main() {
       late String circleId;
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        final circle = await app.circles.createCircle('Família', MemberRole.mom);
+        final circle = await app.circles.createCircle('Família');
         circleId = circle.id;
         await mem.events.addEvent(
           CircleEvent(

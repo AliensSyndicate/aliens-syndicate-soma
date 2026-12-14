@@ -114,22 +114,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chooseFromLibrary => 'Elegir de la galería';
 
   @override
-  String get joinCircleTitle => 'Introduce tu código de invitación';
-
-  @override
-  String get joinCircleSubtitle =>
-      'Pide el código de seis caracteres a quien te invitó.';
-
-  @override
-  String get inviteCodeHint => 'ABC-DEF';
-
-  @override
-  String get inviteCodeHelp => 'Los códigos tienen seis letras o números.';
-
-  @override
-  String get createCircleInstead => 'No tengo código: crear un grupo nuevo';
-
-  @override
   String get createCircleTitle => 'Ponle nombre a tu grupo';
 
   @override
@@ -142,67 +126,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get validationCircleNameRequired =>
       'Introduce un nombre para el grupo';
-
-  @override
-  String get roleTitle => '¿Cuál es tu papel en este grupo?';
-
-  @override
-  String get roleMom => 'Madre';
-
-  @override
-  String get roleDad => 'Padre';
-
-  @override
-  String get roleSon => 'Hijo';
-
-  @override
-  String get roleDaughter => 'Hija';
-
-  @override
-  String get roleGrandparent => 'Abuelo/a';
-
-  @override
-  String get rolePartner => 'Pareja';
-
-  @override
-  String get roleFriend => 'Amigo/a';
-
-  @override
-  String get roleOther => 'Otro';
-
-  @override
-  String inviteTitle(String circle) {
-    return 'Invita a personas a $circle';
-  }
-
-  @override
-  String get inviteSubtitle =>
-      'Comparte este código con quienes quieras añadir.';
-
-  @override
-  String inviteValidUntil(String date) {
-    return 'Código activo hasta el $date';
-  }
-
-  @override
-  String get inviteExpired => 'Este código ha caducado. Crea uno nuevo.';
-
-  @override
-  String inviteShareMessage(String circle, String code) {
-    return 'Únete a mi grupo \"$circle\" en Bruci con el código $code';
-  }
-
-  @override
-  String get shareCode => 'Enviar código';
-
-  @override
-  String get copyCode => 'Copiar';
-
-  @override
-  String get codeCopied => 'Código copiado';
-
-  @override
-  String get newCode => 'Nuevo código';
 
   @override
   String get permissionLocationTitle => 'Permitir acceso a la ubicación';
@@ -435,9 +358,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get createCircle => 'Crear un grupo';
-
-  @override
-  String get joinCircle => 'Unirse a un grupo';
 
   @override
   String memberYou(String name) {
@@ -735,9 +655,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get circleName => 'Nombre del grupo';
 
   @override
-  String get renameCircle => 'Cambiar nombre del grupo';
-
-  @override
   String membersHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -747,27 +664,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get adminLabel => 'Administrador';
-
-  @override
-  String get makeAdmin => 'Hacer administrador';
-
-  @override
-  String get removeAdmin => 'Quitar permisos de administrador';
-
-  @override
-  String get removeFromCircle => 'Quitar del grupo';
-
-  @override
-  String removeMemberTitle(String name) {
-    return '¿Quitar a $name?';
-  }
-
-  @override
-  String get removeMemberBody =>
-      'Dejará de ver este grupo y tú dejarás de ver su ubicación.';
 
   @override
   String get leaveCircle => 'Salir del grupo';
@@ -933,14 +829,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorNotFound => 'No lo hemos encontrado.';
 
   @override
-  String get errorInvalidInviteCode =>
-      'Ese código no es válido. Revísalo e inténtalo de nuevo.';
-
-  @override
-  String get errorExpiredInviteCode =>
-      'Ese código ha caducado. Pide uno nuevo.';
-
-  @override
   String get errorAlreadyMember => 'Ya estás en este grupo.';
 
   @override
@@ -968,14 +856,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorBackendUnavailable =>
       'El inicio de sesión no está disponible: el servicio en la nube de esta versión no está configurado.';
-
-  @override
-  String get errorNotAdmin =>
-      'Solo los administradores del grupo pueden hacer eso.';
-
-  @override
-  String get errorLastAdmin =>
-      'Haz administrador a otra persona antes de salir.';
 
   @override
   String get errorLocationServicesDisabled =>
@@ -1087,4 +967,135 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rastroOptions => 'Opciones';
+
+  @override
+  String get groupsEmptyTitle => 'Aún no estás en ningún grupo';
+
+  @override
+  String get groupsEmptyBody =>
+      'Crea un grupo. Después puedes añadir miembros entre tus conexiones.';
+
+  @override
+  String get groupDetailTitle => 'Grupo';
+
+  @override
+  String get groupEditTitle => 'Editar grupo';
+
+  @override
+  String get groupDescription => 'Descripción';
+
+  @override
+  String get groupDescriptionHint => '¿De qué trata este grupo? (opcional)';
+
+  @override
+  String get groupLocationHeader => 'Ubicación';
+
+  @override
+  String get groupShareLocation => 'Compartir mi ubicación';
+
+  @override
+  String get groupShareLocationBody =>
+      'Solo para este grupo. Desactivado, el grupo ve que tu ubicación está en pausa.';
+
+  @override
+  String get groupAddPeople => 'Añadir miembros';
+
+  @override
+  String get groupAddConnectionsOnly =>
+      'Solo tus conexiones se pueden añadir a un grupo. Para añadir a alguien nuevo, conéctate antes. Quien añades empieza con el uso compartido de ubicación desactivado.';
+
+  @override
+  String get groupAddNoConnectionsTitle => 'Aún no tienes conexiones';
+
+  @override
+  String get groupAddNoConnectionsBody =>
+      'Solo tus conexiones se pueden añadir a un grupo. Conéctate primero con alguien y luego añádelo aquí.';
+
+  @override
+  String get groupAddAction => 'Añadir';
+
+  @override
+  String get groupAddAlreadyIn => 'Ya está en el grupo';
+
+  @override
+  String groupMemberAdded(String name) {
+    return '$name se añadió al grupo';
+  }
+
+  @override
+  String get errorNotConnected =>
+      'Solo puedes añadir personas con las que estás conectado.';
+
+  @override
+  String get groupAddDescription => 'Añadir descripción';
+
+  @override
+  String get groupShareLocationShort => 'Compartir en este grupo';
+
+  @override
+  String get groupAddPeopleSub => 'miembros';
+
+  @override
+  String get groupYou => 'Tú';
+
+  @override
+  String get groupRemoveMember => 'Quitar miembro';
+
+  @override
+  String groupRemoveTitle(String name) {
+    return '¿Quitar a $name del grupo?';
+  }
+
+  @override
+  String get groupRemoveBody =>
+      'El miembro sale del grupo al instante y deja de ver la ubicación de todos.';
+
+  @override
+  String get groupRemoveAction => 'Quitar';
+
+  @override
+  String groupMemberRemoved(String name) {
+    return '$name fue quitado(a) del grupo';
+  }
+
+  @override
+  String get groupRemoveHint =>
+      'Cualquier miembro puede quitar a otro. El miembro sale del grupo al instante.';
+
+  @override
+  String get groupRemoveNoMembersTitle => 'Nadie más en el grupo';
+
+  @override
+  String get groupRemoveNoMembersBody =>
+      'Eres el único miembro, así que no hay a quién quitar. Para cerrar el grupo, sal de él.';
+
+  @override
+  String get groupLeaveLastBody =>
+      'Eres el último miembro: el grupo y todo lo que hay en él se eliminarán.';
+
+  @override
+  String errorGroupFull(int max) {
+    return 'Este grupo está lleno: admite hasta $max miembros.';
+  }
+
+  @override
+  String get groupCreateTitle => 'Nuevo grupo';
+
+  @override
+  String get groupCreateNoConnections =>
+      'Puedes crear el grupo ahora y añadir miembros después, cuando tengas conexiones.';
+
+  @override
+  String groupCreateWithMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Crear con $count miembros',
+      one: 'Crear con 1 miembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupCreateWithoutMembers => 'Crear sin miembros';
 }

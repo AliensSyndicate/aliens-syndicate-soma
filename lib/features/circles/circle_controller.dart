@@ -8,13 +8,14 @@ import '../../data/models/app_user.dart';
 import '../../data/models/circle.dart';
 import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
+import '../../data/models/connection_profile.dart';
 import '../../data/models/event_comment.dart';
 import '../../data/models/member_location.dart';
-import '../../data/models/member_role.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_alert.dart';
 import '../../data/repositories/cache_repository.dart';
 import '../../data/repositories/circle_repository.dart';
+import '../../data/repositories/connection_repository.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../services/location/location_tracker.dart';
@@ -29,6 +30,7 @@ class CircleController extends ChangeNotifier {
     required SessionController session,
     required SettingsController settings,
     required CircleRepository circles,
+    required ConnectionRepository connections,
     required PlaceRepository places,
     required EventRepository events,
     required CacheRepository cache,
@@ -37,6 +39,7 @@ class CircleController extends ChangeNotifier {
   }) : _session = session,
        _settings = settings,
        _circles = circles,
+       _connections = connections,
        _places = places,
        _events = events,
        _cache = cache,
@@ -50,6 +53,7 @@ class CircleController extends ChangeNotifier {
   final SessionController _session;
   final SettingsController _settings;
   final CircleRepository _circles;
+  final ConnectionRepository _connections;
   final PlaceRepository _places;
   final EventRepository _events;
   final CacheRepository _cache;
@@ -74,6 +78,7 @@ class CircleController extends ChangeNotifier {
   /// Own last known location in [circleId], or null if none was seen yet.
   MemberLocation? lastOwnLocationIn(String circleId) =>
       _lastOwnLocation[circleId] ?? _cache.ownLocation(circleId);
+
   /// How long a remote live-watch lease lasts before automatically expiring
   /// back to standard mode if the viewer disappears.
   static const Duration liveWatchLease = Duration(seconds: 60);
@@ -102,12 +107,6 @@ class CircleController extends ChangeNotifier {
     return all.where((Circle c) => c.id == preferred).firstOrNull ?? all.first;
   }
 
-  bool get isAdmin {
-    final Circle? c = activeCircle;
-    final String? id = uid;
-    return c != null && id != null && c.isAdmin(id);
-  }
-
   /// Members of the active circle, the signed-in person first.
   List<CircleMember> get members {
     final Circle? c = activeCircle;
@@ -122,6 +121,33 @@ class CircleController extends ChangeNotifier {
     });
     return list;
   }
+
+  /// The people who really belong to [circleId] (the ones in its member list),
+  /// the signed-in person first. The group pages use this, so stand-in people
+  /// used to check the map are not counted as members.
+  List<CircleMember> groupMembersOf(String circleId) {
+    final Circle? group = circleById(circleId);
+    return <CircleMember>[
+      for (final CircleMember m in membersOf(circleId))
+        if (group != null && group.hasMember(m.uid)) m,
+    ];
+  }
+
+  /// Members of [circleId], the signed-in person first.
+  List<CircleMember> membersOf(String circleId) {
+    final List<CircleMember> list = List<CircleMember>.of(
+      _members[circleId] ?? const <CircleMember>[],
+    );
+    list.sort((CircleMember a, CircleMember b) {
+      if (a.uid == uid) return -1;
+      if (b.uid == uid) return 1;
+      return a.firstName.toLowerCase().compareTo(b.firstName.toLowerCase());
+    });
+    return list;
+  }
+
+  Circle? circleById(String circleId) =>
+      circles.where((Circle c) => c.id == circleId).firstOrNull;
 
   CircleMember? get me =>
       members.where((CircleMember m) => m.uid == uid).firstOrNull;
@@ -308,54 +334,56 @@ class CircleController extends ChangeNotifier {
 
   // ---- Circle membership -------------------------------------------------
 
-  Future<Circle> createCircle(String name, MemberRole role) async {
+  Future<Circle> createCircle(String name) async {
     final AppUser owner = _requireUser();
-    final Circle circle = await _circles.createCircle(
-      name: name,
-      owner: owner,
-      role: role,
-    );
+    final Circle circle = await _circles.createCircle(name: name, owner: owner);
     await _session.setActiveCircle(circle.id);
-    return circle;
-  }
-
-  Future<Circle> joinCircle(String code, MemberRole role) async {
-    final AppUser me = _requireUser();
-    final Circle circle = await _circles.joinWithCode(
-      code: code,
-      user: me,
-      role: role,
-    );
-    await _session.setActiveCircle(circle.id);
-    await _addEvent(circle.id, CircleEventType.memberJoined);
     return circle;
   }
 
   Future<void> switchCircle(String circleId) =>
       _session.setActiveCircle(circleId);
 
-  Future<void> renameCircle(String name) =>
-      _circles.renameCircle(_requireCircle().id, name);
+  // ---- Managing a group: every member has the same rights ----------------
 
-  Future<Circle> regenerateInviteCode() =>
-      _circles.regenerateInviteCode(_requireCircle().id);
+  Future<void> updateGroup(
+    String circleId, {
+    String? name,
+    String? description,
+  }) => _circles.updateGroup(circleId, name: name, description: description);
 
-  Future<void> leaveActiveCircle() async {
-    final Circle c = _requireCircle();
-    await _circles.leaveCircle(c.id, _requireUser().uid);
-    final Circle? next = circles.where((Circle x) => x.id != c.id).firstOrNull;
+  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) =>
+      _circles.uploadGroupPhoto(circleId, bytes);
+
+  // ---- Adding people: only the person's connections ----------------------
+
+  /// The people the signed-in person is connected with (they follow each
+  /// other). Nobody else can be added to a group.
+  Stream<List<ConnectionProfile>> watchConnections() {
+    final String? id = uid;
+    if (id == null) return const Stream<List<ConnectionProfile>>.empty();
+    return _connections.watchConnections(id);
+  }
+
+  /// Adds a connection to [circleId]. They start with sharing off.
+  Future<void> addMember(String circleId, ConnectionProfile person) =>
+      _circles.addMember(circleId, adder: _requireUser(), person: person);
+
+  /// Leaves [circleId]. When it was the group on the map, the next group
+  /// takes its place.
+  Future<void> leaveGroup(String circleId) async {
+    final bool wasActive = activeCircle?.id == circleId;
+    await _circles.leaveCircle(circleId, _requireUser().uid);
+    if (!wasActive) return;
+    final Circle? next = circles
+        .where((Circle x) => x.id != circleId)
+        .firstOrNull;
     if (next != null) await _session.setActiveCircle(next.id);
   }
 
-  Future<void> removeMember(String memberUid) {
-    _requireAdmin();
-    return _circles.removeMember(_requireCircle().id, memberUid);
-  }
-
-  Future<void> setAdmin(String memberUid, {required bool isAdmin}) {
-    _requireAdmin();
-    return _circles.setAdmin(_requireCircle().id, memberUid, isAdmin: isAdmin);
-  }
+  /// Takes a member out of the group. Any member can, no approval needed.
+  Future<void> removeMember(String circleId, String uid) =>
+      _circles.removeMember(circleId, uid);
 
   bool sharingIn(String circleId) =>
       (_members[circleId] ?? const <CircleMember>[])
@@ -528,24 +556,6 @@ class CircleController extends ChangeNotifier {
     return comment;
   }
 
-  Future<void> _addEvent(String circleId, CircleEventType type) async {
-    final AppUser u = _requireUser();
-    try {
-      await _events.addEvent(
-        CircleEvent(
-          id: _events.newEventId(circleId),
-          circleId: circleId,
-          type: type,
-          actorUid: u.uid,
-          actorName: u.firstName,
-          createdAt: DateTime.now(),
-        ),
-      );
-    } on Object catch (e) {
-      debugPrint('Event write failed: $e');
-    }
-  }
-
   AppUser _requireUser() {
     final AppUser? u = user;
     if (u == null) throw const AppException(AppErrorCode.sessionExpired);
@@ -556,10 +566,6 @@ class CircleController extends ChangeNotifier {
     final Circle? c = activeCircle;
     if (c == null) throw const AppException(AppErrorCode.notFound);
     return c;
-  }
-
-  void _requireAdmin() {
-    if (!isAdmin) throw const AppException(AppErrorCode.notAdmin);
   }
 
   void _cancelCircle(String id) {

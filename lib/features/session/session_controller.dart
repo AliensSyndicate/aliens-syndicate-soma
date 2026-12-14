@@ -225,14 +225,7 @@ class SessionController extends ChangeNotifier {
     if (s == null) return false;
     return _guard(() async {
       for (final Circle c in List<Circle>.of(_circleList)) {
-        try {
-          await _circles.leaveCircle(c.id, s.uid);
-        } on AppException catch (e) {
-          if (e.code != AppErrorCode.lastAdmin) rethrow;
-          final String successor = c.memberIds.firstWhere((String id) => id != s.uid);
-          await _circles.setAdmin(c.id, successor, isAdmin: true);
-          await _circles.leaveCircle(c.id, s.uid);
-        }
+        await _circles.leaveCircle(c.id, s.uid);
       }
       await _users.deleteUserData(s.uid);
       await _auth.deleteAccount();

@@ -1,7 +1,6 @@
 {
   "@@locale": "es",
   "appName": "Bruci",
-
   "actionCancel": "Cancelar",
   "actionContinue": "Continuar",
   "actionCreate": "Crear",
@@ -14,7 +13,6 @@
   "actionSave": "Guardar",
   "actionSkip": "Omitir",
   "actionSubmit": "Enviar",
-
   "welcomeSlide1Title": "Cerca de quienes importan",
   "welcomeSlide1Body": "Ve a tu grupo en un mapa privado y en tiempo real.",
   "welcomeSlide2Title": "Entérate de cuándo llegan",
@@ -24,7 +22,6 @@
   "continueWithGoogle": "Continuar con Google",
   "continueWithApple": "Continuar con Apple",
   "welcomeTerms": "Al continuar, aceptas las Condiciones de uso y la Política de privacidad.",
-
   "onboardingNameTitle": "¿Cómo te llamas?",
   "onboardingNameSubtitle": "Tu grupo verá este nombre en el mapa.",
   "firstName": "Nombre",
@@ -36,38 +33,10 @@
   "changePhoto": "Cambiar foto",
   "takePhoto": "Hacer foto",
   "chooseFromLibrary": "Elegir de la galería",
-
-  "joinCircleTitle": "Introduce tu código de invitación",
-  "joinCircleSubtitle": "Pide el código de seis caracteres a quien te invitó.",
-  "inviteCodeHint": "ABC-DEF",
-  "inviteCodeHelp": "Los códigos tienen seis letras o números.",
-  "createCircleInstead": "No tengo código: crear un grupo nuevo",
   "createCircleTitle": "Ponle nombre a tu grupo",
   "createCircleSubtitle": "Por ejemplo: Familia, Amigos o Compañeros de piso.",
   "circleNameHint": "Nombre del grupo",
   "validationCircleNameRequired": "Introduce un nombre para el grupo",
-  "roleTitle": "¿Cuál es tu papel en este grupo?",
-  "roleMom": "Madre",
-  "roleDad": "Padre",
-  "roleSon": "Hijo",
-  "roleDaughter": "Hija",
-  "roleGrandparent": "Abuelo/a",
-  "rolePartner": "Pareja",
-  "roleFriend": "Amigo/a",
-  "roleOther": "Otro",
-  "inviteTitle": "Invita a personas a {circle}",
-  "@inviteTitle": {"placeholders": {"circle": {"type": "String"}}},
-  "inviteSubtitle": "Comparte este código con quienes quieras añadir.",
-  "inviteValidUntil": "Código activo hasta el {date}",
-  "@inviteValidUntil": {"placeholders": {"date": {"type": "String"}}},
-  "inviteExpired": "Este código ha caducado. Crea uno nuevo.",
-  "inviteShareMessage": "Únete a mi grupo \"{circle}\" en Bruci con el código {code}",
-  "@inviteShareMessage": {"placeholders": {"circle": {"type": "String"}, "code": {"type": "String"}}},
-  "shareCode": "Enviar código",
-  "copyCode": "Copiar",
-  "codeCopied": "Código copiado",
-  "newCode": "Nuevo código",
-
   "permissionLocationTitle": "Permitir acceso a la ubicación",
   "permissionLocationBody": "Para que esta función opere por completo, es necesario permitir el acceso total (\"Siempre\") a tu ubicación para que tu grupo vea dónde estás y reciba avisos incluso con la app cerrada.",
   "allowLocation": "Permitir ubicación",
@@ -85,7 +54,6 @@
   "permissionPhotosBody": "Para elegir una imagen de tu galería, es necesario permitir el acceso a las fotos de tu dispositivo.",
   "allowPhotos": "Permitir fotos",
   "permissionPhotosDenied": "El acceso a las fotos está desactivado. Actívalo en los Ajustes del dispositivo para continuar.",
-
   "tabHome": "Inicio",
   "tabLocation": "Ubicación",
   "tabFeed": "Feed",
@@ -103,23 +71,58 @@
   "feedRoute": "Cómo llegar",
   "feedReactionYou": "Reaccionaste",
   "feedReactionYouAndOthers": "{count, plural, =1{Tú y 1 persona más} other{Tú y {count} personas más}}",
-  "@feedReactionYouAndOthers": {"placeholders": {"count": {"type": "int"}}},
+  "@feedReactionYouAndOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedReactionOthers": "{count, plural, =1{1 persona reaccionó} other{{count} personas reaccionaron}}",
-  "@feedReactionOthers": {"placeholders": {"count": {"type": "int"}}},
+  "@feedReactionOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedCommentsCount": "{count, plural, =1{1 comentario} other{{count} comentarios}}",
-  "@feedCommentsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@feedCommentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedDistanceFromYou": "a {distance} de ti",
-  "@feedDistanceFromYou": {"placeholders": {"distance": {"type": "String"}}},
+  "@feedDistanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "commentsTitle": "Comentarios",
   "commentsEmpty": "Sé el primero en comentar.",
   "commentHint": "Escribe un comentario...",
   "commentReply": "Responder",
   "commentReplyingTo": "Respondiendo a {name}",
-  "@commentReplyingTo": {"placeholders": {"name": {"type": "String"}}},
+  "@commentReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "commentSend": "Enviar",
   "notifCommentReply": "{name} respondió a tu comentario",
-  "@notifCommentReply": {"placeholders": {"name": {"type": "String"}}},
-
+  "@notifCommentReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "settings": "Ajustes",
   "mapType": "Tipo de mapa",
   "mapTypeStandard": "Estándar",
@@ -136,52 +139,153 @@
   "placesEmptyHint": "Guarda lugares como casa, colegio o trabajo para recibir avisos de llegada y salida.",
   "circlesTitle": "Tus grupos",
   "membersCount": "{count, plural, =1{1 miembro} other{{count} miembros}}",
-  "@membersCount": {"placeholders": {"count": {"type": "int"}}},
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createCircle": "Crear un grupo",
-  "joinCircle": "Unirse a un grupo",
-
   "memberYou": "{name} (tú)",
-  "@memberYou": {"placeholders": {"name": {"type": "String"}}},
+  "@memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "atPlace": "En {place}",
-  "@atPlace": {"placeholders": {"place": {"type": "String"}}},
+  "@atPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "locationCoordinates": "Cerca de {coordinates}",
-  "@locationCoordinates": {"placeholders": {"coordinates": {"type": "String"}}},
+  "@locationCoordinates": {
+    "placeholders": {
+      "coordinates": {
+        "type": "String"
+      }
+    }
+  },
   "sinceTime": "Desde las {time}",
-  "@sinceTime": {"placeholders": {"time": {"type": "String"}}},
+  "@sinceTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "updatedAgo": "Actualizado {ago}",
-  "@updatedAgo": {"placeholders": {"ago": {"type": "String"}}},
+  "@updatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
   "locationSharingPaused": "Ubicación compartida en pausa",
   "locationUnavailable": "Ubicación no disponible",
   "locationUnavailableHint": "Esperando a que este móvil comparta su ubicación",
   "history": "Historial",
   "directions": "Cómo llegar",
-
   "timeNow": "ahora mismo",
   "minutesAgo": "{count, plural, =1{hace 1 min} other{hace {count} min}}",
-  "@minutesAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hoursAgo": "{count, plural, =1{hace 1 h} other{hace {count} h}}",
-  "@hoursAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "daysAgo": "{count, plural, =1{hace 1 día} other{hace {count} días}}",
-  "@daysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "today": "Hoy",
   "yesterday": "Ayer",
   "durationMinutes": "{count, plural, =1{1 min} other{{count} min}}",
-  "@durationMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "durationHoursMinutes": "{hours} h {minutes} min",
-  "@durationHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "unitFeet": "{value} pies",
-  "@unitFeet": {"placeholders": {"value": {"type": "String"}}},
+  "@unitFeet": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitMiles": "{value} mi",
-  "@unitMiles": {"placeholders": {"value": {"type": "String"}}},
+  "@unitMiles": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitMeters": "{value} m",
-  "@unitMeters": {"placeholders": {"value": {"type": "String"}}},
+  "@unitMeters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitKilometers": "{value} km",
-  "@unitKilometers": {"placeholders": {"value": {"type": "String"}}},
+  "@unitKilometers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitMph": "{value} mph",
-  "@unitMph": {"placeholders": {"value": {"type": "String"}}},
+  "@unitMph": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitKmh": "{value} km/h",
-  "@unitKmh": {"placeholders": {"value": {"type": "String"}}},
-
+  "@unitKmh": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "editPlace": "Editar lugar",
   "placeName": "Nombre del lugar",
   "placeNameHint": "Casa, Colegio, Trabajo…",
@@ -198,24 +302,53 @@
   "alertLeaves": "Sale",
   "deletePlaceTitle": "¿Eliminar lugar?",
   "deletePlaceBody": "{place} y sus avisos se eliminarán para todo el grupo.",
-  "@deletePlaceBody": {"placeholders": {"place": {"type": "String"}}},
-
+  "@deletePlaceBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "historyTitle": "Historial de {name}",
-  "@historyTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@historyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "historyEmptyTitle": "No hay historial este día",
   "historyEmptyBody": "Los lugares y trayectos aparecen aquí cuando se comparte la ubicación.",
   "tripSummary": "Trayecto · {distance} · {duration}",
-  "@tripSummary": {"placeholders": {"distance": {"type": "String"}, "duration": {"type": "String"}}},
+  "@tripSummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "topSpeed": "Velocidad máxima {speed}",
-  "@topSpeed": {"placeholders": {"speed": {"type": "String"}}},
-
+  "@topSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
   "distanceLabel": "Distancia",
   "topSpeedLabel": "Vel. máxima",
-
   "validationNameRequired": "Introduce un nombre",
-
   "circleSettingsHeader": "Ajustes del grupo · {circle}",
-  "@circleSettingsHeader": {"placeholders": {"circle": {"type": "String"}}},
+  "@circleSettingsHeader": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "universalSettingsHeader": "Ajustes generales",
   "circleManagement": "Gestionar grupo",
   "smartNotifications": "Notificaciones inteligentes",
@@ -241,19 +374,23 @@
   "deleteAccountTitle": "¿Eliminar tu cuenta?",
   "deleteAccountBody": "Saldrás de todos tus grupos y se borrarán tus datos. No se puede deshacer.",
   "circleName": "Nombre del grupo",
-  "renameCircle": "Cambiar nombre del grupo",
   "membersHeader": "{count, plural, =1{1 miembro} other{{count} miembros}}",
-  "@membersHeader": {"placeholders": {"count": {"type": "int"}}},
-  "adminLabel": "Administrador",
-  "makeAdmin": "Hacer administrador",
-  "removeAdmin": "Quitar permisos de administrador",
-  "removeFromCircle": "Quitar del grupo",
-  "removeMemberTitle": "¿Quitar a {name}?",
-  "@removeMemberTitle": {"placeholders": {"name": {"type": "String"}}},
-  "removeMemberBody": "Dejará de ver este grupo y tú dejarás de ver su ubicación.",
+  "@membersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "leaveCircle": "Salir del grupo",
   "leaveCircleTitle": "¿Salir de {circle}?",
-  "@leaveCircleTitle": {"placeholders": {"circle": {"type": "String"}}},
+  "@leaveCircleTitle": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "leaveCircleBody": "Dejarás de compartir tu ubicación con este grupo.",
   "locationSharingBody": "Elige qué grupos pueden ver tu ubicación. Si lo desactivas, el grupo verá que tu ubicación está en pausa.",
   "sharingToastOn": "Ubicación compartida activada",
@@ -280,36 +417,89 @@
   "dataHeader": "Tus datos",
   "privacyBody": "Tu ubicación solo se comparte con los grupos de los que formas parte y solo mientras lo tengas activado. El historial de ubicación se guarda por grupo. Al eliminar tu cuenta se borra tu perfil y sales de todos los grupos.",
   "versionLabel": "Versión {version}",
-  "@versionLabel": {"placeholders": {"version": {"type": "String"}}},
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "mapDataSource": "Datos del mapa",
   "sessionExpiredTitle": "Sesión cerrada",
-
   "notifArrived": "{name} ha llegado a {place}",
-  "@notifArrived": {"placeholders": {"name": {"type": "String"}, "place": {"type": "String"}}},
+  "@notifArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "notifLeft": "{name} ha salido de {place}",
-  "@notifLeft": {"placeholders": {"name": {"type": "String"}, "place": {"type": "String"}}},
+  "@notifLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "notifCheckIn": "{name} ha hecho check-in",
-  "@notifCheckIn": {"placeholders": {"name": {"type": "String"}}},
+  "@notifCheckIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifCheckInNoAddress": "Abre Bruci para ver dónde",
   "notifLowBattery": "{name} tiene poca batería",
-  "@notifLowBattery": {"placeholders": {"name": {"type": "String"}}},
+  "@notifLowBattery": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifLowBatteryBody": "Batería al {level} %",
-  "@notifLowBatteryBody": {"placeholders": {"level": {"type": "int"}}},
+  "@notifLowBatteryBody": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "notifJoined": "{name} se ha unido a {circle}",
-  "@notifJoined": {"placeholders": {"name": {"type": "String"}, "circle": {"type": "String"}}},
+  "@notifJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "notifCircleBody": "{circle}",
-  "@notifCircleBody": {"placeholders": {"circle": {"type": "String"}}},
+  "@notifCircleBody": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "channelPlaceAlerts": "Avisos de lugar",
   "channelBattery": "Avisos de batería",
   "channelCheckIns": "Check-ins y novedades del grupo",
   "backgroundNotificationTitle": "Bruci está compartiendo tu ubicación",
   "backgroundNotificationText": "Tu grupo puede ver dónde estás.",
-
   "errorNetwork": "Sin conexión a internet. Inténtalo de nuevo cuando vuelvas a estar conectado.",
   "errorPermissionDenied": "No tienes permiso para hacer eso.",
   "errorNotFound": "No lo hemos encontrado.",
-  "errorInvalidInviteCode": "Ese código no es válido. Revísalo e inténtalo de nuevo.",
-  "errorExpiredInviteCode": "Ese código ha caducado. Pide uno nuevo.",
   "errorAlreadyMember": "Ya estás en este grupo.",
   "errorAuthCancelled": "Se ha cancelado el inicio de sesión.",
   "errorAuthFailed": "No hemos podido iniciar tu sesión. Inténtalo de nuevo.",
@@ -318,8 +508,6 @@
   "errorSessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
   "errorRequiresRecentLogin": "Por seguridad, vuelve a iniciar sesión e inténtalo otra vez.",
   "errorBackendUnavailable": "El inicio de sesión no está disponible: el servicio en la nube de esta versión no está configurado.",
-  "errorNotAdmin": "Solo los administradores del grupo pueden hacer eso.",
-  "errorLastAdmin": "Haz administrador a otra persona antes de salir.",
   "errorLocationServicesDisabled": "Los servicios de ubicación están desactivados en este dispositivo.",
   "errorLocationPermissionDenied": "Se necesita el permiso de ubicación para compartirla.",
   "errorUnknown": "Algo ha fallado. Inténtalo de nuevo.",
@@ -354,5 +542,75 @@
   "rastroCameraUnavailable": "Cámara no disponible en este dispositivo.",
   "rastroSwipeHint": "Desliza hacia arriba o abajo",
   "rastroVideoUnavailable": "Video no disponible por ahora.",
-  "rastroOptions": "Opciones"
+  "rastroOptions": "Opciones",
+  "groupsEmptyTitle": "Aún no estás en ningún grupo",
+  "groupsEmptyBody": "Crea un grupo. Después puedes añadir miembros entre tus conexiones.",
+  "groupDetailTitle": "Grupo",
+  "groupEditTitle": "Editar grupo",
+  "groupDescription": "Descripción",
+  "groupDescriptionHint": "¿De qué trata este grupo? (opcional)",
+  "groupLocationHeader": "Ubicación",
+  "groupShareLocation": "Compartir mi ubicación",
+  "groupShareLocationBody": "Solo para este grupo. Desactivado, el grupo ve que tu ubicación está en pausa.",
+  "groupAddPeople": "Añadir miembros",
+  "groupAddConnectionsOnly": "Solo tus conexiones se pueden añadir a un grupo. Para añadir a alguien nuevo, conéctate antes. Quien añades empieza con el uso compartido de ubicación desactivado.",
+  "groupAddNoConnectionsTitle": "Aún no tienes conexiones",
+  "groupAddNoConnectionsBody": "Solo tus conexiones se pueden añadir a un grupo. Conéctate primero con alguien y luego añádelo aquí.",
+  "groupAddAction": "Añadir",
+  "groupAddAlreadyIn": "Ya está en el grupo",
+  "groupMemberAdded": "{name} se añadió al grupo",
+  "errorNotConnected": "Solo puedes añadir personas con las que estás conectado.",
+  "@groupMemberAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupAddDescription": "Añadir descripción",
+  "groupShareLocationShort": "Compartir en este grupo",
+  "groupAddPeopleSub": "miembros",
+  "groupYou": "Tú",
+  "groupRemoveMember": "Quitar miembro",
+  "groupRemoveTitle": "¿Quitar a {name} del grupo?",
+  "groupRemoveBody": "El miembro sale del grupo al instante y deja de ver la ubicación de todos.",
+  "groupRemoveAction": "Quitar",
+  "groupMemberRemoved": "{name} fue quitado(a) del grupo",
+  "groupRemoveHint": "Cualquier miembro puede quitar a otro. El miembro sale del grupo al instante.",
+  "groupRemoveNoMembersTitle": "Nadie más en el grupo",
+  "groupRemoveNoMembersBody": "Eres el único miembro, así que no hay a quién quitar. Para cerrar el grupo, sal de él.",
+  "groupLeaveLastBody": "Eres el último miembro: el grupo y todo lo que hay en él se eliminarán.",
+  "@groupRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@groupMemberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorGroupFull": "Este grupo está lleno: admite hasta {max} miembros.",
+  "@errorGroupFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "groupCreateTitle": "Nuevo grupo",
+  "groupCreateNoConnections": "Puedes crear el grupo ahora y añadir miembros después, cuando tengas conexiones.",
+  "groupCreateWithMembers": "{count, plural, =1{Crear con 1 miembro} other{Crear con {count} miembros}}",
+  "groupCreateWithoutMembers": "Crear sin miembros",
+  "@groupCreateWithMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -1,16 +1,17 @@
+import '../../data/models/circle.dart';
 import '../errors/app_exception.dart';
 import 'generated/app_localizations.dart';
 
 /// Translated message for each error code.
 extension ErrorMessages on AppLocalizations {
   String errorMessage(Object? error) {
-    final AppErrorCode code = error is AppException ? error.code : AppErrorCode.unknown;
+    final AppErrorCode code = error is AppException
+        ? error.code
+        : AppErrorCode.unknown;
     return switch (code) {
       AppErrorCode.network => errorNetwork,
       AppErrorCode.permissionDenied => errorPermissionDenied,
       AppErrorCode.notFound => errorNotFound,
-      AppErrorCode.invalidInviteCode => errorInvalidInviteCode,
-      AppErrorCode.expiredInviteCode => errorExpiredInviteCode,
       AppErrorCode.alreadyMember => errorAlreadyMember,
       AppErrorCode.authCancelled => errorAuthCancelled,
       AppErrorCode.authFailed => errorAuthFailed,
@@ -20,8 +21,8 @@ extension ErrorMessages on AppLocalizations {
       AppErrorCode.sessionExpired => errorSessionExpired,
       AppErrorCode.requiresRecentLogin => errorRequiresRecentLogin,
       AppErrorCode.backendUnavailable => errorBackendUnavailable,
-      AppErrorCode.notAdmin => errorNotAdmin,
-      AppErrorCode.lastAdmin => errorLastAdmin,
+      AppErrorCode.notConnected => errorNotConnected,
+      AppErrorCode.groupFull => errorGroupFull(Circle.maxMembers),
       AppErrorCode.locationServicesDisabled => errorLocationServicesDisabled,
       AppErrorCode.locationPermissionDenied => errorLocationPermissionDenied,
       AppErrorCode.unknown => errorUnknown,

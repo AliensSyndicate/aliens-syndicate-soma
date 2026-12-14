@@ -1,9 +1,7 @@
-import 'dart:math';
 
 import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/location_point.dart';
 import 'package:bruci/data/models/place.dart';
-import 'package:bruci/domain/circles/invite_code.dart';
 import 'package:bruci/domain/geofence/geofence_engine.dart';
 import 'package:bruci/domain/history/history_timeline.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,21 +40,6 @@ void main() {
     test('inaccurate fixes are ignored', () {
       final GeofenceEngine engine = GeofenceEngine()..prime(home.offset(300, 0), <Place>[place]);
       expect(engine.update(home, 500, <Place>[place]), isEmpty);
-    });
-  });
-
-  group('InviteCode', () {
-    test('generates six unambiguous characters', () {
-      final String code = InviteCode.generate(Random(1));
-      expect(code, hasLength(6));
-      expect(code, isNot(contains('0')));
-      expect(InviteCode.isWellFormed(code), isTrue);
-    });
-
-    test('normalises user input and displays two groups', () {
-      expect(InviteCode.normalize(' abc-def '), 'ABCDEF');
-      expect(InviteCode.display('abcdef'), 'ABC-DEF');
-      expect(InviteCode.isWellFormed('ABC-DE'), isFalse);
     });
   });
 

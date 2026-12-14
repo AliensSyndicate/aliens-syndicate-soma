@@ -11,8 +11,10 @@ abstract final class AppRoutes {
   static const String privacy = '/settings/privacy';
   static const String about = '/settings/about';
   static const String createCircle = '/circle/create';
-  static const String joinCircle = '/circle/join';
-  static const String inviteCode = '/circle/invite';
+  static const String groupDetail = '/group';
+  static const String groupEdit = '/group/edit';
+  static const String groupAddMembers = '/group/add';
+  static const String groupRemoveMembers = '/group/remove';
   static const String placeEditor = '/place';
   static const String memberHistory = '/member/history';
 }

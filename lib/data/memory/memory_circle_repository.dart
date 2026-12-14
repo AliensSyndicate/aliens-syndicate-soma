@@ -1,14 +1,22 @@
+import 'dart:typed_data';
+
 import '../../core/errors/app_exception.dart';
-import '../../domain/circles/invite_code.dart';
 import '../models/app_user.dart';
 import '../models/circle.dart';
 import '../models/circle_member.dart';
+import '../models/connection_profile.dart';
 import '../models/member_location.dart';
-import '../models/member_role.dart';
 import '../repositories/circle_repository.dart';
+import 'memory_connection_repository.dart';
 import 'memory_store.dart';
 
 class MemoryCircleRepository implements CircleRepository {
+  MemoryCircleRepository({MemoryConnectionRepository? connections})
+    : connections = connections ?? MemoryConnectionRepository();
+
+  /// Who is connected with whom; adding a member checks it.
+  final MemoryConnectionRepository connections;
+
   final MemoryCollection<Circle> circles = MemoryCollection<Circle>();
   final MemoryCollection<CircleMember> members =
       MemoryCollection<CircleMember>();
@@ -32,7 +40,6 @@ class MemoryCircleRepository implements CircleRepository {
   Future<Circle> createCircle({
     required String name,
     required AppUser owner,
-    required MemberRole role,
   }) async {
     final DateTime now = DateTime.now();
     final Circle circle = Circle(
@@ -40,49 +47,50 @@ class MemoryCircleRepository implements CircleRepository {
       name: name.trim(),
       ownerId: owner.uid,
       memberIds: <String>[owner.uid],
-      adminIds: <String>[owner.uid],
-      inviteCode: InviteCode.generate(),
-      inviteCodeExpiresAt: now.add(InviteCode.validity),
       createdAt: now,
     );
     circles.put(circle.id, circle);
-    _addMember(circle.id, owner, role, isAdmin: true);
+    _addMember(circle.id, owner);
     return circle;
   }
 
   @override
-  Future<Circle> joinWithCode({
-    required String code,
-    required AppUser user,
-    required MemberRole role,
+  Future<void> addMember(
+    String circleId, {
+    required AppUser adder,
+    required ConnectionProfile person,
   }) async {
-    final String normalized = InviteCode.normalize(code);
-    if (!InviteCode.isWellFormed(normalized))
-      throw const AppException(AppErrorCode.invalidInviteCode);
-    final Circle? circle = circles.values
-        .where((Circle c) => c.inviteCode == normalized)
-        .firstOrNull;
-    if (circle == null)
-      throw const AppException(AppErrorCode.invalidInviteCode);
-    if (circle.inviteCodeExpiresAt.isBefore(DateTime.now())) {
-      throw const AppException(AppErrorCode.expiredInviteCode);
+    final Circle? circle = circles[circleId];
+    if (circle == null || !circle.hasMember(adder.uid)) {
+      throw const AppException(AppErrorCode.permissionDenied);
     }
-    if (circle.hasMember(user.uid))
+    if (circle.hasMember(person.uid)) {
       throw const AppException(AppErrorCode.alreadyMember);
-    final Circle updated = circle.copyWith(
-      memberIds: <String>[...circle.memberIds, user.uid],
+    }
+    if (circle.isFull) throw const AppException(AppErrorCode.groupFull);
+    if (!connections.areConnected(adder.uid, person.uid)) {
+      throw const AppException(AppErrorCode.notConnected);
+    }
+    circles.put(
+      circleId,
+      circle.copyWith(memberIds: <String>[...circle.memberIds, person.uid]),
     );
-    circles.put(circle.id, updated);
-    _addMember(circle.id, user, role, isAdmin: false);
-    return updated;
+    members.put(
+      _memberKey(circleId, person.uid),
+      CircleMember(
+        uid: person.uid,
+        circleId: circleId,
+        firstName: person.firstName,
+        lastName: person.lastName,
+        photoUrl: person.photoUrl,
+        // Added by someone else: nothing is shared until they choose to.
+        sharingLocation: false,
+        joinedAt: DateTime.now(),
+      ),
+    );
   }
 
-  void _addMember(
-    String circleId,
-    AppUser user,
-    MemberRole role, {
-    required bool isAdmin,
-  }) {
+  void _addMember(String circleId, AppUser user) {
     members.put(
       _memberKey(circleId, user.uid),
       CircleMember(
@@ -91,8 +99,6 @@ class MemoryCircleRepository implements CircleRepository {
         firstName: user.firstName,
         lastName: user.lastName,
         photoUrl: user.photoUrl,
-        role: role,
-        isAdmin: isAdmin,
         joinedAt: DateTime.now(),
       ),
     );
@@ -111,69 +117,57 @@ class MemoryCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<void> renameCircle(String circleId, String name) async {
+  Future<void> updateGroup(
+    String circleId, {
+    String? name,
+    String? description,
+  }) async {
     final Circle? c = circles[circleId];
-    if (c != null) circles.put(circleId, c.copyWith(name: name.trim()));
-  }
-
-  @override
-  Future<Circle> regenerateInviteCode(String circleId) async {
-    final Circle c = circles[circleId]!;
-    final Circle updated = c.copyWith(
-      inviteCode: InviteCode.generate(),
-      inviteCodeExpiresAt: DateTime.now().add(InviteCode.validity),
-    );
-    circles.put(circleId, updated);
-    return updated;
-  }
-
-  @override
-  Future<void> leaveCircle(String circleId, String uid) async {
-    final Circle c = circles[circleId]!;
-    final List<String> remaining = c.memberIds
-        .where((String id) => id != uid)
-        .toList();
-    final List<String> admins = c.adminIds
-        .where((String id) => id != uid)
-        .toList();
-    if (remaining.isNotEmpty && admins.isEmpty)
-      throw const AppException(AppErrorCode.lastAdmin);
-    members.remove(_memberKey(circleId, uid));
-    if (remaining.isEmpty) {
-      circles.remove(circleId);
-    } else {
-      circles.put(circleId, c.copyWith(memberIds: remaining, adminIds: admins));
-    }
-  }
-
-  @override
-  Future<void> removeMember(String circleId, String uid) async {
-    final Circle c = circles[circleId]!;
-    members.remove(_memberKey(circleId, uid));
+    if (c == null) return;
     circles.put(
       circleId,
       c.copyWith(
-        memberIds: c.memberIds.where((String id) => id != uid).toList(),
-        adminIds: c.adminIds.where((String id) => id != uid).toList(),
+        name: name?.trim(),
+        description: description?.trim(),
       ),
     );
   }
 
   @override
-  Future<void> setAdmin(
-    String circleId,
-    String uid, {
-    required bool isAdmin,
-  }) async {
-    final Circle c = circles[circleId]!;
-    final List<String> admins = c.adminIds
+  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) async {
+    final String url = 'memory://group/$circleId/${bytes.length}';
+    final Circle? c = circles[circleId];
+    if (c != null) circles.put(circleId, c.copyWith(photoUrl: url));
+    return url;
+  }
+
+  @override
+  Future<void> leaveCircle(String circleId, String uid) async {
+    final Circle? c = circles[circleId];
+    if (c == null) return;
+    _dropMember(c, uid);
+  }
+
+  @override
+  Future<void> removeMember(String circleId, String uid) async {
+    final Circle? c = circles[circleId];
+    if (c == null || !c.hasMember(uid)) {
+      throw const AppException(AppErrorCode.notFound);
+    }
+    _dropMember(c, uid);
+  }
+
+  /// Removes [uid] from [c]; the last member leaving deletes the group.
+  void _dropMember(Circle c, String uid) {
+    final List<String> remaining = c.memberIds
         .where((String id) => id != uid)
         .toList();
-    if (isAdmin) admins.add(uid);
-    circles.put(circleId, c.copyWith(adminIds: admins));
-    final CircleMember? m = members[_memberKey(circleId, uid)];
-    if (m != null)
-      members.put(_memberKey(circleId, uid), m.copyWith(isAdmin: isAdmin));
+    members.remove(_memberKey(c.id, uid));
+    if (remaining.isEmpty) {
+      circles.remove(c.id);
+    } else {
+      circles.put(c.id, c.copyWith(memberIds: remaining));
+    }
   }
 
   @override
@@ -192,8 +186,6 @@ class MemoryCircleRepository implements CircleRepository {
         firstName: m.firstName,
         lastName: m.lastName,
         photoUrl: m.photoUrl,
-        role: m.role,
-        isAdmin: m.isAdmin,
         sharingLocation: enabled,
         location: enabled ? m.location : null,
         joinedAt: m.joinedAt,

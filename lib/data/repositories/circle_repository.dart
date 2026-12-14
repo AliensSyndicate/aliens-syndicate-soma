@@ -1,8 +1,10 @@
+import 'dart:typed_data';
+
 import '../models/app_user.dart';
 import '../models/circle.dart';
 import '../models/circle_member.dart';
+import '../models/connection_profile.dart';
 import '../models/member_location.dart';
-import '../models/member_role.dart';
 
 abstract interface class CircleRepository {
   Stream<List<Circle>> watchCircles(String uid);
@@ -12,26 +14,34 @@ abstract interface class CircleRepository {
   Future<Circle> createCircle({
     required String name,
     required AppUser owner,
-    required MemberRole role,
   });
 
-  /// Joins the circle that currently owns [code]. Throws
-  /// `AppErrorCode.invalidInviteCode` / `expiredInviteCode` / `alreadyMember`.
-  Future<Circle> joinWithCode({
-    required String code,
-    required AppUser user,
-    required MemberRole role,
+  /// Adds [person], who must be connected with [adder] (both follow each
+  /// other) and the circle must include [adder]. The person starts with
+  /// location sharing off: they turn it on themselves. Throws
+  /// `AppErrorCode.notConnected` / `alreadyMember`.
+  Future<void> addMember(
+    String circleId, {
+    required AppUser adder,
+    required ConnectionProfile person,
   });
 
-  Future<void> renameCircle(String circleId, String name);
+  /// Changes the fields that are not null. Every member may do this.
+  Future<void> updateGroup(
+    String circleId, {
+    String? name,
+    String? description,
+  });
 
-  Future<Circle> regenerateInviteCode(String circleId);
+  /// Uploads the group picture and returns its URL.
+  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes);
 
+  /// The person leaves. The group is deleted only when the last member has
+  /// left, together with everything inside it.
   Future<void> leaveCircle(String circleId, String uid);
 
+  /// Takes [uid] out of the group. Any member can do it, no approval needed.
   Future<void> removeMember(String circleId, String uid);
-
-  Future<void> setAdmin(String circleId, String uid, {required bool isAdmin});
 
   Future<void> setLocationSharing(
     String circleId,
@@ -51,9 +61,5 @@ abstract interface class CircleRepository {
 
   /// Requests (or clears when [until] is null) high-frequency live tracking
   /// for [uid] in [circleId] until [until].
-  Future<void> setLiveWatch(
-    String circleId,
-    String uid, {
-    DateTime? until,
-  });
+  Future<void> setLiveWatch(String circleId, String uid, {DateTime? until});
 }

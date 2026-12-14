@@ -3,6 +3,7 @@ import 'dart:async';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cache_repository.dart';
 import '../data/repositories/circle_repository.dart';
+import '../data/repositories/connection_repository.dart';
 import '../data/repositories/event_repository.dart';
 import '../data/repositories/history_repository.dart';
 import '../data/repositories/pending_sync_repository.dart';
@@ -40,6 +41,7 @@ class AppBackends {
     required this.auth,
     required this.users,
     required this.circles,
+    required this.connections,
     required this.places,
     required this.history,
     required this.events,
@@ -62,6 +64,7 @@ class AppBackends {
   final AuthRepository auth;
   final UserRepository users;
   final CircleRepository circles;
+  final ConnectionRepository connections;
   final PlaceRepository places;
   final HistoryRepository history;
   final EventRepository events;
@@ -118,6 +121,7 @@ class AppServices {
       session: session,
       settings: settings,
       circles: backends.circles,
+      connections: backends.connections,
       places: backends.places,
       events: backends.events,
       cache: backends.cache,

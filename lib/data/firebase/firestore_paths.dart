@@ -2,13 +2,14 @@
 abstract final class FirestorePaths {
   static const String users = 'users';
   static const String circles = 'circles';
-  static const String inviteCodes = 'inviteCodes';
+  static const String connections = 'connections';
 
   static String user(String uid) => '$users/$uid';
   static String circle(String circleId) => '$circles/$circleId';
   static String members(String circleId) => '$circles/$circleId/members';
   static String member(String circleId, String uid) =>
       '${members(circleId)}/$uid';
+  static String groupPhoto(String circleId) => 'groups/$circleId.jpg';
   static String places(String circleId) => '$circles/$circleId/places';
   static String placeAlerts(String circleId) =>
       '$circles/$circleId/placeAlerts';
@@ -18,8 +19,11 @@ abstract final class FirestorePaths {
   static String rastros(String circleId) => '$circles/$circleId/rastros';
   static String rastro(String circleId, String rastroId) =>
       '${rastros(circleId)}/$rastroId';
-  static String rastroVideo(String circleId, String authorUid, String rastroId) =>
-      'rastros/$circleId/$authorUid/$rastroId.mp4';
+  static String rastroVideo(
+    String circleId,
+    String authorUid,
+    String rastroId,
+  ) => 'rastros/$circleId/$authorUid/$rastroId.mp4';
   static String rastroThumbnail(
     String circleId,
     String authorUid,
@@ -27,6 +31,5 @@ abstract final class FirestorePaths {
   ) => 'rastros/$circleId/$authorUid/$rastroId.jpg';
   static String history(String circleId, String uid) =>
       '${member(circleId, uid)}/history';
-  static String inviteCode(String code) => '$inviteCodes/$code';
   static String photo(String uid) => 'avatars/$uid.jpg';
 }

@@ -33,9 +33,9 @@ histórico de localização por dia · lugares com raio (geofence) e alertas de
 chegada/saída por membro · check-in · contatos de
 emergência · detecção de direção e resumo semanal · relatórios de direção e
 detecção de acidentes (premium) · planos Free/Silver/Gold/Platinum · gestão do
-grupo (código de convite, administradores, remover, sair) · compartilhamento
+grupo (adicionar só conexões, sem administradores, remoção direta por qualquer membro, sair) · compartilhamento
 de localização por grupo · notificações inteligentes (bateria fraca,
-check-ins) · onboarding (nome, foto, entrar/criar grupo, papel, permissões) ·
+check-ins) · onboarding (nome, foto, criar grupo, permissões) ·
 rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 
 ## 3. Funcionalidades implementadas no Bruci
@@ -43,7 +43,7 @@ rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 | Funcionalidade | Estado |
 |---|---|
 | Login Google e Apple (Firebase Auth), logout, persistência/restauração de sessão, expiração de sessão com aviso, erros traduzidos | Implementado; requer credenciais do projeto Firebase para funcionar de fato |
-| Onboarding: nome, foto, entrar com código / criar grupo, papel no grupo, permissões de localização ("Sempre") e notificações | Implementado |
+| Onboarding: nome, foto, criar grupo, permissões de localização ("Sempre") e notificações | Implementado |
 | Mapa com pinos dos membros, lugares com raio, seletor de grupo, tipo de mapa, recentralizar, check-in, chave de compartilhamento (também no menu rápido do Android) | Implementado (mapa OpenStreetMap via flutter_map) |
 | Folha arrastável Pessoas / Itens / Lugares e painel do membro (histórico, rotas, check-in) | Implementado; Itens mostra estado vazio (sem suporte a rastreadores Bluetooth) |
 | Localização em tempo real e em segundo plano, bateria, endereço, "desde", estado desatualizado/pausado | Implementado (serviço em primeiro plano no Android; background location no iOS) |
@@ -51,7 +51,9 @@ rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 | Histórico por dia (rota + linha do tempo de paradas e trajetos), limitado por plano | Implementado |
 | Detecção de direção por velocidade, resumo de 7 dias, lista de viagens | Implementado |
 | Contatos de emergência (CRUD com validação) | Implementado |
-| Gestão do grupo: renomear, código de convite (copiar, compartilhar, renovar), admin, remover, sair | Implementado |
+| Página Grupos: grade de quadrados com as fotos dos membros e "+" para adicionar pessoas, botão Criar grupo embaixo | Implementado |
+| Gestão do grupo sem administrador: todos editam nome, foto e descrição, adicionam e removem membros (sem votação), até 51 membros por grupo; sair; o grupo só é excluído quando o último membro sai, apagando tudo dentro dele em batch; compartilhamento de localização por grupo | Implementado; os arquivos de vídeo dos Rastros no Storage não são apagados junto (expiram sozinhos) |
+| Adicionar pessoas a um grupo: só quem já é conexão (seguido e seguidor); não há código, link, QR Code, busca nem pedido de entrada; quem é adicionado começa com a localização desligada | Implementado; a tela Conexões (seguir, aceitar, criar a conexão) ainda é um placeholder: as regras só deixam o backend criar `connections/{par}`, então no app real ninguém consegue ser adicionado até ela existir |
 | Compartilhamento de localização por grupo, notificações inteligentes, unidades, privacidade, sobre, excluir conta | Implementado |
 | Planos (comparação Silver/Gold/Platinum) | Tela implementada; **compra não conectada** (mostra aviso) |
 | Detecção de acidentes e relatórios detalhados de direção | Não implementados: exigem sensores de movimento; aparecem como recurso premium com aviso |
@@ -59,8 +61,8 @@ rastreadores Bluetooth (Itens) · conta e exclusão de conta.
 
 ## 4. Telas reproduzidas
 
-Splash · Boas-vindas (carrossel + Google/Apple) · Nome · Foto · Entrar com
-código · Criar grupo · Papel no grupo · Código de convite · Permissão de
+Splash · Boas-vindas (carrossel + Google/Apple) · Nome · Foto ·
+Criar grupo · Adicionar membros · Permissão de
 localização · Permissão de notificações · Início com abas (Localização,
 Direção, Segurança, Assinatura) · Seletor de grupos · Detalhe do membro ·
 Histórico do membro · Adicionar/editar lugar · Contatos de emergência ·
@@ -93,7 +95,7 @@ lib/
     local/                      Hive: esquema versionado, adapters manuais, configurações, fila offline, cache
     memory/                     implementações em memória (testes e autoteste)
   domain/                       regras de negócio puras: geofence, direção, linha do tempo, planos,
-                                código de convite, presença
+                                presença
   services/                     GPS (geolocator), bateria, geocodificação, rastreador, notificações,
                                 despachante de alertas, ações externas (compartilhar, rotas, SMS), fotos
   features/                     uma pasta por funcionalidade (auth, onboarding, session, circles, home,
@@ -101,7 +103,7 @@ lib/
   shared/widgets/               componentes reutilizáveis (botão, campo, ícone, avatar, cabeçalho,
                                 barra inferior, item de lista, card, diálogo, bottom sheet, switch,
                                 checkbox, seletor, abas segmentadas, bateria, carregamento, erro,
-                                estado vazio, marcadores de mapa, mapa, selo premium, código de convite)
+                                estado vazio, marcadores de mapa, mapa, selo premium)
 firebase/                       firestore.rules, storage.rules, firestore.indexes.json
 test/                           testes de domínio, idiomas, fluxos de grupo e widgets
 ```
@@ -127,7 +129,7 @@ flutter_local_notifications · share_plus, url_launcher, image_picker.
 ## 8. Serviços Firebase configurados
 
 Authentication (Google, Apple) · Cloud Firestore (usuários, grupos,
-membros, lugares, alertas, eventos, histórico, viagens, códigos de convite) ·
+membros, lugares, alertas, eventos, histórico, viagens, conexões) ·
 Cloud Storage (fotos de perfil) · regras de segurança em `firebase/`.
 
 **Para ativar:** `flutterfire configure` com o seu projeto (gera
@@ -141,7 +143,7 @@ mostra a mensagem "o serviço em nuvem desta versão não está configurado".
 
 - `flutter analyze`: sem problemas.
 - `flutter test`: 19 testes passando (geofence com histerese, detecção de
-  direção, códigos de convite, regras de plano, linha do tempo, mesmas chaves
+  direção, regras de plano, linha do tempo, mesmas chaves
   nos 3 idiomas, resolução automática de idioma, fluxo login → perfil →
   grupo → convite, limite de alertas, publicação de localização e eventos
   de chegada/saída, pausa de compartilhamento, expiração de sessão, telas de

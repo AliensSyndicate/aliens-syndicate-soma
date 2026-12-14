@@ -8,7 +8,6 @@ import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle_event.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/data/models/rastro.dart';
 import 'package:bruci/domain/rastro/rastro_rules.dart';
 import 'package:bruci/features/feed/check_in_feed_item.dart';
@@ -54,7 +53,6 @@ _seedSignedInCircle({bool pumpMicrotasks = true}) async {
   final circle = await mem.circles.createCircle(
     owner: owner,
     name: 'Família',
-    role: MemberRole.other,
   );
   await mem.users.setActiveCircle('owner', circle.id);
   final AppServices app = _buildServices(mem);

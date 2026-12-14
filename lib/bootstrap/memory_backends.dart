@@ -2,6 +2,7 @@ import '../app/app_services.dart';
 import '../data/local/hive_rastro_cache_repository.dart';
 import '../data/memory/memory_auth_repository.dart';
 import '../data/memory/memory_circle_repository.dart';
+import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_local_repositories.dart';
@@ -27,7 +28,10 @@ class MemoryBackends {
 
   final MemoryAuthRepository auth;
   final MemoryUserRepository users = MemoryUserRepository();
-  final MemoryCircleRepository circles = MemoryCircleRepository();
+  final MemoryConnectionRepository connections = MemoryConnectionRepository();
+  late final MemoryCircleRepository circles = MemoryCircleRepository(
+    connections: connections,
+  );
   final MemoryPlaceRepository places = MemoryPlaceRepository();
   final MemoryHistoryRepository history = MemoryHistoryRepository();
   final MemoryEventRepository events = MemoryEventRepository();
@@ -48,6 +52,7 @@ class MemoryBackends {
         auth: auth,
         users: users,
         circles: circles,
+        connections: connections,
         places: places,
         history: history,
         events: events,

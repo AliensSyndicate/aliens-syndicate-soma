@@ -6,7 +6,6 @@ import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/services/location/location_source.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +35,7 @@ void main() {
     await _settle();
     await app.session.saveProfile(firstName: 'Ana', lastName: 'Silva');
     await _settle();
-    final Circle circle = await app.circles.createCircle('Familia', MemberRole.other);
+    final Circle circle = await app.circles.createCircle('Familia');
     await _settle();
 
     // No user selected on the main screen: tracker runs in economical standard mode.

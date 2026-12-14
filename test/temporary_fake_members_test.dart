@@ -5,7 +5,6 @@ import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/circle.dart';
 import 'package:bruci/data/models/circle_member.dart';
 import 'package:bruci/data/models/member_location.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -21,7 +20,7 @@ void main() {
       createdAt: now,
       updatedAt: now,
     );
-    final Circle circle = await repo.createCircle(name: 'Família', owner: owner, role: MemberRole.mom);
+    final Circle circle = await repo.createCircle(name: 'Família', owner: owner);
     await inner.publishLocation(
       circle.id,
       'owner',

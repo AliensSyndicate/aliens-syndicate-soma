@@ -8,7 +8,6 @@ import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/member_location.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/shared/widgets/map_markers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,7 +44,7 @@ void main() {
         alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('pt'))),
       )..start();
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      final circle = await services.circles.createCircle('Família', MemberRole.mom);
+      final circle = await services.circles.createCircle('Família');
       await Future<void>.delayed(const Duration(milliseconds: 20));
       await mem.circles.publishLocation(
         circle.id,

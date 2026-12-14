@@ -39,19 +39,10 @@ Future<void> showCircleSwitcher(BuildContext context) {
             leading: const AddRowIcon(icon: AppIcons.add),
             title: l10n.createCircle,
             titleColor: TextColors.brand,
-            onTap: () {
-              Navigator.of(ctx).pop();
-              navigator.pushNamed(AppRoutes.createCircle);
-            },
-          ),
-          AppListTile(
-            leading: const AddRowIcon(icon: AppIcons.userAdd),
-            title: l10n.joinCircle,
-            titleColor: TextColors.brand,
             showDivider: false,
             onTap: () {
               Navigator.of(ctx).pop();
-              navigator.pushNamed(AppRoutes.joinCircle);
+              navigator.pushNamed(AppRoutes.createCircle);
             },
           ),
         ],

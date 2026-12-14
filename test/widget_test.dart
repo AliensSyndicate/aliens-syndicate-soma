@@ -6,7 +6,6 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -57,7 +56,7 @@ void main() {
       final AppServices app = _services(mem)..start();
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        await app.circles.createCircle('Family', MemberRole.mom);
+        await app.circles.createCircle('Family');
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });
       await tester.pumpWidget(BruciApp(services: app));

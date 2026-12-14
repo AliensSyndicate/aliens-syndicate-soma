@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appName": "Bruci",
-
   "actionCancel": "Cancel",
   "actionContinue": "Continue",
   "actionCreate": "Create",
@@ -14,62 +13,32 @@
   "actionSave": "Save",
   "actionSkip": "Skip",
   "actionSubmit": "Submit",
-
   "welcomeSlide1Title": "Stay close to the people who matter",
-  "welcomeSlide1Body": "See your circle on one private map, in real time.",
+  "welcomeSlide1Body": "See your group on one private map, in real time.",
   "welcomeSlide2Title": "Know when they get there",
   "welcomeSlide2Body": "Get an alert when someone arrives at or leaves a saved place.",
   "welcomeSlide3Title": "Let them know you are okay",
-  "welcomeSlide3Body": "Check in with one tap so your circle knows you are okay.",
+  "welcomeSlide3Body": "Check in with one tap so your group knows you are okay.",
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "welcomeTerms": "By continuing you agree to the Terms of Use and Privacy Policy.",
-
   "onboardingNameTitle": "What's your name?",
-  "onboardingNameSubtitle": "Your circle will see this name on the map.",
+  "onboardingNameSubtitle": "Your group will see this name on the map.",
   "firstName": "First name",
   "lastName": "Last name",
   "validationFirstNameRequired": "Enter your first name",
   "onboardingPhotoTitle": "Add a profile photo",
-  "onboardingPhotoSubtitle": "A photo makes it easy for your circle to spot you on the map.",
+  "onboardingPhotoSubtitle": "A photo makes it easy for your group to spot you on the map.",
   "addPhoto": "Add photo",
   "changePhoto": "Change photo",
   "takePhoto": "Take photo",
   "chooseFromLibrary": "Choose from library",
-
-  "joinCircleTitle": "Enter your invite code",
-  "joinCircleSubtitle": "Ask the person who invited you for their six-character code.",
-  "inviteCodeHint": "ABC-DEF",
-  "inviteCodeHelp": "Codes are six letters or numbers.",
-  "createCircleInstead": "I don't have a code — create a new circle",
-  "createCircleTitle": "Name your circle",
+  "createCircleTitle": "Name your group",
   "createCircleSubtitle": "For example: Family, Friends or Roommates.",
-  "circleNameHint": "Circle name",
-  "validationCircleNameRequired": "Enter a name for the circle",
-  "roleTitle": "What's your role in this circle?",
-  "roleMom": "Mom",
-  "roleDad": "Dad",
-  "roleSon": "Son",
-  "roleDaughter": "Daughter",
-  "roleGrandparent": "Grandparent",
-  "rolePartner": "Partner",
-  "roleFriend": "Friend",
-  "roleOther": "Other",
-  "inviteTitle": "Invite people to {circle}",
-  "@inviteTitle": {"placeholders": {"circle": {"type": "String"}}},
-  "inviteSubtitle": "Share this code with the people you want to add.",
-  "inviteValidUntil": "Code active until {date}",
-  "@inviteValidUntil": {"placeholders": {"date": {"type": "String"}}},
-  "inviteExpired": "This code has expired. Create a new one.",
-  "inviteShareMessage": "Join my circle \"{circle}\" on Bruci with the code {code}",
-  "@inviteShareMessage": {"placeholders": {"circle": {"type": "String"}, "code": {"type": "String"}}},
-  "shareCode": "Send code",
-  "copyCode": "Copy",
-  "codeCopied": "Code copied",
-  "newCode": "New code",
-
+  "circleNameHint": "Group name",
+  "validationCircleNameRequired": "Enter a name for the group",
   "permissionLocationTitle": "Allow location access",
-  "permissionLocationBody": "For this feature to work properly, please allow full (\"Always\") access to your location so your circle can see where you are and get alerts even when the app is closed.",
+  "permissionLocationBody": "For this feature to work properly, please allow full (\"Always\") access to your location so your group can see where you are and get alerts even when the app is closed.",
   "allowLocation": "Allow location",
   "permissionLocationDenied": "Location access is off. Enable full access in your device Settings to continue.",
   "openSettings": "Open settings",
@@ -85,7 +54,6 @@
   "permissionPhotosBody": "To choose an image from your library, please allow access to your device photos.",
   "allowPhotos": "Allow photos",
   "permissionPhotosDenied": "Photo access is off. Enable it in your device Settings to continue.",
-
   "tabHome": "Home",
   "tabLocation": "Location",
   "tabFeed": "Feed",
@@ -103,23 +71,58 @@
   "feedRoute": "Directions",
   "feedReactionYou": "You reacted",
   "feedReactionYouAndOthers": "{count, plural, =1{You and 1 other} other{You and {count} others}}",
-  "@feedReactionYouAndOthers": {"placeholders": {"count": {"type": "int"}}},
+  "@feedReactionYouAndOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedReactionOthers": "{count, plural, =1{1 person reacted} other{{count} people reacted}}",
-  "@feedReactionOthers": {"placeholders": {"count": {"type": "int"}}},
+  "@feedReactionOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedCommentsCount": "{count, plural, =1{1 comment} other{{count} comments}}",
-  "@feedCommentsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@feedCommentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedDistanceFromYou": "{distance} away",
-  "@feedDistanceFromYou": {"placeholders": {"distance": {"type": "String"}}},
+  "@feedDistanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "commentsTitle": "Comments",
   "commentsEmpty": "Be the first to comment.",
   "commentHint": "Write a comment...",
   "commentReply": "Reply",
   "commentReplyingTo": "Replying to {name}",
-  "@commentReplyingTo": {"placeholders": {"name": {"type": "String"}}},
+  "@commentReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "commentSend": "Send",
   "notifCommentReply": "{name} replied to your comment",
-  "@notifCommentReply": {"placeholders": {"name": {"type": "String"}}},
-
+  "@notifCommentReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "settings": "Settings",
   "mapType": "Map type",
   "mapTypeStandard": "Standard",
@@ -127,61 +130,162 @@
   "mapAttribution": "© Mapbox © OpenStreetMap contributors",
   "recenter": "Recenter",
   "checkIn": "Check in",
-  "checkInSent": "Check-in sent to your circle",
+  "checkInSent": "Check-in sent to your group",
   "checkInFailed": "Your location isn't available yet",
   "sheetPeople": "People",
   "sheetPlaces": "Places",
   "addMember": "Add a new member",
   "addPlace": "Add a new place",
   "placesEmptyHint": "Save places like home, school or work to get arrival and departure alerts.",
-  "circlesTitle": "Your circles",
+  "circlesTitle": "Your groups",
   "membersCount": "{count, plural, =1{1 member} other{{count} members}}",
-  "@membersCount": {"placeholders": {"count": {"type": "int"}}},
-  "createCircle": "Create a circle",
-  "joinCircle": "Join a circle",
-
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createCircle": "Create a group",
   "memberYou": "{name} (you)",
-  "@memberYou": {"placeholders": {"name": {"type": "String"}}},
+  "@memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "atPlace": "At {place}",
-  "@atPlace": {"placeholders": {"place": {"type": "String"}}},
+  "@atPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "locationCoordinates": "Near {coordinates}",
-  "@locationCoordinates": {"placeholders": {"coordinates": {"type": "String"}}},
+  "@locationCoordinates": {
+    "placeholders": {
+      "coordinates": {
+        "type": "String"
+      }
+    }
+  },
   "sinceTime": "Since {time}",
-  "@sinceTime": {"placeholders": {"time": {"type": "String"}}},
+  "@sinceTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "updatedAgo": "Updated {ago}",
-  "@updatedAgo": {"placeholders": {"ago": {"type": "String"}}},
+  "@updatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
   "locationSharingPaused": "Location sharing paused",
   "locationUnavailable": "Location not available",
   "locationUnavailableHint": "Waiting for this phone to share its location",
   "history": "History",
   "directions": "Directions",
-
   "timeNow": "just now",
   "minutesAgo": "{count, plural, =1{1 min ago} other{{count} min ago}}",
-  "@minutesAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hoursAgo": "{count, plural, =1{1 hr ago} other{{count} hr ago}}",
-  "@hoursAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
-  "@daysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "today": "Today",
   "yesterday": "Yesterday",
   "durationMinutes": "{count, plural, =1{1 min} other{{count} min}}",
-  "@durationMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "durationHoursMinutes": "{hours} h {minutes} min",
-  "@durationHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "unitFeet": "{value} ft",
-  "@unitFeet": {"placeholders": {"value": {"type": "String"}}},
+  "@unitFeet": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitMiles": "{value} mi",
-  "@unitMiles": {"placeholders": {"value": {"type": "String"}}},
+  "@unitMiles": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitMeters": "{value} m",
-  "@unitMeters": {"placeholders": {"value": {"type": "String"}}},
+  "@unitMeters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitKilometers": "{value} km",
-  "@unitKilometers": {"placeholders": {"value": {"type": "String"}}},
+  "@unitKilometers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitMph": "{value} mph",
-  "@unitMph": {"placeholders": {"value": {"type": "String"}}},
+  "@unitMph": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "unitKmh": "{value} km/h",
-  "@unitKmh": {"placeholders": {"value": {"type": "String"}}},
-
+  "@unitKmh": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "editPlace": "Edit place",
   "placeName": "Place name",
   "placeNameHint": "Home, School, Work…",
@@ -193,31 +297,60 @@
   "validationPlaceNameRequired": "Enter a name for the place",
   "validationPlaceLocationRequired": "Choose where the place is on the map",
   "placeAlertsHeader": "Place alerts",
-  "placeAlertsNoMembers": "Invite people to your circle to get alerts for them.",
+  "placeAlertsNoMembers": "Invite people to your group to get alerts for them.",
   "alertArrives": "Arrives",
   "alertLeaves": "Leaves",
   "deletePlaceTitle": "Delete place?",
-  "deletePlaceBody": "{place} and its alerts will be removed for everyone in the circle.",
-  "@deletePlaceBody": {"placeholders": {"place": {"type": "String"}}},
-
+  "deletePlaceBody": "{place} and its alerts will be removed for everyone in the group.",
+  "@deletePlaceBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "historyTitle": "{name}'s history",
-  "@historyTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@historyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "historyEmptyTitle": "No history for this day",
   "historyEmptyBody": "Places and trips appear here once location is shared.",
   "tripSummary": "Trip · {distance} · {duration}",
-  "@tripSummary": {"placeholders": {"distance": {"type": "String"}, "duration": {"type": "String"}}},
+  "@tripSummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "topSpeed": "Top speed {speed}",
-  "@topSpeed": {"placeholders": {"speed": {"type": "String"}}},
-
+  "@topSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
   "distanceLabel": "Distance",
   "topSpeedLabel": "Top speed",
-
   "validationNameRequired": "Enter a name",
-
-  "circleSettingsHeader": "Circle settings · {circle}",
-  "@circleSettingsHeader": {"placeholders": {"circle": {"type": "String"}}},
+  "circleSettingsHeader": "Group settings · {circle}",
+  "@circleSettingsHeader": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "universalSettingsHeader": "Universal settings",
-  "circleManagement": "Circle management",
+  "circleManagement": "Group management",
   "smartNotifications": "Smart notifications",
   "locationSharing": "Location sharing",
   "account": "Account",
@@ -229,7 +362,7 @@
   "about": "About",
   "signOut": "Log out",
   "signOutConfirmTitle": "Log out?",
-  "signOutConfirmBody": "Your circle will keep seeing your last location until you sign in again.",
+  "signOutConfirmBody": "Your group will keep seeing your last location until you sign in again.",
   "accountDetails": "Account details",
   "email": "Email",
   "signInMethod": "Sign-in method",
@@ -239,23 +372,27 @@
   "savedConfirmation": "Saved",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "You'll leave all your circles and your data will be erased. This can't be undone.",
-  "circleName": "Circle name",
-  "renameCircle": "Rename circle",
+  "deleteAccountBody": "You'll leave all your groups and your data will be erased. This can't be undone.",
+  "circleName": "Group name",
   "membersHeader": "{count, plural, =1{1 member} other{{count} members}}",
-  "@membersHeader": {"placeholders": {"count": {"type": "int"}}},
-  "adminLabel": "Admin",
-  "makeAdmin": "Make admin",
-  "removeAdmin": "Remove admin status",
-  "removeFromCircle": "Remove from circle",
-  "removeMemberTitle": "Remove {name}?",
-  "@removeMemberTitle": {"placeholders": {"name": {"type": "String"}}},
-  "removeMemberBody": "They'll stop seeing this circle and you'll stop seeing their location.",
-  "leaveCircle": "Leave circle",
+  "@membersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveCircle": "Leave group",
   "leaveCircleTitle": "Leave {circle}?",
-  "@leaveCircleTitle": {"placeholders": {"circle": {"type": "String"}}},
-  "leaveCircleBody": "You'll stop sharing your location with this circle.",
-  "locationSharingBody": "Choose which circles can see your location. When sharing is off, the circle sees that your location is paused.",
+  "@leaveCircleTitle": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveCircleBody": "You'll stop sharing your location with this group.",
+  "locationSharingBody": "Choose which groups can see your location. When sharing is off, the group sees that your location is paused.",
   "sharingToastOn": "Location sharing is on",
   "sharingToastOff": "Location sharing is off",
   "sharingOn": "Location shared",
@@ -278,39 +415,92 @@
   "permissionDenied": "Not allowed",
   "permissionServiceOff": "Location services are off",
   "dataHeader": "Your data",
-  "privacyBody": "Your location is shared only with circles you belong to and only while sharing is on. Location history is kept per circle. Deleting your account erases your profile and removes you from every circle.",
+  "privacyBody": "Your location is shared only with groups you belong to and only while sharing is on. Location history is kept per group. Deleting your account erases your profile and removes you from every group.",
   "versionLabel": "Version {version}",
-  "@versionLabel": {"placeholders": {"version": {"type": "String"}}},
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "mapDataSource": "Map data",
   "sessionExpiredTitle": "Signed out",
-
   "notifArrived": "{name} arrived at {place}",
-  "@notifArrived": {"placeholders": {"name": {"type": "String"}, "place": {"type": "String"}}},
+  "@notifArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "notifLeft": "{name} left {place}",
-  "@notifLeft": {"placeholders": {"name": {"type": "String"}, "place": {"type": "String"}}},
+  "@notifLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "notifCheckIn": "{name} checked in",
-  "@notifCheckIn": {"placeholders": {"name": {"type": "String"}}},
+  "@notifCheckIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifCheckInNoAddress": "Open Bruci to see where",
   "notifLowBattery": "{name}'s battery is low",
-  "@notifLowBattery": {"placeholders": {"name": {"type": "String"}}},
+  "@notifLowBattery": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifLowBatteryBody": "Battery at {level}%",
-  "@notifLowBatteryBody": {"placeholders": {"level": {"type": "int"}}},
+  "@notifLowBatteryBody": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "notifJoined": "{name} joined {circle}",
-  "@notifJoined": {"placeholders": {"name": {"type": "String"}, "circle": {"type": "String"}}},
+  "@notifJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "notifCircleBody": "{circle}",
-  "@notifCircleBody": {"placeholders": {"circle": {"type": "String"}}},
+  "@notifCircleBody": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
   "channelPlaceAlerts": "Place alerts",
   "channelBattery": "Battery alerts",
-  "channelCheckIns": "Check-ins and circle updates",
+  "channelCheckIns": "Check-ins and group updates",
   "backgroundNotificationTitle": "Bruci is sharing your location",
-  "backgroundNotificationText": "Your circle can see where you are.",
-
+  "backgroundNotificationText": "Your group can see where you are.",
   "errorNetwork": "No internet connection. Try again when you're back online.",
   "errorPermissionDenied": "You don't have permission to do that.",
   "errorNotFound": "We couldn't find that.",
-  "errorInvalidInviteCode": "That code isn't valid. Check it and try again.",
-  "errorExpiredInviteCode": "That code has expired. Ask for a new one.",
-  "errorAlreadyMember": "You're already in this circle.",
+  "errorAlreadyMember": "You're already in this group.",
   "errorAuthCancelled": "Sign-in was cancelled.",
   "errorAuthFailed": "We couldn't sign you in. Try again.",
   "errorAuthProviderUnsupported": "This sign-in method isn't available on this device.",
@@ -318,8 +508,6 @@
   "errorSessionExpired": "Your session expired. Please sign in again.",
   "errorRequiresRecentLogin": "For your security, sign in again and retry.",
   "errorBackendUnavailable": "Sign-in isn't available: the cloud service for this build isn't configured.",
-  "errorNotAdmin": "Only circle admins can do that.",
-  "errorLastAdmin": "Make someone else an admin before you leave.",
   "errorLocationServicesDisabled": "Location services are turned off on this device.",
   "errorLocationPermissionDenied": "Location permission is needed to share your location.",
   "errorUnknown": "Something went wrong. Try again.",
@@ -354,5 +542,75 @@
   "rastroCameraUnavailable": "Camera unavailable on this device.",
   "rastroSwipeHint": "Swipe up or down",
   "rastroVideoUnavailable": "Video unavailable right now.",
-  "rastroOptions": "Options"
+  "rastroOptions": "Options",
+  "groupsEmptyTitle": "You are not in any group yet",
+  "groupsEmptyBody": "Create a group. Then you can add members from your connections.",
+  "groupDetailTitle": "Group",
+  "groupEditTitle": "Edit group",
+  "groupDescription": "Description",
+  "groupDescriptionHint": "What is this group about? (optional)",
+  "groupLocationHeader": "Location",
+  "groupShareLocation": "Share my location",
+  "groupShareLocationBody": "Applies to this group only. When off, the group sees that your location is paused.",
+  "groupAddPeople": "Add members",
+  "groupAddConnectionsOnly": "Only your connections can be added to a group. To add someone new, connect with them first. Members you add start with location sharing off.",
+  "groupAddNoConnectionsTitle": "No connections yet",
+  "groupAddNoConnectionsBody": "Only your connections can be added to a group. Connect with someone first, then add them here.",
+  "groupAddAction": "Add",
+  "groupAddAlreadyIn": "Already in the group",
+  "groupMemberAdded": "{name} was added to the group",
+  "errorNotConnected": "You can only add people you are connected with.",
+  "@groupMemberAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupAddDescription": "Add a description",
+  "groupShareLocationShort": "Share in this group",
+  "groupAddPeopleSub": "members",
+  "groupYou": "You",
+  "groupRemoveMember": "Remove member",
+  "groupRemoveTitle": "Remove {name} from the group?",
+  "groupRemoveBody": "They leave the group right away and stop seeing everyone's location.",
+  "groupRemoveAction": "Remove",
+  "groupMemberRemoved": "{name} was removed from the group",
+  "groupRemoveHint": "Any member can remove another. The person leaves the group right away.",
+  "groupRemoveNoMembersTitle": "No one else in the group",
+  "groupRemoveNoMembersBody": "You are the only member, so there is no one to remove. To close the group, leave it.",
+  "groupLeaveLastBody": "You are the last member: the group and everything in it will be deleted.",
+  "@groupRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@groupMemberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorGroupFull": "This group is full: it holds up to {max} members.",
+  "@errorGroupFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "groupCreateTitle": "New group",
+  "groupCreateNoConnections": "You can create the group now and add members later, once you have connections.",
+  "groupCreateWithMembers": "{count, plural, =1{Create with 1 member} other{Create with {count} members}}",
+  "groupCreateWithoutMembers": "Create without members",
+  "@groupCreateWithMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

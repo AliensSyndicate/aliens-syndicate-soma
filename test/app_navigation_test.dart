@@ -7,7 +7,6 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/member_role.dart';
 import 'package:bruci/features/home/home_controller.dart';
 import 'package:bruci/shared/widgets/app_avatar.dart';
 import 'package:bruci/shared/widgets/app_navigation.dart';
@@ -109,7 +108,7 @@ void main() {
     )..start();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      await app.circles.createCircle('Family', MemberRole.mom);
+      await app.circles.createCircle('Family');
       await Future<void>.delayed(const Duration(milliseconds: 20));
     });
 
