@@ -179,20 +179,43 @@ service cloud.firestore {
     }
 
     // ---- Profiles --------------------------------------------------------
+    // `userCode` (the 8-character code others scan or type to find the person)
+    // and `searchName` belong to the backend: the app can read them in its own
+    // profile but never writes them.
     match /users/{uid} {
       allow read: if isSelf(uid);
       allow create: if isSelf(uid)
-        && request.resource.data.uid == uid;
+        && request.resource.data.uid == uid
+        && !('userCode' in request.resource.data)
+        && !('searchName' in request.resource.data);
       allow update: if isSelf(uid)
-        && request.resource.data.uid == uid;
+        && request.resource.data.uid == uid
+        && request.resource.data.get('userCode', null) == resource.data.get('userCode', null)
+        && request.resource.data.get('searchName', null) == resource.data.get('searchName', null);
       allow delete: if isSelf(uid);
+    }
+
+    // ---- Follow requests and relations -------------------------------------
+    // Made only by the `connections` Cloud Function. People read the ones they
+    // are part of, so the Connections screen refreshes when one changes.
+    match /follow_requests/{id} {
+      allow read: if signedIn()
+        && (resource.data.requesterId == request.auth.uid
+          || resource.data.targetId == request.auth.uid);
+      allow write: if false;
+    }
+    match /follow_relations/{id} {
+      allow read: if signedIn()
+        && (resource.data.followerId == request.auth.uid
+          || resource.data.followingId == request.auth.uid);
+      allow write: if false;
     }
 
     // ---- Connections -------------------------------------------------------
     // One document per pair of people who follow each other, holding both
     // names and pictures. People read their own; nobody writes from the app,
-    // so no one can connect themselves to a stranger (the Connections
-    // feature creates them once both sides agreed).
+    // so no one can connect themselves to a stranger (the `connections`
+    // Cloud Function creates it once both sides accepted a follow request).
     match /connections/{pair} {
       allow read: if signedIn() && request.auth.uid in resource.data.uids;
       allow write: if false;

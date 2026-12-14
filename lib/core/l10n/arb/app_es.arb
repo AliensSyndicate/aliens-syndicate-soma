@@ -612,5 +612,54 @@
         "type": "int"
       }
     }
-  }
+  },
+  "connectionsTabFollowing": "Siguiendo",
+  "connectionsTabFollowers": "Seguidores",
+  "connectionsSearchHint": "Buscar por nombre o código",
+  "connectionsScan": "Escanear código QR",
+  "connectionsMyQr": "Mi código QR",
+  "connectionsFollow": "Seguir",
+  "connectionsFollowBack": "Seguir también",
+  "connectionsRequested": "Solicitado",
+  "connectionsCancelRequest": "Cancelar",
+  "connectionsUnfollow": "Dejar de seguir",
+  "connectionsRemove": "Eliminar",
+  "connectionsRemoveFollower": "Eliminar seguidor",
+  "connectionsAccept": "Aceptar",
+  "connectionsReject": "Rechazar",
+  "connectionsRejected": "Solicitud rechazada.",
+  "connectionsMutual": "Conexión mutua",
+  "connectionsFollowedBy": "Te sigue",
+  "connectionsIncomingRequest": "Solicitud recibida",
+  "connectionsPendingRequests": "Solicitudes pendientes",
+  "connectionsFollowingEmptyTitle": "Aún no sigues a nadie",
+  "connectionsFollowingEmptyBody": "Encuentra personas por nombre, código o código QR.",
+  "connectionsFollowersEmptyTitle": "Aún no tienes seguidores",
+  "connectionsFollowersEmptyBody": "Comparte tu código QR para empezar a conectar.",
+  "connectionsNoResultsTitle": "No se encontró a nadie",
+  "connectionsNoResultsBody": "Prueba con otro nombre o código Bruci.",
+  "connectionsLoadErrorTitle": "No se pudieron cargar las conexiones",
+  "connectionsLoadErrorBody": "Revisa tu conexión e inténtalo de nuevo.",
+  "connectionsActionError": "No se pudo actualizar esta conexión. Inténtalo de nuevo.",
+  "connectionsLoadMore": "Cargar más",
+  "connectionsRetry": "Intentar de nuevo",
+  "connectionsCameraErrorTitle": "Cámara no disponible",
+  "connectionsCameraErrorBody": "Permite el acceso a la cámara en ajustes para escanear códigos QR.",
+  "connectionsInvalidQr": "Este no es un código Bruci válido. Escanea otro código QR.",
+  "connectionsScanBody": "Apunta la cámara a un código QR de Bruci.",
+  "connectionsQrBody": "Muestra este código QR para que encuentren tu perfil.",
+  "connectionsQrUnavailableTitle": "Código no disponible",
+  "connectionsQrUnavailableBody": "Conéctate a internet e inténtalo de nuevo.",
+  "connectionsCopyCode": "Copiar código",
+  "connectionsCodeCopied": "Código copiado.",
+  "connectionsShareCode": "Compartir",
+  "connectionsShareText": "Conéctate conmigo en Bruci usando el código {code}",
+  "@connectionsShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsUserFallbackName": "Usuario"
 }

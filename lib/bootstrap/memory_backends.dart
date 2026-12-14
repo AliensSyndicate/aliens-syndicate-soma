@@ -28,7 +28,8 @@ class MemoryBackends {
 
   final MemoryAuthRepository auth;
   final MemoryUserRepository users = MemoryUserRepository();
-  final MemoryConnectionRepository connections = MemoryConnectionRepository();
+  late final MemoryConnectionRepository connections =
+      MemoryConnectionRepository(users: users);
   late final MemoryCircleRepository circles = MemoryCircleRepository(
     connections: connections,
   );

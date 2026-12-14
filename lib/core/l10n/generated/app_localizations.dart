@@ -1881,6 +1881,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create without members'**
   String get groupCreateWithoutMembers;
+
+  /// No description provided for @connectionsTabFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get connectionsTabFollowing;
+
+  /// No description provided for @connectionsTabFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get connectionsTabFollowers;
+
+  /// No description provided for @connectionsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or code'**
+  String get connectionsSearchHint;
+
+  /// No description provided for @connectionsScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get connectionsScan;
+
+  /// No description provided for @connectionsMyQr.
+  ///
+  /// In en, this message translates to:
+  /// **'My QR Code'**
+  String get connectionsMyQr;
+
+  /// No description provided for @connectionsFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get connectionsFollow;
+
+  /// No description provided for @connectionsFollowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow back'**
+  String get connectionsFollowBack;
+
+  /// No description provided for @connectionsRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get connectionsRequested;
+
+  /// No description provided for @connectionsCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get connectionsCancelRequest;
+
+  /// No description provided for @connectionsUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get connectionsUnfollow;
+
+  /// No description provided for @connectionsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get connectionsRemove;
+
+  /// No description provided for @connectionsRemoveFollower.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove follower'**
+  String get connectionsRemoveFollower;
+
+  /// No description provided for @connectionsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get connectionsAccept;
+
+  /// No description provided for @connectionsReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get connectionsReject;
+
+  /// No description provided for @connectionsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined.'**
+  String get connectionsRejected;
+
+  /// No description provided for @connectionsMutual.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual connection'**
+  String get connectionsMutual;
+
+  /// No description provided for @connectionsFollowedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get connectionsFollowedBy;
+
+  /// No description provided for @connectionsIncomingRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming request'**
+  String get connectionsIncomingRequest;
+
+  /// No description provided for @connectionsPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending requests'**
+  String get connectionsPendingRequests;
+
+  /// No description provided for @connectionsFollowingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not following anyone yet'**
+  String get connectionsFollowingEmptyTitle;
+
+  /// No description provided for @connectionsFollowingEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find people by name, code, or QR Code.'**
+  String get connectionsFollowingEmptyBody;
+
+  /// No description provided for @connectionsFollowersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No followers yet'**
+  String get connectionsFollowersEmptyTitle;
+
+  /// No description provided for @connectionsFollowersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your QR Code to start connecting.'**
+  String get connectionsFollowersEmptyBody;
+
+  /// No description provided for @connectionsNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found'**
+  String get connectionsNoResultsTitle;
+
+  /// No description provided for @connectionsNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or Bruci code.'**
+  String get connectionsNoResultsBody;
+
+  /// No description provided for @connectionsLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load connections'**
+  String get connectionsLoadErrorTitle;
+
+  /// No description provided for @connectionsLoadErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get connectionsLoadErrorBody;
+
+  /// No description provided for @connectionsActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update this connection. Try again.'**
+  String get connectionsActionError;
+
+  /// No description provided for @connectionsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get connectionsLoadMore;
+
+  /// No description provided for @connectionsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get connectionsRetry;
+
+  /// No description provided for @connectionsCameraErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
+  String get connectionsCameraErrorTitle;
+
+  /// No description provided for @connectionsCameraErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access in settings to scan QR Codes.'**
+  String get connectionsCameraErrorBody;
+
+  /// No description provided for @connectionsInvalidQr.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a valid Bruci code. Scan another QR Code.'**
+  String get connectionsInvalidQr;
+
+  /// No description provided for @connectionsScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a Bruci QR Code.'**
+  String get connectionsScanBody;
+
+  /// No description provided for @connectionsQrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this QR Code so people can find your profile.'**
+  String get connectionsQrBody;
+
+  /// No description provided for @connectionsQrUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code unavailable'**
+  String get connectionsQrUnavailableTitle;
+
+  /// No description provided for @connectionsQrUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet and try again.'**
+  String get connectionsQrUnavailableBody;
+
+  /// No description provided for @connectionsCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get connectionsCopyCode;
+
+  /// No description provided for @connectionsCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get connectionsCodeCopied;
+
+  /// No description provided for @connectionsShareCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get connectionsShareCode;
+
+  /// No description provided for @connectionsShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with me on Bruci using code {code}'**
+  String connectionsShareText(String code);
+
+  /// No description provided for @connectionsUserFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get connectionsUserFallbackName;
 }
 
 class _AppLocalizationsDelegate

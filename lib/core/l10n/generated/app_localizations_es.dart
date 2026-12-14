@@ -1098,4 +1098,142 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get groupCreateWithoutMembers => 'Crear sin miembros';
+
+  @override
+  String get connectionsTabFollowing => 'Siguiendo';
+
+  @override
+  String get connectionsTabFollowers => 'Seguidores';
+
+  @override
+  String get connectionsSearchHint => 'Buscar por nombre o código';
+
+  @override
+  String get connectionsScan => 'Escanear código QR';
+
+  @override
+  String get connectionsMyQr => 'Mi código QR';
+
+  @override
+  String get connectionsFollow => 'Seguir';
+
+  @override
+  String get connectionsFollowBack => 'Seguir también';
+
+  @override
+  String get connectionsRequested => 'Solicitado';
+
+  @override
+  String get connectionsCancelRequest => 'Cancelar';
+
+  @override
+  String get connectionsUnfollow => 'Dejar de seguir';
+
+  @override
+  String get connectionsRemove => 'Eliminar';
+
+  @override
+  String get connectionsRemoveFollower => 'Eliminar seguidor';
+
+  @override
+  String get connectionsAccept => 'Aceptar';
+
+  @override
+  String get connectionsReject => 'Rechazar';
+
+  @override
+  String get connectionsRejected => 'Solicitud rechazada.';
+
+  @override
+  String get connectionsMutual => 'Conexión mutua';
+
+  @override
+  String get connectionsFollowedBy => 'Te sigue';
+
+  @override
+  String get connectionsIncomingRequest => 'Solicitud recibida';
+
+  @override
+  String get connectionsPendingRequests => 'Solicitudes pendientes';
+
+  @override
+  String get connectionsFollowingEmptyTitle => 'Aún no sigues a nadie';
+
+  @override
+  String get connectionsFollowingEmptyBody =>
+      'Encuentra personas por nombre, código o código QR.';
+
+  @override
+  String get connectionsFollowersEmptyTitle => 'Aún no tienes seguidores';
+
+  @override
+  String get connectionsFollowersEmptyBody =>
+      'Comparte tu código QR para empezar a conectar.';
+
+  @override
+  String get connectionsNoResultsTitle => 'No se encontró a nadie';
+
+  @override
+  String get connectionsNoResultsBody =>
+      'Prueba con otro nombre o código Bruci.';
+
+  @override
+  String get connectionsLoadErrorTitle =>
+      'No se pudieron cargar las conexiones';
+
+  @override
+  String get connectionsLoadErrorBody =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get connectionsActionError =>
+      'No se pudo actualizar esta conexión. Inténtalo de nuevo.';
+
+  @override
+  String get connectionsLoadMore => 'Cargar más';
+
+  @override
+  String get connectionsRetry => 'Intentar de nuevo';
+
+  @override
+  String get connectionsCameraErrorTitle => 'Cámara no disponible';
+
+  @override
+  String get connectionsCameraErrorBody =>
+      'Permite el acceso a la cámara en ajustes para escanear códigos QR.';
+
+  @override
+  String get connectionsInvalidQr =>
+      'Este no es un código Bruci válido. Escanea otro código QR.';
+
+  @override
+  String get connectionsScanBody => 'Apunta la cámara a un código QR de Bruci.';
+
+  @override
+  String get connectionsQrBody =>
+      'Muestra este código QR para que encuentren tu perfil.';
+
+  @override
+  String get connectionsQrUnavailableTitle => 'Código no disponible';
+
+  @override
+  String get connectionsQrUnavailableBody =>
+      'Conéctate a internet e inténtalo de nuevo.';
+
+  @override
+  String get connectionsCopyCode => 'Copiar código';
+
+  @override
+  String get connectionsCodeCopied => 'Código copiado.';
+
+  @override
+  String get connectionsShareCode => 'Compartir';
+
+  @override
+  String connectionsShareText(String code) {
+    return 'Conéctate conmigo en Bruci usando el código $code';
+  }
+
+  @override
+  String get connectionsUserFallbackName => 'Usuario';
 }

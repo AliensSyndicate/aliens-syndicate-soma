@@ -3,6 +3,8 @@ abstract final class FirestorePaths {
   static const String users = 'users';
   static const String circles = 'circles';
   static const String connections = 'connections';
+  static const String followRequests = 'follow_requests';
+  static const String followRelations = 'follow_relations';
 
   static String user(String uid) => '$users/$uid';
   static String circle(String circleId) => '$circles/$circleId';

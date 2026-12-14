@@ -612,5 +612,54 @@
         "type": "int"
       }
     }
-  }
+  },
+  "connectionsTabFollowing": "Following",
+  "connectionsTabFollowers": "Followers",
+  "connectionsSearchHint": "Search by name or code",
+  "connectionsScan": "Scan QR Code",
+  "connectionsMyQr": "My QR Code",
+  "connectionsFollow": "Follow",
+  "connectionsFollowBack": "Follow back",
+  "connectionsRequested": "Requested",
+  "connectionsCancelRequest": "Cancel",
+  "connectionsUnfollow": "Unfollow",
+  "connectionsRemove": "Remove",
+  "connectionsRemoveFollower": "Remove follower",
+  "connectionsAccept": "Accept",
+  "connectionsReject": "Decline",
+  "connectionsRejected": "Request declined.",
+  "connectionsMutual": "Mutual connection",
+  "connectionsFollowedBy": "Follows you",
+  "connectionsIncomingRequest": "Incoming request",
+  "connectionsPendingRequests": "Pending requests",
+  "connectionsFollowingEmptyTitle": "You're not following anyone yet",
+  "connectionsFollowingEmptyBody": "Find people by name, code, or QR Code.",
+  "connectionsFollowersEmptyTitle": "No followers yet",
+  "connectionsFollowersEmptyBody": "Share your QR Code to start connecting.",
+  "connectionsNoResultsTitle": "No people found",
+  "connectionsNoResultsBody": "Try another name or Bruci code.",
+  "connectionsLoadErrorTitle": "Couldn't load connections",
+  "connectionsLoadErrorBody": "Check your connection and try again.",
+  "connectionsActionError": "Couldn't update this connection. Try again.",
+  "connectionsLoadMore": "Load more",
+  "connectionsRetry": "Try again",
+  "connectionsCameraErrorTitle": "Camera unavailable",
+  "connectionsCameraErrorBody": "Allow camera access in settings to scan QR Codes.",
+  "connectionsInvalidQr": "This isn't a valid Bruci code. Scan another QR Code.",
+  "connectionsScanBody": "Point the camera at a Bruci QR Code.",
+  "connectionsQrBody": "Show this QR Code so people can find your profile.",
+  "connectionsQrUnavailableTitle": "Code unavailable",
+  "connectionsQrUnavailableBody": "Connect to the internet and try again.",
+  "connectionsCopyCode": "Copy code",
+  "connectionsCodeCopied": "Code copied.",
+  "connectionsShareCode": "Share",
+  "connectionsShareText": "Connect with me on Bruci using code {code}",
+  "@connectionsShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsUserFallbackName": "User"
 }

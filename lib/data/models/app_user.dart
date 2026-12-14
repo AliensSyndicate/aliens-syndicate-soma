@@ -9,6 +9,7 @@ class AppUser {
     required this.email,
     this.photoUrl,
     this.activeCircleId,
+    this.userCode,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -19,6 +20,11 @@ class AppUser {
   final String email;
   final String? photoUrl;
   final String? activeCircleId;
+
+  /// The 8-character code others scan or type to connect with this person.
+  /// Assigned by the backend, so it is read but never written by the app
+  /// (not in [toMap]); null until the backend has given one.
+  final String? userCode;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -43,6 +49,7 @@ class AppUser {
     String? photoUrl,
     String? activeCircleId,
     bool clearActiveCircle = false,
+    String? userCode,
     DateTime? updatedAt,
   }) => AppUser(
     uid: uid,
@@ -53,6 +60,7 @@ class AppUser {
     activeCircleId: clearActiveCircle
         ? null
         : (activeCircleId ?? this.activeCircleId),
+    userCode: userCode ?? this.userCode,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -75,6 +83,7 @@ class AppUser {
     email: map.str('email'),
     photoUrl: map.strOrNull('photoUrl'),
     activeCircleId: map.strOrNull('activeCircleId'),
+    userCode: map.strOrNull('userCode'),
     createdAt: map.time('createdAt'),
     updatedAt: map.time('updatedAt'),
   );

@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/errors/app_exception.dart';
@@ -26,6 +27,14 @@ abstract final class FirebaseErrorMapper {
         'not-found' => AppErrorCode.notFound,
         _ => AppErrorCode.unknown,
       }, details: '${error.plugin}/${error.code}');
+    }
+    if (error is FirebaseFunctionsException) {
+      return AppException(switch (error.code) {
+        'permission-denied' || 'unauthenticated' => AppErrorCode.permissionDenied,
+        'unavailable' || 'deadline-exceeded' => AppErrorCode.network,
+        'not-found' || 'failed-precondition' => AppErrorCode.notFound,
+        _ => AppErrorCode.unknown,
+      }, details: 'functions/${error.code}');
     }
     return AppException(AppErrorCode.unknown, details: error.toString());
   }

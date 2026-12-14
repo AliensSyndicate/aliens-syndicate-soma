@@ -65,6 +65,8 @@ abstract final class AppIcons {
   static const AppIconData admin = HugeIcons.strokeRoundedShieldUser;
   static const AppIconData camera = HugeIcons.strokeRoundedCamera01;
   static const AppIconData switchCamera = HugeIcons.strokeRoundedSwitchCamera;
+  static const AppIconData scan = HugeIcons.strokeRoundedScan;
+  static const AppIconData qrCode = HugeIcons.strokeRoundedQrCode01;
 
   // Status
   static const AppIconData batteryFull = HugeIcons.strokeRoundedBatteryFull;
