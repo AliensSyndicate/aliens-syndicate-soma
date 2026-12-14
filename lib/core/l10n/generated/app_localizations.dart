@@ -562,6 +562,54 @@ abstract class AppLocalizations {
   /// **'This area is being built and will be available in a future update.'**
   String get comingSoonBody;
 
+  /// No description provided for @feedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins from people you follow will appear here'**
+  String get feedEmptyTitle;
+
+  /// No description provided for @feedReact.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get feedReact;
+
+  /// No description provided for @feedLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get feedLike;
+
+  /// No description provided for @feedComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get feedComment;
+
+  /// No description provided for @feedRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get feedRoute;
+
+  /// No description provided for @feedReactionYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You reacted'**
+  String get feedReactionYou;
+
+  /// No description provided for @feedReactionYouAndOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You and 1 other} other{You and {count} others}}'**
+  String feedReactionYouAndOthers(int count);
+
+  /// No description provided for @feedReactionOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person reacted} other{{count} people reacted}}'**
+  String feedReactionOthers(int count);
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

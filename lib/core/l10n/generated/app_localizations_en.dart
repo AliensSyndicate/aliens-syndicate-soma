@@ -261,6 +261,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'This area is being built and will be available in a future update.';
 
   @override
+  String get feedEmptyTitle =>
+      'Check-ins from people you follow will appear here';
+
+  @override
+  String get feedReact => 'React';
+
+  @override
+  String get feedLike => 'Like';
+
+  @override
+  String get feedComment => 'Comment';
+
+  @override
+  String get feedRoute => 'Directions';
+
+  @override
+  String get feedReactionYou => 'You reacted';
+
+  @override
+  String feedReactionYouAndOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You and $count others',
+      one: 'You and 1 other',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedReactionOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people reacted',
+      one: '1 person reacted',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings => 'Settings';
 
   @override

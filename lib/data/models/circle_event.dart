@@ -30,6 +30,12 @@ class CircleEvent {
     required this.actorUid,
     required this.actorName,
     required this.createdAt,
+    this.actorPhotoUrl,
+    this.groupName,
+    this.groupNames = const <String>[],
+    this.reactions = const <String, String>{},
+    this.message,
+    this.photoUrl,
     this.placeId,
     this.placeName,
     this.coordinate,
@@ -43,11 +49,25 @@ class CircleEvent {
   final String actorUid;
   final String actorName;
   final DateTime createdAt;
+  final String? actorPhotoUrl;
+  final String? groupName;
+  final List<String> groupNames;
+  final Map<String, String> reactions;
+  final String? message;
+  final String? photoUrl;
   final String? placeId;
   final String? placeName;
   final GeoCoordinate? coordinate;
   final String? address;
   final int? batteryLevel;
+
+  List<String> get resolvedGroupNames {
+    if (groupNames.isNotEmpty) return groupNames;
+    if (groupName != null && groupName!.trim().isNotEmpty) {
+      return <String>[groupName!.trim()];
+    }
+    return const <String>[];
+  }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'id': id,
@@ -56,6 +76,12 @@ class CircleEvent {
     'actorUid': actorUid,
     'actorName': actorName,
     'createdAt': createdAt.millisecondsSinceEpoch,
+    'actorPhotoUrl': actorPhotoUrl,
+    'groupName': groupName,
+    'groupNames': groupNames,
+    'reactions': reactions,
+    'message': message,
+    'photoUrl': photoUrl,
     'placeId': placeId,
     'placeName': placeName,
     'coordinate': coordinate?.toMap(),
@@ -65,6 +91,14 @@ class CircleEvent {
 
   static CircleEvent fromMap(Map<String, dynamic> map) {
     final Map<String, dynamic>? coord = map.mapOrNull('coordinate');
+    final List<String> groups = map.strings('groupNames');
+    final Map<String, dynamic>? rawReactions = map.mapOrNull('reactions');
+    final Map<String, String> reactions = rawReactions == null
+        ? const <String, String>{}
+        : <String, String>{
+            for (final MapEntry<String, dynamic> entry in rawReactions.entries)
+              if (entry.value is String) entry.key: entry.value as String,
+          };
     return CircleEvent(
       id: map.str('id'),
       circleId: map.str('circleId'),
@@ -72,6 +106,12 @@ class CircleEvent {
       actorUid: map.str('actorUid'),
       actorName: map.str('actorName'),
       createdAt: map.time('createdAt'),
+      actorPhotoUrl: map.strOrNull('actorPhotoUrl'),
+      groupName: map.strOrNull('groupName'),
+      groupNames: groups,
+      reactions: reactions,
+      message: map.strOrNull('message'),
+      photoUrl: map.strOrNull('photoUrl'),
       placeId: map.strOrNull('placeId'),
       placeName: map.strOrNull('placeName'),
       coordinate: coord == null ? null : GeoCoordinate.fromMap(coord),

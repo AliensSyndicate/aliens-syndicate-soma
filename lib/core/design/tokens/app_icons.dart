@@ -33,6 +33,9 @@ abstract final class AppIcons {
   static const AppIconData info = HugeIcons.strokeRoundedInformationCircle;
   static const AppIconData help = HugeIcons.strokeRoundedHelpCircle;
   static const AppIconData lock = HugeIcons.strokeRoundedSquareLock01;
+  static const AppIconData like = HugeIcons.strokeRoundedFavourite;
+  static const AppIconData comment = HugeIcons.strokeRoundedComment01;
+  static const AppIconData react = HugeIcons.strokeRoundedSmile;
 
   // Map
   static const AppIconData settings = HugeIcons.strokeRoundedSettings01;

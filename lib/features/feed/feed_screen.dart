@@ -1,25 +1,489 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 
+import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
-import '../../shared/widgets/app_top_bar.dart';
-import '../../shared/widgets/feedback_views.dart';
+import '../../core/utils/geo.dart';
+import '../../data/models/circle_event.dart';
+import '../../data/models/circle_member.dart';
+import '../../shared/widgets/app_map.dart';
+import '../../shared/widgets/map_camera_animator.dart';
+import '../../shared/widgets/map_markers.dart';
+import '../../shared/widgets/map_pin_layer.dart';
+import '../circles/circle_controller.dart';
+import 'check_in_feed_item.dart';
+import 'widgets/check_in_feed_card.dart';
 
-/// Check-ins from the people the signed-in person follows. Placeholder until
-/// the feature is built.
-class FeedScreen extends StatelessWidget {
-  const FeedScreen({super.key});
+/// Check-in feed: full-screen map with a vertical feed of check-in cards below.
+/// Scrolling does not move the map; once scrolling stops, the topmost card
+/// animates the map camera to its check-in pin.
+///
+/// When [items] is null, streams live check-in events from the active circle's
+/// Firestore `events` collection.
+class FeedScreen extends StatefulWidget {
+  const FeedScreen({
+    super.key,
+    this.items,
+    this.onActiveCheckInChanged,
+  });
+
+  final List<CheckInFeedItem>? items;
+  final ValueChanged<CheckInFeedItem>? onActiveCheckInChanged;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: BackgroundColors.screen,
-    appBar: AppTopBar(title: context.l10n.tabFeed),
-    body: Center(
-      child: EmptyState(
-        icon: AppIcons.tabFeed,
-        title: context.l10n.comingSoonTitle,
-        message: context.l10n.comingSoonBody,
-      ),
-    ),
+  State<FeedScreen> createState() => _FeedScreenState();
+}
+
+class _FeedScreenState extends State<FeedScreen>
+    with SingleTickerProviderStateMixin {
+  final MapController _map = MapController();
+  late final MapCameraAnimator _camera = MapCameraAnimator(
+    controller: _map,
+    vsync: this,
   );
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _feedViewportKey = GlobalKey();
+  final Map<String, GlobalKey> _cardKeys = <String, GlobalKey>{};
+  final Map<String, CheckInReaction?> _localReactions =
+      <String, CheckInReaction?>{};
+
+  StreamSubscription<List<CircleEvent>>? _eventsSub;
+  String? _subscribedCircleId;
+  List<CheckInFeedItem> _streamItems = const <CheckInFeedItem>[];
+
+  int _activeIndex = 0;
+  bool _mapReady = false;
+  bool _initialFramed = false;
+  bool _isScrolling = false;
+  bool _isSnapping = false;
+
+  /// Fraction of the screen height reserved at the top for the map and active
+  /// check-in pin; the remaining ~64% holds the vertical feed (~3 cards).
+  static const double _mapHeaderFraction = 0.36;
+
+  /// Distance (56px) over which a card scrolling past the top edge fades
+  /// progressively from 100% to 0% opacity, without affecting the active card
+  /// or any cards below it.
+  static const double _topFadeHeight = 56;
+  static const Duration _feedWindow = Duration(days: 30);
+
+  List<CheckInFeedItem> get _items => widget.items ?? _streamItems;
+
+  @override
+  void dispose() {
+    _eventsSub?.cancel();
+    _camera.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(FeedScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items != null) {
+      _eventsSub?.cancel();
+      _eventsSub = null;
+      _subscribedCircleId = null;
+    }
+    _clampActiveIndex();
+    if (oldWidget.items != widget.items && _items.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_mapReady) return;
+        _focusCheckIn(_items[_activeIndex], animate: true);
+      });
+    }
+  }
+
+  void _clampActiveIndex() {
+    if (_items.isEmpty) {
+      _activeIndex = 0;
+    } else if (_activeIndex >= _items.length) {
+      _activeIndex = _items.length - 1;
+    }
+  }
+
+  void _syncEventStream(CircleController circles) {
+    if (widget.items != null) return;
+    final String? circleId = circles.activeCircle?.id;
+    if (circleId == _subscribedCircleId) return;
+    _subscribedCircleId = circleId;
+    _eventsSub?.cancel();
+    _eventsSub = null;
+    if (circleId == null) {
+      if (_streamItems.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() {
+            _streamItems = const <CheckInFeedItem>[];
+            _activeIndex = 0;
+          });
+        });
+      }
+      return;
+    }
+    _eventsSub = circles.recentEvents(_feedWindow).listen((
+      List<CircleEvent> events,
+    ) {
+      if (!mounted) return;
+      final List<CheckInFeedItem> next = <CheckInFeedItem>[
+        for (final CircleEvent e in events)
+          if (CheckInFeedItem.fromEvent(
+                e,
+                member: circles.memberById(e.actorUid),
+              )
+              case final CheckInFeedItem item)
+            item,
+      ];
+      final bool wasEmpty = _streamItems.isEmpty;
+      setState(() {
+        _streamItems = next;
+        _clampActiveIndex();
+      });
+      if (wasEmpty && next.isNotEmpty && _mapReady) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _items.isEmpty) return;
+          _initialFramed = true;
+          _focusCheckIn(_items[_activeIndex], animate: true);
+        });
+      }
+    });
+  }
+
+  GlobalKey _keyFor(String id) => _cardKeys.putIfAbsent(id, GlobalKey.new);
+
+  /// Insets covering the feed area so the active check-in pin centres in the
+  /// visible upper map region.
+  EdgeInsets _visibleMapInsets() {
+    final Size screen = MediaQuery.sizeOf(context);
+    final double topInset = MediaQuery.paddingOf(context).top;
+    final double feedHeight = _items.isEmpty
+        ? MediaQuery.paddingOf(context).bottom + Spacings.lg + 112
+        : screen.height * (1 - _mapHeaderFraction);
+    return EdgeInsets.fromLTRB(
+      MapTokens.fitPadding,
+      topInset + MapTokens.fitPadding,
+      MapTokens.fitPadding,
+      feedHeight + MapTokens.fitPadding,
+    );
+  }
+
+  void _focusCheckIn(CheckInFeedItem item, {required bool animate}) {
+    if (!_mapReady) return;
+    _camera.fit(
+      CameraFit.coordinates(
+        coordinates: <GeoCoordinate>[item.coordinate].map(toLatLng).toList(),
+        padding: _visibleMapInsets(),
+        maxZoom: MapTokens.memberFocusZoom,
+      ),
+      animate: animate && !reduceMotion(context),
+    );
+  }
+
+  /// How many pixels the top of card [id] has scrolled past [contentTop]
+  /// (> 0 when the card is entering the 56px top fade-out band; 0 otherwise).
+  double _cardTopOverflow(String id) {
+    final RenderBox? viewport =
+        _feedViewportKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? card =
+        _cardKeys[id]?.currentContext?.findRenderObject() as RenderBox?;
+    if (viewport == null ||
+        card == null ||
+        !viewport.hasSize ||
+        !card.hasSize) {
+      return 0;
+    }
+    final double contentTop =
+        viewport.localToGlobal(Offset.zero).dy + _topFadeHeight + Spacings.xs;
+    final double cardTop = card.localToGlobal(Offset.zero).dy;
+    if (cardTop >= contentTop) return 0;
+    return contentTop - cardTop;
+  }
+
+  /// Finds the card currently sitting at the top of the feed viewport once
+  /// scrolling has come to rest, snaps it cleanly to the top edge, and
+  /// animates the map to its check-in pin.
+  void _onScrollEnd() {
+    if (_isScrolling) return;
+    if (_isSnapping) {
+      setState(() => _isSnapping = false);
+      return;
+    }
+    final List<CheckInFeedItem> items = _items;
+    if (items.isEmpty) return;
+    final RenderBox? viewport =
+        _feedViewportKey.currentContext?.findRenderObject() as RenderBox?;
+    if (viewport == null || !viewport.hasSize) return;
+    final double contentTop =
+        viewport.localToGlobal(Offset.zero).dy + _topFadeHeight + Spacings.xs;
+
+    int? topIndex;
+    double? topCardY;
+    double bestDistance = double.infinity;
+
+    for (int i = 0; i < items.length; i++) {
+      final RenderBox? card =
+          _cardKeys[items[i].id]?.currentContext?.findRenderObject()
+              as RenderBox?;
+      if (card == null || !card.hasSize) continue;
+      final double cardTop = card.localToGlobal(Offset.zero).dy;
+      // Ignore cards already more than halfway into the 56px top fade-out.
+      if (cardTop <= contentTop - _topFadeHeight * 0.5) continue;
+      final double distance = (cardTop - contentTop).abs();
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        topIndex = i;
+        topCardY = cardTop;
+      }
+    }
+
+    if (topIndex == null) {
+      setState(() {});
+      return;
+    }
+
+    // Snap the chosen top card smoothly to align with the top of the feed.
+    if (topCardY != null && _scroll.hasClients) {
+      final double delta = topCardY - contentTop;
+      final double targetOffset = (_scroll.offset + delta).clamp(
+        _scroll.position.minScrollExtent,
+        _scroll.position.maxScrollExtent,
+      );
+      if ((targetOffset - _scroll.offset).abs() > 1.5) {
+        _isSnapping = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_scroll.hasClients) {
+            _isSnapping = false;
+            return;
+          }
+          _scroll.animateTo(
+            targetOffset,
+            duration: MotionDurations.fast,
+            curve: MotionCurves.standard,
+          );
+        });
+      }
+    }
+
+    if (topIndex == _activeIndex) {
+      setState(() {});
+      return;
+    }
+    setState(() => _activeIndex = topIndex!);
+    final CheckInFeedItem active = items[_activeIndex];
+    _focusCheckIn(active, animate: true);
+    widget.onActiveCheckInChanged?.call(active);
+  }
+
+  GeoCoordinate? _fallbackCenter(CircleController circles) {
+    final String? uid = circles.uid;
+    final CircleMember? me = uid == null ? null : circles.memberById(uid);
+    if (me?.location != null) return me!.location!.coordinate;
+    final String? circleId = circles.activeCircle?.id;
+    if (circleId != null) {
+      return circles.lastOwnLocationIn(circleId)?.coordinate;
+    }
+    return null;
+  }
+
+  List<MapPin> _buildPins() {
+    final List<CheckInFeedItem> items = _items;
+    if (items.isEmpty) return const <MapPin>[];
+    return <MapPin>[
+      for (int i = 0; i < items.length; i++)
+        MapPin(
+          id: items[i].id,
+          coordinate: items[i].coordinate,
+          selected: i == _activeIndex,
+          sharing: true,
+          child: Opacity(
+            opacity: i == _activeIndex ? 1 : 0.4,
+            child: MemberMarker(
+              seed: items[i].authorUid,
+              initials: items[i].authorInitials,
+              photoUrl: items[i].authorPhotoUrl,
+            ),
+          ),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CircleController circles = context.services.circles;
+    final Formatters fmt = Formatters(
+      Localizations.localeOf(context),
+      context.l10n,
+      context.services.settings.value.distanceUnit,
+    );
+    final DateTime now = DateTime.now();
+
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[
+        circles,
+        context.services.settings,
+      ]),
+      builder: (BuildContext context, _) {
+        _syncEventStream(circles);
+        final List<CheckInFeedItem> items = _items;
+        final GeoCoordinate? initialCenter = items.isNotEmpty
+            ? items[_activeIndex].coordinate
+            : _fallbackCenter(circles);
+        final double bottomInset =
+            MediaQuery.paddingOf(context).bottom + Spacings.lg;
+        final double feedTop =
+            MediaQuery.sizeOf(context).height * _mapHeaderFraction;
+
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            Positioned.fill(
+              child: AppMap(
+                controller: _map,
+                style: context.services.settings.value.mapStyle,
+                initialCenter: initialCenter,
+                initialZoom: MapTokens.memberFocusZoom,
+                pins: _buildPins(),
+                clusterBuilder: (BuildContext context, List<MapPin> members) =>
+                    ClusterMarker(
+                      count: members.length,
+                      sharing: true,
+                      avatars: <ClusterAvatar>[
+                        for (final MapPin pin in members)
+                          if (items
+                              .where((CheckInFeedItem x) => x.id == pin.id)
+                              .firstOrNull
+                              case final CheckInFeedItem item)
+                            ClusterAvatar(
+                              seed: item.authorUid,
+                              initials: item.authorInitials,
+                              photoUrl: item.authorPhotoUrl,
+                            ),
+                      ],
+                    ),
+              ),
+            ),
+            // Marks the map ready after first frame and frames the first pin.
+            Builder(
+              builder: (_) {
+                if (!_mapReady) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    _mapReady = true;
+                    if (!_initialFramed && _items.isNotEmpty) {
+                      _initialFramed = true;
+                      _focusCheckIn(_items[_activeIndex], animate: false);
+                    }
+                  });
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+            if (items.isEmpty)
+              Positioned(
+                left: Spacings.lg,
+                right: Spacings.lg,
+                bottom: bottomInset,
+                child: const CheckInEmptyCard(),
+              )
+            else
+              Positioned(
+                key: _feedViewportKey,
+                top: (feedTop - _topFadeHeight).clamp(0, feedTop),
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (ScrollNotification notification) {
+                    if (notification is ScrollStartNotification) {
+                      if (notification.dragDetails != null) {
+                        _isSnapping = false;
+                      }
+                      if (!_isScrolling) {
+                        setState(() => _isScrolling = true);
+                      }
+                    } else if (notification is ScrollEndNotification) {
+                      _isScrolling = false;
+                      _onScrollEnd();
+                    }
+                    return false;
+                  },
+                  child: ListView.separated(
+                    key: const ValueKey<String>('feed-list'),
+                    controller: _scroll,
+                    padding: EdgeInsets.fromLTRB(
+                      Spacings.lg,
+                      _topFadeHeight + Spacings.xs,
+                      Spacings.lg,
+                      bottomInset,
+                    ),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: Spacings.md),
+                    itemBuilder: (BuildContext context, int index) {
+                      final CheckInFeedItem item = items[index];
+                      final String? currentUid = circles.uid;
+                      final CheckInReaction? myReaction =
+                          _localReactions.containsKey(item.id)
+                          ? _localReactions[item.id]
+                          : (currentUid == null
+                                ? null
+                                : item.reactions[currentUid]);
+                      final bool hidePreviousAtRest =
+                          !_isScrolling && !_isSnapping && index < _activeIndex;
+                      return KeyedSubtree(
+                        key: _keyFor(item.id),
+                        child: ListenableBuilder(
+                          listenable: _scroll,
+                          builder: (BuildContext context, Widget? child) {
+                            final double passed = _cardTopOverflow(item.id);
+                            if (passed <= 0.5) return child!;
+                            return AnimatedOpacity(
+                              opacity: hidePreviousAtRest ? 0 : 1,
+                              duration: MotionDurations.fast,
+                              child: ShaderMask(
+                                blendMode: BlendMode.dstIn,
+                                shaderCallback: (Rect bounds) =>
+                                    ui.Gradient.linear(
+                                      Offset(0, passed - _topFadeHeight),
+                                      Offset(0, passed),
+                                      const <Color>[
+                                        Color(0x00FFFFFF),
+                                        Color(0xFFFFFFFF),
+                                      ],
+                                    ),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: CheckInFeedCard(
+                            key: ValueKey<String>('checkin-card-${item.id}'),
+                            item: item,
+                            fmt: fmt,
+                            now: now,
+                            currentUid: currentUid,
+                            myReaction: myReaction,
+                            onSelectReaction: (CheckInReaction? reaction) =>
+                                setState(
+                                  () => _localReactions[item.id] = reaction,
+                                ),
+                            onComment: () {},
+                            onRoute: () => context.services.backends.actions
+                                .openDirections(item.coordinate),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
