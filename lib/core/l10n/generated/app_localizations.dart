@@ -2155,7 +2155,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTagline.
   ///
   /// In en, this message translates to:
-  /// **'Stay close to the people who matter on one private map, in real time.'**
+  /// **'Is always sniffing out people, pets, belongings, and everything that matters to you.'**
   String get welcomeTagline;
 
   /// No description provided for @authOrDivider.

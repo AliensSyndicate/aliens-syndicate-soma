@@ -1241,7 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeTagline =>
-      'Stay close to the people who matter on one private map, in real time.';
+      'Is always sniffing out people, pets, belongings, and everything that matters to you.';
 
   @override
   String get authOrDivider => 'or';

@@ -1243,7 +1243,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get welcomeTagline =>
-      'Fique perto de quem importa em um mapa privado, em tempo real.';
+      'Está sempre farejando pessoas, animais, objetos e tudo o que importa para você.';
 
   @override
   String get authOrDivider => 'ou';
