@@ -96,7 +96,10 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
             key: const ValueKey<String>('group-photo'),
             onTap: _pickPhoto,
             child: _photo != null
-                ? ClipOval(
+                ? ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: AppAvatar.shapeFor(Sizes.avatarXl),
+                    ),
                     child: Image.memory(
                       _photo!,
                       width: Sizes.avatarXl,

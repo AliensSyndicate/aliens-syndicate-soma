@@ -1,7 +1,4 @@
-import 'dart:typed_data';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 
 import '../models/circle_event.dart';
 import '../models/event_comment.dart';
@@ -10,14 +7,10 @@ import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
 
 class FirestoreEventRepository implements EventRepository {
-  FirestoreEventRepository({
-    FirebaseFirestore? firestore,
-    FirebaseStorage? storage,
-  }) : _db = firestore ?? FirebaseFirestore.instance,
-       _storage = storage ?? FirebaseStorage.instance;
+  FirestoreEventRepository({FirebaseFirestore? firestore})
+    : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
-  final FirebaseStorage _storage;
 
   @override
   Stream<List<CircleEvent>> watchEvents(String circleId, DateTime since) => _db
@@ -45,24 +38,6 @@ class FirestoreEventRepository implements EventRepository {
           .collection(FirestorePaths.events(event.circleId))
           .doc(event.id)
           .set(event.toMap());
-    } on Object catch (e) {
-      throw FirebaseErrorMapper.map(e);
-    }
-  }
-
-  @override
-  Future<String> uploadCheckInPhoto({
-    required String circleId,
-    required String authorUid,
-    required String eventId,
-    required Uint8List bytes,
-  }) async {
-    try {
-      final Reference ref = _storage.ref(
-        FirestorePaths.checkInPhoto(circleId, authorUid, eventId),
-      );
-      await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      return await ref.getDownloadURL();
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
     }

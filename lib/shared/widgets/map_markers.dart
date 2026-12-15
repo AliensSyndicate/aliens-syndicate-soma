@@ -146,6 +146,7 @@ class MemberMarker extends StatelessWidget {
     required this.seed,
     required this.initials,
     this.photoUrl,
+    this.isSelf = false,
     this.sharing = true,
     this.headingDegrees,
   });
@@ -153,7 +154,7 @@ class MemberMarker extends StatelessWidget {
   final String seed;
   final String initials;
   final String? photoUrl;
-
+  final bool isSelf;
   final bool sharing;
 
   /// Direção de deslocamento (0° = norte, sentido horário).
@@ -161,7 +162,9 @@ class MemberMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color frame = sharing ? BorderColors.markerSharing : BorderColors.markerPaused;
+    final Color frame = isSelf
+        ? (sharing ? BorderColors.markerSharing : BorderColors.markerPaused)
+        : BorderColors.markerOutline;
     const double ring = (Sizes.markerBody - Sizes.markerAvatar) / 2;
     return PinEntry(
       child: _PinFrame(
@@ -182,7 +185,7 @@ class MemberMarker extends StatelessWidget {
                 child: CustomPaint(
                   painter: _HeadingArrowPainter(
                     headingDegrees: headingDegrees!,
-                    color: frame,
+                    color: BorderColors.markerSharing,
                   ),
                 ),
               ),
@@ -265,7 +268,7 @@ class ClusterMarker extends StatelessWidget {
       duration: MotionDurations.clusterSwap,
       child: _PinFrame(
         pin: PinBody(
-          frameColor: sharing ? BorderColors.markerSharing : BorderColors.markerPaused,
+          frameColor: BorderColors.markerOutline,
           child: SizedBox(
             width: Sizes.markerAvatar,
             height: Sizes.markerAvatar,
@@ -288,7 +291,7 @@ class ClusterMarker extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: BackgroundColors.brand,
+                gradient: BackgroundColors.brandGradient,
                 borderRadius: Radii.chip,
                 border: Border.all(color: BorderColors.markerOutline, width: BorderWidths.thick),
               ),
@@ -311,18 +314,21 @@ class EdgeMarker extends StatelessWidget {
     required this.avatar,
     required this.angle,
     this.count = 1,
+    this.isSelf = false,
     this.sharing = true,
   });
 
   final ClusterAvatar avatar;
   final double angle;
   final int count;
-
+  final bool isSelf;
   final bool sharing;
 
   @override
   Widget build(BuildContext context) {
-    final Color frame = sharing ? BorderColors.markerSharing : BorderColors.markerPaused;
+    final Color frame = isSelf && count == 1
+        ? (sharing ? BorderColors.markerSharing : BorderColors.markerPaused)
+        : BorderColors.markerOutline;
     const double ring = (Sizes.edgeBody - Sizes.edgeAvatar) / 2;
     return Stack(
       clipBehavior: Clip.none,
@@ -364,7 +370,7 @@ class EdgeMarker extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 5),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: BackgroundColors.brand,
+                gradient: BackgroundColors.brandGradient,
                 borderRadius: Radii.chip,
                 border: Border.all(color: BorderColors.markerOutline, width: BorderWidths.thick),
               ),
@@ -410,7 +416,7 @@ class PlaceMarker extends StatelessWidget {
     decoration: BoxDecoration(
       color: BackgroundColors.surface,
       shape: BoxShape.circle,
-      border: Border.all(color: BorderColors.mapPlace, width: BorderWidths.thick),
+      border: Border.all(color: BorderColors.markerOutline, width: BorderWidths.thick),
       boxShadow: Shadows.marker,
     ),
     child: Center(

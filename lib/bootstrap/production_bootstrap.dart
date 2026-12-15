@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import '../app/app_services.dart';
@@ -46,8 +47,10 @@ abstract final class ProductionBootstrap {
       lookupAppLocalizations(AppLocales.resolve(PlatformDispatcher.instance.locales));
 
   static Future<AppServices> create() async {
-    await HiveBootstrap.initialize();
-    final bool firebaseReady = await FirebaseBootstrap.initialize();
+    final Future<void> hiveInit = HiveBootstrap.initialize();
+    final Future<bool> firebaseInit = FirebaseBootstrap.initialize();
+    await hiveInit;
+    final bool firebaseReady = await firebaseInit;
     final AppLocalizations l10n = deviceL10n();
 
     final GeolocatorLocationSource locationSource = GeolocatorLocationSource(
@@ -102,7 +105,7 @@ abstract final class ProductionBootstrap {
       actions: const PlatformExternalActions(),
       photos: DevicePhotoPicker(),
     );
-    await backends.notifications.initialize();
+    unawaited(backends.notifications.initialize());
     return AppServices(
       backends,
       alertTexts: () => LocalizedAlertTexts(deviceL10n()),

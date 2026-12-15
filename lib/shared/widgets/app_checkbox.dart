@@ -27,7 +27,8 @@ class AppCheckbox extends StatelessWidget {
               height: Sizes.checkbox,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: value ? AppColors.primary : BackgroundColors.surface,
+                color: value ? null : BackgroundColors.surface,
+                gradient: value ? BackgroundColors.brandGradient : null,
                 border: Border.all(
                   color: value ? AppColors.primary : BorderColors.strong,
                   width: BorderWidths.regular,

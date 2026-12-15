@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app/app_scope.dart';
+import '../../app/app_services.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/geo.dart';
@@ -15,6 +16,7 @@ import '../../data/models/circle.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/member_location.dart';
 import '../../domain/rastro/rastro_rules.dart';
+import '../../services/notifications/publish_notification_runner.dart';
 import '../../services/rastro/rastro_performance_monitor.dart';
 import '../../services/rastro/rastro_video_compressor.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
@@ -426,49 +428,67 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
       if (mounted) Navigator.of(context).pop(compressed);
       return;
     }
+    final AppServices services = context.services;
     final AppLocalizations l10n = context.l10n;
     final locInfo = _currentLocationInfo(context);
     final Circle? targetCircle = _resolvedTargetCircle(context);
     final String? caption = _commentController.text.trim().isEmpty
         ? null
         : _commentController.text.trim();
-    setState(() => _publishing = true);
-    try {
-      final File compressedFile = File(compressed.outputPath);
-      final Uint8List bytes = await compressedFile.readAsBytes();
-      final String? thumbPath = compressed.thumbnailPath;
-      final Uint8List? thumbBytes = thumbPath == null
-          ? null
-          : await File(thumbPath).readAsBytes();
-      await _disposePreview();
-      if (!mounted) return;
-      await context.services.rastros.publishVideo(
-        bytes: bytes,
-        thumbnailBytes: thumbBytes,
-        duration: compressed.duration,
-        circleId: targetCircle?.id,
-        caption: caption,
-        placeName: locInfo.placeLabel ?? locInfo.geoLabel,
-        address: locInfo.address,
-        coordinate: locInfo.coordinate,
-        width: compressed.width,
-        height: compressed.height,
-        fps: compressed.fps,
-        bitrateBps: compressed.bitrateBps,
-      );
-      await _deleteLocalFile(compressed.outputPath);
-      if (thumbPath != null) await _deleteLocalFile(thumbPath);
-      _compressedVideo = null;
-      _commentController.clear();
-      if (!mounted) return;
-      showCenterToast(context, l10n.rastroPublished, positive: true);
+    final String? placeName = locInfo.placeLabel ?? locInfo.geoLabel;
+
+    // Transfere posse dos arquivos temporários para a tarefa em segundo plano antes de fechar a tela.
+    _publishing = true;
+    _compressedVideo = null;
+    _commentController.clear();
+    await _disposePreview();
+
+    unawaited(
+      PublishNotificationRunner.run<void>(
+        notifications: services.backends.notifications,
+        inProgressTitle: l10n.notifPublishingRastroTitle,
+        inProgressBody: l10n.notifPublishingBody,
+        doneTitle: l10n.notifRastroPublishedTitle,
+        doneBody: placeName != null && placeName.isNotEmpty
+            ? placeName
+            : l10n.notifRastroPublishedBody,
+        failedTitle: l10n.notifPublishFailedTitle,
+        failedBody: l10n.errorUnknown,
+        task: () async {
+          try {
+            final Uint8List bytes = await File(
+              compressed.outputPath,
+            ).readAsBytes();
+            final String? thumbPath = compressed.thumbnailPath;
+            final Uint8List? thumbBytes = thumbPath == null
+                ? null
+                : await File(thumbPath).readAsBytes();
+            await services.rastros.publishVideo(
+              bytes: bytes,
+              thumbnailBytes: thumbBytes,
+              duration: compressed.duration,
+              circleId: targetCircle?.id,
+              caption: caption,
+              placeName: placeName,
+              address: locInfo.address,
+              coordinate: locInfo.coordinate,
+              width: compressed.width,
+              height: compressed.height,
+              fps: compressed.fps,
+              bitrateBps: compressed.bitrateBps,
+            );
+          } finally {
+            await _deleteLocalFile(compressed.outputPath);
+            if (compressed.thumbnailPath != null) {
+              await _deleteLocalFile(compressed.thumbnailPath!);
+            }
+          }
+        },
+      ),
+    );
+
+    if (mounted) {
       Navigator.of(context).pop(true);
-    } on Object {
-      if (mounted) {
-        showCenterToast(context, l10n.errorUnknown, positive: false);
-      }
-    } finally {
-      if (mounted) setState(() => _publishing = false);
     }
   }
 

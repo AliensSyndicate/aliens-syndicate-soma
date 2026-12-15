@@ -45,7 +45,7 @@ class CircleController extends ChangeNotifier {
        _dispatcher = alerts {
     _session.addListener(_sync);
     _settings.addListener(_pushTrackingContext);
-    _sync();
+    _hydrateCache();
   }
 
   final SessionController _session;
@@ -83,6 +83,7 @@ class CircleController extends ChangeNotifier {
   final Map<String, List<Place>> _placesByCircle = <String, List<Place>>{};
   final Map<String, List<PlaceAlert>> _alertsByCircle =
       <String, List<PlaceAlert>>{};
+  bool _started = false;
   String? _trackedUid;
   String? _watchedCircleId;
   String? _watchedMemberUid;
@@ -178,7 +179,26 @@ class CircleController extends ChangeNotifier {
       .map((PlaceAlert a) => a.placeId)
       .toSet();
 
+  void start() {
+    if (_started) return;
+    _started = true;
+    _sync();
+  }
+
+  void _hydrateCache() {
+    for (final Circle c in circles) {
+      if (_members.containsKey(c.id)) continue;
+      final List<CircleMember> cached = _cache.members(c.id);
+      if (cached.isNotEmpty) _members[c.id] = cached;
+    }
+  }
+
   void _sync() {
+    if (!_started) {
+      _hydrateCache();
+      notifyListeners();
+      return;
+    }
     final String? currentUid = uid;
     final Set<String> ids = circles.map((Circle c) => c.id).toSet();
     if (currentUid != _trackedUid) {
@@ -269,6 +289,7 @@ class CircleController extends ChangeNotifier {
   }
 
   void _pushTrackingContext() {
+    if (!_started) return;
     final String? id = uid;
     final AppUser? u = user;
     _liveExpiryTimer?.cancel();

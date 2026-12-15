@@ -463,17 +463,19 @@ class _LocationTabState extends State<LocationTab>
             location.headingDegrees != null
         ? location.headingDegrees
         : null;
+    final bool isSelf = m.uid == circles.uid;
     final Widget marker = MemberMarker(
       seed: m.uid,
       initials: m.initials,
       photoUrl: m.photoUrl,
+      isSelf: isSelf,
       sharing: m.sharingLocation,
       headingDegrees: heading,
     );
     return MapPin(
       id: m.uid,
       coordinate: location.coordinate,
-      isSelf: m.uid == circles.uid,
+      isSelf: isSelf,
       selected: selected,
       sharing: m.sharingLocation,
       avatar: ClusterAvatar(

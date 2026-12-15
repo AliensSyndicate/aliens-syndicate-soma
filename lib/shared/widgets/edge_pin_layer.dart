@@ -127,6 +127,7 @@ class EdgePinOverlay extends StatelessWidget {
               avatar: lead.pin.avatar!,
               angle: lead.spot.angle,
               count: group.length,
+              isSelf: lead.pin.isSelf,
               sharing: lead.pin.sharing,
             ),
           ),

@@ -191,32 +191,45 @@ class _RoundActionButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: tooltip,
-    child: Tooltip(
-      message: tooltip,
-      child: Material(
-        color: onPressed == null
-            ? backgroundColor.withValues(alpha: Opacities.disabled)
-            : backgroundColor,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: SizedBox(
-            width: Heights.buttonSmall,
-            height: Heights.buttonSmall,
-            child: Center(
-              child: AppIcon(
-                icon,
-                size: IconSizes.sm,
-                color: foregroundColor,
+  Widget build(BuildContext context) {
+    final bool isPrimaryBrand =
+        backgroundColor == AppColors.primary ||
+        backgroundColor == BackgroundColors.brand;
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Opacity(
+          opacity: onPressed == null ? Opacities.disabled : 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isPrimaryBrand ? null : backgroundColor,
+              gradient: isPrimaryBrand ? BackgroundColors.brandGradient : null,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onPressed,
+                child: SizedBox(
+                  width: Heights.buttonSmall,
+                  height: Heights.buttonSmall,
+                  child: Center(
+                    child: AppIcon(
+                      icon,
+                      size: IconSizes.sm,
+                      color: foregroundColor,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

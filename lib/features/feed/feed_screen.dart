@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../../app/app_scope.dart';
+import '../../app/app_services.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
@@ -14,9 +16,9 @@ import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/rastro.dart';
 import '../../domain/rastro/rastro_rules.dart';
+import '../../services/notifications/publish_notification_runner.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../shared/widgets/app_map.dart';
-import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/floating_map_button.dart';
 import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_markers.dart';
@@ -29,6 +31,7 @@ import '../rastro/rastro_controller.dart';
 import '../rastro/rastro_record_screen.dart';
 import '../rastro/rastro_reels_screen.dart';
 import '../rastro/widgets/rastro_stories_header.dart';
+import 'check_in_controller.dart';
 import 'check_in_feed_item.dart';
 import 'widgets/check_in_comments_sheet.dart';
 import 'widgets/check_in_feed_card.dart';
@@ -349,47 +352,54 @@ class _FeedScreenState extends State<FeedScreen>
     return null;
   }
 
-  List<MapPin> _buildPins() {
+  List<MapPin> _buildPins(CircleController circles) {
     final List<CheckInFeedItem> items = _items;
     if (items.isEmpty) return const <MapPin>[];
+    final CheckInFeedItem active = items[_activeIndex.clamp(0, items.length - 1)];
+    final bool isSelf = active.authorUid == circles.uid;
     return <MapPin>[
-      for (int i = 0; i < items.length; i++)
-        MapPin(
-          id: items[i].id,
-          coordinate: items[i].coordinate,
-          selected: i == _activeIndex,
-          sharing: true,
-          child: Opacity(
-            opacity: i == _activeIndex ? 1 : 0.4,
-            child: MemberMarker(
-              seed: items[i].authorUid,
-              initials: items[i].authorInitials,
-              photoUrl: items[i].authorPhotoUrl,
-            ),
-          ),
+      MapPin(
+        id: active.id,
+        coordinate: active.coordinate,
+        isSelf: isSelf,
+        selected: true,
+        sharing: isSelf ? circles.sharingAnywhere : true,
+        child: MemberMarker(
+          seed: active.authorUid,
+          initials: active.authorInitials,
+          photoUrl: active.authorPhotoUrl,
+          isSelf: isSelf,
+          sharing: isSelf ? circles.sharingAnywhere : true,
         ),
+      ),
     ];
   }
 
   Future<void> _openCheckInSheet() async {
-    final CircleEvent? created = await showCheckInSheet(context);
-    if (created == null || !mounted) return;
-    showAppSnack(context, context.l10n.checkInSent);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_scroll.hasClients) {
-        _scroll.animateTo(
-          0,
-          duration: MotionDurations.fast,
-          curve: MotionCurves.standard,
-        );
-      }
-      final int idx = _items.indexWhere((CheckInFeedItem i) => i.id == created.id);
-      if (idx >= 0) {
-        setState(() => _activeIndex = idx);
-        _focusCheckIn(_items[idx], animate: true);
-      }
-    });
+    final CheckInSubmission? submission = await showCheckInSheet(context);
+    if (submission == null || !mounted) return;
+    final AppServices services = context.services;
+    final AppLocalizations l10n = context.l10n;
+    // Publica em segundo plano para liberar o Feed imediatamente com notificação de progresso.
+    unawaited(
+      PublishNotificationRunner.run<CircleEvent?>(
+        notifications: services.backends.notifications,
+        inProgressTitle: l10n.notifPublishingCheckInTitle,
+        inProgressBody: l10n.notifPublishingBody,
+        doneTitle: l10n.notifCheckInPublishedTitle,
+        doneBody: submission.place.name.isNotEmpty
+            ? submission.place.name
+            : l10n.notifCheckInPublishedBody,
+        failedTitle: l10n.notifPublishFailedTitle,
+        failedBody: l10n.checkInFailed,
+        task: () => CheckInController.publishSubmission(
+          submission,
+          circles: services.circles,
+          events: services.backends.events,
+          rastros: services.rastros,
+        ),
+      ),
+    );
   }
 
   Future<void> _openRastroRecorder() async {
@@ -554,7 +564,7 @@ class _FeedScreenState extends State<FeedScreen>
         final MapLayerSpec mapSpec = MapLayerSpec(
           initialCenter: initialCenter,
           initialZoom: MapTokens.memberFocusZoom,
-          pins: _buildPins(),
+          pins: _buildPins(circles),
           clusterBuilder: (BuildContext context, List<MapPin> members) =>
               ClusterMarker(
                 count: members.length,
@@ -619,30 +629,49 @@ class _FeedScreenState extends State<FeedScreen>
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (ScrollNotification notification) {
-                    if (notification is ScrollStartNotification) {
-                      if (notification.dragDetails != null) {
-                        _isSnapping = false;
-                      }
-                      if (!_isScrolling) {
-                        setState(() => _isScrolling = true);
-                      }
-                    } else if (notification is ScrollEndNotification) {
-                      _isScrolling = false;
-                      _onScrollEnd();
-                    }
-                    return false;
-                  },
-                  child: ListView.separated(
-                    key: const ValueKey<String>('feed-list'),
-                    controller: _scroll,
-                    padding: EdgeInsets.fromLTRB(
-                      Spacings.lg,
-                      _topFadeHeight + Spacings.xs,
-                      Spacings.lg,
-                      bottomInset + Sizes.floatingButton + Spacings.xl,
-                    ),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    final double minBottomPadding =
+                        bottomInset + Sizes.floatingButton + Spacings.xl;
+                    final RenderBox? lastCardBox =
+                        _cardKeys[items.last.id]?.currentContext
+                            ?.findRenderObject() as RenderBox?;
+                    final double lastCardHeight =
+                        lastCardBox != null && lastCardBox.hasSize
+                        ? lastCardBox.size.height
+                        : 180;
+                    // Garante espaço inferior suficiente para o último post encaixar no topo do feed.
+                    final double topAlignedBottomPadding = math.max(
+                      minBottomPadding,
+                      constraints.maxHeight -
+                          _topFadeHeight -
+                          Spacings.xs -
+                          lastCardHeight,
+                    );
+                    return NotificationListener<ScrollNotification>(
+                      onNotification: (ScrollNotification notification) {
+                        if (notification is ScrollStartNotification) {
+                          if (notification.dragDetails != null) {
+                            _isSnapping = false;
+                          }
+                          if (!_isScrolling) {
+                            setState(() => _isScrolling = true);
+                          }
+                        } else if (notification is ScrollEndNotification) {
+                          _isScrolling = false;
+                          _onScrollEnd();
+                        }
+                        return false;
+                      },
+                      child: ListView.separated(
+                        key: const ValueKey<String>('feed-list'),
+                        controller: _scroll,
+                        padding: EdgeInsets.fromLTRB(
+                          Spacings.lg,
+                          _topFadeHeight + Spacings.xs,
+                          Spacings.lg,
+                          topAlignedBottomPadding,
+                        ),
                     itemCount: items.length,
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: Spacings.md),
@@ -719,7 +748,9 @@ class _FeedScreenState extends State<FeedScreen>
                         ),
                       );
                     },
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
             Positioned(

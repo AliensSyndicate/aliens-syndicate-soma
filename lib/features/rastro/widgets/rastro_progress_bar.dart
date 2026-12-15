@@ -124,7 +124,11 @@ class _ProgressState extends State<_Progress>
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: value,
-                child: const ColoredBox(color: BackgroundColors.brand),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: BackgroundColors.brandGradient,
+                  ),
+                ),
               ),
             ),
           ],

@@ -1482,4 +1482,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rastroCommentHint => 'Agrega un comentario';
+
+  @override
+  String get notifPublishingCheckInTitle => 'Publicando check-in';
+
+  @override
+  String get notifPublishingRastroTitle => 'Publicando rastro';
+
+  @override
+  String get notifPublishingBody => 'Tu publicación se está generando...';
+
+  @override
+  String get notifCheckInPublishedTitle => 'Check-in publicado';
+
+  @override
+  String get notifCheckInPublishedBody => 'Tu check-in ya está en el feed.';
+
+  @override
+  String get notifRastroPublishedTitle => 'Rastro publicado';
+
+  @override
+  String get notifRastroPublishedBody => 'Tu rastro ya está en el feed.';
+
+  @override
+  String get notifPublishFailedTitle => 'Error al publicar';
 }

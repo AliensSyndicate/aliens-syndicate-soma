@@ -25,6 +25,15 @@ class AppAvatar extends StatelessWidget {
 
   final double? cornerRadius;
 
+  /// Raio proporcional ao formato de superelipse do pin de localização.
+  static double radiusFor(double size) =>
+      size * (Radii.marker / Sizes.markerBody);
+
+  static ShapeBorder shapeFor(double size, {double? cornerRadius}) =>
+      RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(cornerRadius ?? radiusFor(size)),
+      );
+
   static Color colorFor(String seed) {
     final int hash = seed.codeUnits.fold<int>(
       0,
@@ -46,26 +55,18 @@ class AppAvatar extends StatelessWidget {
         ),
       ),
     );
-    final ShapeBorder shape = cornerRadius == null
-        ? const CircleBorder()
-        : RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(cornerRadius!),
-          );
+    final double resolvedRadius = cornerRadius ?? radiusFor(size);
+    final ShapeBorder shape = RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(resolvedRadius),
+    );
     // Borda desenhada como foreground após o recorte para contornar a foto sem ser sobreposta por ela.
-    final ShapeBorder ringShape = cornerRadius == null
-        ? CircleBorder(
-            side: BorderSide(
-              color: ringColor ?? const Color(0x00000000),
-              width: ringWidth,
-            ),
-          )
-        : RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(cornerRadius!),
-            side: BorderSide(
-              color: ringColor ?? const Color(0x00000000),
-              width: ringWidth,
-            ),
-          );
+    final ShapeBorder ringShape = RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(resolvedRadius),
+      side: BorderSide(
+        color: ringColor ?? const Color(0x00000000),
+        width: ringWidth,
+      ),
+    );
     final Widget avatar = Container(
       width: size,
       height: size,

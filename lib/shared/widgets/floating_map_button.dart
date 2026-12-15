@@ -30,40 +30,48 @@ class FloatingMapButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = BorderRadius.circular(size / 2);
-    final Widget surface = GlassSurface(
-      borderRadius: radius,
-      color: background,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onPressed,
-          child: SizedBox(
-            height: size,
-            width: label == null ? size : null,
-            child: Padding(
-              padding: label == null
-                  ? Paddings.none
-                  : const EdgeInsets.symmetric(horizontal: Spacings.xl),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  AppIcon(icon, size: IconSizes.md, color: foreground),
-                  if (label != null) ...<Widget>[
-                    const SizedBox(width: Spacings.xs),
-                    Text(
-                      label!,
-                      style: TextStyles.bodyStrong.copyWith(color: foreground),
-                    ),
-                  ],
+    final bool isPrimaryBrand =
+        background == BackgroundColors.brand || background == AppColors.primary;
+    final Widget content = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onPressed,
+        child: SizedBox(
+          height: size,
+          width: label == null ? size : null,
+          child: Padding(
+            padding: label == null
+                ? Paddings.none
+                : const EdgeInsets.symmetric(horizontal: Spacings.xl),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                AppIcon(icon, size: IconSizes.md, color: foreground),
+                if (label != null) ...<Widget>[
+                  const SizedBox(width: Spacings.xs),
+                  Text(
+                    label!,
+                    style: TextStyles.bodyStrong.copyWith(color: foreground),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
       ),
     );
+    final Widget surface = isPrimaryBrand
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: BackgroundColors.brandGradient,
+              borderRadius: radius,
+              boxShadow: Shadows.floating,
+            ),
+            child: content,
+          )
+        : GlassSurface(borderRadius: radius, color: background, child: content);
     final Widget body = showBadge
         ? Stack(
             clipBehavior: Clip.none,

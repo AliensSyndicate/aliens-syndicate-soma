@@ -94,20 +94,9 @@ class _OwnRastroSlot extends StatelessWidget {
               gap: RastroStoriesHeader._ringGap,
               unseen: true,
               child: Container(
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: SweepGradient(
-                    transform: GradientRotation(-math.pi * 0.75),
-                    colors: <Color>[
-                      _GradientGlassRingPainter._limeSpecular,
-                      _GradientGlassRingPainter._limeOrigin,
-                      _GradientGlassRingPainter._limeVibrant,
-                      _GradientGlassRingPainter._limeDeep,
-                      _GradientGlassRingPainter._limeOrigin,
-                      _GradientGlassRingPainter._limeSpecular,
-                    ],
-                    stops: <double>[0.0, 0.22, 0.48, 0.72, 0.88, 1.0],
-                  ),
+                decoration: ShapeDecoration(
+                  shape: AppAvatar.shapeFor(RastroStoriesHeader._avatarSize),
+                  gradient: BackgroundColors.brandGradient,
                 ),
                 alignment: Alignment.center,
                 child: uploading
@@ -225,46 +214,54 @@ class _RastroAvatarRing extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: size,
-    height: size,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: unseen
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: BackgroundColors.brand.withValues(alpha: 0.34),
-                  blurRadius: 10,
-                  spreadRadius: 0.5,
-                ),
-              ]
-            : const <BoxShadow>[
-                BoxShadow(color: Color(0x33000000), blurRadius: 6),
-              ],
-      ),
-      child: CustomPaint(
-        painter: _GradientGlassRingPainter(
-          strokeWidth: strokeWidth,
-          unseen: unseen,
+  Widget build(BuildContext context) {
+    final double outerRadius = AppAvatar.radiusFor(size);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(outerRadius),
+          ),
+          shadows: unseen
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: BackgroundColors.brand.withValues(alpha: 0.34),
+                    blurRadius: 10,
+                    spreadRadius: 0.5,
+                  ),
+                ]
+              : const <BoxShadow>[
+                  BoxShadow(color: Color(0x33000000), blurRadius: 6),
+                ],
         ),
-        child: Padding(
-          padding: EdgeInsets.all(strokeWidth + gap),
-          child: child,
+        child: CustomPaint(
+          painter: _GradientGlassRingPainter(
+            strokeWidth: strokeWidth,
+            unseen: unseen,
+            cornerRadius: outerRadius,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(strokeWidth + gap),
+            child: child,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _GradientGlassRingPainter extends CustomPainter {
   const _GradientGlassRingPainter({
     required this.strokeWidth,
     required this.unseen,
+    required this.cornerRadius,
   });
 
   final double strokeWidth;
   final bool unseen;
+  final double cornerRadius;
 
   static const Color _limeSpecular = Color(0xFFF4FFDF);
   static const Color _limeOrigin = BackgroundColors.brand;
@@ -273,17 +270,18 @@ class _GradientGlassRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Offset center = size.center(Offset.zero);
-    final double outerRadius = size.shortestSide / 2;
-    final Rect bounds = Rect.fromCircle(center: center, radius: outerRadius);
+    final Rect bounds = Offset.zero & size;
+    final RSuperellipse outerShape = RSuperellipse.fromRectAndRadius(
+      bounds.deflate(strokeWidth / 2),
+      Radius.circular((cornerRadius - strokeWidth / 2).clamp(0, cornerRadius)),
+    );
 
     // Fundo escuro translúcido para manter contraste sobre o mapa.
     final Paint cushionPaint = Paint()
       ..color = Colors.black.withValues(alpha: unseen ? 0.30 : 0.24)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, outerRadius - strokeWidth / 2, cushionPaint);
+    canvas.drawRSuperellipse(outerShape, cushionPaint);
 
-    final double ringRadius = outerRadius - strokeWidth / 2;
     final Paint ringPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
@@ -309,8 +307,13 @@ class _GradientGlassRingPainter extends CustomPainter {
                 Colors.white.withValues(alpha: 0.28),
               ],
             ).createShader(bounds);
-    canvas.drawCircle(center, ringRadius, ringPaint);
+    canvas.drawRSuperellipse(outerShape, ringPaint);
 
+    final double innerInset = strokeWidth;
+    final RSuperellipse innerShape = RSuperellipse.fromRectAndRadius(
+      bounds.deflate(innerInset),
+      Radius.circular((cornerRadius - innerInset).clamp(0, cornerRadius)),
+    );
     final Paint sheenPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
@@ -322,10 +325,12 @@ class _GradientGlassRingPainter extends CustomPainter {
           Colors.white.withValues(alpha: 0.04),
         ],
       ).createShader(bounds);
-    canvas.drawCircle(center, ringRadius - strokeWidth / 2, sheenPaint);
+    canvas.drawRSuperellipse(innerShape, sheenPaint);
   }
 
   @override
   bool shouldRepaint(_GradientGlassRingPainter oldDelegate) =>
-      oldDelegate.strokeWidth != strokeWidth || oldDelegate.unseen != unseen;
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.unseen != unseen ||
+      oldDelegate.cornerRadius != cornerRadius;
 }

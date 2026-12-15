@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -12,10 +13,12 @@ import 'bootstrap/self_test.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations(const <DeviceOrientation>[
-    DeviceOrientation.portraitUp,
-  ]);
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  unawaited(
+    SystemChrome.setPreferredOrientations(const <DeviceOrientation>[
+      DeviceOrientation.portraitUp,
+    ]),
+  );
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   final LaunchOptions options = LaunchOptions.parse(args);
 
   if (options.selfTestPath != null) {
@@ -26,7 +29,8 @@ Future<void> main(List<String> args) async {
   final AppServices services = await ProductionBootstrap.create();
   final GlobalKey repaintKey = GlobalKey();
   runApp(BruciApp(services: services, repaintKey: repaintKey));
-  services.start();
+  // Inicia streams de rede, GPS e pré-carregamento só após o primeiro frame pintar.
+  WidgetsBinding.instance.addPostFrameCallback((_) => services.start());
 
   if (options.screenshotPath != null) {
     await captureAfterFrames(

@@ -1472,4 +1472,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rastroCommentHint => 'Add a comment';
+
+  @override
+  String get notifPublishingCheckInTitle => 'Publishing check-in';
+
+  @override
+  String get notifPublishingRastroTitle => 'Publishing rastro';
+
+  @override
+  String get notifPublishingBody => 'Your post is being generated...';
+
+  @override
+  String get notifCheckInPublishedTitle => 'Check-in published';
+
+  @override
+  String get notifCheckInPublishedBody =>
+      'Your check-in is now live on the feed.';
+
+  @override
+  String get notifRastroPublishedTitle => 'Rastro published';
+
+  @override
+  String get notifRastroPublishedBody => 'Your rastro is now live on the feed.';
+
+  @override
+  String get notifPublishFailedTitle => 'Publishing failed';
 }

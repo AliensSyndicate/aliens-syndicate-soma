@@ -34,9 +34,13 @@ class RastroController extends ChangeNotifier {
        _clock = clock ?? DateTime.now {
     if (_cache != null) {
       _seenIds.addAll(_cache.seenIds());
+      final String? circleId = _circles.activeCircle?.id;
+      if (circleId != null) {
+        final List<Rastro> cached = _cache.cachedRastros(circleId);
+        if (cached.isNotEmpty) _raw = cached;
+      }
     }
     _circles.addListener(_onCirclesChanged);
-    _onCirclesChanged();
   }
 
   final CircleController _circles;
@@ -52,6 +56,7 @@ class RastroController extends ChangeNotifier {
   String? _lastUid;
   List<Rastro> _raw = const <Rastro>[];
   final Set<String> _seenIds = <String>{};
+  bool _started = false;
   bool _uploading = false;
   bool _deleting = false;
   bool _disposed = false;
@@ -281,7 +286,14 @@ class RastroController extends ChangeNotifier {
     }
   }
 
+  void start() {
+    if (_started) return;
+    _started = true;
+    _onCirclesChanged();
+  }
+
   void _onCirclesChanged() {
+    if (!_started) return;
     // Sessão encerrada: limpa arquivos e registros privados locais.
     final String? uid = _circles.uid;
     if (_lastUid != null && uid == null) {

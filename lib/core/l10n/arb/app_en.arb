@@ -751,5 +751,13 @@
   "placeScheduleEnd": "End",
   "placeScheduleAlways": "Every day, all day",
   "placeMemberNotSharing": "Location paused",
-  "rastroCommentHint": "Add a comment"
+  "rastroCommentHint": "Add a comment",
+  "notifPublishingCheckInTitle": "Publishing check-in",
+  "notifPublishingRastroTitle": "Publishing rastro",
+  "notifPublishingBody": "Your post is being generated...",
+  "notifCheckInPublishedTitle": "Check-in published",
+  "notifCheckInPublishedBody": "Your check-in is now live on the feed.",
+  "notifRastroPublishedTitle": "Rastro published",
+  "notifRastroPublishedBody": "Your rastro is now live on the feed.",
+  "notifPublishFailedTitle": "Publishing failed"
 }

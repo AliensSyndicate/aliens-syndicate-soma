@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../../../app/app_scope.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/l10n/error_messages.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/circle.dart';
-import '../../../data/models/circle_event.dart';
 import '../../../data/models/nearby_place.dart';
 import '../../../services/permissions/permission_service.dart';
 import '../../../services/rastro/rastro_video_compressor.dart';
@@ -20,21 +17,19 @@ import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_list_tile.dart';
 import '../../../shared/widgets/app_search_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
-import '../../../shared/widgets/feedback_views.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/permission_sheet.dart';
-import '../../onboarding/photo_source_sheet.dart';
 import '../../rastro/rastro_record_screen.dart';
 import '../check_in_controller.dart';
 
-/// Exibe o modal inferior de criação de Check-in e retorna o evento publicado, se confirmado.
-Future<CircleEvent?> showCheckInSheet(BuildContext context) async {
+/// Exibe o modal inferior de criação de Check-in e retorna o payload para publicação em segundo plano.
+Future<CheckInSubmission?> showCheckInSheet(BuildContext context) async {
   final bool granted = await ensureAppPermission(
     context,
     AppPermission.location,
   );
   if (!granted || !context.mounted) return null;
-  return showAppBottomSheet<CircleEvent>(
+  return showAppBottomSheet<CheckInSubmission>(
     context,
     title: context.l10n.checkInSheetTitle,
     builder: (BuildContext sheetContext) => const _CheckInSheetBody(),
@@ -82,15 +77,6 @@ class _CheckInSheetBodyState extends State<_CheckInSheetBody> {
     _comment.dispose();
     _controller?.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickPhoto() async {
-    final CheckInController? controller = _controller;
-    if (controller == null || controller.isSaving) return;
-    final Uint8List? bytes = await pickProfilePhoto(context);
-    if (bytes != null && mounted) {
-      controller.setPhoto(bytes);
-    }
   }
 
   Future<void> _recordRastro() async {
@@ -149,14 +135,10 @@ class _CheckInSheetBodyState extends State<_CheckInSheetBody> {
     );
   }
 
-  Future<void> _publish(CheckInController controller) async {
-    final CircleEvent? created = await controller.publish();
-    if (!mounted) return;
-    if (created != null) {
-      Navigator.of(context).pop(created);
-    } else if (controller.error != null) {
-      showAppSnack(context, context.l10n.errorMessage(controller.error));
-    }
+  void _publish(CheckInController controller) {
+    final CheckInSubmission? submission = controller.takeSubmission();
+    if (submission == null || !mounted) return;
+    Navigator.of(context).pop(submission);
   }
 
   String _selectedGroupsLabel(CheckInController controller) {
@@ -389,10 +371,8 @@ class _CheckInSheetBodyState extends State<_CheckInSheetBody> {
                     ),
                     const SizedBox(height: Spacings.md),
                     _MediaAttachmentBar(
-                      photoBytes: controller.photoBytes,
                       hasRastro: controller.rastroVideo != null,
                       enabled: !controller.isSaving,
-                      onPickPhoto: _pickPhoto,
                       onRecordRastro: _recordRastro,
                       onClear: controller.clearMedia,
                     ),
@@ -518,48 +498,20 @@ class _SelectedPlaceCard extends StatelessWidget {
 
 class _MediaAttachmentBar extends StatelessWidget {
   const _MediaAttachmentBar({
-    required this.photoBytes,
     required this.hasRastro,
     required this.enabled,
-    required this.onPickPhoto,
     required this.onRecordRastro,
     required this.onClear,
   });
 
-  final Uint8List? photoBytes;
   final bool hasRastro;
   final bool enabled;
-  final VoidCallback onPickPhoto;
   final VoidCallback onRecordRastro;
   final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    if (photoBytes != null) {
-      return Row(
-        children: <Widget>[
-          ClipRRect(
-            borderRadius: Radii.card,
-            child: Image.memory(
-              photoBytes!,
-              width: 64,
-              height: 48,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: Spacings.md),
-          Expanded(
-            child: Text(l10n.checkInAddPhoto, style: TextStyles.bodyStrong),
-          ),
-          IconButton(
-            key: const ValueKey<String>('checkin-clear-media'),
-            onPressed: enabled ? onClear : null,
-            icon: const AppIcon(AppIcons.close, size: IconSizes.sm),
-          ),
-        ],
-      );
-    }
     if (hasRastro) {
       return Row(
         children: <Widget>[
@@ -593,30 +545,13 @@ class _MediaAttachmentBar extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: AppButton(
-            key: const ValueKey<String>('checkin-add-photo'),
-            label: l10n.checkInAddPhoto,
-            icon: AppIcons.camera,
-            variant: AppButtonVariant.secondary,
-            small: true,
-            onPressed: enabled ? onPickPhoto : null,
-          ),
-        ),
-        const SizedBox(width: Spacings.sm),
-        Expanded(
-          child: AppButton(
-            key: const ValueKey<String>('checkin-add-rastro'),
-            label: l10n.checkInAddRastro,
-            icon: AppIcons.rastro,
-            variant: AppButtonVariant.secondary,
-            small: true,
-            onPressed: enabled ? onRecordRastro : null,
-          ),
-        ),
-      ],
+    return AppButton(
+      key: const ValueKey<String>('checkin-add-rastro'),
+      label: l10n.checkInAddRastro,
+      icon: AppIcons.rastro,
+      variant: AppButtonVariant.secondary,
+      small: true,
+      onPressed: enabled ? onRecordRastro : null,
     );
   }
 }

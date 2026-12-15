@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hive/hive.dart';
 
+import '../models/app_user.dart';
 import '../models/circle.dart';
 import '../models/circle_member.dart';
 import '../models/member_location.dart';
@@ -13,6 +14,7 @@ class HiveCacheRepository implements CacheRepository {
 
   final Box<dynamic> _box;
 
+  String _userKey(String uid) => 'user:$uid';
   String _circlesKey(String uid) => 'circles:$uid';
   String _membersKey(String circleId) => 'members:$circleId';
   String _ownLocationKey(String circleId) => 'ownLocation:$circleId';
@@ -26,6 +28,26 @@ class HiveCacheRepository implements CacheRepository {
       return const <Map<String, dynamic>>[];
     }
   }
+
+  @override
+  AppUser? user(String uid) {
+    final String? raw = _box.get(_userKey(uid)) as String?;
+    if (raw == null) return null;
+    try {
+      return AppUser.fromMap(jsonDecode(raw) as Map<String, dynamic>);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveUser(AppUser user) => _box.put(
+    _userKey(user.uid),
+    jsonEncode(<String, dynamic>{
+      ...user.toMap(),
+      if (user.userCode != null) 'userCode': user.userCode,
+    }),
+  );
 
   @override
   List<Circle> circles(String uid) =>

@@ -12,7 +12,7 @@ import '../../data/repositories/circle_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../settings/settings_controller.dart';
 
-enum SessionStage { loading, signedOut, verifyEmail, profile, ready }
+enum SessionStage { signedOut, verifyEmail, profile, ready }
 
 class SessionController extends ChangeNotifier {
   SessionController({
@@ -27,6 +27,12 @@ class SessionController extends ChangeNotifier {
         _cache = cache,
         _settings = settings {
     _settings.addListener(notifyListeners);
+    _session = _auth.currentSession;
+    if (_session != null) {
+      _user = _cache.user(_session!.uid);
+      final List<Circle> cached = _cache.circles(_session!.uid);
+      if (cached.isNotEmpty) _circleList = cached;
+    }
   }
 
   final AuthRepository _auth;
@@ -43,9 +49,7 @@ class SessionController extends ChangeNotifier {
   AuthSession? _session;
   AppUser? _user;
   List<Circle> _circleList = const <Circle>[];
-  bool _authResolved = false;
   bool _userResolved = false;
-  bool _circlesResolved = false;
   bool _busy = false;
   AuthProvider? _busyProvider;
   AppException? _error;
@@ -64,13 +68,13 @@ class SessionController extends ChangeNotifier {
   bool get showExpiredNotice => _expiredNotice;
 
   SessionStage get stage {
-    if (!_authResolved) return SessionStage.loading;
     if (_session == null) return SessionStage.signedOut;
     if (_session!.provider == AuthProvider.email && !_session!.emailVerified) {
       return SessionStage.verifyEmail;
     }
-    if (!_userResolved || !_circlesResolved) return SessionStage.loading;
-    if (_user == null || !_user!.hasName) return SessionStage.profile;
+    if (_userResolved && (_user == null || !_user!.hasName)) {
+      return SessionStage.profile;
+    }
     return SessionStage.ready;
   }
 
@@ -84,26 +88,37 @@ class SessionController extends ChangeNotifier {
   }
 
   void _onSession(AuthSession? session) {
-    _authResolved = true;
-    if (session?.uid == _session?.uid && session != null) {
+    if (session != null &&
+        session.uid == _session?.uid &&
+        _userSub != null &&
+        _circlesSub != null) {
       _session = session;
       notifyListeners();
       return;
     }
+    final bool sameUid = session != null && session.uid == _session?.uid;
     _session = session;
     _userSub?.cancel();
+    _userSub = null;
     _circlesSub?.cancel();
-    _user = null;
-    _circleList = const <Circle>[];
+    _circlesSub = null;
     _userResolved = false;
-    _circlesResolved = false;
-    if (session != null) {
-      final List<Circle> cached = _cache.circles(session.uid);
-      if (cached.isNotEmpty) _circleList = cached;
+    if (session == null) {
+      _user = null;
+      _circleList = const <Circle>[];
+    } else {
+      if (!sameUid) {
+        _user = _cache.user(session.uid);
+        _circleList = _cache.circles(session.uid);
+      } else {
+        _user ??= _cache.user(session.uid);
+        if (_circleList.isEmpty) _circleList = _cache.circles(session.uid);
+      }
       _userSub = _users.watchUser(session.uid).listen(
         (AppUser? user) {
           _user = user;
           _userResolved = true;
+          if (user != null) unawaited(_cache.saveUser(user));
           notifyListeners();
         },
         onError: (Object e) {
@@ -115,12 +130,10 @@ class SessionController extends ChangeNotifier {
       _circlesSub = _circles.watchCircles(session.uid).listen(
         (List<Circle> circles) {
           _circleList = circles;
-          _circlesResolved = true;
           unawaited(_cache.saveCircles(session.uid, circles));
           notifyListeners();
         },
         onError: (Object e) {
-          _circlesResolved = true;
           notifyListeners();
         },
       );
@@ -273,6 +286,7 @@ class SessionController extends ChangeNotifier {
     final bool ok = await _guard(() => _users.saveUser(updated));
     if (ok) {
       _user = updated;
+      unawaited(_cache.saveUser(updated));
       await _syncProfileToCircles(updated);
       notifyListeners();
     }
@@ -287,6 +301,7 @@ class SessionController extends ChangeNotifier {
       final AppUser updated = current.copyWith(photoUrl: url, updatedAt: DateTime.now());
       await _users.saveUser(updated);
       _user = updated;
+      unawaited(_cache.saveUser(updated));
       await _syncProfileToCircles(updated);
     });
   }

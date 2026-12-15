@@ -751,5 +751,13 @@
   "placeScheduleEnd": "Fim",
   "placeScheduleAlways": "Todos os dias, o dia todo",
   "placeMemberNotSharing": "Localização pausada",
-  "rastroCommentHint": "Adicione um comentário"
+  "rastroCommentHint": "Adicione um comentário",
+  "notifPublishingCheckInTitle": "Publicando check-in",
+  "notifPublishingRastroTitle": "Publicando rastro",
+  "notifPublishingBody": "Sua publicação está sendo gerada...",
+  "notifCheckInPublishedTitle": "Check-in publicado",
+  "notifCheckInPublishedBody": "Seu check-in já está no feed.",
+  "notifRastroPublishedTitle": "Rastro publicado",
+  "notifRastroPublishedBody": "Seu rastro já está no feed.",
+  "notifPublishFailedTitle": "Falha na publicação"
 }

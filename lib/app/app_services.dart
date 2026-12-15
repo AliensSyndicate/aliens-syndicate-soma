@@ -163,6 +163,8 @@ class AppServices {
     _tileSync ??= SharingTileSync(circles: circles, tile: _sharingTile);
     unawaited(rastroMediaCache.sweepOrphans());
     session.start();
+    circles.start();
+    rastros.start();
   }
 
   void dispose() {

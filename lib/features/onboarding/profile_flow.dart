@@ -127,7 +127,10 @@ class _ProfileFlowState extends State<ProfileFlow> {
                         size: Sizes.avatarXl,
                         ringColor: BorderColors.avatarSelectedRing,
                       )
-                    : ClipOval(
+                    : ClipPath(
+                        clipper: ShapeBorderClipper(
+                          shape: AppAvatar.shapeFor(Sizes.avatarXl),
+                        ),
                         child: Image.memory(_photo!, width: Sizes.avatarXl, height: Sizes.avatarXl, fit: BoxFit.cover),
                       ),
               ),

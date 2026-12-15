@@ -76,7 +76,8 @@ class AppButton extends StatelessWidget {
             ],
           );
     final bool transparent = variant == AppButtonVariant.text;
-    final bool filled = !transparent && !c.glass;
+    final bool isPrimaryBrand = variant == AppButtonVariant.primary;
+    final bool filled = !transparent && !c.glass && !isPrimaryBrand;
     final Widget ink = Material(
       color: filled ? c.background : Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -106,6 +107,14 @@ class AppButton extends StatelessWidget {
               ? GlassSurface(
                   borderRadius: Radii.button,
                   color: c.background,
+                  child: ink,
+                )
+              : isPrimaryBrand
+              ? DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: BackgroundColors.brandGradient,
+                    borderRadius: Radii.button,
+                  ),
                   child: ink,
                 )
               : ink,

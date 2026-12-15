@@ -28,6 +28,23 @@ enum CheckInSheetStatus {
   error,
 }
 
+/// Dados imutáveis necessários para publicar um Check-in em segundo plano após fechar o modal.
+class CheckInSubmission {
+  const CheckInSubmission({
+    required this.place,
+    required this.circleIds,
+    this.currentAddress,
+    this.comment,
+    this.rastroVideo,
+  });
+
+  final NearbyPlace place;
+  final Set<String> circleIds;
+  final String? currentAddress;
+  final String? comment;
+  final CompressedRastroVideo? rastroVideo;
+}
+
 /// Controlador do modal de criação de Check-in (adaptado do CheckinController do Passport Flutter).
 class CheckInController extends ChangeNotifier {
   CheckInController({
@@ -79,7 +96,6 @@ class CheckInController extends ChangeNotifier {
   String _query = '';
   NearbyPlace? _selectedPlace;
   String _comment = '';
-  Uint8List? _photoBytes;
   CompressedRastroVideo? _rastroVideo;
   final Set<String> _selectedCircleIds = <String>{};
   Object? _error;
@@ -92,7 +108,6 @@ class CheckInController extends ChangeNotifier {
   String get query => _query;
   NearbyPlace? get selectedPlace => _selectedPlace;
   String get comment => _comment;
-  Uint8List? get photoBytes => _photoBytes;
   CompressedRastroVideo? get rastroVideo => _rastroVideo;
   Set<String> get selectedCircleIds => Set<String>.unmodifiable(_selectedCircleIds);
   List<Circle> get availableCircles => _circles.circles;
@@ -316,25 +331,12 @@ class CheckInController extends ChangeNotifier {
     _comment = value;
   }
 
-  /// Mantém limite de 1 mídia por Check-in: foto substitui Rastro e vice-versa.
-  void setPhoto(Uint8List? bytes) {
-    _photoBytes = bytes;
-    if (bytes != null) {
-      _rastroVideo = null;
-    }
-    _notify();
-  }
-
   void setRastro(CompressedRastroVideo? video) {
     _rastroVideo = video;
-    if (video != null) {
-      _photoBytes = null;
-    }
     _notify();
   }
 
   void clearMedia() {
-    _photoBytes = null;
     _rastroVideo = null;
     _notify();
   }
@@ -351,40 +353,51 @@ class CheckInController extends ChangeNotifier {
     }
   }
 
-  Future<CircleEvent?> publish() async {
+  /// Prepara os dados para publicação em segundo plano e bloqueia envios duplicados.
+  CheckInSubmission? takeSubmission() {
     if (!canPublish) return null;
-    final AppUser? user = _circles.user;
     final NearbyPlace? place = _selectedPlace;
-    if (user == null || place == null) return null;
+    if (place == null) return null;
+    _published = true;
+    final CompressedRastroVideo? rastro = _rastroVideo;
+    _rastroVideo = null;
+    return CheckInSubmission(
+      place: place,
+      circleIds: Set<String>.of(_selectedCircleIds),
+      currentAddress: _currentAddress,
+      comment: _comment.trim().isEmpty ? null : _comment.trim(),
+      rastroVideo: rastro,
+    );
+  }
 
-    _status = CheckInSheetStatus.saving;
-    _error = null;
-    _notify();
+  /// Executa a publicação de um [CheckInSubmission] de forma independente do ciclo de vida do modal.
+  static Future<CircleEvent?> publishSubmission(
+    CheckInSubmission submission, {
+    required CircleController circles,
+    required EventRepository events,
+    required RastroController rastros,
+    DateTime Function()? clock,
+  }) async {
+    final AppUser? user = circles.user;
+    if (user == null) return null;
+    final List<Circle> targetCircles = circles.circles
+        .where((Circle c) => submission.circleIds.contains(c.id))
+        .toList();
+    if (targetCircles.isEmpty) return null;
 
+    final DateTime createdAt = (clock ?? DateTime.now)();
+    final List<String> groupNames = targetCircles
+        .map((Circle c) => c.name)
+        .toList();
+
+    Uint8List? rastroBytes;
+    Uint8List? rastroThumbBytes;
+    final CompressedRastroVideo? rastroVideo = submission.rastroVideo;
     try {
-      final List<Circle> targetCircles = _circles.circles
-          .where((Circle c) => _selectedCircleIds.contains(c.id))
-          .toList();
-      if (targetCircles.isEmpty) {
-        _status = CheckInSheetStatus.ready;
-        _notify();
-        return null;
-      }
-
-      final DateTime createdAt = _clock();
-      final String? trimmedComment = _comment.trim().isEmpty
-          ? null
-          : _comment.trim();
-      final List<String> groupNames = targetCircles
-          .map((Circle c) => c.name)
-          .toList();
-
-      Uint8List? rastroBytes;
-      Uint8List? rastroThumbBytes;
-      if (_rastroVideo != null) {
-        rastroBytes = await File(_rastroVideo!.outputPath).readAsBytes();
-        if (_rastroVideo!.thumbnailPath != null) {
-          final File thumbFile = File(_rastroVideo!.thumbnailPath!);
+      if (rastroVideo != null) {
+        rastroBytes = await File(rastroVideo.outputPath).readAsBytes();
+        if (rastroVideo.thumbnailPath != null) {
+          final File thumbFile = File(rastroVideo.thumbnailPath!);
           if (await thumbFile.exists()) {
             rastroThumbBytes = await thumbFile.readAsBytes();
           }
@@ -392,36 +405,28 @@ class CheckInController extends ChangeNotifier {
       }
 
       CircleEvent? primaryEvent;
-      final String? activeId = _circles.activeCircle?.id;
+      final String? activeId = circles.activeCircle?.id;
 
       for (final Circle circle in targetCircles) {
-        final String eventId = _events.newEventId(circle.id);
-        String? photoUrl;
+        final String eventId = events.newEventId(circle.id);
         String? rastroId;
         String? rastroVideoUrl;
         String? rastroThumbnailUrl;
 
-        if (_photoBytes != null) {
-          photoUrl = await _events.uploadCheckInPhoto(
-            circleId: circle.id,
-            authorUid: user.uid,
-            eventId: eventId,
-            bytes: _photoBytes!,
-          );
-        } else if (_rastroVideo != null && rastroBytes != null) {
-          final Rastro publishedRastro = await _rastros.publishVideo(
+        if (rastroVideo != null && rastroBytes != null) {
+          final Rastro publishedRastro = await rastros.publishVideo(
             bytes: rastroBytes,
             thumbnailBytes: rastroThumbBytes,
-            duration: _rastroVideo!.duration,
+            duration: rastroVideo.duration,
             circleId: circle.id,
-            placeName: place.name,
-            address: place.address ?? _currentAddress,
-            coordinate: place.coordinate,
-            caption: trimmedComment,
-            width: _rastroVideo!.width,
-            height: _rastroVideo!.height,
-            fps: _rastroVideo!.fps,
-            bitrateBps: _rastroVideo!.bitrateBps,
+            placeName: submission.place.name,
+            address: submission.place.address ?? submission.currentAddress,
+            coordinate: submission.place.coordinate,
+            caption: submission.comment,
+            width: rastroVideo.width,
+            height: rastroVideo.height,
+            fps: rastroVideo.fps,
+            bitrateBps: rastroVideo.bitrateBps,
             createFeedEvent: false,
           );
           rastroId = publishedRastro.id;
@@ -439,27 +444,64 @@ class CheckInController extends ChangeNotifier {
           createdAt: createdAt,
           groupName: circle.name,
           groupNames: groupNames,
-          message: trimmedComment,
-          photoUrl: photoUrl,
+          message: submission.comment,
           rastroId: rastroId,
           rastroVideoUrl: rastroVideoUrl,
           rastroThumbnailUrl: rastroThumbnailUrl,
-          placeName: place.name,
-          coordinate: place.coordinate,
-          address: place.address ?? _currentAddress,
+          placeName: submission.place.name,
+          coordinate: submission.place.coordinate,
+          address: submission.place.address ?? submission.currentAddress,
         );
-        await _events.addEvent(event);
+        await events.addEvent(event);
         if (primaryEvent == null || circle.id == activeId) {
           primaryEvent = event;
         }
       }
+      return primaryEvent;
+    } finally {
+      if (rastroVideo != null) {
+        await _deleteTempFile(rastroVideo.outputPath);
+        if (rastroVideo.thumbnailPath != null) {
+          await _deleteTempFile(rastroVideo.thumbnailPath!);
+        }
+      }
+    }
+  }
 
-      _published = true;
-      _status = CheckInSheetStatus.success;
+  static Future<void> _deleteTempFile(String path) async {
+    try {
+      final File file = File(path);
+      if (await file.exists()) await file.delete();
+    } on Object {
+      // Limpeza melhor-esforço de arquivo temporário.
+    }
+  }
+
+  Future<CircleEvent?> publish() async {
+    final CheckInSubmission? submission = takeSubmission();
+    if (submission == null) return null;
+
+    _status = CheckInSheetStatus.saving;
+    _error = null;
+    _notify();
+
+    try {
+      final CircleEvent? primaryEvent = await publishSubmission(
+        submission,
+        circles: _circles,
+        events: _events,
+        rastros: _rastros,
+        clock: _clock,
+      );
+      if (_disposed) return primaryEvent;
+      _status = primaryEvent != null
+          ? CheckInSheetStatus.success
+          : CheckInSheetStatus.ready;
       _notify();
       return primaryEvent;
     } on Object catch (e) {
       if (_disposed) return null;
+      _published = false;
       _error = e;
       _status = CheckInSheetStatus.error;
       _notify();

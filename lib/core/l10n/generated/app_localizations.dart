@@ -2589,6 +2589,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a comment'**
   String get rastroCommentHint;
+
+  /// No description provided for @notifPublishingCheckInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing check-in'**
+  String get notifPublishingCheckInTitle;
+
+  /// No description provided for @notifPublishingRastroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing rastro'**
+  String get notifPublishingRastroTitle;
+
+  /// No description provided for @notifPublishingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post is being generated...'**
+  String get notifPublishingBody;
+
+  /// No description provided for @notifCheckInPublishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in published'**
+  String get notifCheckInPublishedTitle;
+
+  /// No description provided for @notifCheckInPublishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your check-in is now live on the feed.'**
+  String get notifCheckInPublishedBody;
+
+  /// No description provided for @notifRastroPublishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rastro published'**
+  String get notifRastroPublishedTitle;
+
+  /// No description provided for @notifRastroPublishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rastro is now live on the feed.'**
+  String get notifRastroPublishedBody;
+
+  /// No description provided for @notifPublishFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing failed'**
+  String get notifPublishFailedTitle;
 }
 
 class _AppLocalizationsDelegate

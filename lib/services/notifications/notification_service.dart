@@ -9,10 +9,14 @@ abstract interface class NotificationService {
 
   Future<bool> requestPermission();
 
+  /// Exibe uma notificação local. Quando [id] é informado, substitui qualquer
+  /// notificação ativa com o mesmo identificador (útil para progresso → concluído).
   Future<void> show({
     required NotificationChannel channel,
     required String title,
     required String body,
+    int? id,
+    bool ongoing = false,
   });
 }
 
@@ -20,7 +24,8 @@ class LocalNotificationService implements NotificationService {
   LocalNotificationService({required this.channelNames});
 
   final Map<NotificationChannel, String> channelNames;
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _ready = false;
   int _nextId = 1;
 
@@ -52,19 +57,25 @@ class LocalNotificationService implements NotificationService {
     try {
       if (defaultTargetPlatform == TargetPlatform.android) {
         return await _plugin
-                .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+                .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin
+                >()
                 ?.requestNotificationsPermission() ??
             false;
       }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         return await _plugin
-                .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+                .resolvePlatformSpecificImplementation<
+                  IOSFlutterLocalNotificationsPlugin
+                >()
                 ?.requestPermissions(alert: true, badge: true, sound: true) ??
             false;
       }
       if (defaultTargetPlatform == TargetPlatform.macOS) {
         return await _plugin
-                .resolvePlatformSpecificImplementation<MacOSFlutterLocalNotificationsPlugin>()
+                .resolvePlatformSpecificImplementation<
+                  MacOSFlutterLocalNotificationsPlugin
+                >()
                 ?.requestPermissions(alert: true, badge: true, sound: true) ??
             false;
       }
@@ -79,13 +90,15 @@ class LocalNotificationService implements NotificationService {
     required NotificationChannel channel,
     required String title,
     required String body,
+    int? id,
+    bool ongoing = false,
   }) async {
     await initialize();
     if (!_ready) return;
     final String name = channelNames[channel] ?? channel.name;
     try {
       await _plugin.show(
-        id: _nextId++,
+        id: id ?? _nextId++,
         title: title,
         body: body,
         notificationDetails: NotificationDetails(
@@ -94,9 +107,21 @@ class LocalNotificationService implements NotificationService {
             name,
             importance: Importance.high,
             priority: Priority.high,
+            ongoing: ongoing,
+            showProgress: ongoing,
+            indeterminate: ongoing,
+            onlyAlertOnce: ongoing,
           ),
-          iOS: const DarwinNotificationDetails(),
-          macOS: const DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentBanner: true,
+            presentList: true,
+          ),
+          macOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentBanner: true,
+            presentList: true,
+          ),
         ),
       );
     } on Object catch (e) {
@@ -106,7 +131,27 @@ class LocalNotificationService implements NotificationService {
 }
 
 class RecordingNotificationService implements NotificationService {
-  final List<(NotificationChannel, String, String)> shown = <(NotificationChannel, String, String)>[];
+  final List<(NotificationChannel, String, String)> shown =
+      <(NotificationChannel, String, String)>[];
+  final List<
+    ({
+      NotificationChannel channel,
+      String title,
+      String body,
+      int? id,
+      bool ongoing,
+    })
+  >
+  entries =
+      <
+        ({
+          NotificationChannel channel,
+          String title,
+          String body,
+          int? id,
+          bool ongoing,
+        })
+      >[];
 
   @override
   Future<void> initialize() async {}
@@ -115,6 +160,20 @@ class RecordingNotificationService implements NotificationService {
   Future<bool> requestPermission() async => true;
 
   @override
-  Future<void> show({required NotificationChannel channel, required String title, required String body}) async =>
-      shown.add((channel, title, body));
+  Future<void> show({
+    required NotificationChannel channel,
+    required String title,
+    required String body,
+    int? id,
+    bool ongoing = false,
+  }) async {
+    shown.add((channel, title, body));
+    entries.add((
+      channel: channel,
+      title: title,
+      body: body,
+      id: id,
+      ongoing: ongoing,
+    ));
+  }
 }

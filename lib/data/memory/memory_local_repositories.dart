@@ -1,4 +1,5 @@
 import '../models/app_settings.dart';
+import '../models/app_user.dart';
 import '../models/circle.dart';
 import '../models/circle_member.dart';
 import '../models/member_location.dart';
@@ -32,10 +33,17 @@ class MemoryPendingSyncRepository implements PendingSyncRepository {
 }
 
 class MemoryCacheRepository implements CacheRepository {
+  final Map<String, AppUser> _users = <String, AppUser>{};
   final Map<String, List<Circle>> _circles = <String, List<Circle>>{};
   final Map<String, List<CircleMember>> _members =
       <String, List<CircleMember>>{};
   final Map<String, MemberLocation> _ownLocations = <String, MemberLocation>{};
+
+  @override
+  AppUser? user(String uid) => _users[uid];
+
+  @override
+  Future<void> saveUser(AppUser user) async => _users[user.uid] = user;
 
   @override
   List<Circle> circles(String uid) => _circles[uid] ?? const <Circle>[];
@@ -63,6 +71,7 @@ class MemoryCacheRepository implements CacheRepository {
 
   @override
   Future<void> clear() async {
+    _users.clear();
     _circles.clear();
     _members.clear();
     _ownLocations.clear();

@@ -21,9 +21,11 @@ abstract final class HiveBootstrap {
       await _migrate(from: stored);
       await meta.put(HiveSchema.versionKey, HiveSchema.dataVersion);
     }
-    await Hive.openBox<AppSettings>(HiveSchema.settingsBox);
-    await Hive.openBox<PendingPoint>(HiveSchema.pendingBox);
-    await Hive.openBox<dynamic>(HiveSchema.cacheBox);
+    await Future.wait<void>(<Future<void>>[
+      Hive.openBox<AppSettings>(HiveSchema.settingsBox),
+      Hive.openBox<PendingPoint>(HiveSchema.pendingBox),
+      Hive.openBox<dynamic>(HiveSchema.cacheBox),
+    ]);
   }
 
   static Future<void> _migrate({required int from}) async {

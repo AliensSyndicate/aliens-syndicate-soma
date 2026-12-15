@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bruci/app/app_scope.dart';
@@ -173,6 +174,114 @@ void main() {
           .toList();
       expect(published, hasLength(1));
       expect(published.single.placeName, 'Café Paulista');
+
+      // Verifica notificação local de progresso -> atualização no mesmo ID para publicado.
+      expect(mem.notifications.entries, hasLength(2));
+      expect(mem.notifications.entries[0].title, 'Publicando check-in');
+      expect(mem.notifications.entries[0].ongoing, isTrue);
+      expect(mem.notifications.entries[1].title, 'Check-in publicado');
+      expect(mem.notifications.entries[1].ongoing, isFalse);
+      expect(
+        mem.notifications.entries[0].id,
+        equals(mem.notifications.entries[1].id),
+      );
+    },
+  );
+
+  testWidgets(
+    'Publishing a Rastro pops back to Feed immediately and updates the same push notification from generating to published',
+    (WidgetTester tester) async {
+      final (MemoryBackends mem, AppServices services, Circle _) =
+          await _buildSignedInServices();
+      addTearDown(services.dispose);
+
+      final File tempVideo = File(
+        '${Directory.systemTemp.path}/rastro_bg_test_${DateTime.now().microsecondsSinceEpoch}.mp4',
+      );
+      await tester.runAsync(() => tempVideo.writeAsBytes(<int>[1, 2, 3, 4, 5]));
+      addTearDown(() {
+        if (tempVideo.existsSync()) tempVideo.deleteSync();
+      });
+
+      await tester.pumpWidget(
+        AppScope(
+          services: services,
+          child: MaterialApp(
+            theme: AppTheme.dark(),
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (BuildContext context) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    key: const ValueKey<String>('open-rastro'),
+                    onPressed: () => Navigator.of(context).push<bool>(
+                      MaterialPageRoute<bool>(
+                        builder: (_) => RastroRecordScreen(
+                          placeName: 'Parque Ibirapuera',
+                          initialPreviewForTest: CompressedRastroVideo(
+                            outputPath: tempVideo.path,
+                            durationMs: 3000,
+                            width: 720,
+                            height: 1280,
+                            fps: 15,
+                            bitrateBps: 900000,
+                            sizeBytes: 5,
+                            processingMs: 100,
+                          ),
+                        ),
+                      ),
+                    ),
+                    child: const Text('Feed'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.byKey(const ValueKey<String>('open-rastro')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.byKey(const ValueKey<String>('rastro-publish-button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('rastro-publish-button')),
+      );
+      await tester.pumpAndSettle();
+
+      // Voltou imediatamente para a tela anterior (Feed).
+      expect(find.byKey(const ValueKey<String>('open-rastro')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('rastro-record-screen')),
+        findsNothing,
+      );
+
+      // Aguarda a tarefa em segundo plano concluir a leitura do arquivo e publicação.
+      for (int i = 0; i < 20 && mem.notifications.entries.length < 2; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+
+      // Notificação local mudou no mesmo ID de gerando -> publicado.
+      expect(mem.notifications.entries, hasLength(2));
+      expect(mem.notifications.entries[0].title, 'Publicando rastro');
+      expect(mem.notifications.entries[0].ongoing, isTrue);
+      expect(mem.notifications.entries[1].title, 'Rastro publicado');
+      expect(mem.notifications.entries[1].ongoing, isFalse);
+      expect(
+        mem.notifications.entries[0].id,
+        equals(mem.notifications.entries[1].id),
+      );
     },
   );
 

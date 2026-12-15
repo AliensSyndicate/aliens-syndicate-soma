@@ -13,8 +13,22 @@ import '../settings/settings_screen.dart';
 import 'home_controller.dart';
 import 'home_feed_map_stage.dart';
 
-class HomeShell extends StatelessWidget {
+class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  final Set<int> _mountedTabs = <int>{0};
+
+  int _stackIndexFor(HomeTab tab) => switch (tab) {
+    HomeTab.home || HomeTab.feed => 0,
+    HomeTab.groups => 1,
+    HomeTab.connections => 2,
+    HomeTab.profile => 3,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +42,8 @@ class HomeShell extends StatelessWidget {
         ]),
         builder: (BuildContext context, _) {
           final AppUser? user = context.services.circles.user;
+          final int stackIndex = _stackIndexFor(home.tab);
+          _mountedTabs.add(stackIndex);
           return PopScope(
             // Botão voltar: volta à Home ou limpa a seleção antes de fechar o app.
             canPop:
@@ -44,17 +60,18 @@ class HomeShell extends StatelessWidget {
               backgroundColor: BackgroundColors.screen,
               extendBody: true,
               body: IndexedStack(
-                index: switch (home.tab) {
-                  HomeTab.home || HomeTab.feed => 0,
-                  HomeTab.groups => 1,
-                  HomeTab.connections => 2,
-                  HomeTab.profile => 3,
-                },
-                children: const <Widget>[
-                  HomeFeedMapStage(),
-                  GroupsScreen(),
-                  ConnectionsScreen(),
-                  SettingsScreen(),
+                index: stackIndex,
+                children: <Widget>[
+                  const HomeFeedMapStage(),
+                  _mountedTabs.contains(1)
+                      ? const GroupsScreen()
+                      : const SizedBox.shrink(),
+                  _mountedTabs.contains(2)
+                      ? const ConnectionsScreen()
+                      : const SizedBox.shrink(),
+                  _mountedTabs.contains(3)
+                      ? const SettingsScreen()
+                      : const SizedBox.shrink(),
                 ],
               ),
               bottomNavigationBar: AppNavigation(

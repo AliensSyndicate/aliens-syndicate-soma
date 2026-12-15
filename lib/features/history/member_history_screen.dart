@@ -142,6 +142,8 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
                       seed: member.uid,
                       initials: member.initials,
                       photoUrl: member.photoUrl,
+                      isSelf: member.uid == context.services.circles.uid,
+                      sharing: member.sharingLocation,
                     ),
                   ),
               ],
