@@ -10,7 +10,6 @@ abstract interface class PhotoPicker {
 class DevicePhotoPicker implements PhotoPicker {
   final ImagePicker _picker = ImagePicker();
 
-  /// Profile photos are downscaled before upload.
   static const double maxDimension = 512;
   static const int quality = 80;
 

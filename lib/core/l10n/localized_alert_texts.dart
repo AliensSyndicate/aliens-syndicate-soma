@@ -1,7 +1,6 @@
 import '../../services/notifications/alert_dispatcher.dart';
 import 'generated/app_localizations.dart';
 
-/// Notification texts backed by the app's translations.
 class LocalizedAlertTexts implements AlertTexts {
   const LocalizedAlertTexts(this.l10n);
 

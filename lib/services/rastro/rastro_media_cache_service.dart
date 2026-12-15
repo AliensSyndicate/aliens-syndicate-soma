@@ -11,8 +11,7 @@ import 'rastro_performance_monitor.dart';
 import 'rastro_preload_policy.dart';
 import 'rastro_thumbnailer.dart';
 
-/// One Rastro the pre-loader wants locally, with its download priority
-/// (lower runs first).
+/// Alvo de download com prioridade (menor executa primeiro).
 @immutable
 class RastroFetchTarget {
   const RastroFetchTarget(this.rastro, this.priority);
@@ -28,17 +27,10 @@ class _Outcome {
   final RastroDownloadResult result;
 }
 
-/// The single local cache for Rastro media, shared by the Feed and the viewer.
+/// Cache local único de mídia de Rastros, compartilhado entre Feed e visualizador.
 ///
-/// - Files (MP4 + first-frame JPEG) live on disk, one pair per Rastro id and
-///   version; Hive only keeps the metadata.
-/// - Every download goes through one [RastroDownloadQueue]: no duplicated
-///   requests, bounded concurrency, priorities that can change at any moment.
-/// - Disk use is bounded ([maxCacheBytes], 100 MB by default). Least recently
-///   used entries go first; entries protected by the pre-loading window (the
-///   playing one, the next ones and the last ones seen) are kept.
-/// - Expired, deleted or no longer authorised Rastros are removed, and
-///   [clearAll] wipes everything when the session ends.
+/// - Arquivos (MP4 + JPEG do primeiro frame) ficam em disco; o Hive guarda apenas metadados.
+/// - Limite de disco ([maxCacheBytes], 100 MB padrão) com remoção LRU, preservando itens protegidos pela janela.
 class RastroMediaCacheService extends ChangeNotifier {
   RastroMediaCacheService({
     required RastroCacheRepository cache,
@@ -93,8 +85,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     return d;
   }();
 
-  // -- Reading ---------------------------------------------------------------
-
   CachedRastroFile? _entryFor(Rastro r) {
     final CachedRastroFile? e = _cache.cachedFile(r.id);
     if (e == null) return null;
@@ -102,8 +92,7 @@ class RastroMediaCacheService extends ChangeNotifier {
     return e;
   }
 
-  /// The local MP4, if it is already on disk (synchronous: usable in
-  /// `build`/`initState` without awaiting anything).
+  /// MP4 local em disco (síncrono, seguro para `build`/`initState`).
   File? peekVideo(Rastro r) {
     final CachedRastroFile? e = _entryFor(r);
     if (e == null || e.localPath.isEmpty) return null;
@@ -111,7 +100,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     return f.existsSync() ? f : null;
   }
 
-  /// The local first-frame JPEG, if it is already on disk.
   File? peekThumbnail(Rastro r) {
     final String? path = _entryFor(r)?.thumbnailPath;
     if (path == null || path.isEmpty) return null;
@@ -123,16 +111,11 @@ class RastroMediaCacheService extends ChangeNotifier {
 
   bool isDownloading(String rastroId) => queue.isPending(rastroId);
 
-  /// Records that [r] was just used, so least-recently-used eviction spares it.
   void markUsed(Rastro r) {
     final CachedRastroFile? e = _entryFor(r);
     if (e != null) unawaited(_cache.saveCachedFile(e.touch(_clock())));
   }
 
-  // -- Fetching --------------------------------------------------------------
-
-  /// Resolves the local MP4, downloading it (once) if needed. A cache hit
-  /// returns at once and never touches the network.
   Future<File?> fetch(Rastro r, {int priority = 0}) async {
     if (_disposed) return null;
     final File? hit = peekVideo(r);
@@ -147,9 +130,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     return ok ? peekVideo(r) : null;
   }
 
-  /// Applies the pre-loading plan: downloads what is missing in priority
-  /// order, cancels downloads that lost relevance and updates which entries
-  /// are protected from eviction.
   void applyPlan(
     List<RastroFetchTarget> targets, {
     required Set<String> protectedIds,
@@ -175,7 +155,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     }
   }
 
-  /// Manual retry (after the discreet "try again" message).
   Future<bool> retry(Rastro r) {
     _known[r.id] = r;
     return queue.retry(r.id);
@@ -187,7 +166,7 @@ class RastroMediaCacheService extends ChangeNotifier {
     final Directory dir = await _dir();
     final String stem = '${_safe(r.id)}_${_safe(r.cacheVersion)}';
 
-    // Thumbnail first: tiny, and it lets the UI show something at once.
+    // Thumbnail primeiro: é leve e libera pré-visualização imediata na UI.
     if (r.hasThumbnail && peekThumbnail(r) == null) {
       final _Outcome thumb = await _download(
         Uri.parse(r.thumbnailUrl!),
@@ -200,8 +179,7 @@ class RastroMediaCacheService extends ChangeNotifier {
     }
 
     if (peekVideo(r) == null) {
-      // The very same file already on disk under another Rastro id (same
-      // storage path): copy it locally instead of downloading it again.
+      // Reutiliza cópia local se o mesmo arquivo já existir sob outro ID (mesma versão).
       final File? local = await _copyOfSameFile(r, dir, stem);
       if (local != null) await _store(r, video: local);
     }
@@ -216,8 +194,7 @@ class RastroMediaCacheService extends ChangeNotifier {
       await _store(r, video: video.file);
     }
 
-    // Every Rastro gets a poster, also the ones published without a
-    // thumbnail (older ones): taken from the file we now have locally.
+    // Gera poster local como fallback para Rastros antigos publicados sem thumbnail.
     if (peekThumbnail(r) == null) {
       final File? video = peekVideo(r);
       final String? made = video == null
@@ -229,7 +206,7 @@ class RastroMediaCacheService extends ChangeNotifier {
           if (await target.exists()) await target.delete();
           await _store(r, thumbnail: await File(made).rename(target.path));
         } on Object {
-          // The poster is a nicety; never fail the Rastro because of it.
+          // Poster é opcional; falha aqui não deve invalidar o Rastro.
         }
       }
     }
@@ -274,8 +251,7 @@ class RastroMediaCacheService extends ChangeNotifier {
       final int code = res.statusCode;
       if (code < 200 || code >= 300) {
         await res.drain<void>();
-        // 4xx (except timeouts / rate limits) is a definitive answer about
-        // this file, not a network problem: no retries, no network penalty.
+        // 4xx (exceto 408/429) indica ausência definitiva do arquivo, sem retentativa nem penalidade de rede.
         final bool definitive =
             code >= 400 && code < 500 && code != 408 && code != 429;
         if (definitive) {
@@ -314,7 +290,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     }
   }
 
-  /// Registers the downloaded files in Hive (one entry per Rastro).
   Future<void> _store(Rastro r, {File? video, File? thumbnail}) async {
     final DateTime now = _clock();
     CachedRastroFile? e = _cache.cachedFile(r.id);
@@ -344,8 +319,7 @@ class RastroMediaCacheService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts a just-published Rastro straight into the cache, so its author never
-  /// downloads their own video back.
+  /// Grava o Rastro recém-publicado direto no cache para evitar re-download pelo autor.
   Future<void> seedLocal(
     Rastro r, {
     required Uint8List videoBytes,
@@ -365,13 +339,10 @@ class RastroMediaCacheService extends ChangeNotifier {
       await _store(r, video: video, thumbnail: thumb);
       unawaited(_prune());
     } on Object {
-      // Best effort: the viewer simply downloads it if seeding failed.
+      // Melhor esforço: em falha, o visualizador baixa normalmente depois.
     }
   }
 
-  // -- Eviction --------------------------------------------------------------
-
-  /// Removes one Rastro's files and metadata (deleted, expired, revoked).
   Future<void> evict(String rastroId) async {
     final CachedRastroFile? e = _cache.cachedFile(rastroId);
     if (e != null) {
@@ -383,8 +354,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     await _cache.removeCachedFile(rastroId);
   }
 
-  /// Drops cached Rastros of [circleId] that are no longer in [liveIds]
-  /// (expired or deleted by their author).
   Future<void> reconcile(String circleId, Set<String> liveIds) async {
     for (final CachedRastroFile e in _cache.allCachedFiles()) {
       if (e.circleId == circleId && !liveIds.contains(e.rastroId)) {
@@ -393,7 +362,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     }
   }
 
-  /// Drops cached Rastros of groups the user can no longer access.
   Future<void> retainCircles(Set<String> circleIds) async {
     for (final CachedRastroFile e in _cache.allCachedFiles()) {
       final String? c = e.circleId;
@@ -401,8 +369,6 @@ class RastroMediaCacheService extends ChangeNotifier {
     }
   }
 
-  /// Removes expired entries, files that vanished and, when over budget, the
-  /// least recently used unprotected entries.
   Future<void> prune() => _prune();
 
   Future<void> _prune() async {
@@ -435,14 +401,12 @@ class RastroMediaCacheService extends ChangeNotifier {
     }
   }
 
-  /// Total bytes on disk tracked by the cache.
   int get totalBytes => _cache.allCachedFiles().fold<int>(
     0,
     (int s, CachedRastroFile e) => s + e.totalBytes,
   );
 
-  /// Ends the session: cancels downloads and wipes every private file and
-  /// record (the media directory is deleted as a whole, orphans included).
+  /// Encerra a sessão: cancela downloads e remove todo o diretório de mídia (incluindo órfãos) e metadados.
   Future<void> clearAll() async {
     queue.cancelAll();
     _known.clear();
@@ -452,13 +416,12 @@ class RastroMediaCacheService extends ChangeNotifier {
       if (await d.exists()) await d.delete(recursive: true);
       _dirFuture = null;
     } on Object {
-      // Nothing else to do; metadata is wiped below anyway.
+      // Metadados são limpos logo abaixo de qualquer forma.
     }
     await _cache.clear();
     notifyListeners();
   }
 
-  /// Startup sweep: files on disk that Hive does not know about are removed.
   Future<void> sweepOrphans() async {
     try {
       final Directory d = await _dir();
@@ -472,7 +435,7 @@ class RastroMediaCacheService extends ChangeNotifier {
         if (f is File && !known.contains(f.path)) await _deleteQuietly(f);
       }
     } on Object {
-      // Best effort.
+      // Melhor esforço.
     }
   }
 
@@ -487,7 +450,7 @@ class RastroMediaCacheService extends ChangeNotifier {
     try {
       if (await f.exists()) await f.delete();
     } on Object {
-      // Best effort.
+      // Melhor esforço.
     }
   }
 

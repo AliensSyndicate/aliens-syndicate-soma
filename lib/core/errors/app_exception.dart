@@ -1,5 +1,3 @@
-/// Error codes understood by the presentation layer. Each code maps to a
-/// translated message (see `ErrorMessages`).
 enum AppErrorCode {
   network,
   permissionDenied,

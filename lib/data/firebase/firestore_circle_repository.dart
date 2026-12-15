@@ -99,7 +99,7 @@ class FirestoreCircleRepository implements CircleRepository {
         throw const AppException(AppErrorCode.alreadyMember);
       }
       if (circle.isFull) throw const AppException(AppErrorCode.groupFull);
-      // The security rules refuse anyone who is not a connection of the adder.
+      // As regras de segurança recusam quem não for conexão de quem está adicionando.
       final WriteBatch batch = _db.batch()
         ..update(circleRef, <String, Object>{
           'memberIds': FieldValue.arrayUnion(<String>[person.uid]),
@@ -112,7 +112,7 @@ class FirestoreCircleRepository implements CircleRepository {
             firstName: person.firstName,
             lastName: person.lastName,
             photoUrl: person.photoUrl,
-            // Added by someone else: nothing is shared until they choose to.
+            // Adicionado por outra pessoa: nada é compartilhado até ela optar por isso.
             sharingLocation: false,
             joinedAt: DateTime.now(),
           ).toMap(),
@@ -202,15 +202,13 @@ class FirestoreCircleRepository implements CircleRepository {
         .commit();
   });
 
-  /// Documents deleted per batch (Firestore allows 500 writes in one).
+  /// Documentos excluídos por lote (o Firestore permite até 500 escritas por lote).
   static const int _batchSize = 400;
 
-  /// Deletes the group once its last member leaves: everything inside it
-  /// first (places, alerts, check-ins with their comments, Rastros, and each
-  /// member's history), in batches, then the group itself together with the
-  /// last member's own document. The security rules allow this only to the
-  /// sole remaining member. If it stops halfway the person is still a member
-  /// and can leave again.
+  /// Exclui o grupo quando o último membro sai: primeiro todo o conteúdo interno
+  /// em lotes e, por fim, o grupo junto ao documento do último membro. As regras de
+  /// segurança permitem isso apenas ao único membro restante; se falhar no meio,
+  /// ele continua como membro e pode tentar sair novamente.
   Future<void> _deleteGroup(Circle circle, String lastUid) async {
     final String id = circle.id;
     final List<DocumentReference<Map<String, dynamic>>> inside =
@@ -258,15 +256,12 @@ class FirestoreCircleRepository implements CircleRepository {
           ..delete(_db.doc(FirestorePaths.circle(id))))
         .commit();
 
-    // The picture is not essential: leave it if the delete is refused.
     try {
       await _storage.ref(FirestorePaths.groupPhoto(id)).delete();
     } on Object {
-      // No picture, or not allowed: nothing to do.
+      // A imagem não é essencial: ignora ausência ou recusa de exclusão.
     }
   }
-
-  // ---- Own sharing, profile and location ---------------------------------
 
   @override
   Future<void> setLocationSharing(

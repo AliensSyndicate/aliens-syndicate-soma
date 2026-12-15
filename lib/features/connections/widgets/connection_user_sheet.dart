@@ -11,8 +11,6 @@ import '../../../shared/widgets/feedback_views.dart';
 import '../connections_controller.dart';
 import 'connection_list_item.dart';
 
-/// Shows a summary sheet for [user] with their avatar, name, code, current
-/// relationship status, and all actions available to the signed-in person.
 Future<void> showConnectionUserSheet(
   BuildContext context, {
   required ConnectionUser user,
@@ -62,8 +60,7 @@ class _ConnectionUserSheetState extends State<_ConnectionUserSheet> {
     if (action == ConnectionAction.reject) {
       showAppSnack(context, l10n.connectionsRejected);
     }
-    // Refresh the user's state from the controller list or by code lookup so
-    // the sheet stays accurate if the person keeps it open.
+    // Mantém o modal aberto com o estado atualizado caso o usuário siga visível.
     ConnectionUser? refreshed = _findInController(_user.id);
     if (refreshed == null && _user.userCode != null) {
       try {

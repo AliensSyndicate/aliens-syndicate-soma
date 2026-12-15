@@ -12,7 +12,6 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../onboarding/photo_source_sheet.dart';
 
-/// Edit a group's picture, name and description. Any member can do it.
 class GroupEditScreen extends StatefulWidget {
   const GroupEditScreen({super.key, required this.groupId});
 

@@ -16,31 +16,26 @@ abstract interface class CircleRepository {
     required AppUser owner,
   });
 
-  /// Adds [person], who must be connected with [adder] (both follow each
-  /// other) and the circle must include [adder]. The person starts with
-  /// location sharing off: they turn it on themselves. Throws
-  /// `AppErrorCode.notConnected` / `alreadyMember`.
+  /// Adiciona [person] (precisa ser conexão mútua de [adder]). O membro inicia com o compartilhamento de localização desligado.
+  /// Lança `AppErrorCode.notConnected` ou `AppErrorCode.alreadyMember`.
   Future<void> addMember(
     String circleId, {
     required AppUser adder,
     required ConnectionProfile person,
   });
 
-  /// Changes the fields that are not null. Every member may do this.
   Future<void> updateGroup(
     String circleId, {
     String? name,
     String? description,
   });
 
-  /// Uploads the group picture and returns its URL.
   Future<String> uploadGroupPhoto(String circleId, Uint8List bytes);
 
-  /// The person leaves. The group is deleted only when the last member has
-  /// left, together with everything inside it.
+  /// O grupo e todos os seus dados são excluídos apenas quando o último membro sai.
   Future<void> leaveCircle(String circleId, String uid);
 
-  /// Takes [uid] out of the group. Any member can do it, no approval needed.
+  /// Qualquer membro pode remover [uid], sem necessidade de aprovação.
   Future<void> removeMember(String circleId, String uid);
 
   Future<void> setLocationSharing(
@@ -51,15 +46,13 @@ abstract interface class CircleRepository {
 
   Future<void> updateMemberProfile(String circleId, AppUser user);
 
-  /// Writes the latest location for [uid] in [circleId]. Older fixes than the
-  /// stored one are rejected (last-writer-wins by fix time).
+  /// Publica a localização mais recente; correções mais antigas que a armazenada são rejeitadas (last-writer-wins pelo timestamp da coleta).
   Future<void> publishLocation(
     String circleId,
     String uid,
     MemberLocation location,
   );
 
-  /// Requests (or clears when [until] is null) high-frequency live tracking
-  /// for [uid] in [circleId] until [until].
+  /// Solicita rastreamento em alta frequência até [until] (ou limpa quando nulo).
   Future<void> setLiveWatch(String circleId, String uid, {DateTime? until});
 }

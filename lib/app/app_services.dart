@@ -34,8 +34,6 @@ import '../services/rastro/rastro_preload_coordinator.dart';
 import '../services/rastro/rastro_thumbnailer.dart';
 import '../services/rastro/rastro_video_compressor.dart';
 
-/// Backends the app runs on. Production uses Firebase + Hive + device
-/// services; tests and the self-test use in-memory equivalents.
 class AppBackends {
   const AppBackends({
     required this.auth,
@@ -72,7 +70,7 @@ class AppBackends {
   final RastroCacheRepository rastroCache;
   final RastroVideoCompressor rastroCompressor;
 
-  /// First-frame poster fallback; null where the platform has none (tests).
+  /// Fallback de pôster do primeiro frame; nulo onde a plataforma não oferece suporte (testes).
   final RastroThumbnailer? rastroThumbnailer;
   final SettingsRepository settings;
   final PendingSyncRepository pending;
@@ -86,7 +84,6 @@ class AppBackends {
   final PhotoPicker photos;
 }
 
-/// Long-lived controllers and services, created once per app run.
 class AppServices {
   AppServices(
     this.backends, {
@@ -161,7 +158,6 @@ class AppServices {
 
   void start() {
     _tileSync ??= SharingTileSync(circles: circles, tile: _sharingTile);
-    // Drop files left over from a previous run that Hive no longer tracks.
     unawaited(rastroMediaCache.sweepOrphans());
     session.start();
   }

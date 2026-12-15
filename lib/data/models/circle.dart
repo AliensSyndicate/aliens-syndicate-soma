@@ -1,11 +1,7 @@
 import '../../core/utils/map_reader.dart';
 
-/// A private group whose members share their location with each other.
-/// Only people connected with a member can be added to it.
-///
-/// There is no administrator: every member has the same rights, including
-/// adding and removing people. The group is deleted only when its last member
-/// leaves.
+/// Grupo privado sem administrador: todos os membros têm as mesmas permissões,
+/// apenas conexões podem ser adicionadas e o grupo só é excluído quando o último membro sai.
 class Circle {
   const Circle({
     required this.id,
@@ -20,7 +16,7 @@ class Circle {
   static const int maxNameLength = 40;
   static const int maxDescriptionLength = 200;
 
-  /// The most people a group holds. Also enforced by the security rules.
+  /// Limite de membros também imposto pelas regras de segurança.
   static const int maxMembers = 51;
 
   final String id;
@@ -28,7 +24,7 @@ class Circle {
   final String description;
   final String? photoUrl;
 
-  /// The person who created the group. Informational only, it grants nothing.
+  /// Apenas informativo: o criador não possui permissões especiais.
   final String ownerId;
   final List<String> memberIds;
   final DateTime createdAt;

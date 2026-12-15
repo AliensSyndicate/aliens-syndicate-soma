@@ -5,7 +5,6 @@ import '../../core/l10n/l10n.dart';
 import '../../shared/widgets/brand_mark.dart';
 import '../../shared/widgets/loading_indicator.dart';
 
-/// Shown while the session is being restored.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 

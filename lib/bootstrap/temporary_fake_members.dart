@@ -10,13 +10,12 @@ import '../data/models/circle.dart';
 import '../data/models/connection_profile.dart';
 import '../data/repositories/circle_repository.dart';
 
-/// TEMPORARY, for layout checks. Adds fictional members to the real circle
-/// list on this phone only, with states that cover the map (sharing, paused,
-/// no location, low battery, stale, far away). They are kept in memory: nothing
-/// is written to the backend for them, and writes aimed at them are ignored.
+/// TEMPORÁRIO, para validar o layout. Adiciona membros fictícios apenas em
+/// memória neste dispositivo (sem escrita no backend e ignorando escritas
+/// direcionadas a eles).
 ///
-/// Remove this file and its wrapper in `production_bootstrap.dart` when the
-/// layout is validated.
+/// Remova este arquivo e o wrapper em `production_bootstrap.dart` após validar
+/// o layout.
 class FakeMembersCircleRepository implements CircleRepository {
   FakeMembersCircleRepository(this._inner);
 
@@ -26,7 +25,7 @@ class FakeMembersCircleRepository implements CircleRepository {
   static const String movingMemberUid = 'fake-duda';
   static const Duration _standardTick = Duration(seconds: 15);
   static const Duration _liveTick = Duration(seconds: 2);
-  static const double _dudaSpeedMps = 13.9; // ~50 km/h along real streets
+  static const double _dudaSpeedMps = 13.9; // ~50 km/h pelas ruas reais
   static bool isFake(String uid) => uid.startsWith(_prefix);
 
   static const GeoCoordinate _home = GeoCoordinate(-23.5505, -46.6333);
@@ -98,14 +97,10 @@ class FakeMembersCircleRepository implements CircleRepository {
     return controller.stream;
   }
 
-  /// Where the fictional people are centred. It is taken from the first real
-  /// location seen and then kept: pausing sharing clears the real location, and
-  /// without this the fictional people would jump to the default home.
+  /// Âncora fixa a partir da primeira localização real observada, evitando que
+  /// os membros fictícios saltem para `_home` quando o compartilhamento é pausado.
   GeoCoordinate? _anchor;
 
-  /// Fictional people are placed around the first real member who has a
-  /// location (so they show up near the person using the app), else around
-  /// the default home until one appears.
   GeoCoordinate _anchorOf(List<CircleMember> real) {
     if (_anchor != null) return _anchor!;
     for (final CircleMember m in real) {
@@ -284,7 +279,6 @@ class FakeMembersCircleRepository implements CircleRepository {
       _inner.uploadGroupPhoto(circleId, bytes);
 }
 
-/// One fictional person. [at] is metres from the anchor, [bearing] in degrees.
 class _Person {
   const _Person(
     this.id,
@@ -304,7 +298,7 @@ class _Person {
   final String first;
   final String last;
 
-  /// Distance from the anchor in metres; null means no location.
+  /// Distância da âncora em metros; nulo indica ausência de localização.
   final double? offset;
   final double bearing;
   final GeoCoordinate? exactAt;
@@ -397,9 +391,8 @@ final List<_Person> _people = <_Person>[
   ),
 ];
 
-/// Real closed street loop in São Caetano do Sul (OSRM road geometry) so the
-/// simulated moving member follows actual streets instead of cutting across
-/// buildings.
+/// Circuito fechado real em São Caetano do Sul (geometria OSRM) para o membro
+/// simulado seguir ruas reais.
 const List<GeoCoordinate> _dudaStreetRoute = <GeoCoordinate>[
   GeoCoordinate(-23.612400, -46.574295),
   GeoCoordinate(-23.612508, -46.574292),

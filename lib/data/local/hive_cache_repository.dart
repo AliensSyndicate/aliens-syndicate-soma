@@ -8,7 +8,6 @@ import '../models/member_location.dart';
 import '../repositories/cache_repository.dart';
 import 'hive_schema.dart';
 
-/// Stores JSON snapshots of circles and members for offline start-up.
 class HiveCacheRepository implements CacheRepository {
   HiveCacheRepository() : _box = Hive.box<dynamic>(HiveSchema.cacheBox);
 

@@ -20,8 +20,6 @@ import 'widgets/connection_list_item.dart';
 import 'widgets/connection_qr_sheets.dart';
 import 'widgets/connection_user_sheet.dart';
 
-/// Connections area: search people by name or code, scan or show QR codes,
-/// manage pending follow requests, and view Following / Followers lists.
 class ConnectionsScreen extends StatefulWidget {
   const ConnectionsScreen({
     super.key,

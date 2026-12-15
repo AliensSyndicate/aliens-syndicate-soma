@@ -1,12 +1,11 @@
-/// Command-line options used by automated checks.
 class LaunchOptions {
   const LaunchOptions({this.screenshotPath, this.selfTestPath});
 
-  /// `--screenshot <file.png>`: draw ~120 frames, save the window, exit.
+  /// `--screenshot <arquivo.png>`: renderiza ~120 frames, salva a janela e encerra.
   final String? screenshotPath;
 
-  /// `--self-test <file.json>`: drive the core loop with scripted input,
-  /// write the results, exit.
+  /// `--self-test <arquivo.json>`: executa o fluxo principal com entrada simulada,
+  /// grava o resultado e encerra.
   final String? selfTestPath;
 
   static const int screenshotFrames = 120;

@@ -19,7 +19,6 @@ import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 import 'settings_controller.dart';
 
-/// Turn location sharing on or off for each circle.
 class LocationSharingScreen extends StatelessWidget {
   const LocationSharingScreen({super.key});
 
@@ -65,7 +64,6 @@ class LocationSharingScreen extends StatelessWidget {
   }
 }
 
-/// Which circle notifications this person receives.
 class SmartNotificationsScreen extends StatelessWidget {
   const SmartNotificationsScreen({super.key});
 
@@ -144,7 +142,6 @@ class SmartNotificationsScreen extends StatelessWidget {
   }
 }
 
-/// Permission status and data handling.
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
 
@@ -155,8 +152,7 @@ class PrivacyScreen extends StatefulWidget {
 class _PrivacyScreenState extends State<PrivacyScreen> {
   bool _refreshed = false;
 
-  // Reads inherited widgets here, not in initState: AppScope is not yet
-  // available to initState.
+  // Lê widgets herdados aqui porque AppScope ainda não está disponível no initState.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -231,7 +227,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   }
 }
 
-/// App name and version.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 

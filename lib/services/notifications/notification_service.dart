@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-/// Notification categories; each becomes an Android channel.
+/// Cada categoria corresponde a um canal de notificação no Android.
 enum NotificationChannel { placeAlerts, battery, checkIns }
 
 abstract interface class NotificationService {
@@ -19,7 +19,6 @@ abstract interface class NotificationService {
 class LocalNotificationService implements NotificationService {
   LocalNotificationService({required this.channelNames});
 
-  /// Translated channel names shown in the system settings.
   final Map<NotificationChannel, String> channelNames;
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -106,7 +105,6 @@ class LocalNotificationService implements NotificationService {
   }
 }
 
-/// Records notifications instead of showing them (tests and self-test).
 class RecordingNotificationService implements NotificationService {
   final List<(NotificationChannel, String, String)> shown = <(NotificationChannel, String, String)>[];
 

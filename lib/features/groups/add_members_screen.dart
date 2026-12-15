@@ -13,11 +13,8 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../circles/circle_controller.dart';
 
-/// Adds people to a group. Only the person's connections are listed (they
-/// follow each other): nobody new is connected from here. Someone who is not
-/// a connection yet has to be connected first, in the Connections area.
 class AddMembersScreen extends StatefulWidget {
-  /// [groupId] null means the group currently on the map.
+  /// Se [groupId] for nulo, usa o grupo ativo no mapa.
   const AddMembersScreen({super.key, this.groupId});
 
   final String? groupId;

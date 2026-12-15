@@ -1,6 +1,5 @@
 import '../../core/utils/map_reader.dart';
 
-/// The signed-in person's profile document.
 class AppUser {
   const AppUser({
     required this.uid,
@@ -21,17 +20,13 @@ class AppUser {
   final String? photoUrl;
   final String? activeCircleId;
 
-  /// The 8-character code others scan or type to connect with this person.
-  /// Assigned by the backend, so it is read but never written by the app
-  /// (not in [toMap]); null until the backend has given one.
+  /// Atribuído pelo backend: é apenas lido (omitido em [toMap]) e fica nulo até ser gerado.
   final String? userCode;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   String get fullName => '$firstName $lastName'.trim();
 
-  /// First letters of the first and last name, for the avatar when there is
-  /// no photo. `?` when the profile has no name yet.
   String get initials {
     final String first = firstName.trim();
     final String last = lastName.trim();

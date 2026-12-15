@@ -1,13 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// Quality of the network as observed from real Rastro downloads.
 enum RastroNetworkQuality { good, degraded, poor }
 
-/// How aggressively Rastros are downloaded and decoded ahead of time.
-///
-/// Every number the pre-loading layer uses lives here, so a single place
-/// decides the window size, the number of parallel downloads, the number of
-/// prepared players and the cache budget.
+/// Centraliza janela de pré-carregamento, downloads simultâneos, players prontos e limite de cache.
 @immutable
 class RastroPreloadPolicy {
   const RastroPreloadPolicy({
@@ -16,46 +11,36 @@ class RastroPreloadPolicy {
     required this.playersAhead,
   });
 
-  /// Next Rastros (after the selected one) kept downloaded.
   final int windowAhead;
 
-  /// Downloads running at the same time.
   final int maxConcurrentDownloads;
 
-  /// Next players kept initialised, ready to show their first frame.
   final int playersAhead;
 
-  /// Previous Rastros kept in the cache for backwards navigation.
   static const int keepBehind = 5;
 
-  /// Next Rastros protected from eviction (immediate navigation).
   static const int protectedAhead = 3;
 
-  /// Initial cache budget (videos + thumbnails).
   static const int cacheBudgetBytes = 100 * 1024 * 1024;
 
-  /// Normal conditions.
   static const RastroPreloadPolicy normal = RastroPreloadPolicy(
     windowAhead: 20,
     maxConcurrentDownloads: 3,
     playersAhead: 3,
   );
 
-  /// Slow or unstable connection: fewer downloads, selected + next first.
   static const RastroPreloadPolicy degraded = RastroPreloadPolicy(
     windowAhead: 6,
     maxConcurrentDownloads: 2,
     playersAhead: 2,
   );
 
-  /// Very poor connection or data saver: selected + the next few only.
   static const RastroPreloadPolicy poor = RastroPreloadPolicy(
     windowAhead: 3,
     maxConcurrentDownloads: 1,
     playersAhead: 1,
   );
 
-  /// Device under memory pressure: a single prepared player.
   RastroPreloadPolicy withMemoryPressure() => RastroPreloadPolicy(
     windowAhead: windowAhead,
     maxConcurrentDownloads: maxConcurrentDownloads,
@@ -78,12 +63,7 @@ class RastroPreloadPolicy {
   }
 }
 
-/// Estimates network quality from the downloads the app already performs (no
-/// extra probing traffic and no extra dependency).
-///
-/// A smoothed throughput estimate and a streak of failures decide between
-/// [RastroNetworkQuality.good], [degraded] and [poor]. Quality recovers by
-/// itself as soon as fast downloads succeed again.
+/// Estima a qualidade da rede passivamente pelos downloads reais (sem tráfego extra).
 class RastroNetworkMonitor extends ChangeNotifier {
   RastroNetworkMonitor({
     this.degradedBytesPerSecond = 250 * 1024,
@@ -108,15 +88,13 @@ class RastroNetworkMonitor extends ChangeNotifier {
   RastroPreloadPolicy get policy =>
       RastroPreloadPolicy.forQuality(_quality, dataSaver: _dataSaver);
 
-  /// Data saver requested by the user or the platform.
   set dataSaver(bool value) {
     if (_dataSaver == value) return;
     _dataSaver = value;
     notifyListeners();
   }
 
-  /// Records a finished download. Tiny files are ignored: their timing is
-  /// dominated by connection setup, not throughput.
+  /// Arquivos muito pequenos são ignorados porque o tempo reflete handshake, não banda.
   void recordSuccess({required int bytes, required Duration elapsed}) {
     _failureStreak = 0;
     if (bytes >= _minSampleBytes && elapsed.inMilliseconds > 0) {

@@ -13,8 +13,6 @@ import '../../../shared/widgets/spring_motion.dart';
 import '../../circles/circle_controller.dart';
 import '../check_in_feed_item.dart';
 
-/// Opens a full-screen frosted-glass modal sheet with the check-in's comments
-/// (newest to oldest) and single-level replies.
 Future<void> showCheckInCommentsSheet(
   BuildContext context, {
   required CheckInFeedItem item,

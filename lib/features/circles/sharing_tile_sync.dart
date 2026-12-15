@@ -5,8 +5,6 @@ import 'package:flutter/widgets.dart';
 import '../../services/platform/sharing_tile.dart';
 import 'circle_controller.dart';
 
-/// Keeps the Quick Settings tile and the in-app sharing switch in step:
-/// publishes the current state to the tile and applies a tap on the tile.
 class SharingTileSync with WidgetsBindingObserver {
   SharingTileSync({
     required CircleController circles,
@@ -26,7 +24,7 @@ class SharingTileSync with WidgetsBindingObserver {
 
   void _onCirclesChanged() {
     if (!_circles.sharingLoaded) return;
-    // A tap left while the app was closed is applied once the circles are known.
+    // Aplica toque feito no tile com o app fechado assim que os círculos carregam.
     unawaited(_applyPending());
     _publish();
   }
@@ -48,7 +46,7 @@ class SharingTileSync with WidgetsBindingObserver {
       }
     } on Object catch (e) {
       debugPrint('Sharing tile request failed: $e');
-      // Put the tile back to what is really stored.
+      // Reverte o estado visual do tile para o valor real em caso de erro.
       _published = null;
       _publish();
     } finally {

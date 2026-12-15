@@ -16,7 +16,7 @@ class HiveSettingsRepository implements SettingsRepository {
   @override
   Future<void> save(AppSettings settings) async {
     await _box.put(HiveSchema.settingsKey, settings);
-    // Forced to disk now so a choice survives the app being swiped away.
+    // Força gravação em disco para a escolha sobreviver se o app for fechado.
     await _box.flush();
   }
 }

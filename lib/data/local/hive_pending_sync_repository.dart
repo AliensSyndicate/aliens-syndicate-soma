@@ -7,7 +7,7 @@ class HivePendingSyncRepository implements PendingSyncRepository {
   HivePendingSyncRepository()
     : _box = Hive.box<PendingPoint>(HiveSchema.pendingBox);
 
-  /// Oldest points are dropped beyond this many (about two days of fixes).
+  /// Pontos mais antigos são descartados acima deste limite (cerca de dois dias de registros).
   static const int maxPending = 2000;
 
   final Box<PendingPoint> _box;

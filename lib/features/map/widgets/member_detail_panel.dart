@@ -12,7 +12,6 @@ import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/battery_indicator.dart';
 import '../member_status_text.dart';
 
-/// Sheet content when a member is selected on the map.
 class MemberDetailPanel extends StatelessWidget {
   const MemberDetailPanel({
     super.key,

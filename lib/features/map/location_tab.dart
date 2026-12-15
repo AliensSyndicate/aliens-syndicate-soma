@@ -38,8 +38,6 @@ import 'widgets/map_search_sheet.dart';
 import 'widgets/member_detail_panel.dart';
 import 'widgets/sheet_lists.dart';
 
-/// The map tab: every member of the active circle on a full-screen map with a
-/// draggable sheet of People / Items / Places.
 class LocationTab extends StatefulWidget {
   const LocationTab({super.key, this.sharedMap, this.focusSignal});
 
@@ -72,7 +70,6 @@ class _LocationTabState extends State<LocationTab>
   bool get _mapReady => widget.sharedMap?.isReady ?? _localMapReady;
   bool get _isMapActive => widget.sharedMap?.isActiveTab(HomeTab.home) ?? true;
 
-  /// How many zoom levels closing a person's panel steps back out.
   static const double _deselectZoomOut = 2;
   final DraggableScrollableController _sheet = DraggableScrollableController();
   double _sheetExtent = MapTokens.sheetMinSize;
@@ -92,12 +89,10 @@ class _LocationTabState extends State<LocationTab>
   CircleController? _circlesRef;
   HomeController? _homeRef;
 
-  /// Set when sharing is turned on: the map follows the person's own pin as
-  /// soon as it has a published location.
+  /// Marcado ao ativar o compartilhamento para centralizar no próprio pino assim que houver localização.
   bool _focusMePending = false;
 
-  /// Whether the map has been framed on the person's own pin at least once, so
-  /// a first framing on other people (own pin not known yet) is corrected.
+  /// Garante que o enquadramento inicial feito em terceiros seja corrigido quando o próprio pino aparecer.
   bool _framedOnMe = false;
 
   @override
@@ -180,15 +175,12 @@ class _LocationTabState extends State<LocationTab>
     super.dispose();
   }
 
-  /// Members to draw: everyone with a location being shared, plus the person
-  /// themself from their last known location when none is published (paused).
   List<CircleMember> _locatedMembers(CircleController circles) => circles
       .members
       .where((CircleMember m) => _locationOf(m, circles) != null)
       .toList();
 
-  /// Where a member is drawn: the published location, or for the person
-  /// themself, the last location kept on this phone.
+  /// Retorna a localização publicada ou, para o próprio usuário pausado, a última salva localmente.
   MemberLocation? _locationOf(CircleMember m, CircleController circles) {
     if (m.location != null && m.sharingLocation) return m.location;
     final String? circleId = circles.activeCircle?.id;
@@ -196,19 +188,15 @@ class _LocationTabState extends State<LocationTab>
     return circles.lastOwnLocationIn(circleId);
   }
 
-  /// Gap under the sheet: sits cleanly above the floating navigation bar
-  /// (whose height is already included in [MediaQuery.paddingOf]), matching
-  /// the gap between the sheet and the buttons above it.
+  /// A altura da barra de navegação já vem em [MediaQuery.paddingOf]; soma apenas o espaçamento visual.
   double _sheetBottomInset() =>
       MediaQuery.paddingOf(context).bottom + Spacings.lg;
 
-  /// Distance from the bottom of the screen to the top of the sheet.
   double _sheetTopFromBottom() {
     final double inset = _sheetBottomInset();
     return inset + (MediaQuery.sizeOf(context).height - inset) * _sheetExtent;
   }
 
-  /// The sheet is pulled up past its starting size: the map buttons hide.
   bool get _sheetExpanded => _sheetExtent > _closedExtent + 0.01;
 
   void _onHandleDragStart(DragStartDetails details) {
@@ -216,8 +204,6 @@ class _LocationTabState extends State<LocationTab>
     _dragStartExtent = _sheet.size;
   }
 
-  /// Dragging the handle (or closed strip vertically) resizes the sheet
-  /// directly so any upward swipe opens it cleanly.
   void _onHandleDragUpdate(DragUpdateDetails details) {
     if (!_sheet.isAttached) return;
     final double height = MediaQuery.sizeOf(context).height;
@@ -229,8 +215,6 @@ class _LocationTabState extends State<LocationTab>
     _sheet.jumpTo(next);
   }
 
-  /// Snaps to open on any upward movement from closed, or to closed on any
-  /// downward movement from open.
   void _onHandleDragEnd(DragEndDetails details) {
     if (!_sheet.isAttached) return;
     final double current = _sheet.size;
@@ -264,7 +248,6 @@ class _LocationTabState extends State<LocationTab>
     _sheetTopFromBottom() + MapTokens.fitPadding,
   );
 
-  /// Centres the map on the signed-in person and nothing else.
   void _recenterOnMe(CircleController circles, {bool animate = true}) {
     final String? uid = circles.uid;
     final CircleMember? me = uid == null ? null : circles.memberById(uid);
@@ -279,8 +262,6 @@ class _LocationTabState extends State<LocationTab>
     );
   }
 
-  /// Members of the biggest group of locations within [MapTokens.groupLinkMeters]
-  /// of each other (not necessarily including the signed-in person).
   List<CircleMember> _biggestGroup(
     List<CircleMember> located,
     CircleController circles,
@@ -299,9 +280,6 @@ class _LocationTabState extends State<LocationTab>
     return located.where((CircleMember m) => group.contains(m.uid)).toList();
   }
 
-  /// Frames the selected member, the signed-in person on the very first
-  /// framing, or otherwise the biggest group (the others stay reachable from
-  /// the People list). Returns false when there was nothing to frame.
   bool _frame(
     CircleController circles,
     HomeController home, {
@@ -314,7 +292,7 @@ class _LocationTabState extends State<LocationTab>
     if (selected != null) {
       targets = located.where((CircleMember x) => x.uid == selected).toList();
     } else if (!_framedOnce) {
-      // The app opens centred on the signed-in person, not the whole circle.
+      // Abertura inicial centraliza no usuário logado, não no círculo inteiro.
       final String? uid = circles.uid;
       final List<CircleMember> mine = located
           .where((CircleMember m) => m.uid == uid)
@@ -352,9 +330,7 @@ class _LocationTabState extends State<LocationTab>
     );
   }
 
-  /// Locks the map camera directly onto [coordinate] in the centre of the
-  /// visible map area on every slide frame so a selected moving pin stays
-  /// dead-centre while the map glides underneath.
+  /// Fixa a câmera no pino selecionado a cada frame da animação para mantê-lo centralizado enquanto se move.
   void _centerSelectedPin(GeoCoordinate coordinate) {
     if (!_mapReady || !_isMapActive) return;
     _camera.stop();
@@ -367,8 +343,6 @@ class _LocationTabState extends State<LocationTab>
     _map.move(target.center, zoom);
   }
 
-  /// Closing a person's panel only steps the zoom back out, keeping the same
-  /// centre. Nothing else on the map moves.
   void _zoomOutOnDeselect() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_mapReady || !_isMapActive) return;
@@ -393,12 +367,9 @@ class _LocationTabState extends State<LocationTab>
     if (nowSelected != _prevSelectedUid) {
       _lastFollowedCoordinate = null;
       if (nowSelected != null) {
-        // Selecting a person opens their panel at a size that fits it,
-        // whatever stage the sheet was at.
         _extentBeforeSelect ??= _sheet.isAttached ? _sheet.size : _closedExtent;
         _measureDetailPanel();
       } else if (_extentBeforeSelect != null) {
-        // Closing the panel returns the sheet to where it was before.
         final double restore = _extentBeforeSelect!;
         _extentBeforeSelect = null;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -441,7 +412,6 @@ class _LocationTabState extends State<LocationTab>
           return;
         }
       }
-      // The very first framing jumps; later ones glide.
       if (home.focusRequest != _handledFocus) {
         _handledFocus = home.focusRequest;
         if (_frame(circles, home, animate: _framedOnce)) _framedOnce = true;
@@ -452,9 +422,7 @@ class _LocationTabState extends State<LocationTab>
             ? null
             : _locationOf(sel, circles)?.coordinate;
       } else if (home.selectedMemberUid != null && _mapReady) {
-        // While a member is selected, keep the camera locked to them.
-        // Smooth animated slides call [_centerSelectedPin] on every frame via
-        // [onSelectedPinTick]; when reduced motion skips the slide, jump here.
+        // Com movimento reduzido não há animação por frame via [onSelectedPinTick], então centraliza aqui.
         final CircleMember? sel = circles.memberById(home.selectedMemberUid!);
         final GeoCoordinate? next = sel == null
             ? null
@@ -614,9 +582,7 @@ class _LocationTabState extends State<LocationTab>
     }
   }
 
-  /// Extent of the closed stage: the handle, the People/Places tabs, and one
-  /// full, uncropped preview row. [_closedContentHeight] starts as an estimate
-  /// and is corrected once laid out by [_measureClosedRow].
+  /// [_closedContentHeight] começa estimado e é ajustado após o layout em [_measureClosedRow].
   double _closedSheetExtentFor(BuildContext context) {
     final double available =
         MediaQuery.sizeOf(context).height - _sheetBottomInset();
@@ -626,8 +592,6 @@ class _LocationTabState extends State<LocationTab>
     );
   }
 
-  /// Measures the closed stage's real height (tabs + one preview row) once
-  /// laid out and corrects the closed extent so the row is never cropped.
   void _measureClosedRow() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_isMapActive) return;
@@ -645,8 +609,6 @@ class _LocationTabState extends State<LocationTab>
     });
   }
 
-  /// Opens the sheet to fit the selected person's detail panel, however
-  /// tall it turns out to be.
   void _measureDetailPanel() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_sheet.isAttached) return;
@@ -673,8 +635,7 @@ class _LocationTabState extends State<LocationTab>
     _handledExpand ??= context.services.home.expandSheetRequest;
     _closedExtent = _closedSheetExtentFor(context);
     _closedExtentReady = true;
-    // Keep the two in sync before the sheet has reported its own extent, so
-    // the very first build doesn't read itself as already expanded.
+    // Sincroniza antes de o sheet reportar o tamanho para o primeiro build não tratá-lo como expandido.
     if (!_sheet.isAttached) _sheetExtent = _closedExtent;
   }
 
@@ -704,9 +665,7 @@ class _LocationTabState extends State<LocationTab>
             : circles.memberById(home.selectedMemberUid!);
         final bool sharing = circles.sharingAnywhere;
         final double sheetTop = _sheetTopFromBottom();
-        // Off-screen members sit on the device edges, ignoring the status bar,
-        // navigation bar, buttons, menu and sheet. All of that UI draws over
-        // the pins and the pins pass behind them.
+        // Pinos fora da tela ficam nas bordas ignorando barras e botões, que desenham por cima deles.
         const double edgePinMargin = (Sizes.edgeMarker - Sizes.edgeBody) / 2;
         const EdgeInsets edgeInsets = EdgeInsets.all(edgePinMargin);
         final List<MapPin> pins = <MapPin>[
@@ -740,7 +699,7 @@ class _LocationTabState extends State<LocationTab>
           clusterBuilder: (BuildContext context, List<MapPin> members) {
             final Widget cluster = ClusterMarker(
               count: members.length,
-              // A group is red only when every member in it is paused.
+              // O grupo só fica vermelho quando todos os membros estão pausados.
               sharing: members.any((MapPin pin) => pin.sharing),
               avatars: <ClusterAvatar>[
                 for (final MapPin pin in members)
@@ -784,9 +743,6 @@ class _LocationTabState extends State<LocationTab>
                   onClusterTap: mapSpec.onClusterTap,
                 ),
               ),
-            // Bubbles for members off the visible map. Right above the map and
-            // before every button, sheet and menu below, so all of those draw
-            // over them.
             Positioned.fill(
               child: EdgePinOverlay(
                 controller: _map,
@@ -870,8 +826,6 @@ class _LocationTabState extends State<LocationTab>
                 ),
               ),
             ),
-            // Bottom row: check-in on the left, the circle switcher on the
-            // right.
             Positioned(
               left: Spacings.lg,
               right: Spacings.lg,
@@ -899,7 +853,6 @@ class _LocationTabState extends State<LocationTab>
                 ),
               ),
             ),
-            // Right edge, stacked above the bottom row: recenter and map type.
             Positioned(
               right: Spacings.lg,
               bottom:
@@ -944,8 +897,6 @@ class _LocationTabState extends State<LocationTab>
                 ),
                 child: DraggableScrollableSheet(
                   controller: _sheet,
-                  // The sheet opens closed (one full row); _closedExtent,
-                  // known only once laid out, sizes it exactly.
                   initialChildSize: _closedExtentReady
                       ? _closedExtent
                       : MapTokens.sheetMinSize,
@@ -962,10 +913,7 @@ class _LocationTabState extends State<LocationTab>
                       GlassSurface(
                         borderRadius: Radii.sheet,
                         color: Glass.sheetTint,
-                        // The handle (and, when expanded, the People/Places
-                        // tabs) sit above the list outside its scrollable, so
-                        // dragging the handle always resizes the sheet and the
-                        // tabs stay pinned while the list scrolls.
+                        // Alça e abas ficam fora do ListView para arrastar o sheet sempre funcionar e manter abas fixas.
                         child: Column(
                           children: <Widget>[
                             GestureDetector(
@@ -1060,7 +1008,6 @@ class _LocationTabState extends State<LocationTab>
   }
 }
 
-/// Brand wordmark in the top-left corner of the map.
 class _BrandLogo extends StatelessWidget {
   const _BrandLogo();
 

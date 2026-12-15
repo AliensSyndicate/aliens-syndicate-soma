@@ -4,11 +4,8 @@ import 'package:geolocator/geolocator.dart';
 import '../../core/utils/geo.dart';
 import 'location_source.dart';
 
-/// Real device location through the geolocator plugin.
-///
-/// Android: runs as a foreground service with a persistent notification so
-/// updates continue in the background. iOS: background location updates with
-/// automatic pausing disabled.
+/// Android: executa como foreground service com notificação persistente.
+/// iOS: atualizações em segundo plano com pausa automática desativada.
 class GeolocatorLocationSource implements LocationSource {
   GeolocatorLocationSource({
     required this.backgroundNotificationTitle,
@@ -18,10 +15,8 @@ class GeolocatorLocationSource implements LocationSource {
   final String backgroundNotificationTitle;
   final String backgroundNotificationText;
 
-  /// Minimum movement between updates in standard (economical) mode.
   static const int distanceFilterMeters = 25;
 
-  /// Minimum movement between updates in live-follow mode.
   static const int liveDistanceFilterMeters = 5;
 
   static const Duration standardInterval = Duration(seconds: 30);
@@ -46,8 +41,8 @@ class GeolocatorLocationSource implements LocationSource {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      // A second request upgrades "while in use" to "always" where the OS
-      // allows asking again.
+      // Segunda solicitação promove "enquanto estiver em uso" para "sempre"
+      // onde o SO permite perguntar novamente.
       if (permission == LocationPermission.whileInUse) {
         permission = await Geolocator.requestPermission();
       }

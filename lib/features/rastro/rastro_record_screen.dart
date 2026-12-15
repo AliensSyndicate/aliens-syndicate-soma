@@ -26,18 +26,6 @@ import '../../shared/widgets/floating_map_button.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/system_bars.dart';
 
-/// Full-screen silent microvideo recorder for Rastro.
-///
-/// Accessed exclusively from the "Seu rastro" slot on the Feed screen:
-/// - Hold the circular glass button to record (3–5 s, muted, Full HD 1080p @ 30 fps).
-/// - Top progress bar is split into two segments (0–3 s white, 3–5 s luminous
-///   brand lime gradient) mirrored by the circular ring around the record button.
-/// - Releasing before 3 s cancels cleanly without leaving files behind.
-/// - Releasing between 3 s and 5 s (or hitting the 5 s cap) compresses locally
-///   on-device (720p @ 15 fps, H.264, silent, adaptive 600–1200 kbps) without
-///   blocking the UI, deletes the raw Full HD clip immediately, and opens the
-///   looping muted preview.
-/// - Swiping right returns to the Feed screen.
 class RastroRecordScreen extends StatefulWidget {
   const RastroRecordScreen({super.key, this.placeName});
 
@@ -115,7 +103,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     _camera = null;
     await previous?.dispose();
 
-    // Capture in Full HD (1080p) at 30 fps with native camera bitrate and no audio.
     final CameraController next = CameraController(
       _cameras[index],
       ResolutionPreset.veryHigh,
@@ -128,7 +115,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
       try {
         await next.lockCaptureOrientation(DeviceOrientation.portraitUp);
       } on Object {
-        // Some emulators do not support capture orientation locking.
+        // Alguns emuladores não suportam travar a orientação de captura.
       }
       await next.prepareForVideoRecording();
       if (mounted) setState(() => _cameraFailed = false);
@@ -223,7 +210,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
         : measured;
     final RastroDurationStatus status = RastroRules.validateDuration(clamped);
     if (status != RastroDurationStatus.valid || !mounted) {
-      // Released before 3 s: cancel silently and discard the temporary clip.
       await _deleteLocalFile(rawFile.path);
       _recordProgress.reset();
       return;
@@ -473,7 +459,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
         await f.delete();
       }
     } on Object {
-      // Best-effort cleanup of temp file.
+      // Limpeza melhor-esforço de arquivo temporário.
     }
   }
 
@@ -551,7 +537,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
 
                 return Column(
                   children: <Widget>[
-                    // 9:16 vertical camera / preview viewport.
                     SizedBox(
                       height: cameraHeight,
                       child: Center(
@@ -645,8 +630,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                                         ),
                                 ),
 
-                                // Non-blocking compression overlay while local
-                                // hardware transcoding runs off the UI thread.
                                 if (_compressing)
                                   ColoredBox(
                                     color: Colors.black.withValues(alpha: 0.45),
@@ -686,7 +669,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                                     ),
                                   ),
 
-                                // Top overlay inside the 9:16 camera frame.
                                 Positioned(
                                   top: Spacings.md,
                                   left: Spacings.lg,
@@ -776,7 +758,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                                   ),
                                 ),
 
-                                // Bottom overlay inside the 9:16 camera frame.
                                 Positioned(
                                   left: Spacings.lg,
                                   right: Spacings.lg,
@@ -838,7 +819,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                       ),
                     ),
 
-                    // Black area below the 9:16 camera with centered hint text.
                     Expanded(
                       child: Center(
                         child: inPreview
@@ -870,9 +850,6 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
   }
 }
 
-/// Two-segment progress bar at the top of the recorder:
-/// - Left (flex 3, 0–3 s): fills with crisp white.
-/// - Right (flex 2, 3–5 s): fills with the signature brand lime gradient + glow.
 class _SplitRecordProgressBar extends StatelessWidget {
   const _SplitRecordProgressBar({
     super.key,
@@ -971,8 +948,6 @@ class _SegmentTrack extends StatelessWidget {
   );
 }
 
-/// Compact frosted glass pill in the top header displaying the user's current
-/// place name and geolocation coordinates.
 class _LocationGlassPill extends StatelessWidget {
   const _LocationGlassPill({
     super.key,
@@ -1038,7 +1013,6 @@ class _LocationGlassPill extends StatelessWidget {
   }
 }
 
-/// Frosted glass group-picker button shown next to "Publicar" in preview mode.
 class _GroupPickerButton extends StatelessWidget {
   const _GroupPickerButton({
     super.key,
@@ -1091,9 +1065,6 @@ class _GroupPickerButton extends StatelessWidget {
   );
 }
 
-/// Circular hold-to-record button with frosted glass fill (darkening to
-/// [Glass.secondary] while pressed) and an outer glass ring that fills white
-/// from 0–3 s and luminous brand lime gradient from 3–5 s.
 class _HoldRecordButton extends StatelessWidget {
   const _HoldRecordButton({
     super.key,
@@ -1192,7 +1163,6 @@ class _RecordRingPainter extends CustomPainter {
     final double radius = size.shortestSide / 2 - strokeWidth / 2;
     final Rect arcRect = Rect.fromCircle(center: center, radius: radius);
 
-    // Frosted glass outer track.
     final Paint trackPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
@@ -1211,7 +1181,6 @@ class _RecordRingPainter extends CustomPainter {
     const double seg1MaxSweep = math.pi * 2 * (3 / 5);
     const double seg2MaxSweep = math.pi * 2 * (2 / 5);
 
-    // 0–3 s arc: crisp white.
     if (segment1 > 0) {
       final Paint seg1Paint = Paint()
         ..style = PaintingStyle.stroke
@@ -1227,7 +1196,6 @@ class _RecordRingPainter extends CustomPainter {
       );
     }
 
-    // 3–5 s arc: luminous brand lime gradient + soft glow.
     if (segment2 > 0) {
       final double seg2Start = startAngle + seg1MaxSweep;
       final double seg2Sweep = seg2MaxSweep * segment2;

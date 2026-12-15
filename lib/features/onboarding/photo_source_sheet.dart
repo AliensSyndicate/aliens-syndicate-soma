@@ -11,7 +11,6 @@ import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/permission_sheet.dart';
 
-/// Asks camera or library, then returns the picked photo bytes.
 Future<Uint8List?> pickProfilePhoto(BuildContext context) async {
   final AppLocalizations l10n = context.l10n;
   final PhotoPicker picker = context.services.backends.photos;

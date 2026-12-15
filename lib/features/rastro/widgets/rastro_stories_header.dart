@@ -8,12 +8,6 @@ import '../../../domain/rastro/rastro_rules.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_icon.dart';
 
-/// Horizontal Stories-style strip of active Rastros floating at the top of the
-/// Feed screen — avatars, rings, and names only, with no card background.
-///
-/// Tapping the first slot always opens the Rastro recorder; tapping any member
-/// avatar opens the full-screen Reels-style vertical Rastro viewer. Own Rastros
-/// are listed first among the member avatars.
 class RastroStoriesHeader extends StatelessWidget {
   const RastroStoriesHeader({
     super.key,
@@ -33,7 +27,7 @@ class RastroStoriesHeader extends StatelessWidget {
   static const double _ringStroke = 2.5;
   static const double _slotWidth = 64;
 
-  /// Full height of the strip, so the feed can keep the map pin clear of it.
+  /// Altura total da faixa, usada pelo feed para manter o pino do mapa desobstruído.
   static const double height = _avatarSize + (_ringGap + _ringStroke) * 2 + 24;
 
   @override
@@ -102,7 +96,6 @@ class _OwnRastroSlot extends StatelessWidget {
               child: Container(
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  // Same lime sweep as the ring, so the fill matches its border.
                   gradient: SweepGradient(
                     transform: GradientRotation(-math.pi * 0.75),
                     colors: <Color>[
@@ -216,12 +209,6 @@ class _AuthorRastroSlot extends StatelessWidget {
   }
 }
 
-/// Modern glassmorphic + gradient ring around a Rastro avatar.
-///
-/// When [unseen] is true, draws a luminous sweep gradient rooted in the brand
-/// lime (`#DEFFA9`) with specular highlight, subtle outer glow, and frosted
-/// inner glass cushion. When already seen, switches to a soft translucent
-/// glass border.
 class _RastroAvatarRing extends StatelessWidget {
   const _RastroAvatarRing({
     required this.size,
@@ -280,7 +267,7 @@ class _GradientGlassRingPainter extends CustomPainter {
   final bool unseen;
 
   static const Color _limeSpecular = Color(0xFFF4FFDF);
-  static const Color _limeOrigin = BackgroundColors.brand; // #DEFFA9
+  static const Color _limeOrigin = BackgroundColors.brand;
   static const Color _limeVibrant = Color(0xFFC5FA78);
   static const Color _limeDeep = Color(0xFF7FA95E);
 
@@ -290,13 +277,12 @@ class _GradientGlassRingPainter extends CustomPainter {
     final double outerRadius = size.shortestSide / 2;
     final Rect bounds = Rect.fromCircle(center: center, radius: outerRadius);
 
-    // Subtle dark frosted cushion behind the gap for glassmorphism over the map.
+    // Fundo escuro translúcido para manter contraste sobre o mapa.
     final Paint cushionPaint = Paint()
       ..color = Colors.black.withValues(alpha: unseen ? 0.30 : 0.24)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, outerRadius - strokeWidth / 2, cushionPaint);
 
-    // Main gradient ring.
     final double ringRadius = outerRadius - strokeWidth / 2;
     final Paint ringPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -325,7 +311,6 @@ class _GradientGlassRingPainter extends CustomPainter {
             ).createShader(bounds);
     canvas.drawCircle(center, ringRadius, ringPaint);
 
-    // Thin inner glass specular rim.
     final Paint sheenPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8

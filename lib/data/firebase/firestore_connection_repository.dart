@@ -10,11 +10,9 @@ import '../repositories/connection_repository.dart';
 import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
 
-/// Reads `connections/{pairId}`: one document per mutual connection, holding
-/// both people's names and pictures so nobody needs to read the other's
-/// private profile. Everything that changes a relationship goes through the
-/// `connections` Cloud Function: clients never write these collections (see
-/// the security rules).
+/// Lê `connections/{pairId}`: um documento por conexão mútua com os dados de
+/// ambos, evitando leitura do perfil privado alheio. Toda alteração de vínculo
+/// passa pela Cloud Function `connections` (clientes nunca escrevem aqui).
 class FirestoreConnectionRepository implements ConnectionRepository {
   FirestoreConnectionRepository({
     FirebaseFirestore? firestore,
@@ -74,7 +72,7 @@ class FirestoreConnectionRepository implements ConnectionRepository {
     controller = StreamController<void>(
       onListen: () {
         for (final Query<Map<String, dynamic>> query in queries) {
-          // The first snapshot is what the screen already loaded.
+          // O primeiro snapshot corresponde ao que a tela já carregou.
           subscriptions.add(
             query
                 .snapshots(includeMetadataChanges: false)

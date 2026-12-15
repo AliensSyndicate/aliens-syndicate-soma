@@ -17,8 +17,6 @@ import '../../../shared/widgets/feedback_views.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../connections_controller.dart';
 
-/// Shows the signed-in person's QR Code and `#ABCD1234` code, with copy and
-/// share actions.
 Future<void> showConnectionMyQrSheet(
   BuildContext context, {
   required ConnectionsController controller,
@@ -32,8 +30,6 @@ Future<void> showConnectionMyQrSheet(
   ),
 );
 
-/// Opens the camera QR scanner and returns the matched [ConnectionUser] when a
-/// valid Bruci code is scanned.
 Future<ConnectionUser?> showConnectionScanSheet(
   BuildContext context, {
   required ConnectionsController controller,

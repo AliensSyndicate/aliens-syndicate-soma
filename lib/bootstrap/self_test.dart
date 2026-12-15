@@ -25,7 +25,6 @@ import '../services/location/location_source.dart';
 import 'memory_backends.dart';
 import 'screenshot.dart';
 
-/// One measured step of the self-test.
 class SelfTestStep {
   SelfTestStep(this.step, this.passed, this.detail);
 
@@ -40,9 +39,8 @@ class SelfTestStep {
   };
 }
 
-/// Runs the real app on in-memory test data, drives it like a person would
-/// and records whether the core loop works. Test fixtures only: nothing here
-/// is shown to real users.
+/// Executa o app com dados em memória para validar o fluxo principal (apenas
+/// fixtures de teste).
 Future<void> runSelfTest(String outputPath) async {
   final List<SelfTestStep> steps = <SelfTestStep>[];
   try {
@@ -145,7 +143,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   final List<SelfTestStep> steps = <SelfTestStep>[];
   final bool ready = services.session.stage == SessionStage.ready;
 
-  // ---- move: the person's own pin moves as the phone reports new positions.
   final DateTime t0 = DateTime.now();
   GeoCoordinate position = _start;
   for (int i = 0; i < 8; i++) {
@@ -176,8 +173,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     ),
   );
 
-  // ---- act: create a place, walk into it (arrival), check in, and receive a
-  // subscribed arrival alert for another member.
   final GeoCoordinate destination = position.offset(400, 90);
   final Place place = await services.circles.savePlace(
     name: 'Test Place',
@@ -244,7 +239,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     ),
   );
 
-  // ---- hud: map pins, people list, battery, circle name and tabs are drawn.
   services.home.selectSheetTab(SheetTab.people);
   services.home.selectMember(null);
   services.home.requestExpandSheet();
@@ -275,7 +269,6 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
           : 'missing: ${missing.join(', ')}',
     ),
   );
-  // A picture of the home screen next to the results, for visual review.
   await captureAfterFrames(repaintKey, '$outputPath.png', frames: 60);
   return steps;
 }

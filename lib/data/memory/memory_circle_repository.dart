@@ -14,7 +14,6 @@ class MemoryCircleRepository implements CircleRepository {
   MemoryCircleRepository({MemoryConnectionRepository? connections})
     : connections = connections ?? MemoryConnectionRepository();
 
-  /// Who is connected with whom; adding a member checks it.
   final MemoryConnectionRepository connections;
 
   final MemoryCollection<Circle> circles = MemoryCollection<Circle>();
@@ -83,7 +82,7 @@ class MemoryCircleRepository implements CircleRepository {
         firstName: person.firstName,
         lastName: person.lastName,
         photoUrl: person.photoUrl,
-        // Added by someone else: nothing is shared until they choose to.
+        // Adicionado por outra pessoa: nada é compartilhado até ela optar por isso.
         sharingLocation: false,
         joinedAt: DateTime.now(),
       ),
@@ -104,7 +103,6 @@ class MemoryCircleRepository implements CircleRepository {
     );
   }
 
-  /// Adds an already-built member (tests and self-test seeding).
   void seedMember(CircleMember member) {
     members.put(_memberKey(member.circleId, member.uid), member);
     final Circle? circle = circles[member.circleId];
@@ -157,7 +155,6 @@ class MemoryCircleRepository implements CircleRepository {
     _dropMember(c, uid);
   }
 
-  /// Removes [uid] from [c]; the last member leaving deletes the group.
   void _dropMember(Circle c, String uid) {
     final List<String> remaining = c.memberIds
         .where((String id) => id != uid)

@@ -12,10 +12,8 @@ import '../../data/repositories/circle_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../settings/settings_controller.dart';
 
-/// Where the person is in the app's lifecycle.
 enum SessionStage { loading, signedOut, profile, circle, ready }
 
-/// Authentication, profile and circle membership of the signed-in person.
 class SessionController extends ChangeNotifier {
   SessionController({
     required AuthRepository auth,
@@ -60,7 +58,7 @@ class SessionController extends ChangeNotifier {
   bool get backendAvailable => _auth.isAvailable;
   bool get supportsApple => _auth.supportsAppleSignIn;
 
-  /// True once after the provider revoked the session.
+  /// Verdadeiro uma única vez após o provedor revogar a sessão.
   bool get showExpiredNotice => _expiredNotice;
 
   SessionStage get stage {
@@ -156,7 +154,6 @@ class SessionController extends ChangeNotifier {
     }
   }
 
-  /// Suggested first/last name from the sign-in provider.
   (String, String) get suggestedName =>
       _user != null ? (_user!.firstName, _user!.lastName) : (_session?.splitName ?? ('', ''));
 
@@ -219,7 +216,6 @@ class SessionController extends ChangeNotifier {
     await _cache.clear();
   }
 
-  /// Leaves every circle, removes stored data and deletes the account.
   Future<bool> deleteAccount() async {
     final AuthSession? s = _session;
     if (s == null) return false;

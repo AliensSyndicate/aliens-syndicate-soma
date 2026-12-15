@@ -2,7 +2,6 @@ import '../../data/models/circle.dart';
 import '../errors/app_exception.dart';
 import 'generated/app_localizations.dart';
 
-/// Translated message for each error code.
 extension ErrorMessages on AppLocalizations {
   String errorMessage(Object? error) {
     final AppErrorCode code = error is AppException

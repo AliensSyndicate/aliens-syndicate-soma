@@ -1,6 +1,5 @@
 import '../models/location_point.dart';
 
-/// History points captured while offline, kept on device until uploaded.
 abstract interface class PendingSyncRepository {
   List<PendingPoint> pending();
 

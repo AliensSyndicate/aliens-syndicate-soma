@@ -21,7 +21,6 @@ String unitLabel(AppLocalizations l10n, DistanceUnit u) => switch (u) {
   DistanceUnit.metric => l10n.unitsMetric,
 };
 
-/// Settings hub: circle-specific settings first, then universal ones.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 

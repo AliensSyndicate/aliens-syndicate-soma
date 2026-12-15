@@ -18,7 +18,6 @@ import '../device/battery_source.dart';
 import '../geocoding/geocoding_service.dart';
 import 'location_source.dart';
 
-/// What the tracker needs to know about the signed-in person.
 class TrackingContext {
   const TrackingContext({
     required this.uid,
@@ -32,18 +31,14 @@ class TrackingContext {
   final String uid;
   final String displayName;
 
-  /// Circles where this person currently shares their location.
   final List<String> sharingCircleIds;
   final Map<String, List<Place>> placesByCircle;
   final bool lowBatteryAlertsEnabled;
 
-  /// True while someone in a sharing circle has this person selected on the
-  /// main map and requested high-frequency live updates (5 m / 2 s).
+  /// Ativo enquanto outro membro seleciona esta pessoa no mapa (atualizações de 5 m / 2 s).
   final bool liveMode;
 }
 
-/// Turns device fixes into published locations, history, place events
-/// and low-battery alerts.
 class LocationTracker extends ChangeNotifier {
   LocationTracker({
     required LocationSource source,
@@ -72,15 +67,13 @@ class LocationTracker extends ChangeNotifier {
   final GeocodingService _geocoding;
   final Clock _clock;
 
-  /// History is stored when the member moved this far or this much time
-  /// passed since the previous stored point (estimated, see MECHANICS.md).
+  /// Histórico é salvo ao atingir esta distância ou intervalo desde o último ponto (ver MECHANICS.md).
   static const double historyMinDistanceMeters = 50;
   static const Duration historyMinInterval = Duration(minutes: 5);
   static const double geocodeMinDistanceMeters = 75;
   static const Duration restartDelay = Duration(seconds: 15);
 
-  /// In live mode, discard noisy accuracy spikes when we already have a recent
-  /// fix so the pin does not jump across blocks.
+  /// No modo live, descarta picos de baixa precisão quando há um fix recente para evitar saltos do marcador.
   static const double maxLiveAccuracyMeters = 65;
   static const Duration liveSpikeWindow = Duration(seconds: 15);
 
@@ -125,8 +118,6 @@ class LocationTracker extends ChangeNotifier {
 
   Future<void> openSettings() => _source.openSettings();
 
-  /// Updates who is tracked and where; starts, stops, or switches the stream
-  /// cadence (standard vs. live) as needed.
   Future<void> updateContext(TrackingContext? context) async {
     _context = context;
     if (context == null || context.sharingCircleIds.isEmpty) {
@@ -192,7 +183,7 @@ class LocationTracker extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Processes one fix. Public so the self-test can feed fixes directly.
+  /// Público para permitir que o self-test injete posições diretamente.
   Future<void> handleFix(LocationFix fix) async {
     final TrackingContext? ctx = _context;
     if (ctx == null || _processing) return;
@@ -248,7 +239,6 @@ class LocationTracker extends ChangeNotifier {
     }
   }
 
-  /// Shares the current location as a check-in with [circleId].
   Future<bool> checkIn(String circleId) async {
     final TrackingContext? ctx = _context;
     if (ctx == null) return false;

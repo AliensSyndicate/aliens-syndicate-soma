@@ -5,14 +5,12 @@ import '../data/models/rastro.dart';
 import '../data/repositories/rastro_repository.dart';
 import '../domain/rastro/rastro_rules.dart';
 
-/// TEMPORARY, for UI & Reels mechanics validation. Merges 10 sample Rastros
-/// into the active group's stream alongside any real Rastros from [_inner].
-/// Every sample plays the newest real (published) Rastro's video and
-/// thumbnail, so what is tested is the real production file; with no real
-/// Rastro there are no samples. Nothing is written to Firebase for them.
+/// TEMPORÁRIO, para validar a UI e a mecânica de Reels. Mescla 10 Rastros de
+/// exemplo ao stream do grupo usando o vídeo e a miniatura do Rastro real mais
+/// recente (sem escrita no Firebase).
 ///
-/// Remove this file and its wrapper in `production_bootstrap.dart` once the
-/// Rastro mechanics are validated.
+/// Remova este arquivo e o wrapper em `production_bootstrap.dart` após validar
+/// a mecânica.
 class FakeRastrosRepository implements RastroRepository {
   FakeRastrosRepository(this._inner);
 
@@ -21,7 +19,7 @@ class FakeRastrosRepository implements RastroRepository {
   static const String _prefix = 'fake-rastro-';
   static bool isFake(String id) => id.startsWith(_prefix);
 
-  /// Fixed for the whole run: samples keep the same timestamps on every emit.
+  /// Fixado na inicialização para os exemplos manterem os mesmos timestamps a cada emissão.
   final DateTime _startedAt = DateTime.now();
   final Set<String> _deletedFakeIds = <String>{};
   final StreamController<void> _localChanges =
@@ -51,8 +49,8 @@ class FakeRastrosRepository implements RastroRepository {
 
     controller = StreamController<List<Rastro>>(
       onListen: () {
-        // Emit samples right away so the Stories strip populates even before
-        // the first Firestore snapshot arrives.
+        // Emite logo na inscrição para preencher a barra de Stories antes do
+        // primeiro snapshot do Firestore.
         emit();
         innerSub = _inner.watchRastros(circleId, now).listen((
           List<Rastro> real,

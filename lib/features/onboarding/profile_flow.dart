@@ -13,7 +13,6 @@ import '../../shared/widgets/step_scaffold.dart';
 import '../session/session_controller.dart';
 import 'photo_source_sheet.dart';
 
-/// Name and photo steps for a newly signed-in person.
 class ProfileFlow extends StatefulWidget {
   const ProfileFlow({super.key});
 
@@ -31,8 +30,7 @@ class _ProfileFlowState extends State<ProfileFlow> {
 
   bool _initialized = false;
 
-  // Reads inherited widgets here, not in initState: AppScope is not yet
-  // available to initState.
+  // Lê widgets herdados aqui porque AppScope ainda não está disponível no initState.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

@@ -1,7 +1,6 @@
 import '../models/location_point.dart';
 
-/// Location history, stored per circle so each circle only
-/// sees what the member chose to share with it.
+/// Histórico armazenado por círculo para isolar o que foi compartilhado com cada grupo.
 abstract interface class HistoryRepository {
   Future<void> appendPoints(
     String circleId,

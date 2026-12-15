@@ -1,4 +1,4 @@
-/// Every Firestore path used by the app. Mirrors `firebase/firestore.rules`.
+/// Espelha os caminhos definidos em `firebase/firestore.rules`.
 abstract final class FirestorePaths {
   static const String users = 'users';
   static const String circles = 'circles';

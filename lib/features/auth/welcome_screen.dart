@@ -21,7 +21,6 @@ class _Slide {
   final String body;
 }
 
-/// First screen for signed-out people: value carousel and sign-in options.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 

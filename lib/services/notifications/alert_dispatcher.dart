@@ -7,8 +7,7 @@ import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/place_repository.dart';
 import 'notification_service.dart';
 
-/// Translated notification texts (supplied by the presentation layer so this
-/// service stays free of UI code).
+/// Textos traduzidos fornecidos pela camada de apresentação para manter o serviço sem dependências de UI.
 abstract interface class AlertTexts {
   String arrivedTitle(String name, String place);
   String leftTitle(String name, String place);
@@ -21,9 +20,8 @@ abstract interface class AlertTexts {
   String circleBody(String circle);
 }
 
-/// Watches circle events while the app runs (foreground, or background on
-/// Android through the location foreground service) and shows a local
-/// notification when this person subscribed to that kind of event.
+/// Monitora eventos do círculo (em primeiro plano, ou em segundo plano no Android
+/// via foreground service de localização) e exibe notificações locais conforme as assinaturas.
 class AlertDispatcher {
   AlertDispatcher({
     required EventRepository events,
@@ -59,7 +57,7 @@ class AlertDispatcher {
   String? _uid;
   DateTime? _since;
 
-  /// Number of notifications shown since start (used by the self-test).
+  /// Quantidade de notificações exibidas desde o início (usado pelo self-test).
   int delivered = 0;
 
   void update({required String? uid, required Map<String, String> circles}) {

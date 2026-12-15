@@ -1,21 +1,14 @@
 import '../models/connection_profile.dart';
 import '../models/connection_user.dart';
 
-/// Who the signed-in person is connected with and how people connect. A
-/// connection exists only when both people follow each other; every follow is
-/// a request the other person accepts. Making and changing them goes through
-/// the backend (the `connections` Cloud Function), never a direct write.
+/// Mutações de conexões passam pela Cloud Function `connections`, nunca por escrita direta.
 abstract interface class ConnectionRepository {
-  /// The people connected with [uid], by name. Groups read this.
   Stream<List<ConnectionProfile>> watchConnections(String uid);
 
-  /// Emits whenever a request or follow involving [uid] changes, on any device,
-  /// so the lists can refresh.
+  /// Emite quando qualquer solicitação ou vínculo de [uid] muda em outro dispositivo, permitindo atualizar as listas.
   Stream<void> watchChanges(String uid);
 
-  /// One page of [tab]: pending requests first, then approved people. With a
-  /// [query] of three or more characters, searches everyone by name or code
-  /// instead.
+  /// Com [query] de 3+ caracteres, busca globalmente por nome ou código; caso contrário, lista [tab] (pendentes primeiro).
   Future<ConnectionsPage> list(
     String uid, {
     required ConnectionsTab tab,
@@ -23,14 +16,11 @@ abstract interface class ConnectionRepository {
     String? cursor,
   });
 
-  /// The person who owns [code] (`#ABCD1234`, any case), or null when nobody
-  /// does, it is the signed-in person's own, or it is not a code.
+  /// Retorna null se o código for inválido, não existir ou pertencer ao próprio usuário.
   Future<ConnectionUser?> lookup(String uid, String code);
 
-  /// Applies [action] to [user].
   Future<void> update(String uid, ConnectionUser user, ConnectionAction action);
 
-  /// The signed-in person's own code, asking the backend to give one when the
-  /// profile has none yet. Null when it cannot be had.
+  /// Retorna o código do usuário, solicitando geração ao backend caso ainda não exista (ou null se falhar).
   Future<String?> ensureCode(String uid);
 }

@@ -1,7 +1,6 @@
 import '../../core/utils/geo.dart';
 import '../../core/utils/map_reader.dart';
 
-/// One stored fix of a member's location history.
 class LocationPoint {
   const LocationPoint({
     required this.id,

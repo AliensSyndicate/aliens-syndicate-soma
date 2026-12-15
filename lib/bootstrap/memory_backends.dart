@@ -20,7 +20,6 @@ import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/rastro/rastro_video_compressor.dart';
 
-/// In-memory backends for unit tests and the self-test run.
 class MemoryBackends {
   MemoryBackends({AuthSession? session, AppSettings settings = const AppSettings()})
       : auth = MemoryAuthRepository(initial: session),

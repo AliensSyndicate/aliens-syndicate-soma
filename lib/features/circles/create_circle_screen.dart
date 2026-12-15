@@ -8,8 +8,6 @@ import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/step_scaffold.dart';
 
-/// Name a new group. Right after signing up the person has no
-/// group and no connections yet, so this is the only way in ([onboarding]).
 class CreateCircleScreen extends StatefulWidget {
   const CreateCircleScreen({super.key, this.onboarding = false});
 
@@ -42,7 +40,7 @@ class _CreateCircleScreenState extends State<CreateCircleScreen> {
     });
     try {
       await context.services.circles.createCircle(_name.text);
-      // During onboarding the new group takes the person to the home screen.
+      // No onboarding, criar o grupo já redireciona para a tela inicial.
       if (mounted && !widget.onboarding) Navigator.of(context).pop();
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);

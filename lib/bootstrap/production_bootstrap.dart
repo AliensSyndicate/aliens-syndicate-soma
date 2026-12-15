@@ -39,9 +39,8 @@ import '../services/rastro/rastro_video_compressor.dart';
 import 'temporary_fake_members.dart';
 import 'temporary_fake_rastros.dart';
 
-/// Wires the real backends: Hive, Firebase and device services.
 abstract final class ProductionBootstrap {
-  /// Translations for code that runs outside the widget tree.
+  /// Traduções para código executado fora da árvore de widgets.
   static AppLocalizations deviceL10n() =>
       lookupAppLocalizations(AppLocales.resolve(PlatformDispatcher.instance.locales));
 
@@ -64,10 +63,10 @@ abstract final class ProductionBootstrap {
 
     final AppBackends backends = AppBackends(
       auth: firebaseReady ? FirebaseAuthRepository() : const UnavailableAuthRepository(),
-      // Without Firebase nobody can sign in, so these are never reached; the
-      // in-memory versions only keep the object graph valid.
+      // Sem Firebase não há login, então estes fluxos nunca são alcançados; os
+      // repositórios em memória apenas mantêm o grafo de objetos válido.
       users: firebaseReady ? FirestoreUserRepository() : MemoryUserRepository(),
-      // TEMPORARY: fictional members on this phone for layout checks.
+      // TEMPORÁRIO: membros fictícios apenas neste dispositivo para validar o layout.
       circles: firebaseReady
           ? FakeMembersCircleRepository(FirestoreCircleRepository())
           : MemoryCircleRepository(),
@@ -77,7 +76,7 @@ abstract final class ProductionBootstrap {
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),
-      // TEMPORARY: 10 sample Rastros for UI & Reels mechanics validation.
+      // TEMPORÁRIO: 10 Rastros de exemplo para validar a UI e a mecânica de Reels.
       rastros: FakeRastrosRepository(
         firebaseReady ? FirestoreRastroRepository() : MemoryRastroRepository(),
       ),

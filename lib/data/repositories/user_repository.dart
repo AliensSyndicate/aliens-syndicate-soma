@@ -11,7 +11,6 @@ abstract interface class UserRepository {
 
   Future<void> setActiveCircle(String uid, String? circleId);
 
-  /// Uploads a profile photo and returns its URL.
   Future<String> uploadPhoto(String uid, Uint8List bytes);
 
   Future<void> deleteUserData(String uid);

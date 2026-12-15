@@ -16,16 +16,10 @@ import '../../shared/widgets/feedback_views.dart';
 import '../circles/circle_controller.dart';
 import '../home/home_controller.dart';
 
-/// Notifications inbox following the standard list-screen pattern.
-///
-/// Unread items use a darker row background ([BackgroundColors.unread]) and
-/// return to the default background once tapped. Tapping an item opens its
-/// target check-in or comments thread.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.includeMockSamples = true});
 
-  /// Temporarily seeds one mocked notification of each type so the layout can
-  /// be validated before live notifications are populated.
+  /// Popula amostras mockadas temporariamente para validar o layout antes dos eventos reais.
   final bool includeMockSamples;
 
   @override

@@ -1,7 +1,5 @@
 import '../../core/utils/map_reader.dart';
 
-/// One subscriber's wish to be told when [memberUid] arrives at or leaves
-/// [placeId].
 class PlaceAlert {
   const PlaceAlert({
     required this.circleId,

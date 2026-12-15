@@ -1,7 +1,5 @@
 import 'dart:async';
 
-/// A tiny reactive key/value collection used by the in-memory repositories
-/// (unit tests and the `--self-test` run; never used for real users).
 class MemoryCollection<T> {
   final Map<String, T> _items = <String, T>{};
   final StreamController<void> _changes = StreamController<void>.broadcast();
@@ -28,7 +26,6 @@ class MemoryCollection<T> {
     _changes.add(null);
   }
 
-  /// Emits the current projection immediately, then after every change.
   Stream<R> watch<R>(R Function(Iterable<T> values) project) async* {
     yield project(_items.values);
     yield* _changes.stream.map((_) => project(_items.values));

@@ -65,8 +65,8 @@ class FirestoreEventRepository implements EventRepository {
   @override
   Future<void> addComment(EventComment comment) async {
     try {
-      // A Rastro published without a check-in has no event document to count
-      // comments on: the comment is still stored, only the counter is skipped.
+      // Um Rastro publicado sem check-in não tem documento de evento para contar
+      // comentários: o comentário ainda é salvo, apenas o contador é ignorado.
       final bool eventExists =
           (await _db
                   .collection(FirestorePaths.events(comment.circleId))

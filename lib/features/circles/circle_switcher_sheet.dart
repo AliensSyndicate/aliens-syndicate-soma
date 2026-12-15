@@ -11,7 +11,6 @@ import '../../shared/widgets/app_list_tile.dart';
 import '../map/widgets/sheet_lists.dart';
 import 'circle_controller.dart';
 
-/// Lists the person's circles; lets them switch, create or join.
 Future<void> showCircleSwitcher(BuildContext context) {
   final AppLocalizations l10n = context.l10n;
   final CircleController circles = context.services.circles;

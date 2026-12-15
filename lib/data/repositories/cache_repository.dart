@@ -2,7 +2,6 @@ import '../models/circle.dart';
 import '../models/circle_member.dart';
 import '../models/member_location.dart';
 
-/// Last data seen from the cloud, kept on device so the map opens offline.
 abstract interface class CacheRepository {
   List<Circle> circles(String uid);
 
@@ -12,8 +11,7 @@ abstract interface class CacheRepository {
 
   Future<void> saveMembers(String circleId, List<CircleMember> members);
 
-  /// The person's own last published location in [circleId], kept while
-  /// sharing is paused so their own pin can still be drawn after a restart.
+  /// Última posição do próprio usuário em [circleId], mantida mesmo com o compartilhamento pausado para desenhar o pino após reiniciar.
   MemberLocation? ownLocation(String circleId);
 
   Future<void> saveOwnLocation(String circleId, MemberLocation location);

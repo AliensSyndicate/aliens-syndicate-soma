@@ -11,24 +11,17 @@ import '../../shared/widgets/feedback_views.dart';
 import '../circles/circle_controller.dart';
 import 'group_tile.dart';
 
-/// Groups area: the person's groups as squares holding their members, and a
-/// a button to create another one.
-///
-/// Flat background: this page is about managing groups, not about locations,
-/// so there is no map behind it. Groups are private: there is no way to find
-/// or join one. Someone is added by a member who is connected with them.
 class GroupsScreen extends StatelessWidget {
   const GroupsScreen({super.key});
 
-  /// Room kept under the grid for the floating create button.
+  /// Espaço reservado abaixo da grade para o botão flutuante de criação.
   static const double _createButtonSpace = 72;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final CircleController circles = context.services.circles;
-    // Already includes the floating navigation bar (the shell extends the body
-    // behind it) and the system inset.
+    // Já inclui a barra de navegação flutuante (extendBody: true no shell) e a área segura.
     final double bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: BackgroundColors.screen,
@@ -64,7 +57,6 @@ class GroupsScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: Spacings.lg,
                     mainAxisSpacing: Spacings.xl,
-                    // Square plus the name and the member count underneath.
                     childAspectRatio: 0.78,
                   ),
                   itemCount: groups.length,

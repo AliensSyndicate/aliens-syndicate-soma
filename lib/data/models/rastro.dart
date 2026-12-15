@@ -1,11 +1,7 @@
 import '../../core/utils/geo.dart';
 import '../../core/utils/map_reader.dart';
 
-/// A short (3 s), silent, 720p@15fps looping microvideo ("Rastro") linked to
-/// the author's location and shared within a private group.
-///
-/// Expires automatically 24 hours after creation (both in Firestore via TTL
-/// and in Storage via lifecycle rules) and can be deleted early by its author.
+/// Microvídeo efêmero com expiração automática em 24 h (via TTL no Firestore e regras de lifecycle no Storage).
 class Rastro {
   const Rastro({
     required this.id,
@@ -51,22 +47,16 @@ class Rastro {
   final int? sizeBytes;
   final String? eventId;
 
-  /// First frame of the video (JPEG), generated on the author's device while
-  /// the video is processed. Shown instantly while the video is prepared.
+  /// Primeiro frame (JPEG) gerado no dispositivo do autor para exibição imediata antes do vídeo carregar.
   final String? thumbnailUrl;
   final String? thumbnailPath;
 
-  /// Version of the video file, used with [id] to key the local media cache.
-  ///
-  /// Rastros are immutable once published, so the version only has to change
-  /// if the file itself is replaced. It is derived from the video's storage
-  /// path (the URL without its query/token), which is the same wherever the
-  /// Rastro is built from (Firestore, Hive, a check-in) and never drifts with
-  /// timestamps or refreshed download tokens.
+  /// Derivada apenas do caminho no storage (sem query/token) para que tokens
+  /// renovados não invalidem o cache local.
   String get cacheVersion {
     final Uri? uri = Uri.tryParse(videoUrl);
     final String source = uri == null || uri.path.isEmpty ? videoUrl : uri.path;
-    int hash = 0x811c9dc5; // FNV-1a, stable across runs and platforms.
+    int hash = 0x811c9dc5; // FNV-1a: estável entre execuções e plataformas (diferente de String.hashCode).
     for (final int unit in source.codeUnits) {
       hash = ((hash ^ unit) * 0x01000193) & 0xFFFFFFFF;
     }
@@ -77,14 +67,12 @@ class Rastro {
 
   Duration get duration => Duration(milliseconds: durationMs);
 
-  /// First name shown under the avatar in the Stories strip.
   String get authorFirstName {
     final String trimmed = authorName.trim();
     if (trimmed.isEmpty) return '?';
     return trimmed.split(RegExp(r'\s+')).first;
   }
 
-  /// Up to two uppercase initials used when no profile photo is set.
   String get authorInitials {
     final List<String> parts = authorName
         .trim()

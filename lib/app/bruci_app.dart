@@ -11,7 +11,6 @@ import 'app_root.dart';
 import 'app_scope.dart';
 import 'app_services.dart';
 
-/// The application widget: theme, translations, navigation and services.
 class BruciApp extends StatelessWidget {
   const BruciApp({
     super.key,
@@ -22,7 +21,7 @@ class BruciApp extends StatelessWidget {
 
   final AppServices services;
 
-  /// Wraps the whole app so the screenshot option can capture it.
+  /// Envolve o app inteiro para a captura pela opção de screenshot.
   final GlobalKey? repaintKey;
   final GlobalKey<NavigatorState>? navigatorKey;
 
@@ -34,8 +33,7 @@ class BruciApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        // Default system bars: the main screen colour. Screens that use another
-        // colour override them (see AppRouter).
+        // Barras de sistema padrão: cor principal de tela. Telas com outra cor sobrescrevem em AppRouter.
         builder: (BuildContext context, Widget? child) => SystemBars(
           color: BackgroundColors.screen,
           child: child ?? const SizedBox.shrink(),

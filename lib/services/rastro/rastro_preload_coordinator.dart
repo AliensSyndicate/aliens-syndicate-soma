@@ -4,30 +4,24 @@ import '../../data/models/rastro.dart';
 import 'rastro_media_cache_service.dart';
 import 'rastro_preload_policy.dart';
 
-/// Result of planning the pre-loading window around the selected Rastro.
 @immutable
 class RastroPreloadPlan {
   const RastroPreloadPlan({required this.targets, required this.protectedIds});
 
-  /// Files to have locally, with their download priority (lower first).
+  /// Arquivos locais com prioridade de download (menor primeiro).
   final List<RastroFetchTarget> targets;
 
-  /// Entries the cache must not evict right now.
   final Set<String> protectedIds;
 
-  /// Priority tiers (each tier leaves room for ordering inside it).
+  /// Níveis de prioridade com folga de 100 para ordenação interna.
   static const int tierSelected = 0;
   static const int tierNext = 100;
   static const int tierVisible = 200;
   static const int tierWindow = 300;
   static const int tierSecondary = 400;
 
-  /// Builds the plan for [playlist] with [index] selected.
-  ///
-  /// 1. the selected Rastro, 2. the next three, 3. what is visible in the Feed,
-  /// 4. the rest of the window (up to [RastroPreloadPolicy.windowAhead]),
-  /// 5. secondary content: the previous Rastros, only on a good connection.
-  /// Under a degraded connection the window shrinks and tiers 3/5 are skipped.
+  /// Ordem: 1. selecionado, 2. próximos 3, 3. visíveis no Feed, 4. restante da janela,
+  /// 5. anteriores (apenas em rede boa). Em rede degradada pula níveis 3 e 5.
   static RastroPreloadPlan build({
     required List<Rastro> playlist,
     required int index,
@@ -91,14 +85,8 @@ class RastroPreloadPlan {
   }
 }
 
-/// Keeps a sliding window of Rastros downloaded around what the user is looking
-/// at, starting as soon as the Feed is open and following the viewer.
-///
-/// Two inputs drive it:
-/// - [updateFeed]: the ordered list shown by the Feed (before any viewer).
-/// - [focus]: the viewer's list and selected position; takes over until
-///   [release].
-/// It re-plans on every change and when the network quality changes.
+/// Mantém janela deslizante de Rastros pré-carregados conforme o Feed ([updateFeed]),
+/// o visualizador ([focus]/[release]) e mudanças de qualidade da rede.
 class RastroPreloadCoordinator extends ChangeNotifier {
   RastroPreloadCoordinator({required RastroMediaCacheService cache})
     : _cache = cache {
@@ -118,8 +106,6 @@ class RastroPreloadCoordinator extends ChangeNotifier {
   RastroPreloadPlan? _lastPlan;
   RastroPreloadPlan? get lastPlan => _lastPlan;
 
-  /// Feed order, the position most likely opened first, and the Rastros that
-  /// are visible in the Feed right now.
   void updateFeed(
     List<Rastro> playlist, {
     int focusIndex = 0,
@@ -131,14 +117,12 @@ class RastroPreloadCoordinator extends ChangeNotifier {
     _replan();
   }
 
-  /// The viewer is open on [playlist] at [index]: re-rank everything at once.
   void focus({required List<Rastro> playlist, required int index}) {
     _viewer = List<Rastro>.unmodifiable(playlist);
     _viewerIndex = index;
     _replan();
   }
 
-  /// The viewer closed: go back to the Feed window.
   void release() {
     if (_viewer == null) return;
     _viewer = null;

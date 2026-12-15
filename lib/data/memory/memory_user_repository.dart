@@ -16,8 +16,7 @@ class MemoryUserRepository implements UserRepository {
 
   @override
   Future<void> saveUser(AppUser user) async {
-    // The real backend gives every profile its code and never changes it;
-    // this does the same.
+    // O backend real atribui o código uma única vez ao perfil e nunca o altera.
     final String? existing = users[user.uid]?.userCode;
     users.put(
       user.uid,

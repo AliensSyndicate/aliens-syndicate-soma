@@ -13,7 +13,6 @@ import '../../../shared/widgets/app_list_tile.dart';
 import '../../circles/circle_controller.dart';
 import 'member_row.dart';
 
-/// Round tinted icon used as the leading visual of "add" rows.
 class AddRowIcon extends StatelessWidget {
   const AddRowIcon({super.key, required this.icon});
 
@@ -33,7 +32,6 @@ class AddRowIcon extends StatelessWidget {
   );
 }
 
-/// People tab of the map sheet.
 List<Widget> peopleRows(
   BuildContext context, {
   required CircleController circles,
@@ -42,8 +40,7 @@ List<Widget> peopleRows(
 }) {
   final DateTime now = DateTime.now();
   return <Widget>[
-    // Someone who paused sharing is hidden from everyone else; the person
-    // still sees their own row, marked as paused.
+    // Quem pausou fica oculto para outros, mas continua vendo a própria linha marcada como pausada.
     for (final CircleMember m in circles.members)
       if (m.uid == circles.uid || m.sharingLocation)
         MemberRow(
@@ -56,8 +53,6 @@ List<Widget> peopleRows(
   ];
 }
 
-/// Horizontal Stories-style strip of circle members shown when the map sheet
-/// is closed: avatar + first name only, with no ring around the avatar.
 class ClosedMembersStrip extends StatelessWidget {
   const ClosedMembersStrip({
     super.key,
@@ -149,7 +144,6 @@ Widget _placeTile(
   onTap: () => onSelect(p),
 );
 
-/// Places tab of the map sheet.
 List<Widget> placeRows(
   BuildContext context, {
   required CircleController circles,
@@ -172,12 +166,10 @@ List<Widget> placeRows(
   ];
 }
 
-/// Shortcut used by rows that open a place.
 void openPlace(BuildContext context, Place place) => Navigator.of(context)
     .pushNamed(
       AppRoutes.placeEditor,
       arguments: PlaceEditorArgs(placeId: place.id),
     );
 
-/// Exposes the services' circle controller to builder helpers.
 CircleController circlesOf(BuildContext context) => context.services.circles;

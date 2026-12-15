@@ -1,16 +1,12 @@
 import 'package:flutter/services.dart';
 
-/// Extracts the first frame of a local video as a small JPEG.
-///
-/// Used as a fallback so every Rastro has a poster to show instantly (for
-/// example Rastros published before thumbnails existed).
+/// Fallback que extrai o primeiro frame de um vídeo local para Rastros sem thumbnail.
 abstract interface class RastroThumbnailer {
-  /// Path of a new JPEG file, or null if it could not be produced.
   Future<String?> thumbnailFor(String videoPath);
 }
 
-/// Native implementation (Android `MediaMetadataRetriever`, iOS
-/// `AVAssetImageGenerator`) on the same channel as the compressor.
+/// Implementação nativa (Android `MediaMetadataRetriever`, iOS `AVAssetImageGenerator`)
+/// no mesmo canal do compressor.
 class PlatformRastroThumbnailer implements RastroThumbnailer {
   const PlatformRastroThumbnailer({
     MethodChannel channel = const MethodChannel(

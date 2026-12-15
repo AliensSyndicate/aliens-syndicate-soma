@@ -7,9 +7,6 @@ import '../../data/models/connection_user.dart';
 import '../../data/repositories/connection_repository.dart';
 import '../../domain/connections/user_code.dart';
 
-/// Drives the Connections screen: tabs (Following / Followers), debounced
-/// search by name or code, pagination, live refresh on relationship changes,
-/// and relationship mutations.
 class ConnectionsController extends ChangeNotifier {
   ConnectionsController({
     required ConnectionRepository repository,
@@ -72,12 +69,9 @@ class ConnectionsController extends ChangeNotifier {
       ? user.incomingRequest
       : user.pending && !user.following;
 
-  /// Pending requests shown at the top when not searching: sent requests on
-  /// Following, received requests on Followers.
   List<ConnectionUser> get requests =>
       _query.isEmpty ? _users.where(isPending).toList() : const <ConnectionUser>[];
 
-  /// Approved people for the active tab, or all search matches when searching.
   List<ConnectionUser> get connections => _query.isNotEmpty
       ? _users
       : _users

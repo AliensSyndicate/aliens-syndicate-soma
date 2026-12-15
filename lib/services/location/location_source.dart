@@ -1,6 +1,5 @@
 import '../../core/utils/geo.dart';
 
-/// A position fix from the device.
 class LocationFix {
   const LocationFix({
     required this.coordinate,
@@ -18,7 +17,6 @@ class LocationFix {
 }
 
 enum LocationAccess {
-  /// Location services are switched off on the device.
   serviceDisabled,
   denied,
   deniedForever,
@@ -26,25 +24,18 @@ enum LocationAccess {
   always,
 }
 
-/// Tracking cadence for the device GPS stream.
-///
-/// [standard] saves battery and backend writes while no one is actively
-/// following this person. [live] switches to high-precision, high-frequency
-/// updates (5 m / 2 s) while a circle member has this person selected on the map.
+/// [standard] economiza bateria e escritas; [live] usa alta frequência
+/// (5 m / 2 s) quando outro membro seleciona a pessoa no mapa.
 enum LocationTrackingMode { standard, live }
 
-/// Device location provider. Implementations: geolocator (real device) and a
-/// scripted source used only by the automated self-test.
 abstract interface class LocationSource {
   Future<LocationAccess> checkAccess();
 
-  /// Asks the system for location permission ("Always" when possible).
+  /// Solicita permissão de localização, promovendo para "Sempre" quando possível.
   Future<LocationAccess> requestAccess();
 
   Future<LocationFix?> currentFix();
 
-  /// Continuous updates, including in the background where the platform
-  /// allows it.
   Stream<LocationFix> fixes({LocationTrackingMode mode = LocationTrackingMode.standard});
 
   Future<void> openSettings();

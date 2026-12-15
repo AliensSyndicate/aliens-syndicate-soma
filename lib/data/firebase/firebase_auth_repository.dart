@@ -13,10 +13,8 @@ import '../models/auth_session.dart';
 import '../repositories/auth_repository.dart';
 import 'firebase_error_mapper.dart';
 
-/// Firebase Authentication with Google and Apple providers.
-///
-/// Firebase persists and restores the session itself (secure platform
-/// storage); nothing sensitive is written to Hive.
+/// O Firebase persiste e restaura a sessão no armazenamento seguro da
+/// plataforma; nada sensível é gravado no Hive.
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth})
     : _auth = auth ?? FirebaseAuth.instance;
@@ -30,7 +28,7 @@ class FirebaseAuthRepository implements AuthRepository {
   );
   static const String _googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    // Web OAuth client of Firebase project bruci-edc57 (public identifier, not a secret).
+    // Cliente OAuth Web do projeto Firebase bruci-edc57 (identificador público, não é segredo).
     defaultValue: '721493156271-jk60j4md10h7rocq1c05s3mhf5m17tno.apps.googleusercontent.com',
   );
 
@@ -119,7 +117,7 @@ class FirebaseAuthRepository implements AuthRepository {
         credential,
       );
       final User? user = result.user;
-      // Apple returns the name only on the first authorisation.
+      // A Apple retorna o nome apenas na primeira autorização.
       final String name = <String?>[
         apple.givenName,
         apple.familyName,
@@ -156,7 +154,7 @@ class FirebaseAuthRepository implements AuthRepository {
         _expired.add(null);
         await signOut();
       }
-      // Network failures keep the cached session (offline use).
+      // Falhas de rede mantêm a sessão em cache (uso offline).
     }
   }
 

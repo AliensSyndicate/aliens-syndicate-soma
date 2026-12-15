@@ -17,13 +17,8 @@ import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 
-/// Everything about one group: details, members, adding and removing members,
-/// the person's own location sharing and leaving.
-///
-/// There is no administrator. Every member can edit the group, add members
-/// (only their connections) and remove members, with no vote.
 class GroupDetailScreen extends StatefulWidget {
-  /// [groupId] null means the group currently on the map.
+  /// Se [groupId] for nulo, usa o grupo ativo no mapa.
   const GroupDetailScreen({super.key, this.groupId});
 
   final String? groupId;
@@ -91,7 +86,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
           builder: (BuildContext context, _) {
             final Circle? group = _id == null ? null : circles.circleById(_id!);
             if (group == null) {
-              // Left the group, or was removed from it: nothing to manage here.
+              // Saiu ou foi removido do grupo: fecha a tela automaticamente.
               if (!_closing) {
                 _closing = true;
                 WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -135,7 +130,6 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 padding: const EdgeInsets.only(left: Spacings.lg),
                 child: SectionHeader(l10n.membersHeader(members.length)),
               ),
-              // Everyone, four per line; the page grows and scrolls.
               GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -163,7 +157,6 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 padding: const EdgeInsets.only(left: Spacings.lg),
                 child: SectionHeader(l10n.settings),
               ),
-              // Two cards per line; the page itself scrolls.
               GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -239,7 +232,6 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
   }
 }
 
-/// Name and description in one rounded card; tapping it edits the group.
 class _InfoCard extends StatelessWidget {
   const _InfoCard({required this.group, required this.onTap});
 
@@ -286,8 +278,7 @@ class _InfoCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Spacings.md),
-              // The icon sits in a box as wide as the picture above, centred on
-              // the text, so the text lines up with the name.
+              // Usa a mesma largura da foto acima para alinhar o texto da descrição ao nome.
               Row(
                 children: <Widget>[
                   const SizedBox(
@@ -323,7 +314,6 @@ class _InfoCard extends StatelessWidget {
   }
 }
 
-/// A person in the horizontal row: picture, first name and role.
 class _MemberCell extends StatelessWidget {
   const _MemberCell({super.key, required this.member, required this.label});
 
@@ -342,7 +332,6 @@ class _MemberCell extends StatelessWidget {
   );
 }
 
-/// First cell of the row: adds people.
 class _AddMemberCell extends StatelessWidget {
   const _AddMemberCell({
     required this.onTap,

@@ -18,7 +18,6 @@ import '../../shared/widgets/section_header.dart';
 import '../onboarding/photo_source_sheet.dart';
 import '../session/session_controller.dart';
 
-/// Name, photo, email and account deletion.
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -34,8 +33,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
   bool _initialized = false;
 
-  // Reads inherited widgets here, not in initState: AppScope is not yet
-  // available to initState.
+  // Lê widgets herdados aqui porque AppScope ainda não está disponível no initState.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/geo.dart';
 
-/// Hands work to other apps: share sheet, maps for directions, phone/SMS.
 abstract interface class ExternalActions {
   Future<void> shareText(String text);
 
@@ -53,7 +52,6 @@ class PlatformExternalActions implements ExternalActions {
   }
 }
 
-/// Records requests (tests and self-test).
 class RecordingExternalActions implements ExternalActions {
   final List<String> log = <String>[];
 

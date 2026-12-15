@@ -1,7 +1,6 @@
 import '../../core/utils/geo.dart';
 import '../../core/utils/map_reader.dart';
 
-/// The last known position of a member as published to a circle.
 class MemberLocation {
   const MemberLocation({
     required this.coordinate,
@@ -21,17 +20,12 @@ class MemberLocation {
   final double accuracyMeters;
   final double speedMps;
 
-  /// Direction of travel in degrees clockwise from north (0..360), or null
-  /// when the device did not report a valid heading.
   final double? headingDegrees;
-
-  /// When this fix was taken.
   final DateTime timestamp;
 
-  /// When the member arrived at the current spot (used for "Since 3:42 PM").
+  /// Momento em que o membro chegou ao local atual (diferente de [timestamp], que é a última coleta).
   final DateTime since;
 
-  /// 0..100, null when unknown.
   final int? batteryLevel;
   final bool isCharging;
   final String? address;

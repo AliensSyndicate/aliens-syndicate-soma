@@ -1,8 +1,6 @@
 import '../../core/utils/map_reader.dart';
 import 'app_user.dart';
 
-/// Someone the signed-in person is connected with: they follow each other.
-/// Only connections can be added to a group.
 class ConnectionProfile {
   const ConnectionProfile({
     required this.uid,

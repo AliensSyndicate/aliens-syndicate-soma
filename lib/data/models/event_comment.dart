@@ -1,9 +1,6 @@
 import '../../core/utils/map_reader.dart';
 
-/// One comment or direct reply on a check-in event.
-///
-/// Nesting is capped at a single level: top-level comments have
-/// `parentCommentId == null`; replies always point to a top-level comment's id.
+/// Aninhamento limitado a um nível: respostas sempre apontam para um comentário raiz.
 class EventComment {
   const EventComment({
     required this.id,
@@ -26,7 +23,6 @@ class EventComment {
   final String text;
   final DateTime createdAt;
 
-  /// Null for a top-level comment; set to the parent comment's id for a reply.
   final String? parentCommentId;
 
   bool get isReply => parentCommentId != null && parentCommentId!.isNotEmpty;

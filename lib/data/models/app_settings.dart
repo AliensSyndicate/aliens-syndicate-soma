@@ -1,10 +1,7 @@
-/// Distance unit preference. [automatic] follows the device region.
 enum DistanceUnit { automatic, imperial, metric }
 
-/// Map imagery style.
 enum MapStyle { standard, satellite }
 
-/// Preferences stored on this device only (Hive).
 class AppSettings {
   const AppSettings({
     this.distanceUnit = DistanceUnit.automatic,
@@ -15,7 +12,7 @@ class AppSettings {
     this.lastSeenCircleId,
   });
 
-  /// Bumped whenever the stored layout changes; see the Hive adapter.
+  /// Incrementado sempre que o layout salvo no adapter do Hive mudar.
   static const int schemaVersion = 1;
 
   final DistanceUnit distanceUnit;

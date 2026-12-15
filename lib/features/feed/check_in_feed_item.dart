@@ -3,7 +3,6 @@ import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/rastro.dart';
 
-/// Six reactions supported on a check-in card, rendered with real emojis.
 enum CheckInReaction {
   like('👍'),
   love('❤️'),
@@ -25,7 +24,6 @@ enum CheckInReaction {
   }
 }
 
-/// A single check-in post shown in the vertical Feed over the map.
 class CheckInFeedItem {
   const CheckInFeedItem({
     required this.id,
@@ -58,16 +56,13 @@ class CheckInFeedItem {
   final DateTime createdAt;
   final GeoCoordinate coordinate;
 
-  /// Optional single group tag (kept for compatibility; prefer [groupNames]).
+  /// Mantido por compatibilidade; prefira [groupNames].
   final String? groupName;
 
-  /// Zero, one, or multiple group tags shown under the author's name.
   final List<String> groupNames;
 
-  /// Reactions keyed by member uid.
   final Map<String, CheckInReaction> reactions;
 
-  /// Number of comments on this check-in.
   final int commentCount;
 
   List<String> get resolvedGroupNames {
@@ -78,22 +73,17 @@ class CheckInFeedItem {
     return const <String>[];
   }
 
-  /// Optional note written with the check-in.
   final String? message;
 
-  /// Optional photo thumbnail attached to the check-in.
   final String? photoUrl;
 
-  /// Optional Rastro microvideo attached to this check-in (reuses the same
-  /// Firebase Storage file as the Stories strip without duplicating storage).
+  /// Reutiliza o mesmo arquivo no Storage da barra de Stories sem duplicar armazenamento.
   final String? rastroId;
   final String? rastroVideoUrl;
   final String? rastroThumbnailUrl;
 
-  /// Item standing for a Rastro that has no check-in card (published without
-  /// location, or a sample). It uses the canonical id of a Rastro's check-in
-  /// (`rastro-checkin-<rastroId>`), so reactions and comments of a Rastro are
-  /// always the same thread, with or without a card in the Feed.
+  /// Usa o ID canônico `rastro-checkin-<rastroId>` para unificar reações e
+  /// comentários com o Feed.
   factory CheckInFeedItem.fromRastro(Rastro rastro) => CheckInFeedItem(
     id: 'rastro-checkin-${rastro.id}',
     authorUid: rastro.authorUid,
@@ -109,7 +99,6 @@ class CheckInFeedItem {
     rastroThumbnailUrl: rastro.thumbnailUrl,
   );
 
-  /// Builds a feed item from a stored [CircleEvent] check-in.
   static CheckInFeedItem? fromEvent(
     CircleEvent event, {
     CircleMember? member,

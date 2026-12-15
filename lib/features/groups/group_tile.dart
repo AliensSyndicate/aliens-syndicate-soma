@@ -7,8 +7,6 @@ import '../../data/models/circle_member.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_icon.dart';
 
-/// A group as a rounded square holding its members' pictures, with the name
-/// and member count underneath. The last cell is a "+" that adds people.
 class GroupTile extends StatelessWidget {
   const GroupTile({
     super.key,
@@ -20,27 +18,23 @@ class GroupTile extends StatelessWidget {
 
   final Circle group;
 
-  /// Members to draw, the signed-in person first.
   final List<CircleMember> members;
   final VoidCallback onOpen;
   final VoidCallback onAddPeople;
 
-  /// Pictures drawn before the "+" cell; the rest are only counted.
   static const int maxPictures = 8;
 
   static const double _gap = 6;
   static const double _inset = 14;
 
-  /// Columns for [cells] items, so the grid stays compact: one big picture, a
-  /// pair, a square, then three across.
   static int columnsFor(int cells) => cells <= 1 ? 1 : (cells <= 4 ? 2 : 3);
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final List<CircleMember> shown = members.take(maxPictures).toList();
-    // The "+" is always the last cell; a group with nobody loaded yet shows
-    // the group's own initials instead of an empty square.
+    // A célula "+" é sempre a última; se ainda não houver membros carregados,
+    // exibe o avatar do grupo para evitar um quadrado vazio.
     final int cells = shown.length + 1;
     final int columns = columnsFor(cells);
     return GestureDetector(

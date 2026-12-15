@@ -2,11 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-/// Collects the Rastro playback indicators (first frame, play start,
-/// transitions, cache hit rate, duplicate downloads, memory pressure proxies).
-///
-/// It only keeps small counters and bounded sample lists, never touches the
-/// network, and logs a summary in debug builds only.
+/// Coleta métricas de reprodução de Rastros em listas limitadas, sem rede e
+/// registrando resumo apenas em builds de debug.
 class RastroPerformanceMonitor {
   RastroPerformanceMonitor({this.maxSamples = 100});
 
@@ -85,7 +82,6 @@ class RastroPerformanceMonitor {
     'lastCompressedBytes': lastCompressedBytes,
   };
 
-  /// Prints the summary in debug builds.
   void logSummary(String reason) {
     if (!kDebugMode) return;
     debugPrint('[rastro-perf] $reason ${snapshot()}');

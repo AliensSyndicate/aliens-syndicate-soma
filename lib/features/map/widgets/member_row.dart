@@ -10,7 +10,6 @@ import '../../../shared/widgets/app_list_tile.dart';
 import '../../../shared/widgets/battery_indicator.dart';
 import '../member_status_text.dart';
 
-/// One person in the People list.
 class MemberRow extends StatelessWidget {
   const MemberRow({
     super.key,
@@ -47,9 +46,7 @@ class MemberRow extends StatelessWidget {
         dimmed: stale,
       ),
       title: name,
-      // Always two lines, even without a second one: so a status change
-      // (e.g. pausing sharing) never resizes the row and shifts the list or
-      // the sheet around it.
+      // Mantém duas linhas fixas para que mudanças de status não alterem a altura da linha nem desloquem o sheet.
       subtitle: '${status.primary}\n${status.secondary ?? ''}',
       trailing: member.location?.batteryLevel == null
           ? null

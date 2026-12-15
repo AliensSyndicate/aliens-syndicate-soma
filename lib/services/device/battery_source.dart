@@ -31,7 +31,6 @@ class DeviceBatterySource implements BatterySource {
   }
 }
 
-/// Fixed battery reading for tests and the self-test.
 class FixedBatterySource implements BatterySource {
   FixedBatterySource(this.reading);
 

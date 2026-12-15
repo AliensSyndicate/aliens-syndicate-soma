@@ -1,7 +1,6 @@
 import '../models/rastro.dart';
 
-/// Metadata for a locally cached Rastro (MP4 + first-frame thumbnail) tracked
-/// in Hive. One entry per Rastro [rastroId] and [version].
+/// Entrada em Hive de um Rastro em cache local (MP4 + miniatura), indexada por [rastroId] e [version].
 class CachedRastroFile {
   const CachedRastroFile({
     required this.rastroId,
@@ -26,12 +25,10 @@ class CachedRastroFile {
   final DateTime? expiresAt;
   final String? circleId;
 
-  /// Version of the remote file this entry was downloaded from.
   final String? version;
   final String? thumbnailPath;
   final int thumbnailBytes;
 
-  /// Disk usage of this entry (video + thumbnail).
   int get totalBytes => sizeBytes + thumbnailBytes;
 
   CachedRastroFile copyWith({
@@ -93,8 +90,6 @@ class CachedRastroFile {
   );
 }
 
-/// Local cache contract for Rastro metadata, seen state, and downloaded video
-/// file index (backed by Hive in production, in-memory in tests).
 abstract interface class RastroCacheRepository {
   List<Rastro> cachedRastros(String circleId);
 

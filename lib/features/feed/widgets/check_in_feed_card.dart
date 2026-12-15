@@ -10,7 +10,6 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../check_in_feed_item.dart';
 import 'reaction_picker.dart';
 
-/// Borderless frosted-glass card representing one check-in in the vertical feed.
 class CheckInFeedCard extends StatefulWidget {
   const CheckInFeedCard({
     super.key,
@@ -85,8 +84,7 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
     overlay.insert(entry);
   }
 
-  /// Combines stored reactions with the signed-in person's local reaction so
-  /// the summary updates immediately.
+  /// Mescla reações salvas com a seleção local para resposta imediata na interface.
   Map<String, CheckInReaction> _effectiveReactions() {
     final Map<String, CheckInReaction> map = Map<String, CheckInReaction>.of(
       widget.item.reactions,
@@ -102,8 +100,6 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
     return map;
   }
 
-  /// Distinct reaction emojis ordered with the user's own reaction first (up to
-  /// 3 shown in the summary line, Facebook-style).
   List<CheckInReaction> _topReactions(Map<String, CheckInReaction> reactions) {
     final Map<CheckInReaction, int> counts = <CheckInReaction, int>{};
     for (final CheckInReaction r in reactions.values) {
@@ -164,7 +160,6 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Header: avatar, author name, zero/one/more groups + relative time.
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
@@ -221,8 +216,6 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
               ],
             ),
             const SizedBox(height: Spacings.md),
-            // Dark inner location card: check-in icon, place name, city +
-            // distance from the user, and navigation arrow on the right.
             Material(
               type: MaterialType.transparency,
               child: InkWell(
@@ -361,7 +354,6 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
               ),
             ],
             const SizedBox(height: Spacings.md),
-            // Compact borderless icon-only buttons: React, Comment.
             Row(
               children: <Widget>[
                 KeyedSubtree(
@@ -454,7 +446,6 @@ class _ActionButton extends StatelessWidget {
   );
 }
 
-/// Borderless frosted-glass placeholder card shown when there are no check-ins yet.
 class CheckInEmptyCard extends StatelessWidget {
   const CheckInEmptyCard({super.key});
 

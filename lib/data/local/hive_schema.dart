@@ -1,6 +1,5 @@
-/// Hive box names, type ids and data version.
 abstract final class HiveSchema {
-  /// Bump when a stored layout changes; [HiveBootstrap] migrates or clears.
+  /// Incremente ao alterar um layout salvo; [HiveBootstrap] migra ou limpa o cache.
   static const int dataVersion = 1;
 
   static const String metaBox = 'meta';

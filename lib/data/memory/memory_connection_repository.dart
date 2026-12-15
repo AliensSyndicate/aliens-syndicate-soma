@@ -9,26 +9,18 @@ import '../repositories/connection_repository.dart';
 import 'memory_store.dart';
 import 'memory_user_repository.dart';
 
-/// In-memory stand-in for the `connections` Cloud Function and the documents it
-/// keeps (tests and the self-test run), with the same rules: every follow is a
-/// request, accepting it makes the follow, and two people who follow each
-/// other are a connection.
 class MemoryConnectionRepository implements ConnectionRepository {
-  /// [users] is the directory people are found in; without it nobody can be
-  /// found by name or code. [pageSize] is how many people one page holds.
+  /// Sem [users], buscas por nome ou código não retornam resultados.
   MemoryConnectionRepository({MemoryUserRepository? users, this.pageSize = 30})
     : _directory = users;
 
   final MemoryUserRepository? _directory;
   final int pageSize;
 
-  /// Keyed by the two uids in order, so a pair is stored once.
   final MemoryCollection<_Pair> _pairs = MemoryCollection<_Pair>();
 
-  /// `requester_target` → still waiting for an answer.
   final Map<String, _Request> _requests = <String, _Request>{};
 
-  /// `follower_following` of every approved follow.
   final Set<String> _relations = <String>{};
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
@@ -37,8 +29,6 @@ class MemoryConnectionRepository implements ConnectionRepository {
 
   static String _directed(String from, String to) => '${from}_$to';
 
-  /// Connects two people (tests and the self-test; the real flow is the
-  /// Connections screen, where both follow each other).
   void connect(AppUser a, AppUser b) {
     _relations
       ..add(_directed(a.uid, b.uid))

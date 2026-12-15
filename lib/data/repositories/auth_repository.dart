@@ -1,18 +1,14 @@
 import '../models/auth_session.dart';
 
-/// Signs people in and out. Implementations: Firebase (production),
-/// in-memory (tests and self-test).
 abstract interface class AuthRepository {
-  /// False when the backend could not be initialised (missing configuration).
+  /// Falso quando o backend não pôde ser inicializado (ex.: configuração ausente).
   bool get isAvailable;
 
   AuthSession? get currentSession;
 
-  /// Emits on sign-in, sign-out and session restoration.
   Stream<AuthSession?> sessionChanges();
 
-  /// Emits when the stored session is no longer valid (token revoked,
-  /// account disabled). The app signs out and tells the person.
+  /// Emite quando a sessão salva é invalidada (token revogado ou conta desativada).
   Stream<void> sessionExpired();
 
   bool get supportsAppleSignIn;
@@ -21,7 +17,7 @@ abstract interface class AuthRepository {
 
   Future<AuthSession> signInWithApple();
 
-  /// Forces a token refresh to detect an expired session.
+  /// Força a renovação do token para detectar sessão expirada.
   Future<void> validateSession();
 
   Future<void> signOut();

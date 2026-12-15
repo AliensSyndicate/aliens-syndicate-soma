@@ -12,17 +12,14 @@ import 'rastro_preload_coordinator.dart';
 import 'rastro_preload_policy.dart';
 
 enum RastroSlotStatus {
-  /// Waiting for the file or for the decoder.
   preparing,
 
-  /// Initialised and paused on its first frame: starting it is instant.
+  /// Inicializado e pausado no primeiro frame para início imediato.
   ready,
 
-  /// The file could not be obtained or decoded.
   failed,
 }
 
-/// One prepared (or preparing) player of the pool.
 class RastroPlayerSlot {
   RastroPlayerSlot(this.rastro);
 
@@ -30,8 +27,8 @@ class RastroPlayerSlot {
   VideoPlayerController? controller;
   RastroSlotStatus status = RastroSlotStatus.preparing;
 
-  /// True once frames are really being presented (position moved past zero),
-  /// the moment the video may replace its thumbnail without any visible change.
+  /// Verdadeiro após o primeiro frame ser exibido (posição > 0), liberando a
+  /// troca da thumbnail pelo vídeo sem salto visual.
   bool started = false;
   bool disposed = false;
   DateTime? selectedAt;
@@ -49,16 +46,11 @@ VideoPlayerController _defaultControllerFactory(File file) =>
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
 
-/// Owns every [VideoPlayerController] used by the Rastro viewer.
+/// Gerencia todos os [VideoPlayerController] do visualizador de Rastros.
 ///
-/// - Exactly one player plays (the selected one).
-/// - The next [RastroPreloadPolicy.playersAhead] players are initialised in
-///   advance (paused on the first frame) so switching is instant; the number
-///   shrinks on slow networks and under memory pressure.
-/// - A player is reused while it stays in the window and released as soon as
-///   it leaves it. Nothing is kept for the 20 downloaded files except the
-///   files themselves.
-/// - Everything pauses when the app goes to the background.
+/// - Apenas o slot selecionado reproduz; os próximos [RastroPreloadPolicy.playersAhead]
+///   ficam pré-inicializados no primeiro frame (reduzido sob pressão de memória/rede).
+/// - Slots fora da janela são liberados e tudo pausa em segundo plano.
 class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
   RastroPlayerPool({
     required RastroMediaCacheService cache,
@@ -85,8 +77,6 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
   int get activePlayers => _slots.length;
   RastroPlayerSlot? slotFor(String rastroId) => _slots[rastroId];
 
-  /// Selects [index] of [playlist]: it becomes the playing slot and the
-  /// following ones are prepared. Slots outside the window are released.
   void update(List<Rastro> playlist, int index) {
     if (_disposed || playlist.isEmpty) return;
     _observe();
@@ -96,8 +86,7 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     final bool switched = _currentId != current.id;
     _currentId = current.id;
 
-    // Window: the selected player, the next ones, and the one just before it
-    // so that going back is as instant as going forward.
+    // Inclui o item anterior para que voltar seja tão instantâneo quanto avançar.
     final int ahead = _aheadCount();
     final int behind = _behindCount();
     final Set<String> wanted = <String>{current.id};
@@ -110,7 +99,6 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     for (final String id in _slots.keys.toList()) {
       if (!wanted.contains(id)) _release(id);
     }
-    // Selected first, then the next ones, then the previous one.
     final List<int> order = <int>[
       0,
       for (int k = 1; k <= ahead; k++) k,
@@ -124,8 +112,7 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
       final RastroPlayerSlot slot = RastroPlayerSlot(r);
       _slots[r.id] = slot;
       _monitor.playerCreated();
-      // Same priority tiers as the download plan, so a player waiting for its
-      // file never outranks the Rastro on screen.
+      // Usa os mesmos níveis de prioridade do plano de download para não competir com o Rastro em tela.
       final int priority = k == 0
           ? RastroPreloadPlan.tierSelected
           : k > 0
@@ -142,14 +129,12 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
-  /// Long press pauses, release resumes.
   void setPaused(bool paused) {
     if (_paused == paused) return;
     _paused = paused;
     _applyPlayback();
   }
 
-  /// Retries a failed slot (after the discreet "try again" message).
   Future<void> retry(Rastro rastro) async {
     final RastroPlayerSlot? slot = _slots[rastro.id];
     if (slot == null) return;
@@ -161,7 +146,6 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     await _prepare(slot, priority: 0);
   }
 
-  /// The viewer closed: free every decoder.
   void release() {
     for (final String id in _slots.keys.toList()) {
       _release(id);
@@ -172,7 +156,7 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     _playlist = const <Rastro>[];
     _unobserve();
     _monitor.logSummary('viewer closed');
-    // Deferred: release is usually called while the route is being disposed.
+    // Adiado porque release costuma ocorrer durante o dispose da rota.
     scheduleMicrotask(_notify);
   }
 
@@ -219,8 +203,7 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     } on Object {
       if (slot.disposed) return;
       await _disposeController(slot);
-      // A cached file the decoder rejects is corrupt: drop it so the next
-      // attempt downloads it again instead of failing on the same bytes.
+      // Arquivo rejeitado pelo decoder está corrompido: remove do cache para forçar novo download.
       await _cache.evict(slot.rastro.id);
       slot.status = RastroSlotStatus.failed;
       _notify();
@@ -249,7 +232,6 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
     if (changed) _notify();
   }
 
-  /// Plays the selected slot (when allowed) and keeps every other one paused.
   void _applyPlayback() {
     for (final RastroPlayerSlot slot in _slots.values) {
       final VideoPlayerController? c = slot.controller;
@@ -279,12 +261,10 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
       try {
         await c.dispose();
       } on Object {
-        // Already released by the platform.
+        // Já liberado pela plataforma.
       }
     }
   }
-
-  // -- App lifecycle / memory -----------------------------------------------
 
   void _observe() {
     if (_observing) return;
@@ -313,8 +293,7 @@ class RastroPlayerPool extends ChangeNotifier with WidgetsBindingObserver {
 
   void _notify() {
     if (_disposed) return;
-    // `update` is called from initState/build of the viewer: never notify
-    // listeners in the middle of a build.
+    // update pode ser chamado em initState/build; evita notificar listeners durante o build.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       scheduleMicrotask(() {

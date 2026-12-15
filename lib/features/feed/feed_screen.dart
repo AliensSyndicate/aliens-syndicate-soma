@@ -31,12 +31,6 @@ import 'check_in_feed_item.dart';
 import 'widgets/check_in_comments_sheet.dart';
 import 'widgets/check_in_feed_card.dart';
 
-/// Check-in feed: full-screen map with a vertical feed of check-in cards below.
-/// Scrolling does not move the map; once scrolling stops, the topmost card
-/// animates the map camera to its check-in pin.
-///
-/// When [items] is null, streams live check-in events from the active circle's
-/// Firestore `events` collection.
 class FeedScreen extends StatefulWidget {
   const FeedScreen({
     super.key,
@@ -90,13 +84,10 @@ class _FeedScreenState extends State<FeedScreen>
   bool _isScrolling = false;
   bool _isSnapping = false;
 
-  /// Fraction of the screen height reserved at the top for the map and active
-  /// check-in pin; the remaining ~64% holds the vertical feed (~3 cards).
+  /// Fração superior da tela reservada ao mapa e pino ativo; o restante exibe o feed.
   static const double _mapHeaderFraction = 0.36;
 
-  /// Distance (56px) over which a card scrolling past the top edge fades
-  /// progressively from 100% to 0% opacity, without affecting the active card
-  /// or any cards below it.
+  /// Faixa superior onde o card que sai da tela esmaece gradualmente sem afetar os abaixo.
   static const double _topFadeHeight = 56;
   static const Duration _feedWindow = Duration(days: 30);
 
@@ -224,12 +215,10 @@ class _FeedScreenState extends State<FeedScreen>
 
   GlobalKey _keyFor(String id) => _cardKeys.putIfAbsent(id, GlobalKey.new);
 
-  /// Insets covering the feed area so the active check-in pin centres in the
-  /// visible upper map region.
+  /// Margens para centralizar o pino ativo na área visível do mapa acima do feed.
   EdgeInsets _visibleMapInsets() {
     final Size screen = MediaQuery.sizeOf(context);
-    // The Rastro strip floats over the top of the map, so the pin must centre
-    // below it: safe area + strip padding + strip height.
+    // A barra de Rastros flutua sobre o topo do mapa, então o pino centraliza abaixo dela.
     final double topInset =
         MediaQuery.paddingOf(context).top +
         Spacings.sm +
@@ -257,8 +246,6 @@ class _FeedScreenState extends State<FeedScreen>
     );
   }
 
-  /// How many pixels the top of card [id] has scrolled past [contentTop]
-  /// (> 0 when the card is entering the 56px top fade-out band; 0 otherwise).
   double _cardTopOverflow(String id) {
     final RenderBox? viewport =
         _feedViewportKey.currentContext?.findRenderObject() as RenderBox?;
@@ -277,9 +264,6 @@ class _FeedScreenState extends State<FeedScreen>
     return contentTop - cardTop;
   }
 
-  /// Finds the card currently sitting at the top of the feed viewport once
-  /// scrolling has come to rest, snaps it cleanly to the top edge, and
-  /// animates the map to its check-in pin.
   void _onScrollEnd() {
     if (_isScrolling) return;
     if (_isSnapping) {
@@ -304,7 +288,7 @@ class _FeedScreenState extends State<FeedScreen>
               as RenderBox?;
       if (card == null || !card.hasSize) continue;
       final double cardTop = card.localToGlobal(Offset.zero).dy;
-      // Ignore cards already more than halfway into the 56px top fade-out.
+      // Ignora cards já além da metade da faixa superior de esmaecimento.
       if (cardTop <= contentTop - _topFadeHeight * 0.5) continue;
       final double distance = (cardTop - contentTop).abs();
       if (distance < bestDistance) {
@@ -319,7 +303,6 @@ class _FeedScreenState extends State<FeedScreen>
       return;
     }
 
-    // Snap the chosen top card smoothly to align with the top of the feed.
     if (topCardY != null && _scroll.hasClients) {
       final double delta = topCardY - contentTop;
       final double targetOffset = (_scroll.offset + delta).clamp(
@@ -398,7 +381,7 @@ class _FeedScreenState extends State<FeedScreen>
     );
   }
 
-  /// Check-in tied to a Rastro: the viewer reuses its reactions and comments.
+  /// O visualizador reutiliza as reações e comentários do check-in vinculado ao Rastro.
   CheckInFeedItem? _checkInForRastro(Rastro rastro) {
     for (final CheckInFeedItem item in _items) {
       if (item.rastroId == rastro.id) return item;
@@ -719,8 +702,7 @@ class _FeedScreenState extends State<FeedScreen>
                 child: Padding(
                   padding: const EdgeInsets.only(top: Spacings.sm),
                   child: RastroStoriesHeader(
-                    // Own Rastros come first (allAuthorGroups puts them at the
-                    // head), right after the "Seu Rastro" record button.
+                    // Rastros próprios vêm primeiro em allAuthorGroups, logo após o botão de gravação.
                     authorGroups: rastros.allAuthorGroups,
                     uploading: rastros.uploading,
                     onTapOwnSlot: _openRastroRecorder,

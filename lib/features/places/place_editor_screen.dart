@@ -27,14 +27,12 @@ import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 
-/// Create or edit a place: name, centre (search or drag the map), radius and
-/// arrival/departure alerts per member.
 class PlaceEditorScreen extends StatefulWidget {
   const PlaceEditorScreen({super.key, this.placeId});
 
   final String? placeId;
 
-  /// Radius limits in meters (estimated, see MECHANICS.md).
+  /// Limites do raio em metros (valores estimados conforme MECHANICS.md).
   static const double minRadius = 75;
   static const double maxRadius = 1500;
   static const double defaultRadius = 150;

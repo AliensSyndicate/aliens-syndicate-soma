@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-/// Supported locales and how the device language maps onto them.
 abstract final class AppLocales {
   static const Locale english = Locale('en', 'US');
   static const Locale portuguese = Locale('pt', 'BR');
@@ -9,9 +8,9 @@ abstract final class AppLocales {
   static const Locale fallback = english;
   static const List<Locale> supported = <Locale>[english, portuguese, spanish];
 
-  /// Picks the supported locale for the device's preferred languages: the
-  /// first preferred language we translate wins (any region of Portuguese
-  /// uses pt-BR, any region of Spanish uses es-ES); otherwise en-US.
+  /// Seleciona o primeiro idioma preferido suportado comparando apenas
+  /// `languageCode` (qualquer variante de pt usa pt-BR e de es usa es-ES);
+  /// caso contrário, retorna en-US.
   static Locale resolve(List<Locale>? preferred) {
     for (final Locale locale in preferred ?? const <Locale>[]) {
       for (final Locale candidate in supported) {

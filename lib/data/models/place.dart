@@ -1,7 +1,6 @@
 import '../../core/utils/geo.dart';
 import '../../core/utils/map_reader.dart';
 
-/// A named area (geofence) shared by a circle.
 class Place {
   const Place({
     required this.id,

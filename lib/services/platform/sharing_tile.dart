@@ -3,24 +3,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Link between the in-app sharing switch and the Android Quick Settings tile.
+/// Ponte com o bloco de Configurações Rápidas do Android.
 ///
-/// The tile lives outside Flutter, so the two sides talk through a small
-/// native store: the app publishes the current state, and a tap on the tile
-/// leaves a request that the app picks up with [takePending].
+/// O bloco vive fora do Flutter; o app publica o estado atual e lê
+/// solicitações pendentes com [takePending].
 abstract interface class SharingTile {
-  /// Called when the tile was tapped while the app is running.
   set onRequest(VoidCallback? callback);
 
-  /// Tells the tile whether sharing is on, so it shows the right state.
   Future<void> publish({required bool sharing});
 
-  /// A sharing request left by the tile, or null if there is none. Reading it
-  /// clears it.
+  /// Retorna e limpa a solicitação pendente deixada pelo bloco, ou null.
   Future<bool?> takePending();
 }
 
-/// Does nothing; used where there is no tile (iOS, tests, desktop).
 class NoopSharingTile implements SharingTile {
   const NoopSharingTile();
 
@@ -34,7 +29,7 @@ class NoopSharingTile implements SharingTile {
   Future<bool?> takePending() async => null;
 }
 
-/// Android implementation backed by `SharingTileBridge` in the native code.
+/// Implementação Android apoiada por `SharingTileBridge` no código nativo.
 class AndroidSharingTile implements SharingTile {
   AndroidSharingTile() {
     _channel.setMethodCallHandler((MethodCall call) async {
@@ -55,7 +50,7 @@ class AndroidSharingTile implements SharingTile {
     } on PlatformException catch (e) {
       debugPrint('Sharing tile publish failed: $e');
     } on MissingPluginException {
-      // No native side (for example a desktop build).
+      // Sem implementação nativa (ex.: desktop).
     }
   }
 
@@ -66,13 +61,12 @@ class AndroidSharingTile implements SharingTile {
     } on PlatformException catch (e) {
       debugPrint('Sharing tile read failed: $e');
     } on MissingPluginException {
-      // No native side.
+      // Sem implementação nativa.
     }
     return null;
   }
 }
 
-/// The tile only exists on Android.
 SharingTile createSharingTile() =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android
     ? AndroidSharingTile()

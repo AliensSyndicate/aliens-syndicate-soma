@@ -10,12 +10,7 @@ class GeofenceTransition {
   final GeofenceTransitionType type;
 }
 
-/// Decides when a member arrives at or leaves a place.
-///
-/// Uses hysteresis so GPS jitter on the border does not produce repeated
-/// alerts: a member enters when the fix is within the radius and leaves only
-/// when it is beyond the radius plus [exitBuffer]. Fixes worse than
-/// [maxAccuracy] are ignored.
+/// Usa histerese ([exitBufferMeters]) para evitar alertas repetidos por oscilação de GPS na borda e ignora leituras piores que [maxAccuracyMeters].
 class GeofenceEngine {
   GeofenceEngine({this.exitBufferMeters = 50, this.maxAccuracyMeters = 200});
 
@@ -26,7 +21,7 @@ class GeofenceEngine {
 
   Set<String> get insidePlaceIds => Set<String>.unmodifiable(_inside);
 
-  /// Seeds the state without producing transitions (first fix after launch).
+  /// Inicializa o estado atual sem gerar transições (primeira leitura após abrir o app).
   void prime(GeoCoordinate position, List<Place> places) {
     _inside
       ..clear()
@@ -61,7 +56,7 @@ class GeofenceEngine {
     return transitions;
   }
 
-  /// The place the member is currently in (smallest radius wins).
+  /// Local em que o membro está no momento (em sobreposições, vence o de menor raio).
   Place? currentPlace(List<Place> places) {
     final List<Place> inside = places.where((Place p) => _inside.contains(p.id)).toList()
       ..sort((Place a, Place b) => a.radiusMeters.compareTo(b.radiusMeters));

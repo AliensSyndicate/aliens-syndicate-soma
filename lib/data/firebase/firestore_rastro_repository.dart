@@ -73,7 +73,7 @@ class FirestoreRastroRepository implements RastroRepository {
   Future<void> addRastro(Rastro rastro) async {
     try {
       final Map<String, dynamic> data = rastro.toMap()
-        // Firestore TTL policy targets a native Timestamp field.
+        // A política de TTL do Firestore exige um campo Timestamp nativo.
         ..['expiresAtTimestamp'] = Timestamp.fromDate(rastro.expiresAt);
       await _db.doc(FirestorePaths.rastro(rastro.circleId, rastro.id)).set(data);
     } on Object catch (e) {

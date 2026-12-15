@@ -4,14 +4,12 @@ import 'package:flutter/foundation.dart';
 
 import 'rastro_performance_monitor.dart';
 
-/// Cooperative cancellation handle given to a running download.
 class RastroCancelToken {
   bool _cancelled = false;
   VoidCallback? _onCancel;
 
   bool get isCancelled => _cancelled;
 
-  /// Registers the action that aborts the in-flight transfer.
   set onCancel(VoidCallback? callback) => _onCancel = callback;
 
   void cancel() {
@@ -24,11 +22,10 @@ class RastroCancelToken {
 enum RastroDownloadResult {
   success,
 
-  /// Transient problem (timeout, connection error, 5xx): worth retrying.
+  /// Erro transitório (timeout, conexão, 5xx): elegível para nova tentativa.
   failure,
 
-  /// The server answered that the file is not there / not allowed (4xx):
-  /// retrying can not help, and it says nothing about the network quality.
+  /// Arquivo ausente ou sem permissão (4xx): não tentar novamente e não penaliza a rede.
   unavailable,
   cancelled,
 }
@@ -53,16 +50,12 @@ class _Job {
   final Completer<bool> completer = Completer<bool>();
 }
 
-/// Priority download queue for Rastro files.
+/// Fila de downloads com prioridade para arquivos de Rastro.
 ///
-/// - One job per [key]: asking again returns the same future (never a
-///   duplicate request) and may only raise the priority.
-/// - At most [maxConcurrent] transfers at the same time; lower priority number
-///   runs first, ties run in request order.
-/// - [applyPriorities] re-ranks everything at once and cancels the jobs that
-///   lost relevance (aborting in-flight transfers).
-/// - Failures are retried a bounded number of times with growing delays; after
-///   that the key is marked as failed until [retry] / [clearFailures].
+/// - Um job por [key]: chamadas repetidas retornam o mesmo Future e só podem elevar a prioridade.
+/// - Até [maxConcurrent] transferências simultâneas; menor prioridade executa primeiro.
+/// - [applyPriorities] reordena tudo e cancela jobs irrelevantes (abortando transferências ativas).
+/// - Erros transitórios têm retentativas limitadas; depois o item fica marcado como falho até [retry]/[clearFailures].
 class RastroDownloadQueue extends ChangeNotifier {
   RastroDownloadQueue({
     required RastroDownloadRunner runner,
@@ -80,12 +73,11 @@ class RastroDownloadQueue extends ChangeNotifier {
   final RastroDownloadRunner _runner;
   final RastroPerformanceMonitor? _monitor;
 
-  /// Delays between attempts; attempts = delays + 1.
+  /// Intervalos entre tentativas; total de tentativas = delays + 1.
   final List<Duration> retryDelays;
 
-  /// Jobs with a priority below this are urgent (the Rastro on screen). While
-  /// one is pending nothing else starts, so the whole bandwidth goes to it, and
-  /// it may use one connection beyond [maxConcurrent].
+  /// Prioridades abaixo deste limiar são urgentes (Rastro em tela): bloqueiam outros
+  /// inícios e podem usar uma conexão extra além de [maxConcurrent].
   final int urgentBelow;
 
   int _maxConcurrent;
@@ -109,8 +101,7 @@ class RastroDownloadQueue extends ChangeNotifier {
   bool isFailed(String key) => _failed.contains(key);
   Set<String> get failedKeys => Set<String>.unmodifiable(_failed);
 
-  /// Queues [key]; completes `true` when the file is available, `false` when
-  /// it was cancelled or failed for good.
+  /// Enfileira [key]; retorna `true` quando disponível ou `false` em falha/cancelamento.
   Future<bool> request(String key, {required int priority}) {
     if (_disposed || _failed.contains(key)) return Future<bool>.value(false);
     final _Job? existing = _jobs[key];
@@ -128,8 +119,7 @@ class RastroDownloadQueue extends ChangeNotifier {
     return job.completer.future;
   }
 
-  /// Re-ranks every job. Jobs whose key is neither in [priorities] nor in
-  /// [keep] lost relevance and are cancelled.
+  /// Reordena prioridades e cancela jobs ausentes de [priorities] e [keep].
   void applyPriorities(
     Map<String, int> priorities, {
     Set<String> keep = const <String>{},
@@ -148,7 +138,6 @@ class RastroDownloadQueue extends ChangeNotifier {
     _pump();
   }
 
-  /// Manual retry after a persistent failure.
   Future<bool> retry(String key, {int priority = 0}) {
     _failed.remove(key);
     notifyListeners();
@@ -220,7 +209,7 @@ class RastroDownloadQueue extends ChangeNotifier {
   }
 
   void _finish(_Job job, RastroCancelToken token, RastroDownloadResult result) {
-    if (_jobs[job.key] != job) return; // cancelled meanwhile
+    if (_jobs[job.key] != job) return; // Cancelado enquanto executava.
     job.token = null;
     if (token.isCancelled || result == RastroDownloadResult.cancelled) {
       _jobs.remove(job.key);
@@ -236,7 +225,7 @@ class RastroDownloadQueue extends ChangeNotifier {
       return;
     }
 
-    // Failure: bounded, controlled retries (never for a definitive "no").
+    // Retenta apenas erros transitórios até o limite; nunca retenta unavailable.
     if (result != RastroDownloadResult.unavailable &&
         job.attempts <= retryDelays.length &&
         !_disposed) {

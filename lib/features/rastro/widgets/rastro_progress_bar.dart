@@ -6,12 +6,7 @@ import '../../../app/app_scope.dart';
 import '../../../core/design/tokens.dart';
 import '../../../services/rastro/rastro_player_pool.dart';
 
-/// Thin (3 px) progress bar at the bottom edge of a Rastro's video.
-///
-/// It stays empty until the video is really playing, freezes while paused and
-/// restarts with each loop. The platform reports the position only a few times
-/// per second, so between reports the position is extrapolated with a ticker
-/// to keep the bar moving smoothly.
+/// A plataforma reporta a posição poucas vezes por segundo; o ticker extrapola entre os avisos para suavizar a barra.
 class RastroProgressBar extends StatelessWidget {
   const RastroProgressBar({super.key, required this.rastroId});
 
@@ -59,8 +54,7 @@ class _ProgressState extends State<_Progress>
     _watch();
   }
 
-  /// Follows the slot's current controller; the ticker only runs while the
-  /// video is playing, so a paused or still-loading Rastro costs no frames.
+  /// Mantém o ticker ativo apenas durante a reprodução para não gastar frames quando pausado ou carregando.
   void _watch() {
     final VideoPlayerController? next = widget.slot?.controller;
     if (!identical(next, _watching)) {
@@ -102,7 +96,6 @@ class _ProgressState extends State<_Progress>
         : 0;
     final double f = (_lastPosition.inMilliseconds + elapsedMs) / totalMs;
     _fraction.value = f.clamp(0.0, 1.0);
-    // Paused: the value is final until the controller reports again.
     if (!v.isPlaying) _ticker.stop();
   }
 

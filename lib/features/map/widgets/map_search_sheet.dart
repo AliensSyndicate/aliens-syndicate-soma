@@ -19,7 +19,6 @@ import '../../home/home_controller.dart';
 import 'member_row.dart';
 import 'sheet_lists.dart';
 
-/// Result returned when the user picks a person or a place from [MapSearchSheet].
 sealed class MapSearchSelection {
   const MapSearchSelection();
 }
@@ -34,8 +33,6 @@ final class MapSearchPlaceSelection extends MapSearchSelection {
   final Place place;
 }
 
-/// Opens an expandable glass modal sheet for searching circle members and
-/// places, matching Bruci's visual identity (drag pill, no close "X" button).
 Future<MapSearchSelection?> showMapSearchSheet(
   BuildContext context, {
   required CircleController circles,

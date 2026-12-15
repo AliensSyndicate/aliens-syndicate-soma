@@ -15,7 +15,6 @@ import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 
-/// What the first step of creating a group collected.
 class GroupDraft {
   const GroupDraft({required this.name, this.description = '', this.photo});
 
@@ -24,10 +23,7 @@ class GroupDraft {
   final Uint8List? photo;
 }
 
-/// Second and last step of creating a group: pick members among the person's
-/// connections, or create the group with nobody else and add them later.
-/// Nothing exists until one of the two buttons is pressed. Pops `true` once
-/// the group has been created.
+/// Retorna `true` ao concluir a criação do grupo.
 class GroupCreateMembersScreen extends StatefulWidget {
   const GroupCreateMembersScreen({super.key, required this.draft});
 
@@ -43,7 +39,7 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
   Stream<List<ConnectionProfile>>? _connections;
   bool _busy = false;
 
-  /// Everyone but the creator, who is always in.
+  /// Exclui o criador, que já entra automaticamente.
   static const int _maxPicked = Circle.maxMembers - 1;
 
   @override
@@ -66,7 +62,6 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
     });
   }
 
-  /// Creates the group with the picked members ([withMembers]) or alone.
   Future<void> _create(
     List<ConnectionProfile> connections, {
     required bool withMembers,
@@ -87,8 +82,7 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
       }
       return;
     }
-    // The group exists from here on: whatever fails below leaves it created
-    // and is reported, instead of undoing it.
+    // O grupo já foi criado: falhas seguintes apenas exibem erro sem desfazer a criação.
     Object? failure;
     try {
       if (draft.description.trim().isNotEmpty) {

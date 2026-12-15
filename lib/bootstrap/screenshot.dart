@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Waits for [frames] frames, then writes the boundary under [key] as PNG.
 Future<void> captureAfterFrames(GlobalKey key, String path, {required int frames}) async {
   for (int i = 0; i < frames; i++) {
     SchedulerBinding.instance.scheduleFrame();

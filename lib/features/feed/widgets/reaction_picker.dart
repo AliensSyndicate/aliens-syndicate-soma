@@ -5,12 +5,6 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/spring_motion.dart';
 import '../check_in_feed_item.dart';
 
-/// Builds the floating reaction picker shown above [anchorKey]'s widget, or
-/// null when the anchor is not laid out. The caller inserts the entry into the
-/// [Overlay] and removes it in [onClose].
-///
-/// Shared by the check-in card and the Rastro viewer so both pick reactions
-/// the same way.
 OverlayEntry? buildReactionPickerEntry(
   BuildContext context, {
   required GlobalKey anchorKey,

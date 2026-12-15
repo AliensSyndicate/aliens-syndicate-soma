@@ -4,7 +4,6 @@ import '../../data/models/circle_member.dart';
 import '../../data/models/member_location.dart';
 import '../../domain/presence/member_status.dart';
 
-/// The two text lines shown for a member (where, and since when).
 class MemberStatusText {
   const MemberStatusText(this.primary, this.secondary);
 

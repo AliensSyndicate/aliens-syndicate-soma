@@ -6,8 +6,6 @@ import '../models/rastro.dart';
 import '../repositories/rastro_cache_repository.dart';
 import 'hive_schema.dart';
 
-/// Hive-backed local cache for Rastro metadata, seen IDs, and cached video
-/// file descriptors.
 class HiveRastroCacheRepository implements RastroCacheRepository {
   HiveRastroCacheRepository() : _box = Hive.box<dynamic>(HiveSchema.cacheBox);
 
@@ -128,7 +126,6 @@ class HiveRastroCacheRepository implements RastroCacheRepository {
   }
 }
 
-/// In-memory Rastro cache for tests.
 class MemoryRastroCacheRepository implements RastroCacheRepository {
   final Map<String, List<Rastro>> _items = <String, List<Rastro>>{};
   final Set<String> _seen = <String>{};

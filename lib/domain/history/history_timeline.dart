@@ -9,7 +9,6 @@ sealed class TimelineEntry {
   final DateTime end;
 }
 
-/// The member stayed around one spot.
 class TimelineStay extends TimelineEntry {
   const TimelineStay(super.start, super.end, this.center, this.place, this.address);
 
@@ -18,7 +17,6 @@ class TimelineStay extends TimelineEntry {
   final String? address;
 }
 
-/// The member moved between two stays.
 class TimelineTrip extends TimelineEntry {
   const TimelineTrip(super.start, super.end, this.distanceMeters, this.topSpeedMps);
 
@@ -26,7 +24,6 @@ class TimelineTrip extends TimelineEntry {
   final double topSpeedMps;
 }
 
-/// Turns raw history points into stays and trips for the history screen.
 class HistoryTimelineBuilder {
   const HistoryTimelineBuilder({
     this.stayRadiusMeters = 150,

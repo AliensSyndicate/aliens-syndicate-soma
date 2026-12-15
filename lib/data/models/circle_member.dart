@@ -1,7 +1,6 @@
 import '../../core/utils/map_reader.dart';
 import 'member_location.dart';
 
-/// A person inside a circle, with the location they share with it.
 class CircleMember {
   const CircleMember({
     required this.uid,
@@ -23,8 +22,7 @@ class CircleMember {
   final bool sharingLocation;
   final MemberLocation? location;
 
-  /// When non-null and in the future, another member (or this person) has
-  /// selected this member on the map and requested high-frequency updates.
+  /// Quando futuro, indica que alguém selecionou este membro no mapa solicitando atualizações em alta frequência.
   final DateTime? liveWatchUntil;
   final DateTime joinedAt;
 

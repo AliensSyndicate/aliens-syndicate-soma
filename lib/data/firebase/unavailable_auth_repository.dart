@@ -2,8 +2,8 @@ import '../../core/errors/app_exception.dart';
 import '../models/auth_session.dart';
 import '../repositories/auth_repository.dart';
 
-/// Used when Firebase could not start (no project configuration). Sign-in
-/// attempts fail with a clear, translated error instead of crashing.
+/// Usado quando o Firebase não pôde iniciar; tentativas de login falham com
+/// erro claro em vez de quebrar o app.
 class UnavailableAuthRepository implements AuthRepository {
   const UnavailableAuthRepository();
 

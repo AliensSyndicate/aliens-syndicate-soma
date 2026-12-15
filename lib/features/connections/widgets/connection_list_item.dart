@@ -8,7 +8,6 @@ import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_icon.dart';
 
-/// Human-readable label for a [ConnectionUser]'s relationship to the viewer.
 String connectionRelationshipLabel(
   AppLocalizations l10n,
   ConnectionRelationship relationship,
@@ -21,14 +20,12 @@ String connectionRelationshipLabel(
   ConnectionRelationship.mutual => l10n.connectionsMutual,
 };
 
-/// Default primary action for [user] outside of incoming-request rows.
 ConnectionAction connectionPrimaryAction(ConnectionUser user) {
   if (user.following) return ConnectionAction.unfollow;
   if (user.pending) return ConnectionAction.cancel;
   return ConnectionAction.follow;
 }
 
-/// Label for [connectionPrimaryAction].
 String connectionPrimaryActionLabel(
   AppLocalizations l10n,
   ConnectionUser user,
@@ -39,8 +36,6 @@ String connectionPrimaryActionLabel(
   return l10n.connectionsFollow;
 }
 
-/// One row in the Connections list (pending request, connection, or search
-/// result), styled with Bruci's tokens.
 class ConnectionListItem extends StatelessWidget {
   const ConnectionListItem({
     super.key,

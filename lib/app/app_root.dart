@@ -11,7 +11,6 @@ import '../features/session/session_controller.dart';
 import '../shared/widgets/app_dialog.dart';
 import 'app_scope.dart';
 
-/// Chooses the root screen from the session stage.
 class AppRoot extends StatelessWidget {
   const AppRoot({super.key});
 

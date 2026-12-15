@@ -73,7 +73,7 @@ class FirestoreUserRepository implements UserRepository {
     try {
       await _storage.ref(FirestorePaths.photo(uid)).delete();
     } on FirebaseException {
-      // No photo stored.
+      // Nenhuma foto armazenada.
     }
   }
 

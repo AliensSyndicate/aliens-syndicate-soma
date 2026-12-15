@@ -9,7 +9,6 @@ class MemoryAuthRepository implements AuthRepository {
 
   AuthSession? _session;
 
-  /// Session returned by the next sign-in call.
   AuthSession? nextSession;
   final StreamController<AuthSession?> _changes =
       StreamController<AuthSession?>.broadcast();
@@ -55,7 +54,6 @@ class MemoryAuthRepository implements AuthRepository {
   @override
   Future<void> validateSession() async {}
 
-  /// Simulates the provider revoking the session (tests only).
   void expire() {
     _expired.add(null);
     _session = null;

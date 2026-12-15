@@ -23,8 +23,6 @@ import '../../services/notifications/alert_dispatcher.dart';
 import '../session/session_controller.dart';
 import '../settings/settings_controller.dart';
 
-/// Members, places and alerts of every circle the person belongs to, plus
-/// the circle currently shown on the map.
 class CircleController extends ChangeNotifier {
   CircleController({
     required SessionController session,
@@ -69,21 +67,17 @@ class CircleController extends ChangeNotifier {
   final Map<String, List<CircleMember>> _members =
       <String, List<CircleMember>>{};
 
-  /// The person's own last known location per circle, kept on this phone only
-  /// (it is never published to the circle). Set when sharing is paused, since
-  /// the circle drops the location then; the map draws the own pin from it.
+  /// Última localização própria por círculo, mantida só neste aparelho
+  /// (nunca publicada) para continuar desenhando o próprio pino ao pausar.
   final Map<String, MemberLocation> _lastOwnLocation =
       <String, MemberLocation>{};
 
-  /// Own last known location in [circleId], or null if none was seen yet.
   MemberLocation? lastOwnLocationIn(String circleId) =>
       _lastOwnLocation[circleId] ?? _cache.ownLocation(circleId);
 
-  /// How long a remote live-watch lease lasts before automatically expiring
-  /// back to standard mode if the viewer disappears.
+  /// Expira de volta ao modo padrão se o observador desaparecer.
   static const Duration liveWatchLease = Duration(seconds: 60);
 
-  /// How often the viewer refreshes the lease while keeping a member selected.
   static const Duration liveWatchRefresh = Duration(seconds: 30);
 
   final Map<String, List<Place>> _placesByCircle = <String, List<Place>>{};
@@ -107,7 +101,6 @@ class CircleController extends ChangeNotifier {
     return all.where((Circle c) => c.id == preferred).firstOrNull ?? all.first;
   }
 
-  /// Members of the active circle, the signed-in person first.
   List<CircleMember> get members {
     final Circle? c = activeCircle;
     if (c == null) return const <CircleMember>[];
@@ -122,9 +115,7 @@ class CircleController extends ChangeNotifier {
     return list;
   }
 
-  /// The people who really belong to [circleId] (the ones in its member list),
-  /// the signed-in person first. The group pages use this, so stand-in people
-  /// used to check the map are not counted as members.
+  /// Filtra apenas membros reais do grupo, ignorando perfis de teste no mapa.
   List<CircleMember> groupMembersOf(String circleId) {
     final Circle? group = circleById(circleId);
     return <CircleMember>[
@@ -133,7 +124,6 @@ class CircleController extends ChangeNotifier {
     ];
   }
 
-  /// Members of [circleId], the signed-in person first.
   List<CircleMember> membersOf(String circleId) {
     final List<CircleMember> list = List<CircleMember>.of(
       _members[circleId] ?? const <CircleMember>[],
@@ -183,7 +173,6 @@ class CircleController extends ChangeNotifier {
         );
   }
 
-  /// Places for which this person has at least one active alert.
   Set<String> get placesWithAlerts => myAlerts
       .where((PlaceAlert a) => a.isActive)
       .map((PlaceAlert a) => a.placeId)
@@ -231,9 +220,8 @@ class CircleController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Tells the circle that this viewer currently has [memberUid] selected on
-  /// the main map (or null when no one is selected). While selected, that
-  /// member's device switches to high-frequency live tracking (5 m / 2 s).
+  /// Informa ao círculo quem está selecionado no mapa para ativar rastreamento
+  /// ao vivo (5 m / 2 s) no aparelho desse membro.
   void setLiveWatchedMember(String? memberUid) {
     final String? nextCircle = memberUid == null ? null : activeCircle?.id;
     final String? nextUid = nextCircle == null ? null : memberUid;
@@ -332,8 +320,6 @@ class CircleController extends ChangeNotifier {
     );
   }
 
-  // ---- Circle membership -------------------------------------------------
-
   Future<Circle> createCircle(String name) async {
     final AppUser owner = _requireUser();
     final Circle circle = await _circles.createCircle(name: name, owner: owner);
@@ -344,8 +330,6 @@ class CircleController extends ChangeNotifier {
   Future<void> switchCircle(String circleId) =>
       _session.setActiveCircle(circleId);
 
-  // ---- Managing a group: every member has the same rights ----------------
-
   Future<void> updateGroup(
     String circleId, {
     String? name,
@@ -355,22 +339,16 @@ class CircleController extends ChangeNotifier {
   Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) =>
       _circles.uploadGroupPhoto(circleId, bytes);
 
-  // ---- Adding people: only the person's connections ----------------------
-
-  /// The people the signed-in person is connected with (they follow each
-  /// other). Nobody else can be added to a group.
   Stream<List<ConnectionProfile>> watchConnections() {
     final String? id = uid;
     if (id == null) return const Stream<List<ConnectionProfile>>.empty();
     return _connections.watchConnections(id);
   }
 
-  /// Adds a connection to [circleId]. They start with sharing off.
+  /// Novos membros entram com o compartilhamento desativado.
   Future<void> addMember(String circleId, ConnectionProfile person) =>
       _circles.addMember(circleId, adder: _requireUser(), person: person);
 
-  /// Leaves [circleId]. When it was the group on the map, the next group
-  /// takes its place.
   Future<void> leaveGroup(String circleId) async {
     final bool wasActive = activeCircle?.id == circleId;
     await _circles.leaveCircle(circleId, _requireUser().uid);
@@ -381,7 +359,6 @@ class CircleController extends ChangeNotifier {
     if (next != null) await _session.setActiveCircle(next.id);
   }
 
-  /// Takes a member out of the group. Any member can, no approval needed.
   Future<void> removeMember(String circleId, String uid) =>
       _circles.removeMember(circleId, uid);
 
@@ -404,8 +381,7 @@ class CircleController extends ChangeNotifier {
     );
   }
 
-  /// Keeps the own location on this phone before sharing is paused, so it can
-  /// still be drawn afterwards.
+  /// Salva a última posição local antes de pausar para manter o pino no mapa.
   void _rememberOwnLocation(String circleId, {required bool enabled}) {
     if (enabled) return;
     final MemberLocation? last = (_members[circleId] ?? const <CircleMember>[])
@@ -417,16 +393,14 @@ class CircleController extends ChangeNotifier {
     unawaited(_cache.saveOwnLocation(circleId, last));
   }
 
-  /// True once every circle's member list has arrived, so [sharingAnywhere]
-  /// reflects what is stored rather than the optimistic default.
+  /// Só é true após carregar os membros de todos os círculos, evitando o
+  /// padrão otimista de [sharingAnywhere].
   bool get sharingLoaded =>
       circles.isNotEmpty &&
       circles.every((Circle c) => _members.containsKey(c.id));
 
-  /// Whether this person shares their location with at least one circle.
   bool get sharingAnywhere => circles.any((Circle c) => sharingIn(c.id));
 
-  /// The master switch: turns sharing on or off for every circle at once.
   Future<void> setSharingEverywhere(bool enabled) async {
     final String ownUid = _requireUser().uid;
     for (final Circle c in circles) {
@@ -435,8 +409,6 @@ class CircleController extends ChangeNotifier {
       await _circles.setLocationSharing(c.id, ownUid, enabled: enabled);
     }
   }
-
-  // ---- Places ---------------------------------------------------------------
 
   Future<Place> savePlace({
     String? id,
@@ -493,8 +465,6 @@ class CircleController extends ChangeNotifier {
     await _places.saveAlert(updated);
   }
 
-  // ---- Events ---------------------------------------------------------------
-
   Stream<List<CircleEvent>> recentEvents(Duration window) {
     final Circle? c = activeCircle;
     if (c == null) return const Stream<List<CircleEvent>>.empty();
@@ -507,9 +477,8 @@ class CircleController extends ChangeNotifier {
     return _events.watchComments(c.id, eventId);
   }
 
-  /// Adds a top-level comment or a single-level reply on [eventId].
-  /// When replying to another member's comment, also writes a
-  /// [CircleEventType.commentReply] event so [AlertDispatcher] notifies them.
+  /// Ao responder outro membro, grava também [CircleEventType.commentReply]
+  /// para o [AlertDispatcher] notificá-lo.
   Future<EventComment> addComment({
     required String eventId,
     required String text,

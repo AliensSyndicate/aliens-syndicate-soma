@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'location_source.dart';
 
-/// Location source driven by a test script. Used only by unit tests and the
-/// `--self-test` run; it never feeds a real user's map.
+/// Fonte de localização para testes e `--self-test`; nunca alimenta o mapa real.
 class ScriptedLocationSource implements LocationSource {
   final StreamController<LocationFix> _controller = StreamController<LocationFix>.broadcast();
   LocationFix? _last;

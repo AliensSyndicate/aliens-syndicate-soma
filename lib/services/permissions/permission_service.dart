@@ -4,10 +4,9 @@ import 'package:permission_handler/permission_handler.dart' as ph;
 import '../location/location_source.dart';
 import '../notifications/notification_service.dart';
 
-/// Runtime permissions requested just-in-time on first use.
+/// Permissões solicitadas sob demanda no primeiro uso.
 enum AppPermission { location, notifications, camera, photos }
 
-/// Simplified runtime permission state used by the UI.
 enum AppPermissionStatus {
   granted,
   denied,
@@ -23,8 +22,6 @@ abstract interface class PermissionService {
   Future<bool> openSettings();
 }
 
-/// Real device implementation backed by [LocationSource], [NotificationService]
-/// and `permission_handler`.
 class DevicePermissionService implements PermissionService {
   DevicePermissionService({
     required LocationSource location,
@@ -45,8 +42,7 @@ class DevicePermissionService implements PermissionService {
         ),
         AppPermission.camera => _mapStatus(await ph.Permission.camera.status),
         AppPermission.photos =>
-          // Android uses the system Photo Picker via image_picker without
-          // declaring READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE.
+          // No Android o Photo Picker do sistema dispensa READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE.
           defaultTargetPlatform == TargetPlatform.android
               ? AppPermissionStatus.granted
               : _mapStatus(await ph.Permission.photos.status),
@@ -111,7 +107,6 @@ class DevicePermissionService implements PermissionService {
   }
 }
 
-/// In-memory implementation for tests and self-test runs.
 class MemoryPermissionService implements PermissionService {
   MemoryPermissionService({
     Map<AppPermission, AppPermissionStatus>? initial,

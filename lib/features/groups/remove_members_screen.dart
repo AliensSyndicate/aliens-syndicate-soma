@@ -14,10 +14,8 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../circles/circle_controller.dart';
 
-/// Takes people out of a group. Lists the other members; any member can
-/// remove any other, no approval is needed. To leave oneself, use "Leave".
 class RemoveMembersScreen extends StatefulWidget {
-  /// [groupId] null means the group currently on the map.
+  /// Se [groupId] for nulo, usa o grupo ativo no mapa.
   const RemoveMembersScreen({super.key, this.groupId});
 
   final String? groupId;
@@ -72,7 +70,6 @@ class _RemoveMembersScreenState extends State<RemoveMembersScreen> {
         builder: (BuildContext context, _) {
           final Circle? group = _id == null ? null : circles.circleById(_id!);
           if (group == null) return const SizedBox.shrink();
-          // Everyone but the signed-in person, who leaves with "Leave group".
           final List<CircleMember> others = circles
               .groupMembersOf(group.id)
               .where((CircleMember m) => m.uid != circles.uid)

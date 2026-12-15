@@ -3,7 +3,6 @@ import 'package:geocoding/geocoding.dart' as geo;
 
 import '../../core/utils/geo.dart';
 
-/// A search result when adding a place.
 class AddressMatch {
   const AddressMatch(this.coordinate, this.label);
 
@@ -11,8 +10,7 @@ class AddressMatch {
   final String label;
 }
 
-/// Street addresses for coordinates and coordinates for typed addresses,
-/// using the operating system's geocoder (no API key).
+/// Geocodificação nativa do SO (sem chave de API).
 abstract interface class GeocodingService {
   Future<String?> addressFor(GeoCoordinate coordinate);
 
@@ -73,7 +71,6 @@ class PlatformGeocodingService implements GeocodingService {
   }
 }
 
-/// No-op geocoder for tests.
 class NoGeocodingService implements GeocodingService {
   const NoGeocodingService();
 

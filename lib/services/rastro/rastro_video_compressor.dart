@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 
 import '../../domain/rastro/rastro_rules.dart';
 
-/// Result of compressing a raw Full HD Rastro recording into a 720p@15fps
-/// silent H.264 MP4 ready for Firebase Storage upload.
 class CompressedRastroVideo {
   const CompressedRastroVideo({
     required this.outputPath,
@@ -30,15 +28,12 @@ class CompressedRastroVideo {
   final int processingMs;
   final bool hasAudio;
 
-  /// JPEG of the first frame, generated while the video was processed.
   final String? thumbnailPath;
 
   Duration get duration => Duration(milliseconds: durationMs);
 }
 
-/// Independent service responsible for local, hardware-accelerated compression
-/// of Rastro microvideos (1080p@30fps -> 720p@15fps, H.264, no audio,
-/// adaptive 600–1200 kbps bitrate).
+/// Compressão local acelerada por hardware (720p@15fps, H.264, sem áudio, 600–1200 kbps).
 abstract interface class RastroVideoCompressor {
   Future<CompressedRastroVideo> compress({
     required String inputPath,
@@ -46,9 +41,7 @@ abstract interface class RastroVideoCompressor {
   });
 }
 
-/// Production implementation backed by native hardware codecs:
-/// - Android: Media3 Transformer (H.264 hardware encoder, 720x1280, 15 fps, audio stripped)
-/// - iOS: AVFoundation / VideoToolbox (H.264 hardware encoder, 720x1280, 15 fps, audio stripped)
+/// Android: Media3 Transformer; iOS: AVFoundation / VideoToolbox.
 class PlatformRastroVideoCompressor implements RastroVideoCompressor {
   const PlatformRastroVideoCompressor({MethodChannel channel = _defaultChannel})
     : _channel = channel;
@@ -121,21 +114,20 @@ class PlatformRastroVideoCompressor implements RastroVideoCompressor {
       try {
         await outputFile.delete();
       } on Object {
-        // Best-effort cleanup.
+        // Limpeza de melhor esforço.
       }
       throw StateError(
         'Compressed Rastro size ($sizeBytes bytes) exceeds safety limit (${RastroRules.maxFileSizeBytes} bytes).',
       );
     }
 
-    // Delete the original raw Full HD temporary file immediately so it is never
-    // retained or accidentally uploaded.
+    // Apaga imediatamente o vídeo bruto Full HD para evitar retenção ou envio acidental.
     try {
       if (await inputFile.exists()) {
         await inputFile.delete();
       }
     } on Object {
-      // Best-effort cleanup of raw temp capture.
+      // Limpeza de melhor esforço do arquivo temporário bruto.
     }
 
     return CompressedRastroVideo(
@@ -163,7 +155,6 @@ class PlatformRastroVideoCompressor implements RastroVideoCompressor {
   }
 }
 
-/// Deterministic in-memory compressor for unit and widget tests.
 class MemoryRastroVideoCompressor implements RastroVideoCompressor {
   MemoryRastroVideoCompressor({
     this.simulatedSizeBytes = 320 * 1024,

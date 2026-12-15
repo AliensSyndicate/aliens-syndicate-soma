@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/errors/app_exception.dart';
 
-/// Converts Firebase errors into app error codes.
 abstract final class FirebaseErrorMapper {
   static AppException map(Object error) {
     if (error is AppException) return error;

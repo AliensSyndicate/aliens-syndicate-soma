@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'app_services.dart';
 
-/// Makes [AppServices] available to the widget tree.
 class AppScope extends InheritedWidget {
   const AppScope({super.key, required this.services, required super.child});
 

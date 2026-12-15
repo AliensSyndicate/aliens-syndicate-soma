@@ -6,7 +6,6 @@ import 'adapters/app_settings_adapter.dart';
 import 'adapters/pending_point_adapter.dart';
 import 'hive_schema.dart';
 
-/// Opens the local boxes and applies data-version migrations.
 abstract final class HiveBootstrap {
   static Future<void> initialize() async {
     await Hive.initFlutter('bruci');
@@ -28,8 +27,7 @@ abstract final class HiveBootstrap {
   }
 
   static Future<void> _migrate({required int from}) async {
-    // Version 0 -> 1: first release, nothing to convert. Future versions add
-    // conversion steps here; unknown layouts of the cache are discarded.
+    // Versão 0 -> 1: primeira versão, sem conversão. Layouts desconhecidos de cache são descartados.
     if (from != 0) await Hive.deleteBoxFromDisk(HiveSchema.cacheBox);
   }
 }

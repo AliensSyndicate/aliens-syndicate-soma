@@ -1,6 +1,5 @@
 enum AuthProvider { google, apple, unknown }
 
-/// Identity returned by the authentication provider.
 class AuthSession {
   const AuthSession({
     required this.uid,
@@ -16,7 +15,6 @@ class AuthSession {
   final String? displayName;
   final String? photoUrl;
 
-  /// Best-effort split of the provider display name into first/last name.
   (String, String) get splitName {
     final List<String> parts = (displayName ?? '').trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return ('', '');

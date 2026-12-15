@@ -12,9 +12,6 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../onboarding/photo_source_sheet.dart';
 import 'group_create_members_screen.dart';
 
-/// First step of creating a group: picture, name and description, like when
-/// editing one. "Continue" goes to [GroupCreateMembersScreen], where the
-/// members are picked (or skipped) and the group is actually created.
 class GroupCreateScreen extends StatefulWidget {
   const GroupCreateScreen({super.key});
 

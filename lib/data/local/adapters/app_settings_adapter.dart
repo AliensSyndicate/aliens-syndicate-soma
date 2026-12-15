@@ -3,9 +3,10 @@ import 'package:hive/hive.dart';
 import '../../models/app_settings.dart';
 import '../hive_schema.dart';
 
-/// Hand-written adapter (no code generation). Field numbers are stable; new
-/// fields get new numbers and old readers ignore unknown ones. Numbers 2 (drive
-/// detection) and 5 (SOS notifications) were removed and are not reused.
+/// Os números de campo são estáveis para compatibilidade binária: novos campos
+/// recebem novos números e leitores antigos ignoram desconhecidos. Os números 2
+/// (detecção de direção) e 5 (notificações SOS) foram removidos e não devem ser
+/// reutilizados.
 class AppSettingsAdapter extends TypeAdapter<AppSettings> {
   @override
   final int typeId = HiveSchema.appSettingsTypeId;

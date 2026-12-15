@@ -5,7 +5,7 @@ import '../../core/l10n/l10n.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 
-/// Search for people and places. Placeholder until the feature is built.
+/// Placeholder temporário até a implementação da busca.
 class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
 

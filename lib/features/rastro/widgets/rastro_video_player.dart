@@ -11,18 +11,7 @@ import '../../../services/rastro/rastro_media_cache_service.dart';
 import '../../../services/rastro/rastro_player_pool.dart';
 import '../../../shared/widgets/glass_surface.dart';
 
-/// Video surface of one Rastro: no controls, no loading indicator.
-///
-/// Three stacked layers keep the transition invisible:
-/// 1. black background;
-/// 2. the first-frame thumbnail (from the local cache), shown immediately;
-/// 3. the video, drawn above the thumbnail only once frames are really being
-///    presented, with the same `BoxFit.contain` box as the thumbnail, so there
-///    is no flash, black frame or change of proportion.
-///
-/// The player itself comes from the shared [RastroPlayerPool]; this widget
-/// never downloads or initialises anything on its own. If the file could not
-/// be obtained it shows a discreet message with a "try again" action.
+/// Sobrepõe thumbnail em cache ao vídeo com o mesmo BoxFit.contain, exibindo o vídeo só após o primeiro frame para evitar flash preto.
 class RastroVideoPlayer extends StatelessWidget {
   const RastroVideoPlayer({
     super.key,
@@ -45,8 +34,7 @@ class RastroVideoPlayer extends StatelessWidget {
         final VideoPlayerController? controller = slot?.controller;
         final bool videoReady =
             slot != null && slot.isReady && controller != null;
-        // With a thumbnail the video waits until frames are presented; without
-        // one the first decoded frame is the earliest thing worth showing.
+        // Com thumbnail, aguarda frames reais; sem ela, mostra logo no primeiro frame decodificado.
         final bool showVideo = videoReady && (slot.started || thumb == null);
         final bool failed =
             isActive &&
@@ -96,7 +84,6 @@ class RastroVideoPlayer extends StatelessWidget {
   }
 }
 
-/// Discreet message shown only after the controlled retries were exhausted.
 class _UnavailableNotice extends StatelessWidget {
   const _UnavailableNotice({required this.onRetry});
 
@@ -105,7 +92,6 @@ class _UnavailableNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    // Same frosted glass as the main navigation bar.
     return Padding(
       key: const ValueKey<String>('rastro-unavailable'),
       padding: const EdgeInsets.symmetric(horizontal: Spacings.lg),

@@ -12,7 +12,7 @@ enum CircleEventType {
   driveEnded,
   commentReply,
 
-  /// An event written by a newer or older version that this one does not know.
+  /// Fallback para eventos de versões desconhecidas por esta versão do app.
   unknown;
 
   static CircleEventType parse(String? value) =>
@@ -22,7 +22,6 @@ enum CircleEventType {
       );
 }
 
-/// Something that happened in a circle and may produce a notification.
 class CircleEvent {
   const CircleEvent({
     required this.id,

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../data/models/app_settings.dart';
 import 'generated/app_localizations.dart';
 
-/// Locale-aware formatting of dates, times, numbers, distances and speeds.
 class Formatters {
   Formatters(this.locale, this.l10n, DistanceUnit unit) : _imperial = _usesImperial(locale, unit);
 

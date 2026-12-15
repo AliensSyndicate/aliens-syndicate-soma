@@ -3,13 +3,10 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
-/// Starts Firebase.
-///
-/// Configuration comes from the native files produced by `flutterfire
-/// configure` (google-services.json / GoogleService-Info.plist) or, when those
-/// are absent, from `--dart-define` values. Returns false when no
-/// configuration is available so the app can show a clear error instead of
-/// crashing.
+/// A configuração vem dos arquivos nativos gerados pelo `flutterfire configure`
+/// (google-services.json / GoogleService-Info.plist) ou, na ausência deles, de
+/// valores `--dart-define`. Retorna `false` quando não há configuração para que
+/// o app exiba um erro claro em vez de falhar.
 abstract final class FirebaseBootstrap {
   static const String _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const String _appId = String.fromEnvironment('FIREBASE_APP_ID');

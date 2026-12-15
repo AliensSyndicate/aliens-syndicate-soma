@@ -7,8 +7,8 @@ import 'memory_store.dart';
 class MemoryRastroRepository implements RastroRepository {
   final MemoryCollection<Rastro> rastros = MemoryCollection<Rastro>();
 
-  /// Stored video payloads keyed by [Rastro.storagePath] so tests can assert
-  /// upload and deletion cleanup.
+  /// Payloads armazenados por [Rastro.storagePath] para asserções de upload e
+  /// exclusão em testes.
   final Map<String, Uint8List> videos = <String, Uint8List>{};
 
   @override
