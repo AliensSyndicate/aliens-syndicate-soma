@@ -243,23 +243,29 @@ class _LocationTabState extends State<LocationTab>
 
   EdgeInsets _visibleInsets() => EdgeInsets.fromLTRB(
     MapTokens.fitPadding,
-    MapTokens.fitPadding + Heights.topBar,
+    MediaQuery.paddingOf(context).top +
+        Spacings.lg +
+        Heights.topBar +
+        MapTokens.fitPadding,
     MapTokens.fitPadding,
     _sheetTopFromBottom() + MapTokens.fitPadding,
   );
 
-  void _recenterOnMe(CircleController circles, {bool animate = true}) {
+  MemberLocation? _ownLocation(CircleController circles) {
     final String? uid = circles.uid;
     final CircleMember? me = uid == null ? null : circles.memberById(uid);
-    final MemberLocation? location = me == null
-        ? null
-        : _locationOf(me, circles);
-    if (location == null) return;
+    return me == null ? null : _locationOf(me, circles);
+  }
+
+  bool _recenterOnMe(CircleController circles, {bool animate = true}) {
+    final MemberLocation? location = _ownLocation(circles);
+    if (!_mapReady || location == null) return false;
     _fit(
       <GeoCoordinate>[location.coordinate],
       maxZoom: MapTokens.memberFocusZoom,
       animate: animate,
     );
+    return true;
   }
 
   List<CircleMember> _biggestGroup(
@@ -401,14 +407,13 @@ class _LocationTabState extends State<LocationTab>
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_isMapActive) return;
+      if (!mounted || !_isMapActive || !_mapReady) return;
       if ((_focusMePending || !_framedOnMe) && home.selectedMemberUid == null) {
-        final CircleMember? me = circles.me;
-        if (me != null && me.sharingLocation && me.location != null) {
+        if (_recenterOnMe(circles, animate: _framedOnce)) {
           _focusMePending = false;
           _framedOnMe = true;
-          _recenterOnMe(circles, animate: _framedOnce);
           _framedOnce = true;
+          _handledFocus = home.focusRequest;
           return;
         }
       }
@@ -604,6 +609,7 @@ class _LocationTabState extends State<LocationTab>
       setState(() {
         _closedContentHeight = height;
         _closedExtent = _closedSheetExtentFor(context);
+        if (wasAtClosed) _sheetExtent = _closedExtent;
       });
       if (wasAtClosed && _sheet.isAttached) _sheet.jumpTo(_closedExtent);
     });
@@ -672,10 +678,12 @@ class _LocationTabState extends State<LocationTab>
           for (final CircleMember m in located)
             _pinFor(m, circles, home, now),
         ];
+        final MemberLocation? ownLocation = _ownLocation(circles);
         final MapLayerSpec mapSpec = MapLayerSpec(
-          initialCenter: located.isEmpty
-              ? null
-              : _locationOf(located.first, circles)!.coordinate,
+          initialCenter: ownLocation?.coordinate ??
+              (located.isEmpty
+                  ? null
+                  : _locationOf(located.first, circles)!.coordinate),
           onTap: (_) => home.selectMember(null),
           circles: <AppMapCircle>[
             for (final Place p in circles.places)
@@ -770,7 +778,7 @@ class _LocationTabState extends State<LocationTab>
                   if (!_localMapReady) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (!mounted) return;
-                      _localMapReady = true;
+                      setState(() => _localMapReady = true);
                       _cameraTick.value++;
                     });
                   }

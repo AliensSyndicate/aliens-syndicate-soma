@@ -3,7 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../core/design/tokens.dart';
 
-/// The only widget that draws interface icons (Hugeicons).
+/// Único widget permitido para renderizar ícones de interface (Hugeicons).
 class AppIcon extends StatelessWidget {
   const AppIcon(this.icon, {super.key, this.size = IconSizes.md, this.color = TextColors.primary});
 

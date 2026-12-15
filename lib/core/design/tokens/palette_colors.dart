@@ -1,10 +1,8 @@
 import 'package:flutter/painting.dart';
 
-/// Raw brand and neutral palette. Semantic tokens (background, text, border)
-/// reference these values; screens never use them directly.
+/// Paleta bruta da marca e neutros; telas devem usar apenas tokens semânticos.
 abstract final class PaletteColors {
-  // Brand: lime (#DEFFA9) on a dark-only interface. brand800 is the dark ink
-  // used for text and icons placed on lime.
+  // brand800 é a tinta escura para texto e ícones sobre o verde-lima.
   static const Color brand50 = Color(0xFFF4FFDF);
   static const Color brand100 = Color(0xFFE7F4D3);
   static const Color brand300 = Color(0xFF86A86F);
@@ -15,7 +13,6 @@ abstract final class PaletteColors {
 
   static const Color white = Color(0xFFFFFFFF);
 
-  // Dark neutrals (dark-only app), lightest text last.
   static const Color night950 = Color(0xFF070809);
   static const Color night900 = Color(0xFF0C0D10);
   static const Color night850 = Color(0xFF111216);
@@ -51,7 +48,6 @@ abstract final class PaletteColors {
   static const Color silver500 = Color(0xFF9AA3AE);
   static const Color platinum500 = Color(0xFF4C5A6B);
 
-  /// Colours assigned to members that have no photo (avatar backgrounds).
   static const List<Color> avatarPalette = <Color>[
     Color(0xFF8037F0),
     Color(0xFF2F80ED),

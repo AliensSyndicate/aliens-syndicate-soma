@@ -4,11 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 
-/// Frosted glass panel: a translucent tint over a background blur, with a
-/// light sheen. With [blur] it also blurs what is behind it (map, lists). Use
-/// blur only for floating panels; it is costly inside long scrolling lists.
-/// Present below every [GlassSurface]. Lists drawn on glass leave out the
-/// divider lines between items.
+/// Sinaliza descendentes sobre fundo de vidro (listas omitem divisórias dentro de [GlassScope]).
 class GlassScope extends InheritedWidget {
   const GlassScope({super.key, required super.child});
 
@@ -19,6 +15,7 @@ class GlassScope extends InheritedWidget {
   bool updateShouldNotify(GlassScope oldWidget) => false;
 }
 
+/// Painel de vidro fosco; evite `blur: true` em listas longas pelo custo de renderização.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -33,12 +30,8 @@ class GlassSurface extends StatelessWidget {
   final BorderRadius borderRadius;
   final bool blur;
 
-  /// Tint of the glass. Defaults to [Glass.tint]; pass a denser or coloured
-  /// tint for emphasis. The sheen is always applied on top.
   final Color? color;
 
-  /// Custom outline (e.g. the squircle of the navigation bar). When set it
-  /// replaces [borderRadius]; the glass recipe is the same.
   final ShapeBorder? shape;
 
   @override

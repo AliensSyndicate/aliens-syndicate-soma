@@ -1,4 +1,3 @@
-/// Base spacing scale (logical pixels). Gaps between elements use these.
 abstract final class Spacings {
   static const double none = 0;
   static const double xxxs = 2;

@@ -8,12 +8,9 @@ import '../../domain/map/edge_projection.dart';
 import 'map_markers.dart';
 import 'map_pin_layer.dart';
 
-/// From the pin tip (the coordinate) up to the centre of its body.
 const double pinBodyCentreAboveTip = Sizes.markerTip + Sizes.markerBody / 2;
 
-/// Where [coordinate] falls relative to the visible area [insets] of the map
-/// (null while the pin body fits). Shared by the pins (to fade out) and by the
-/// bubbles (to fade in) so both use exactly the same border.
+/// Compartilhado entre pins e bolhas de borda para usar exatamente o mesmo limiar de visibilidade.
 EdgePlacement? edgePlacementFor(MapCamera camera, EdgeInsets insets, GeoCoordinate coordinate) {
   final Size size = camera.size;
   final Offset at = camera.latLngToScreenOffset(LatLng(coordinate.latitude, coordinate.longitude));
@@ -28,16 +25,8 @@ EdgePlacement? edgePlacementFor(MapCamera camera, EdgeInsets insets, GeoCoordina
   );
 }
 
-/// Shows members who are off the screen as small pins on the border of the
-/// screen (sides, top and bottom), each with an arrow towards the real
-/// position. Members whose bubbles would overlap share one bubble
-/// with a count. Tapping a bubble goes to that member (or group).
-///
-/// The border is the real edge of the screen, not the part left free by other
-/// UI: the pins do not react to buttons or sheets, they simply pass behind
-/// them. This is a plain overlay, not part of the map: put it in the stack
-/// right above the map and below every button, menu and sheet, which then
-/// always draw over the pins.
+/// Exibe membros fora da tela na borda real da tela (passando atrás de botões e sheets).
+/// Deve ficar na Stack logo acima do mapa e abaixo de toda a UI.
 class EdgePinOverlay extends StatelessWidget {
   const EdgePinOverlay({
     super.key,
@@ -52,18 +41,16 @@ class EdgePinOverlay extends StatelessWidget {
 
   final MapController controller;
 
-  /// Bumped whenever the map camera changes.
   final Listenable camera;
 
-  /// False until the map has been laid out (its camera cannot be read before).
+  /// Falso até o primeiro layout do mapa (a câmera não pode ser lida antes).
   final bool Function() ready;
   final List<MapPin> pins;
 
-  /// Margin kept free at the device screen edges (not system bars or app UI).
+  /// Margem livre nas bordas físicas da tela (desconsiderando barras do sistema e UI).
   final EdgeInsets insets;
   final void Function(List<MapPin> members) onTap;
 
-  /// When true (another member is selected), unselected edge pins dim to 40%.
   final bool dimmed;
 
   @override

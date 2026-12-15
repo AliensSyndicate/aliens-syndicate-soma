@@ -1,4 +1,3 @@
-/// Time source abstraction so business rules can be tested deterministically.
 abstract class Clock {
   DateTime now();
 }

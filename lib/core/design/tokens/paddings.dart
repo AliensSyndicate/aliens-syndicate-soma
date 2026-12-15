@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'spacings.dart';
 
-/// Inner padding presets.
 abstract final class Paddings {
   static const EdgeInsets none = EdgeInsets.zero;
   static const EdgeInsets screen = EdgeInsets.symmetric(
@@ -53,7 +52,7 @@ abstract final class Paddings {
     vertical: Spacings.sm,
   );
 
-  /// Every control and the sheet on the map keep 16 from the screen edge.
+  /// Margem padrão de 16 dp da borda da tela para controles e sheet no mapa.
   static const EdgeInsets mapEdge = EdgeInsets.all(Spacings.lg);
   static const EdgeInsets badge = EdgeInsets.symmetric(
     horizontal: Spacings.xs,

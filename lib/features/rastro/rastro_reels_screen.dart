@@ -26,7 +26,7 @@ import 'rastro_controller.dart';
 import 'widgets/rastro_progress_bar.dart';
 import 'widgets/rastro_video_player.dart';
 
-/// Signature for injecting a custom video surface in tests.
+/// Permite injetar uma superfície de vídeo customizada nos testes.
 typedef RastroVideoBuilder = Widget Function(
   BuildContext context,
   Rastro rastro,
@@ -34,16 +34,6 @@ typedef RastroVideoBuilder = Widget Function(
   bool isPaused,
 );
 
-/// Full-screen viewer for Rastros.
-///
-/// Layout: the 9:16 video is aligned to the top of the safe area and any
-/// leftover space is plain black at the bottom; the system bars are black with
-/// light icons. The only thing at the top is a fixed back button over the
-/// video. Over the video's bottom edge: the author, time and place on the left
-/// and, stacked vertically on the right, reaction, comment and options.
-/// Swiping up and down switches between Rastros. Players and files come from
-/// the shared [RastroPlayerPool] and media cache, which prepare the next
-/// Rastros before they are requested.
 class RastroReelsScreen extends StatefulWidget {
   const RastroReelsScreen({
     super.key,
@@ -59,16 +49,11 @@ class RastroReelsScreen extends StatefulWidget {
   final int initialIndex;
   final RastroVideoBuilder? videoBuilder;
 
-  /// The check-in tied to a Rastro, if any. Reactions and comments reuse the
-  /// check-in's; a Rastro without a card gets the equivalent item built from
-  /// itself ([CheckInFeedItem.fromRastro]), so every Rastro can be reacted to
-  /// and commented.
+  /// Reações e comentários reutilizam o check-in vinculado; sem ele, usa [CheckInFeedItem.fromRastro].
   final CheckInFeedItem? Function(Rastro rastro)? checkInFor;
 
-  /// Current reaction of the signed-in person on a check-in.
   final CheckInReaction? Function(CheckInFeedItem item)? reactionFor;
 
-  /// Called when the signed-in person picks (or clears) a reaction.
   final void Function(CheckInFeedItem item, CheckInReaction? reaction)? onReact;
 
   @override
@@ -76,7 +61,6 @@ class RastroReelsScreen extends StatefulWidget {
 }
 
 class _RastroReelsScreenState extends State<RastroReelsScreen> {
-  /// Same in every language.
   static const String _logoAsset = 'assets/images/rastro.svg';
   static const double _logoHeight = 26;
 
@@ -111,17 +95,13 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
       if (!mounted || _playlist.isEmpty) return;
       context.services.rastros.markSeen(_playlist[_currentIndex].id);
     });
-    // Before the first frame: the player pool and the download window already
-    // know which Rastro is selected, so the first page can show its thumbnail
-    // (or its decoded first frame) right away.
+    // Sincroniza antes do primeiro frame para pool e pré-carregamento priorizarem a página inicial.
     _syncPlayback(_currentIndex);
   }
 
-  /// Tells the shared services which Rastro is selected so they re-prioritise
-  /// downloads and prepare the next players.
   void _syncPlayback(int index) {
     if (widget.videoBuilder != null || _playlist.isEmpty) return;
-    // initState runs before didChangeDependencies: read without subscribing.
+    // initState roda antes de didChangeDependencies; lê sem criar inscrição.
     final AppServices? services = _pool == null
         ? context.getInheritedWidgetOfExactType<AppScope>()?.services
         : null;
@@ -186,8 +166,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
       if (mounted) setState(() => _deleting = false);
     }
   }
-
-  // -- Reactions, comments, options -----------------------------------------
 
   void _closePicker() {
     _pickerEntry?.remove();
@@ -273,8 +251,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
     }
   }
 
-  // -- Layout ---------------------------------------------------------------
-
   Widget _buildPage(
     BuildContext context,
     int index,
@@ -289,7 +265,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
     final CheckInFeedItem checkIn =
         widget.checkInFor?.call(rastro) ?? CheckInFeedItem.fromRastro(rastro);
 
-    // The 9:16 video sits at the top; whatever height is left stays black.
     return GestureDetector(
       onLongPressStart: (_) {
         setState(() => _isPaused = true);
@@ -315,7 +290,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                   rastro: rastro,
                   isActive: isActive,
                 ),
-              // Scrims keep the back button and the bottom info legible.
               Positioned(
                 top: 0,
                 left: 0,
@@ -356,9 +330,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                   ),
                 ),
               ),
-              // Bottom: the data bar spans the whole width (who, when and
-              // where, bottom-left) and the vertical actions sit right above
-              // it, on the right.
               Positioned(
                 left: Spacings.lg,
                 right: Spacings.lg,
@@ -400,7 +371,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                             ),
                             const SizedBox(height: Spacings.md),
                           ],
-                          // Options exist only for the author of the Rastro.
                           if (isOwn)
                             _RoundAction(
                               key: const ValueKey<String>(
@@ -497,7 +467,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                   ],
                 ),
               ),
-              // End of the content: 3 px progress of the playing video.
               if (isActive)
                 Positioned(
                   left: Spacings.lg,
@@ -523,9 +492,7 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
     final String? currentUid = context.services.rastros.currentUid;
     final DateTime now = DateTime.now();
 
-    // Same system-bar treatment as the Rastro recorder: black bars with light
-    // icons, never immersive, and everything kept inside the safe area so the
-    // video can not run under the bars (also on edge-to-edge Android).
+    // Mantém barras pretas não imersivas e conteúdo na SafeArea para o vídeo não invadir as barras no Android edge-to-edge.
     return SystemBars(
       color: Colors.black,
       child: Scaffold(
@@ -547,8 +514,7 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                             _buildPage(context, index, fmt, currentUid, now),
                       ),
                     ),
-                    // The only elements at the top: a fixed back button and the
-                    // title. "Rastro" is the feature's name and is not translated.
+                    // "Rastro" é nome próprio do recurso e não deve ser traduzido.
                     Positioned(
                       top: Spacings.sm,
                       left: Spacings.sm,
@@ -563,8 +529,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                             onTap: () => Navigator.of(context).pop(),
                           ),
                           const SizedBox(width: 20),
-                          // The word "Rastro" is a brand mark: the same artwork in
-                          // every language.
                           SvgPicture.asset(
                             _logoAsset,
                             key: const ValueKey<String>('rastro-title'),
@@ -582,7 +546,6 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
   }
 }
 
-/// Round translucent button used over the video.
 class _RoundAction extends StatelessWidget {
   const _RoundAction({
     super.key,
@@ -608,8 +571,6 @@ class _RoundAction extends StatelessWidget {
     label: tooltip,
     child: Tooltip(
       message: tooltip,
-      // Same frosted glass as the main navigation bar (blur + tint + sheen,
-      // squircle outline).
       child: GlassSurface(
         shape: _shape,
         child: Material(

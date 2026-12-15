@@ -1,4 +1,4 @@
-/// Line heights expressed as multipliers of the font size.
+/// Alturas de linha expressas como multiplicadores do tamanho da fonte.
 abstract final class LineHeights {
   static const double tight = 1.15;
   static const double normal = 1.3;

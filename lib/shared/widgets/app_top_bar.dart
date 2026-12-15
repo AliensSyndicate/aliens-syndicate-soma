@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 
-/// Standard screen header: back button, centred title, optional actions.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar({
     super.key,
@@ -20,10 +19,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   final bool closeIcon;
 
-  /// Null keeps the platform default (centred on iOS).
   final bool? centerTitle;
 
-  /// The thin line under the header. Off on screens that read better flat.
   final bool divider;
 
   @override
@@ -54,7 +51,6 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   );
 }
 
-/// Round surface button used in screen headers (back, close, actions).
 class AppHeaderButton extends StatelessWidget {
   const AppHeaderButton({super.key, required this.icon, required this.onTap});
 
@@ -77,7 +73,6 @@ class AppHeaderButton extends StatelessWidget {
   );
 }
 
-/// Flat screen header with the standard round back button and centred title.
 class AppScreenHeader extends StatelessWidget {
   const AppScreenHeader({
     super.key,
@@ -114,7 +109,7 @@ class AppScreenHeader extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ),
-        // Same width as the back button, so the title stays centred.
+        // Mesma largura do botão voltar para manter o título centralizado.
         const SizedBox(width: 48),
       ],
     ),

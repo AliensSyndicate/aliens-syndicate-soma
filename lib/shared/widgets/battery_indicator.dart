@@ -4,7 +4,6 @@ import '../../core/design/tokens.dart';
 import '../../domain/presence/member_status.dart';
 import 'app_icon.dart';
 
-/// Battery glyph with the fill level and percentage.
 class BatteryIndicator extends StatelessWidget {
   const BatteryIndicator({
     super.key,
@@ -16,7 +15,6 @@ class BatteryIndicator extends StatelessWidget {
   final int? level;
   final bool charging;
 
-  /// Already formatted percentage (e.g. "80%").
   final String label;
 
   Color get _color {

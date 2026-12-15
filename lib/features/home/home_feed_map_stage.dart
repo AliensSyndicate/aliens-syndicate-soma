@@ -271,7 +271,7 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
             if (!_mapReady) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
-                _mapReady = true;
+                setState(() => _mapReady = true);
                 _cameraTick.value++;
               });
             }

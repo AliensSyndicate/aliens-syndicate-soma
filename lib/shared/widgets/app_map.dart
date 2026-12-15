@@ -8,7 +8,6 @@ import '../../core/utils/geo.dart';
 import '../../data/models/app_settings.dart';
 import 'map_pin_layer.dart';
 
-/// A widget pinned to a coordinate on the map.
 class AppMapMarker {
   const AppMapMarker({
     required this.id,
@@ -25,11 +24,9 @@ class AppMapMarker {
   final double width;
   final double height;
 
-  /// True for pins whose tip touches the coordinate.
   final bool anchorBottom;
 }
 
-/// A shaded radius (places, accuracy).
 class AppMapCircle {
   const AppMapCircle({
     required this.center,
@@ -46,7 +43,6 @@ LatLng toLatLng(GeoCoordinate c) => LatLng(c.latitude, c.longitude);
 
 GeoCoordinate fromLatLng(LatLng l) => GeoCoordinate(l.latitude, l.longitude);
 
-/// The map used across the app (home, place editor, history).
 class AppMap extends StatelessWidget {
   const AppMap({
     super.key,
@@ -79,24 +75,19 @@ class AppMap extends StatelessWidget {
   final ValueChanged<GeoCoordinate>? onPositionChanged;
   final bool interactive;
 
-  /// Member pins that cluster, slide and animate (see [MapPinLayer]).
   final List<MapPin> pins;
   final ClusterWidgetBuilder? clusterBuilder;
   final void Function(List<MapPin> members)? onClusterTap;
 
-  /// Parts of the map covered by other UI. When set, member pins that stop
-  /// fitting in the remaining area fade out (their bubble, drawn by
-  /// `EdgePinOverlay` outside the map, fades in).
+  /// Área do mapa coberta por UI; pins fora da região visível esmaecem dando lugar ao `EdgePinOverlay`.
   final EdgeInsets? edgeInsets;
 
-  /// Bumped on every camera change, for overlays drawn outside the map.
+  /// Incrementado a cada mudança de câmera para sincronizar overlays externos.
   final ValueNotifier<int>? cameraTick;
 
-  /// Fires on every animation frame while the selected pin slides.
   final ValueChanged<GeoCoordinate>? onSelectedPinTick;
 
-  /// Camera callbacks can arrive while the map is being built; listeners that
-  /// rebuild must not run then.
+  /// Callbacks de câmera podem ocorrer durante o build; adia o tick para evitar rebuild síncrono.
   void _bump() {
     final ValueNotifier<int>? tick = cameraTick;
     if (tick == null) return;

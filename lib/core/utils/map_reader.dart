@@ -1,4 +1,3 @@
-/// Tolerant readers for loosely typed maps coming from storage or the cloud.
 extension MapReader on Map<String, dynamic> {
   String str(String key, [String fallback = '']) => (this[key] as String?) ?? fallback;
 

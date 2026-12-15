@@ -11,9 +11,6 @@ abstract final class BorderColors {
   static const Color avatarRing = PaletteColors.night950;
   static const Color avatarSelectedRing = PaletteColors.brand500;
   static const Color markerOutline = PaletteColors.white;
-
-  /// Pin frame, tip and side arrow: green while the member shares location,
-  /// red while sharing is paused.
   static const Color markerSharing = PaletteColors.green500;
   static const Color markerPaused = PaletteColors.red500;
   static const Color mapPlace = PaletteColors.brand500;

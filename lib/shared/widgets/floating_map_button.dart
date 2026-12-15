@@ -5,7 +5,6 @@ import 'app_icon.dart';
 import 'glass_surface.dart';
 import 'spring_motion.dart';
 
-/// Round glass button floating over the map (settings, layers, recenter).
 class FloatingMapButton extends StatelessWidget {
   const FloatingMapButton({
     super.key,

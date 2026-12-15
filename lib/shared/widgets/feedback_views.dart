@@ -4,7 +4,6 @@ import '../../core/design/tokens.dart';
 import 'app_button.dart';
 import 'app_icon.dart';
 
-/// Empty state: illustration icon, title, message and optional action.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -62,7 +61,6 @@ class EmptyState extends StatelessWidget {
   );
 }
 
-/// Inline error banner with an optional retry action.
 class ErrorMessage extends StatelessWidget {
   const ErrorMessage({
     super.key,
@@ -124,7 +122,6 @@ class ErrorMessage extends StatelessWidget {
   );
 }
 
-/// Info banner (warnings that are not errors, e.g. location paused).
 class InfoBanner extends StatelessWidget {
   const InfoBanner({
     super.key,
@@ -181,10 +178,6 @@ void showAppSnack(BuildContext context, String message) {
     );
 }
 
-/// Plain text, no background, that fades in at the centre of the screen,
-/// holds, then fades out on its own: green when [positive], red otherwise.
-/// For a status change with no further action, such as toggling location
-/// sharing.
 void showCenterToast(
   BuildContext context,
   String message, {
@@ -236,8 +229,7 @@ class _CenterToastState extends State<_CenterToast> {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    // An overlay entry has no Material above it, which would draw the text
-    // with the yellow double underline; a transparent Material fixes that.
+    // OverlayEntry não tem Material ancestral; sem ele o Text renderiza com sublinhado amarelo.
     child: Material(
       type: MaterialType.transparency,
       child: Center(

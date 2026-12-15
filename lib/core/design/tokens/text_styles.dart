@@ -6,7 +6,6 @@ import 'font_weights.dart';
 import 'line_heights.dart';
 import 'text_colors.dart';
 
-/// Composed typography built only from the typographic tokens.
 abstract final class TextStyles {
   static const TextStyle display = TextStyle(
     fontFamily: FontFamilies.primary,

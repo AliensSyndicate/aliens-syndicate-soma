@@ -8,10 +8,6 @@ import 'app_bottom_sheet.dart';
 import 'app_button.dart';
 import 'feedback_views.dart';
 
-/// Checks [permission] silently; if already granted, returns `true` right away.
-/// Otherwise shows the standard modal bottom sheet explaining why full access
-/// is needed, with a button that triggers the OS permission prompt (or opens
-/// device settings when permanently denied).
 Future<bool> ensureAppPermission(
   BuildContext context,
   AppPermission permission,

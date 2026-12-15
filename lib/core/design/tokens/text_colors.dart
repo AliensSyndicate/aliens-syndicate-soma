@@ -13,8 +13,6 @@ abstract final class TextColors {
   static const Color success = PaletteColors.green500;
   static const Color warning = PaletteColors.amber500;
   static const Color disabled = PaletteColors.night600;
-
-  /// Dark ink for text placed on lime fills.
   static const Color onBrand = PaletteColors.brand800;
   static const Color appleButton = PaletteColors.white;
   static const Color googleButton = PaletteColors.night950;

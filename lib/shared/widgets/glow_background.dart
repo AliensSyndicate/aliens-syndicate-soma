@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 
-/// Soft lime light behind the content, the glow the glass panels sit on.
 class GlowBackground extends StatelessWidget {
   const GlowBackground({super.key, required this.child, this.alignment = const Alignment(0.9, -0.8)});
 

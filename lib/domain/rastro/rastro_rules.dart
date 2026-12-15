@@ -1,10 +1,7 @@
 import '../../data/models/rastro.dart';
 
-/// Result of validating a Rastro video duration against the 3-second rule.
 enum RastroDurationStatus { valid, tooShort, tooLong }
 
-/// Group of active Rastros belonging to one author, rendered as a single avatar
-/// in the Feed Stories strip.
 class RastroAuthorGroup {
   const RastroAuthorGroup({
     required this.authorUid,
@@ -22,42 +19,31 @@ class RastroAuthorGroup {
   final String authorInitials;
   final String? authorPhotoUrl;
 
-  /// Active Rastros for this author, ordered chronologically (oldest first so
-  /// the viewer plays them in the order they were recorded).
+  /// Ordenados do mais antigo ao mais recente para reprodução cronológica.
   final List<Rastro> rastros;
   final bool hasUnseen;
 
   DateTime get latestCreatedAt => rastros.last.createdAt;
 }
 
-/// Pure business rules for Rastro capture, local compression, expiration,
-/// grouping, and Reels ordering.
-///
-/// Specification:
-/// - Capture: 1080x1920 (Full HD), 9:16 vertical, 30 fps, 3 s auto-stop,
-///   no audio, native camera bitrate.
-/// - Final compressed MP4: 720x1280 (720p), 9:16 vertical, 15 fps, H.264,
-///   no audio track, adaptive 600-1200 kbps bitrate (~225-450 KB target).
 abstract final class RastroRules {
-  /// Shortest allowed video length (inclusive). Releasing before 3 s cancels.
+  /// Mínimo inclusivo; soltar antes cancela a gravação.
   static const Duration minDuration = Duration(seconds: 3);
 
-  /// Longest allowed video length (inclusive). Recording auto-stops at 5 s.
+  /// Máximo inclusivo; a gravação para automaticamente ao atingir este limite.
   static const Duration maxDuration = Duration(seconds: 5);
 
-  /// Default target duration reference (3 s).
   static const Duration targetDuration = Duration(seconds: 3);
 
-  /// Time before a Rastro expires and is deleted from Firebase.
   static const Duration ttl = Duration(hours: 24);
 
-  /// Capture specs (original camera recording before local compression).
+  /// Especificações da captura original antes da compressão local.
   static const int captureWidth = 1080;
   static const int captureHeight = 1920;
   static const int captureFps = 30;
   static const double aspectRatio = 9 / 16;
 
-  /// Compressed output specs (uploaded to Firebase Storage).
+  /// Especificações do arquivo comprimido enviado ao Storage.
   static const int outputWidth = 720;
   static const int outputHeight = 1280;
   static const int outputFps = 15;
@@ -65,21 +51,19 @@ abstract final class RastroRules {
   static const int defaultVideoBitrateBps = 900000;
   static const int maxVideoBitrateBps = 1200000;
 
-  /// Target size range for 3 s (~225-450 KB + MP4 container overhead) and hard
-  /// upload ceiling (3 MB for up to 5 s, accommodating OEM VQApply floors on
-  /// devices like Samsung Android 12 while still rejecting raw Full HD clips).
+  /// Teto rígido de 3 MB acomoda pisos de bitrate OEM (ex.: VQApply em alguns
+  /// Samsung Android 12) enquanto ainda rejeita clipes Full HD sem compressão.
   static const int targetMinFileSizeBytes = 225 * 1024;
   static const int targetMaxFileSizeBytes = 450 * 1024;
   static const int maxFileSizeBytes = 3 * 1024 * 1024;
 
-  /// Proportional target size ceiling (~150 KB/s: ~450 KB for 3 s, ~750 KB for 5 s).
   static int targetMaxFileSizeBytesFor(Duration duration) {
     final double seconds = (duration.inMilliseconds / 1000.0).clamp(3.0, 5.0);
     return (150 * 1024 * seconds).round();
   }
 
-  /// Selects an adaptive H.264 target bitrate in [600 kbps, 1200 kbps] based on
-  /// the visual complexity implied by the camera's VBR Full HD output size.
+  /// Estima o bitrate alvo (600-1200 kbps) a partir da complexidade visual
+  /// inferida pelo tamanho VBR do vídeo Full HD capturado pela câmera.
   static int selectAdaptiveBitrateBps({
     required int sourceSizeBytes,
     required Duration duration,
@@ -89,8 +73,8 @@ abstract final class RastroRules {
     }
     final double seconds = duration.inMilliseconds / 1000.0;
     final double sourceBps = (sourceSizeBytes * 8) / seconds;
-    // Typical 1080p@30fps VBR camera output spans ~4 Mbps (static/low-light)
-    // to ~14 Mbps (bright/high-motion). Map linearly to 600-1200 kbps.
+    // Saída VBR 1080p@30fps típica varia de ~4 Mbps (estático/pouca luz)
+    // a ~14 Mbps (claro/muito movimento); mapeia linearmente para 600-1200 kbps.
     const double lowComplexityBps = 4000000;
     const double highComplexityBps = 14000000;
     final double t = ((sourceBps - lowComplexityBps) /
@@ -115,12 +99,8 @@ abstract final class RastroRules {
   static bool isActive(Rastro rastro, DateTime now) =>
       rastro.expiresAt.isAfter(now);
 
-  /// Groups active Rastros by author for the horizontal Stories strip.
-  ///
-  /// Authors with unseen Rastros appear first (newest activity first), followed
-  /// by already-seen authors (newest activity first). The current user's own
-  /// Rastros are kept in a separate bucket when [excludeUid] is provided so the
-  /// first slot ("Seu rastro") can represent them directly.
+  /// Não vistos primeiro (mais recentes no topo), depois vistos.
+  /// Quando [excludeUid] é informado, separa os rastros do próprio usuário para o slot inicial ("Seu rastro").
   static List<RastroAuthorGroup> groupByAuthor(
     Iterable<Rastro> rastros, {
     required Set<String> seenIds,
@@ -159,8 +139,6 @@ abstract final class RastroRules {
     return groups;
   }
 
-  /// Flattens author groups into a single vertical Reels playlist and returns
-  /// the index to open when tapping [startingAuthorUid].
   static ({List<Rastro> playlist, int initialIndex}) buildReelsPlaylist({
     required List<RastroAuthorGroup> groups,
     required String startingAuthorUid,

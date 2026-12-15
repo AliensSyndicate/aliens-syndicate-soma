@@ -4,8 +4,6 @@ enum HomeTab { home, feed, groups, connections, profile }
 
 enum SheetTab { people, places }
 
-/// UI state of the home shell: the active navigation tab, the sheet tab and
-/// the member selected on the map.
 class HomeController extends ChangeNotifier {
   HomeTab _tab = HomeTab.home;
   SheetTab _sheetTab = SheetTab.people;
@@ -32,11 +30,8 @@ class HomeController extends ChangeNotifier {
   List<String> get recentMemberUids => List<String>.unmodifiable(_recentMemberUids);
   List<String> get recentPlaceIds => List<String>.unmodifiable(_recentPlaceIds);
 
-  /// Increments whenever the map should re-frame (selection).
   int get focusRequest => _focusRequest;
 
-  /// Increments whenever the connections sheet should open fully (the
-  /// Connections button of the bottom nav).
   int get expandSheetRequest => _expandSheetRequest;
 
   void selectTab(HomeTab tab) {
@@ -69,8 +64,6 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Switches to the Feed tab and focuses [eventId], optionally opening its
-  /// comments sheet (used when tapping a check-in or comment notification).
   void openFeedEvent(String eventId, {bool openComments = false}) {
     _pendingFeedEventId = eventId;
     _pendingFeedOpenComments = openComments;
@@ -84,15 +77,13 @@ class HomeController extends ChangeNotifier {
     _pendingFeedOpenComments = false;
   }
 
-  /// Selects a person and frames the map on them. Clearing the selection
-  /// (uid null) only drops the panel; the map stays where it is.
+  /// Limpar a seleção (uid nulo) fecha o painel sem mover o mapa.
   void selectMember(String? uid) {
     _selectedMemberUid = uid;
     if (uid != null) _focusRequest++;
     notifyListeners();
   }
 
-  /// Records a member picked from search so they appear under Recents -> People.
   void recordRecentMember(String uid) {
     _recentMemberUids
       ..remove(uid)
@@ -103,7 +94,6 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Records a place picked from search so it appears under Recents -> Places.
   void recordRecentPlace(String placeId) {
     _recentPlaceIds
       ..remove(placeId)

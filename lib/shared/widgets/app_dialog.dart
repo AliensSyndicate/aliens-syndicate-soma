@@ -5,7 +5,6 @@ import 'app_button.dart';
 import 'glass_surface.dart';
 import 'map_markers.dart';
 
-/// Glass dialog with title, message and up to two actions.
 class AppDialog extends StatelessWidget {
   const AppDialog({
     super.key,

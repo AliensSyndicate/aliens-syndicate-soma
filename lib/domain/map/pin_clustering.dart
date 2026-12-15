@@ -2,21 +2,19 @@ import 'dart:math' as math;
 
 import '../../core/utils/geo.dart';
 
-/// One member pin as the clustering sees it.
 class ClusterPin {
   const ClusterPin({required this.id, required this.coordinate, this.isSelf = false, this.pinned = false});
 
   final String id;
   final GeoCoordinate coordinate;
 
-  /// The signed-in member: kept first inside a cluster.
+  /// Mantido como prioridade na ordenação do cluster.
   final bool isSelf;
 
-  /// Never merged into a cluster (the selected member).
+  /// Nunca é agrupado em um cluster (membro selecionado).
   final bool pinned;
 }
 
-/// A group of pins drawn as one. A single pin is a cluster of one.
 class PinCluster {
   const PinCluster({required this.ids, required this.centroid, required this.containsSelf});
 
@@ -26,17 +24,13 @@ class PinCluster {
 
   bool get isSingle => ids.length == 1;
 
-  /// Stable key: same members, same key.
   String get key => (List<String>.of(ids)..sort()).join('|');
 }
 
-/// Pure geometry for grouping pins that would overlap on screen and for
-/// picking which part of the circle to frame. Estimated values live in
-/// `MapTokens`; see MECHANICS.md.
 abstract final class PinClustering {
   static const double _tile = 256;
 
-  /// Web-mercator world pixels at [zoom] (256 px tiles).
+  /// Projeta coordenadas em pixels Web-Mercator no [zoom] (tiles de 256 px).
   static ({double x, double y}) project(GeoCoordinate c, double zoom) {
     final double scale = _tile * math.pow(2, zoom).toDouble();
     final double lat = c.latitude.clamp(-85.05112878, 85.05112878).toDouble();
@@ -46,13 +40,11 @@ abstract final class PinClustering {
     return (x: x, y: y);
   }
 
-  /// Metres covered by one screen pixel at [latitude] and [zoom].
   static double metersPerPixel(double latitude, double zoom) =>
       156543.03392 * math.cos(latitude * math.pi / 180) / math.pow(2, zoom);
 
-  /// Greedy grouping: the first unassigned pin (self first, then by id) takes
-  /// every unassigned pin within [radiusPx] of it. Deterministic, so pins do
-  /// not swap clusters between frames.
+  /// Agrupamento guloso e determinístico (`isSelf` primeiro, depois por id)
+  /// para evitar que pinos troquem de cluster entre frames.
   static List<PinCluster> cluster(List<ClusterPin> pins, {required double zoom, required double radiusPx}) {
     final List<ClusterPin> order = List<ClusterPin>.of(pins)
       ..sort((ClusterPin a, ClusterPin b) {
@@ -98,8 +90,7 @@ abstract final class PinClustering {
     );
   }
 
-  /// Positions for the members of a cluster fanned around its centroid
-  /// (clockwise from the top), used at the highest zooms.
+  /// Distribui os membros do cluster ao redor do centroide (sentido horário a partir do topo).
   static Map<String, GeoCoordinate> fan(PinCluster cluster, {required double zoom, required double radiusPx}) {
     final double meters = radiusPx * metersPerPixel(cluster.centroid.latitude, zoom);
     final int n = cluster.ids.length;
@@ -108,10 +99,8 @@ abstract final class PinClustering {
     };
   }
 
-  /// The pins to frame when showing the whole circle: the biggest group of
-  /// pins that are within [linkMeters] of each other. Ties favour the group
-  /// with the signed-in member, then the first by id. The signed-in member
-  /// is not required to be in it.
+  /// Seleciona o maior grupo conectado dentro de [linkMeters] (empates favorecem
+  /// quem contém `isSelf`, depois menor id; não exige `isSelf`).
   static List<ClusterPin> focusGroup(List<ClusterPin> pins, {required double linkMeters}) {
     if (pins.length < 2) return pins;
     final List<ClusterPin> order = List<ClusterPin>.of(pins)
@@ -121,7 +110,7 @@ abstract final class PinClustering {
     bool bestHasSelf = false;
     for (final ClusterPin seed in order) {
       if (taken.contains(seed.id)) continue;
-      // Single-link grouping so a chain of nearby members stays together.
+      // Agrupamento single-link para manter cadeias de membros próximos juntas.
       final List<ClusterPin> group = <ClusterPin>[seed];
       taken.add(seed.id);
       for (int i = 0; i < group.length; i++) {

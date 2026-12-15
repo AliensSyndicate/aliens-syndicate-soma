@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
 
 import 'palette_colors.dart';
 
-/// Backgrounds of the dark-only interface. Floating glass panels use [Glass].
+/// Fundos da interface escura; painéis de vidro flutuantes usam [Glass].
 abstract final class BackgroundColors {
   static const Color screen = PaletteColors.night950;
   static const Color grouped = PaletteColors.night900;
@@ -21,7 +21,5 @@ abstract final class BackgroundColors {
   static const Color appleButton = PaletteColors.black;
   static const Color successSoft = PaletteColors.greenSoft;
   static const Color warningSoft = PaletteColors.amberSoft;
-
-  /// Darker row background used to highlight unread notifications.
   static const Color unread = PaletteColors.black;
 }

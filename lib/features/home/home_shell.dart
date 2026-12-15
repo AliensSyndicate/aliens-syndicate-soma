@@ -13,8 +13,6 @@ import '../settings/settings_screen.dart';
 import 'home_controller.dart';
 import 'home_feed_map_stage.dart';
 
-/// Signed-in home: five tabs (Home, Feed, Groups, Connections, Profile) kept
-/// alive in an [IndexedStack] with the floating [AppNavigation] bar.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
@@ -31,8 +29,7 @@ class HomeShell extends StatelessWidget {
         builder: (BuildContext context, _) {
           final AppUser? user = context.services.circles.user;
           return PopScope(
-            // Back drops an active person selection on Home, or returns to Home
-            // from any other tab, before allowing the app to pop.
+            // Botão voltar: volta à Home ou limpa a seleção antes de fechar o app.
             canPop:
                 home.tab == HomeTab.home && home.selectedMemberUid == null,
             onPopInvokedWithResult: (bool didPop, Object? result) {

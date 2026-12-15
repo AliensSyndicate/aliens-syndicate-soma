@@ -9,6 +9,7 @@ import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/circle.dart';
 import 'package:bruci/data/models/circle_event.dart';
+import 'package:bruci/data/models/circle_member.dart';
 import 'package:bruci/data/models/member_location.dart';
 import 'package:bruci/features/feed/feed_screen.dart';
 import 'package:bruci/features/home/home_controller.dart';
@@ -192,6 +193,93 @@ void main() {
         same(mapElement),
       );
       await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'Starting the app on Home keeps the user pin centered in the visible map even with other members nearby',
+    (WidgetTester tester) async {
+      final MemoryBackends mem = MemoryBackends(
+        session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+        settings: const AppSettings(permissionsPrimerSeen: true),
+      );
+      final DateTime now = DateTime.now();
+      final AppUser ownerUser = AppUser(
+        uid: 'owner',
+        firstName: 'Ana',
+        lastName: 'Silva',
+        email: 'ana@example.com',
+        createdAt: now,
+        updatedAt: now,
+      );
+      await mem.users.saveUser(ownerUser);
+      final AppServices app = AppServices(
+        mem.toBackends(),
+        alertTexts: () =>
+            LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+      )..start();
+      addTearDown(app.dispose);
+
+      const GeoCoordinate ownerCoord = GeoCoordinate(-23.5505, -46.6333);
+      const GeoCoordinate friendCoord = GeoCoordinate(-23.6200, -46.7000);
+
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final Circle circle = await app.circles.createCircle('Family');
+        mem.circles.seedMember(
+          CircleMember(
+            uid: 'friend',
+            circleId: circle.id,
+            firstName: 'Bruno',
+            lastName: 'Costa',
+            joinedAt: now,
+          ),
+        );
+        await mem.circles.publishLocation(
+          circle.id,
+          'owner',
+          MemberLocation(
+            coordinate: ownerCoord,
+            accuracyMeters: 8,
+            speedMps: 0,
+            timestamp: now,
+            since: now,
+          ),
+        );
+        await mem.circles.publishLocation(
+          circle.id,
+          'friend',
+          MemberLocation(
+            coordinate: friendCoord,
+            accuracyMeters: 8,
+            speedMps: 0,
+            timestamp: now,
+            since: now,
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      });
+
+      await tester.pumpWidget(BruciApp(services: app));
+      await tester.pumpAndSettle();
+
+      final MapController mapController = tester
+          .widget<AppMap>(find.byType(AppMap))
+          .controller;
+      final Offset pinScreen = mapController.camera.latLngToScreenOffset(
+        LatLng(ownerCoord.latitude, ownerCoord.longitude),
+      );
+      final Size screenSize = tester.getSize(find.byType(AppMap));
+
+      // O pin do usuário deve permanecer centralizado horizontalmente no mapa.
+      expect((pinScreen.dx - screenSize.width / 2).abs(), lessThan(2.0));
+      // E no meio vertical da área visível (acima do sheet e abaixo do topo).
+      expect(pinScreen.dy, greaterThan(screenSize.height * 0.25));
+      expect(pinScreen.dy, lessThan(screenSize.height * 0.6));
+      expect(
+        (mapController.camera.center.longitude - ownerCoord.longitude).abs(),
+        lessThan(0.001),
+      );
     },
   );
 }

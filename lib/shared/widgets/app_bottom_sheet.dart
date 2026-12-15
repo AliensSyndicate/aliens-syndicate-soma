@@ -5,7 +5,6 @@ import 'glass_surface.dart';
 import 'map_markers.dart';
 import 'spring_motion.dart';
 
-/// Grab handle drawn at the top of sheets.
 class SheetHandle extends StatelessWidget {
   const SheetHandle({super.key});
 
@@ -26,8 +25,6 @@ class SheetHandle extends StatelessWidget {
   );
 }
 
-/// Modal glass sheet: floats 16 from the sides and stops at the top of the
-/// system navigation bar, with rounded corners all round, like the map sheet.
 Future<T?> showAppBottomSheet<T>(
   BuildContext context, {
   String? title,

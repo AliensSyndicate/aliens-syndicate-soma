@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'spacings.dart';
 
-/// Outer margin presets.
 abstract final class Margins {
   static const EdgeInsets none = EdgeInsets.zero;
   static const EdgeInsets card =

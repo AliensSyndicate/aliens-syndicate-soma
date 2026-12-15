@@ -6,10 +6,9 @@ import '../../core/design/tokens.dart';
 import 'app_avatar.dart';
 import 'app_icon.dart';
 
-/// True when the platform asks for reduced motion.
 bool reduceMotion(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-/// Tells [PinEntry] below it not to play (used by pins fading out).
+/// Desativa a animação de entrada de [PinEntry] (usado em pins saindo de cena).
 class NoPinEntry extends InheritedWidget {
   const NoPinEntry({super.key, required super.child});
 
@@ -17,9 +16,6 @@ class NoPinEntry extends InheritedWidget {
   bool updateShouldNotify(NoPinEntry oldWidget) => false;
 }
 
-/// Scales (anchored at the pin tip) and fades a pin in the first time it is
-/// mounted: on first load, when a member shows up, and when a cluster swaps
-/// with single pins while zooming.
 class PinEntry extends StatefulWidget {
   const PinEntry({super.key, required this.child, this.duration = MotionDurations.pinEntry});
 
@@ -70,8 +66,6 @@ class _PinEntryState extends State<PinEntry> with SingleTickerProviderStateMixin
   );
 }
 
-/// Squircle pin body with a pointer underneath: the white (or selected) frame
-/// that holds a picture or stacked pictures.
 class PinBody extends StatelessWidget {
   const PinBody({super.key, required this.child, required this.frameColor, this.dimmed = false});
 
@@ -124,9 +118,7 @@ class _TipPainter extends CustomPainter {
   bool shouldRepaint(_TipPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Lays a pin out in the [Sizes.markerBox] square with the tip on the bottom
-/// edge, so the tip sits on the map coordinate. [front] is drawn over the pin
-/// (only the count badge of a cluster uses it).
+/// Posiciona a ponta do pin na borda inferior de [Sizes.markerBox] para coincidir com a coordenada.
 class _PinFrame extends StatelessWidget {
   const _PinFrame({required this.pin, this.front = const <Widget>[]});
 
@@ -148,9 +140,6 @@ class _PinFrame extends StatelessWidget {
   );
 }
 
-/// Member pin: squircle picture in a frame with a pointer. Every member has
-/// this same layout; the frame colour (green when sharing, red when paused) is
-/// the only thing that differs between them.
 class MemberMarker extends StatelessWidget {
   const MemberMarker({
     super.key,
@@ -165,11 +154,9 @@ class MemberMarker extends StatelessWidget {
   final String initials;
   final String? photoUrl;
 
-  /// Frame and tip colour: green when sharing, red when paused.
   final bool sharing;
 
-  /// When non-null (moving member), draws a directional arrow pointing along
-  /// the travel bearing (0° = north, clockwise).
+  /// Direção de deslocamento (0° = norte, sentido horário).
   final double? headingDegrees;
 
   @override
@@ -245,7 +232,6 @@ class _HeadingArrowPainter extends CustomPainter {
       oldDelegate.headingDegrees != headingDegrees || oldDelegate.color != color;
 }
 
-/// One picture shown inside a [ClusterMarker].
 class ClusterAvatar {
   const ClusterAvatar({required this.seed, required this.initials, this.photoUrl});
 
@@ -254,17 +240,13 @@ class ClusterAvatar {
   final String? photoUrl;
 }
 
-/// Several members at nearly the same spot: two stacked pictures in the same
-/// pin frame and a badge with how many are in the group.
 class ClusterMarker extends StatelessWidget {
   const ClusterMarker({super.key, required this.avatars, required this.count, this.sharing = true});
 
-  /// Pictures to show; only the first two are drawn.
   final List<ClusterAvatar> avatars;
   final int count;
 
-  /// Frame colour: green while any member of the group shares, red only when
-  /// every member in it is paused.
+  /// Verde se ao menos um membro estiver compartilhando; vermelho só se todos estiverem pausados.
   final bool sharing;
 
   @override
@@ -322,10 +304,7 @@ class ClusterMarker extends StatelessWidget {
   }
 }
 
-/// Pin for a member who is off the screen, drawn on the screen border: the
-/// same squircle frame and squircle picture as the map pin, smaller, with an
-/// arrow pointing the way ([angle], radians, 0 = right). [count] above one
-/// means several members share it.
+/// Marcador de borda; [angle] em radianos (0 = direita).
 class EdgeMarker extends StatelessWidget {
   const EdgeMarker({
     super.key,
@@ -339,7 +318,6 @@ class EdgeMarker extends StatelessWidget {
   final double angle;
   final int count;
 
-  /// Frame and arrow colour: green when sharing, red when paused.
   final bool sharing;
 
   @override
@@ -420,7 +398,6 @@ class _ArrowPainter extends CustomPainter {
   bool shouldRepaint(_ArrowPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Place pin drawn at a geofence centre.
 class PlaceMarker extends StatelessWidget {
   const PlaceMarker({super.key, this.icon = AppIcons.place});
 

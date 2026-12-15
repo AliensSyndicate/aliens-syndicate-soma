@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-/// A latitude/longitude pair independent of any map or backend package.
 class GeoCoordinate {
   const GeoCoordinate(this.latitude, this.longitude);
 
@@ -9,7 +8,7 @@ class GeoCoordinate {
 
   static const double _earthRadiusMeters = 6371000;
 
-  /// Great-circle distance in meters (haversine).
+  /// Distância ortodrômica em metros (fórmula de Haversine).
   double distanceTo(GeoCoordinate other) {
     final double dLat = _rad(other.latitude - latitude);
     final double dLng = _rad(other.longitude - longitude);
@@ -20,7 +19,6 @@ class GeoCoordinate {
     return 2 * _earthRadiusMeters * math.asin(math.min(1, math.sqrt(a)));
   }
 
-  /// Returns the coordinate reached by moving [meters] along [bearingDegrees].
   GeoCoordinate offset(double meters, double bearingDegrees) {
     final double delta = meters / _earthRadiusMeters;
     final double theta = _rad(bearingDegrees);

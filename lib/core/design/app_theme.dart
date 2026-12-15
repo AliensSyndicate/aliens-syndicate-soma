@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import 'tokens.dart';
 
-/// Dark-only Material theme assembled exclusively from design tokens.
 abstract final class AppTheme {
   static ThemeData dark() {
     final ColorScheme scheme = ColorScheme.fromSeed(

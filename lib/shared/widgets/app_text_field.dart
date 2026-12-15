@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 
-/// Rounded filled text field with label and inline validation message.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,

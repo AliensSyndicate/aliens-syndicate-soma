@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 
-/// Standardized borderless, rounded search field used across the app.
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,

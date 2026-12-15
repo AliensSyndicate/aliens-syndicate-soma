@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 
-/// Round member picture: the photo when available, otherwise initials on a
-/// colour derived from the member id.
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
     super.key,
@@ -25,8 +23,6 @@ class AppAvatar extends StatelessWidget {
   final double ringWidth;
   final bool dimmed;
 
-  /// When set the picture is a squircle with this corner radius instead of a
-  /// circle (map pins).
   final double? cornerRadius;
 
   static Color colorFor(String seed) {
@@ -55,8 +51,7 @@ class AppAvatar extends StatelessWidget {
         : RoundedSuperellipseBorder(
             borderRadius: BorderRadius.circular(cornerRadius!),
           );
-    // The ring is painted as a foreground, so it sits over the picture and the
-    // picture is clipped to the same outline: the border outlines it exactly.
+    // Borda desenhada como foreground após o recorte para contornar a foto sem ser sobreposta por ela.
     final ShapeBorder ringShape = cornerRadius == null
         ? CircleBorder(
             side: BorderSide(

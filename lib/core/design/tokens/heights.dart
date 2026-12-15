@@ -8,8 +8,7 @@ abstract final class Heights {
   static const double navButton = 56;
   static const double sheetHandle = 4;
 
-  /// Touch target of the sheet's drag handle: taller than the bar itself
-  /// ([sheetHandle]) so it is easy to grab and always resizes the sheet.
+  /// Área de toque da alça do sheet: maior que [sheetHandle] para facilitar o arraste.
   static const double sheetDragHandle = 44;
   static const double segmented = 40;
   static const double divider = 1;

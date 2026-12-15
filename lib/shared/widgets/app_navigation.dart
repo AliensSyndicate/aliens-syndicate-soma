@@ -7,9 +7,7 @@ import 'app_icon.dart';
 import 'glass_surface.dart';
 import 'spring_motion.dart';
 
-/// One button inside [AppNavigation]: either a Hugeicons glyph or a custom
-/// widget builder (used for the profile avatar). Labels are exposed only to
-/// accessibility via [semanticLabel].
+/// Rótulos são expostos apenas para acessibilidade via [semanticLabel].
 class AppNavigationItem {
   const AppNavigationItem({
     this.icon,
@@ -20,16 +18,11 @@ class AppNavigationItem {
 
   final AppIconData? icon;
 
-  /// Custom content given whether this item is selected. Takes precedence over
-  /// [icon].
   final Widget Function(bool selected)? builder;
   final String semanticLabel;
   final Key? key;
 }
 
-/// Main floating bottom navigation bar: frosted glass squircle capsule holding
-/// icon-only squircle buttons. Unselected buttons share the menu background;
-/// the selected button gets a darker squircle fill.
 class AppNavigation extends StatelessWidget {
   const AppNavigation({
     super.key,

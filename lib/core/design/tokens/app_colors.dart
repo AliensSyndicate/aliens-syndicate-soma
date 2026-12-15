@@ -2,7 +2,6 @@ import 'package:flutter/painting.dart';
 
 import 'palette_colors.dart';
 
-/// Semantic colours shared by several categories (brand, status, overlays).
 abstract final class AppColors {
   static const Color primary = PaletteColors.brand500;
   static const Color primaryPressed = PaletteColors.brand600;

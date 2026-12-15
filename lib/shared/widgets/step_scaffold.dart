@@ -4,8 +4,6 @@ import '../../core/design/tokens.dart';
 import 'app_button.dart';
 import 'app_icon.dart';
 
-/// Layout shared by onboarding and form steps: title, subtitle, content and
-/// a bottom call to action, with optional back and skip.
 class StepScaffold extends StatelessWidget {
   const StepScaffold({
     super.key,
@@ -31,7 +29,6 @@ class StepScaffold extends StatelessWidget {
   final VoidCallback? onSecondary;
   final VoidCallback? onBack;
 
-  /// 0..1 progress through the flow, drawn as a thin bar.
   final double? progress;
 
   @override

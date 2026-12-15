@@ -4,10 +4,6 @@ import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 import 'spring_motion.dart';
 
-/// A rounded card that works as a button: an icon on top and its title at the
-/// bottom, with an optional description and control (such as a switch).
-///
-/// Fills the space it is given, so it takes the size of its grid cell.
 class ActionCard extends StatelessWidget {
   const ActionCard({
     super.key,

@@ -1,5 +1,4 @@
-/// Font families. `null` means the platform default (Roboto on Android,
-/// SF Pro on iOS). The reference app's own typeface is not reproduced.
+/// `null` usa a fonte padrão da plataforma (Roboto no Android, SF Pro no iOS).
 abstract final class FontFamilies {
   static const String? primary = null;
   static const String? numeric = null;

@@ -18,7 +18,6 @@ class AppCard extends StatelessWidget {
   final EdgeInsets padding;
   final EdgeInsets margin;
 
-  /// Solid fill; defaults to the glass gradient.
   final Color? color;
 
   @override

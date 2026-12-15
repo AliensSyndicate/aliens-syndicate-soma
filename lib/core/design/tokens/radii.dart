@@ -7,15 +7,11 @@ abstract final class Radii {
   static const double lg = 16;
   static const double xl = 24;
   static const double pill = 999;
-
-  /// Corner of the squircle member pin body (56 dp wide).
   static const double marker = 24;
-
-  /// Corner of the squircle used for off-screen members (32 dp).
   static const double edgeMarker = 14;
 
-  /// Concentric squircle corners of the floating navigation bar and its buttons
-  /// (outer = inner + bar padding).
+  /// Raios concêntricos da barra de navegação e seus botões
+  /// (externo = interno + padding da barra).
   static const double navBar = 28;
   static const double navButton = 22;
 
@@ -25,7 +21,7 @@ abstract final class Radii {
   static const BorderRadius chip = BorderRadius.all(Radius.circular(pill));
   static const BorderRadius dialog = BorderRadius.all(Radius.circular(lg));
 
-  /// Floating sheets: rounded on all four corners.
+  /// Sheets flutuantes: arredondados nos quatro cantos.
   static const BorderRadius sheet = BorderRadius.all(Radius.circular(xl));
   static const BorderRadius sheetTop = BorderRadius.vertical(
     top: Radius.circular(xl),

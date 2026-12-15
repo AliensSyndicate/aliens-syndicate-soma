@@ -19,8 +19,6 @@ import '../../shared/widgets/loading_indicator.dart';
 import '../../shared/widgets/map_markers.dart';
 import '../circles/circle_controller.dart';
 
-/// A member's location history for one day: route on the map and a timeline
-/// of stays and trips.
 class MemberHistoryScreen extends StatefulWidget {
   const MemberHistoryScreen({super.key, required this.memberUid});
 
@@ -30,7 +28,6 @@ class MemberHistoryScreen extends StatefulWidget {
   State<MemberHistoryScreen> createState() => _MemberHistoryScreenState();
 }
 
-/// Days of history that can be browsed.
 const int _historyDays = 30;
 
 class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
@@ -105,7 +102,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
         ),
       );
     } on Object {
-      // Map not laid out yet.
+      // Mapa ainda não possui layout.
     }
   }
 

@@ -1,4 +1,3 @@
-/// Single import for every design token category.
 library;
 
 export 'tokens/app_colors.dart';

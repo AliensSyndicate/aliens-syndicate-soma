@@ -12,7 +12,6 @@ import '../../domain/map/pin_clustering.dart';
 import 'edge_pin_layer.dart';
 import 'map_markers.dart';
 
-/// A member pin handed to [MapPinLayer].
 class MapPin {
   const MapPin({
     required this.id,
@@ -27,26 +26,19 @@ class MapPin {
   final String id;
   final GeoCoordinate coordinate;
 
-  /// The single-pin widget (its own taps are handled inside).
   final Widget child;
   final bool isSelf;
 
-  /// Selected pins are never merged into a cluster and draw on top.
+  /// Pins selecionados nunca são agrupados em cluster e ficam sempre no topo.
   final bool selected;
 
-  /// Picture for the border bubble shown when the member is off screen.
   final ClusterAvatar? avatar;
 
-  /// Whether the member is sharing location (green pin) or paused (red).
   final bool sharing;
 }
 
 typedef ClusterWidgetBuilder = Widget Function(BuildContext context, List<MapPin> members);
 
-/// Draws member pins on the map with the behaviour of the reference app:
-/// pins that would overlap merge into a cluster (re-computed at every zoom),
-/// a small cluster fans out at the highest zoom, pins slide to new fixes
-/// instead of jumping, and pins enter and leave with a short scale/fade.
 class MapPinLayer extends StatefulWidget {
   const MapPinLayer({
     super.key,
@@ -61,12 +53,10 @@ class MapPinLayer extends StatefulWidget {
   final ClusterWidgetBuilder clusterBuilder;
   final void Function(List<MapPin> members) onClusterTap;
 
-  /// Visible part of the map; pins beyond it fade out as their bubble
-  /// (`EdgePinOverlay`) fades in.
+  /// Região visível do mapa; pins fora dela esmaecem para dar lugar ao `EdgePinOverlay`.
   final EdgeInsets? edgeInsets;
 
-  /// Called on every animation frame while the selected pin is sliding so the
-  /// map camera can stay locked to the pin's exact visual position.
+  /// Chamado a cada frame do deslize do pin selecionado para manter a câmera travada na posição visual.
   final ValueChanged<GeoCoordinate>? onSelectedPinTick;
 
   @override
@@ -89,7 +79,7 @@ class _Entry {
   final GeoCoordinate coordinate;
   final Widget child;
 
-  /// Draw order: clusters, then single pins, then the selected one.
+  /// Ordem de desenho: clusters (0), pins (1), selecionado (2).
   final int layer;
 }
 
@@ -253,8 +243,7 @@ class _MapPinLayerState extends State<MapPinLayer> with SingleTickerProviderStat
     );
   }
 
-  /// The pin gives way to its edge bubble as it leaves the visible area. The
-  /// wrapper is always present so the pin keeps its state.
+  /// Mantém o wrapper sempre na árvore para preservar o estado do pin durante o fade.
   Widget _faded(MapCamera camera, _Entry e) {
     final EdgeInsets? insets = widget.edgeInsets;
     final EdgePlacement? spot = insets == null ? null : edgePlacementFor(camera, insets, e.coordinate);
@@ -262,8 +251,6 @@ class _MapPinLayerState extends State<MapPinLayer> with SingleTickerProviderStat
     return IgnorePointer(ignoring: opacity < 0.5, child: Opacity(opacity: opacity, child: e.child));
   }
 
-  /// Keeps pins that just left (merged into a cluster, split out of one, or
-  /// removed) on screen for the exit fade, then drops them.
   void _trackLeaving(List<_Entry> current) {
     final Map<String, _Entry> now = <String, _Entry>{for (final _Entry e in current) e.key: e};
     now.keys.forEach(_leaving.remove);
@@ -281,7 +268,6 @@ class _MapPinLayerState extends State<MapPinLayer> with SingleTickerProviderStat
   }
 }
 
-/// Fades and shrinks a pin that is leaving, towards its tip.
 class _PinExit extends StatelessWidget {
   const _PinExit({required this.child});
 

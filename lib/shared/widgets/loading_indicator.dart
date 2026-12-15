@@ -15,7 +15,6 @@ class LoadingIndicator extends StatelessWidget {
       );
 }
 
-/// Full-area loading state.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.label});
 

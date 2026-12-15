@@ -3,10 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/design/tokens.dart';
 
-/// The Bruci mascot (assets/images/logo.svg) on a round badge.
-///
-/// [inverted] puts it on a dark badge with the lime logo; otherwise the badge
-/// is lime with the dark logo.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = Sizes.brandMark, this.inverted = false});
 

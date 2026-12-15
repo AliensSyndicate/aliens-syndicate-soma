@@ -4,7 +4,6 @@ import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 import 'glass_surface.dart';
 
-/// Row used by every list: leading visual, title, subtitle, trailing widget.
 class AppListTile extends StatelessWidget {
   const AppListTile({
     super.key,

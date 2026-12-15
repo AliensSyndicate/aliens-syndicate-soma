@@ -18,7 +18,6 @@ import '../../features/settings/settings_screen.dart';
 import '../../features/settings/preference_screens.dart';
 import 'app_routes.dart';
 
-/// Builds pushed screens from route names.
 abstract final class AppRouter {
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? args = settings.arguments;
@@ -28,13 +27,13 @@ abstract final class AppRouter {
       AppRoutes.search => const SearchScreen(),
       AppRoutes.feed => const FeedScreen(),
       AppRoutes.account => const AccountScreen(),
-      // The settings row manages the group on the map.
+      // A linha das configurações gerencia o grupo ativo no mapa.
       AppRoutes.circleManagement => const GroupDetailScreen(),
       AppRoutes.groupDetail => GroupDetailScreen(
         groupId: args is String ? args : null,
       ),
       AppRoutes.groupEdit when args is String => GroupEditScreen(groupId: args),
-      // null means the group on the map (the map sheet's "add" row).
+      // null representa o grupo ativo no mapa (linha de adicionar no painel do mapa).
       AppRoutes.groupAddMembers => AddMembersScreen(
         groupId: args is String ? args : null,
       ),
@@ -95,7 +94,6 @@ abstract final class AppRouter {
     );
   }
 
-  /// Background of each pushed screen, so the status and navigation bars match it.
   static Color _systemBarColor(String? name) => switch (name) {
     AppRoutes.settings ||
     AppRoutes.circleManagement ||

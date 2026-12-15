@@ -1,5 +1,5 @@
-/// Route names for pushed screens. The root (sign-in, onboarding, home) is
-/// chosen from the session stage, not by route.
+/// Rotas para telas empilhadas. A raiz (login, onboarding, home) é escolhida
+/// pelo estágio da sessão, não por rota.
 abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String notifications = '/notifications';
@@ -20,14 +20,12 @@ abstract final class AppRoutes {
   static const String memberHistory = '/member/history';
 }
 
-/// Arguments for [AppRoutes.placeEditor].
 class PlaceEditorArgs {
   const PlaceEditorArgs({this.placeId});
 
   final String? placeId;
 }
 
-/// Arguments for [AppRoutes.memberHistory].
 class MemberHistoryArgs {
   const MemberHistoryArgs(this.memberUid);
 

@@ -15,12 +15,9 @@ class _ButtonColors {
   final Color foreground;
   final Color? border;
 
-  /// Frosted glass button: [background] is the glass tint, the edge is [border].
   final bool glass;
 }
 
-/// Pill-shaped button used for every call to action. The primary action is
-/// solid lime; the others are frosted glass.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,

@@ -1,39 +1,26 @@
 import 'dart:math' as math;
 
-/// Where an indicator for an off-screen pin sits on the border of the visible
-/// area, and which way the pin lies from there.
 class EdgePlacement {
   const EdgePlacement({required this.x, required this.y, required this.angle, required this.outside});
 
-  /// Centre of the indicator, in the same coordinates as the input.
   final double x;
   final double y;
 
-  /// Direction from the middle of the visible area to the pin, in radians
-  /// (0 = right, pi / 2 = down).
+  /// Direção em radianos a partir do centro da área visível (0 = direita, pi / 2 = baixo).
   final double angle;
 
-  /// How far the pin is past the point where it stops fitting, 0..1 over the
-  /// transition band: 0 = the pin is whole, 1 = only the bubble is shown.
+  /// Progresso normalizado (0..1) na faixa de transição além da borda (0 = pino inteiro, 1 = apenas bolha).
   final double outside;
 }
 
-/// Pure geometry for the off-screen pin indicators: a pin whose body would not
-/// fit inside the visible area is drawn on the border, on the line from the
-/// middle of the area to the pin, so its position tells where to look.
-///
-/// The pin and its bubble cross-fade as a function of position only (no
-/// timers), so the swap follows the finger while panning and is never
-/// half-done: see [pinOpacity] and [bubbleOpacity].
+/// O cross-fade entre pino e bolha depende apenas da posição (sem timers)
+/// para acompanhar o arraste sem estados intermediários.
 abstract final class EdgeProjection {
-  /// Pixels past the border over which the pin hands over to the bubble.
+  /// Distância em pixels além da borda para a transição entre pino e bolha.
   static const double transitionBand = 56;
 
-  /// [targetX]/[targetY] is the centre of the pin body on screen. The visible
-  /// area is [left]..[right] x [top]..[bottom]; [halfSize] is half of the
-  /// indicator (and of the pin body), kept inside the area.
-  ///
-  /// Returns null when the pin body fits inside the area (no indicator).
+  /// [halfSize] é metade do indicador/pino mantido dentro da área visível;
+  /// retorna null se o pino já couber dentro dela.
   static EdgePlacement? place({
     required double targetX,
     required double targetY,
@@ -69,9 +56,9 @@ abstract final class EdgeProjection {
     return t * t * (3 - 2 * t);
   }
 
-  /// Opacity of the pin itself: whole at 0, gone before the bubble is whole.
+  /// Apaga antes da bolha completar (0..0.7) para evitar sobreposição total.
   static double pinOpacity(double outside) => 1 - _smooth(0, 0.7, outside);
 
-  /// Opacity of the bubble: starts when the pin is already fading.
+  /// Começa a aparecer quando o pino já está sumindo (0.3..1).
   static double bubbleOpacity(double outside) => _smooth(0.3, 1, outside);
 }

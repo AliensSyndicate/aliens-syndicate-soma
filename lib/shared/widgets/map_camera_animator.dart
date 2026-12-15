@@ -4,8 +4,6 @@ import 'package:latlong2/latlong.dart';
 
 import '../../core/design/tokens.dart';
 
-/// Moves a [MapController] to a camera fit with an eased glide instead of a
-/// jump. Needs a [TickerProvider] (the owning State).
 class MapCameraAnimator {
   MapCameraAnimator({required this.controller, required TickerProvider vsync})
     : _animation = AnimationController(vsync: vsync, duration: MotionDurations.mapMove);
@@ -14,8 +12,6 @@ class MapCameraAnimator {
   final AnimationController _animation;
   VoidCallback? _listener;
 
-  /// Frames [fit]. When [animate] is false (first frame, reduced motion) the
-  /// camera jumps.
   void fit(CameraFit fit, {required bool animate}) {
     final MapCamera target = fit.fit(controller.camera);
     moveTo(target.center, target.zoom, animate: animate);
@@ -45,7 +41,6 @@ class MapCameraAnimator {
       ..forward(from: 0);
   }
 
-  /// Cancels any active camera glide without moving the map.
   void stop() => _stop();
 
   void _stop() {
