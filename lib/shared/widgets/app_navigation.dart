@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 import 'glass_surface.dart';
+import 'spring_motion.dart';
 
 /// One button inside [AppNavigation]: either a Hugeicons glyph or a custom
 /// widget builder (used for the profile avatar). Labels are exposed only to
@@ -114,26 +115,36 @@ class _NavButton extends StatelessWidget {
       selected: selected,
       label: item.semanticLabel,
       excludeSemantics: true,
-      child: GestureDetector(
-        key: item.key,
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: MotionDurations.fast,
-          curve: MotionCurves.standard,
-          height: Heights.navButton,
-          decoration: ShapeDecoration(
-            color: selected ? Glass.navSelected : Colors.transparent,
-            shape: buttonShape,
-          ),
-          child: Center(
-            child: item.builder != null
-                ? item.builder!(selected)
-                : AppIcon(
-                    item.icon!,
-                    size: IconSizes.lg,
-                    color: selected ? TextColors.inverse : TextColors.tertiary,
-                  ),
+      child: SpringPress(
+        pressedScale: 0.90,
+        child: GestureDetector(
+          key: item.key,
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: MotionDurations.normal,
+            curve: MotionCurves.springSoft,
+            height: Heights.navButton,
+            decoration: ShapeDecoration(
+              color: selected ? Glass.navSelected : Colors.transparent,
+              shape: buttonShape,
+            ),
+            child: Center(
+              child: AnimatedScale(
+                scale: selected ? 1.06 : 1.0,
+                duration: MotionDurations.spring,
+                curve: MotionCurves.springSnappy,
+                child: item.builder != null
+                    ? item.builder!(selected)
+                    : AppIcon(
+                        item.icon!,
+                        size: IconSizes.lg,
+                        color: selected
+                            ? TextColors.inverse
+                            : TextColors.tertiary,
+                      ),
+              ),
+            ),
           ),
         ),
       ),

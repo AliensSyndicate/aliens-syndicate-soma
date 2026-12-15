@@ -8,6 +8,8 @@ import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/glass_surface.dart';
+import '../../../shared/widgets/map_markers.dart';
+import '../../../shared/widgets/spring_motion.dart';
 import '../../circles/circle_controller.dart';
 import '../check_in_feed_item.dart';
 
@@ -24,6 +26,9 @@ Future<void> showCheckInCommentsSheet(
   backgroundColor: Colors.transparent,
   barrierColor: AppColors.scrim.withValues(alpha: Opacities.scrim),
   shape: const RoundedRectangleBorder(borderRadius: Radii.sheet),
+  sheetAnimationStyle: reduceMotion(context)
+      ? AnimationStyle.noAnimation
+      : AppMotion.sheet,
   builder: (BuildContext ctx) => _CheckInCommentsSheet(
     item: item,
     circles: circles,

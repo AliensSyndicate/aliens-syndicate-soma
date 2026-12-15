@@ -29,6 +29,7 @@ import '../../shared/widgets/map_pin_layer.dart';
 import '../../shared/widgets/option_selector.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/segmented_tabs.dart';
+import '../../shared/widgets/spring_motion.dart';
 import '../circles/circle_controller.dart';
 import '../circles/circle_switcher_sheet.dart';
 import '../home/home_controller.dart';
@@ -42,12 +43,7 @@ import 'widgets/sheet_lists.dart';
 class LocationTab extends StatefulWidget {
   const LocationTab({super.key, this.sharedMap, this.focusSignal});
 
-  /// When provided by [HomeFeedMapStage], this tab drives the shared persistent
-  /// map instead of mounting its own [AppMap].
   final SharedMapHandle? sharedMap;
-
-  /// Fired whenever Home becomes the active map tab so the shared map glides to
-  /// Home's focused pin.
   final ValueListenable<MapFocusRequest?>? focusSignal;
 
   @override
@@ -132,8 +128,6 @@ class _LocationTabState extends State<LocationTab>
     });
   }
 
-  /// Frames the selected member, the signed-in person, or the biggest group
-  /// when returning to Home from Feed on the shared map.
   void _focusForTabEntry(
     CircleController circles,
     HomeController home, {
@@ -258,8 +252,8 @@ class _LocationTabState extends State<LocationTab>
     }
     _sheet.animateTo(
       target,
-      duration: MotionDurations.fast,
-      curve: Curves.easeOut,
+      duration: MotionDurations.spring,
+      curve: MotionCurves.springSoft,
     );
   }
 
@@ -411,8 +405,8 @@ class _LocationTabState extends State<LocationTab>
           if (mounted && _sheet.isAttached) {
             _sheet.animateTo(
               restore,
-              duration: MotionDurations.fast,
-              curve: Curves.easeOut,
+              duration: MotionDurations.spring,
+              curve: MotionCurves.springSoft,
             );
           }
         });
@@ -429,8 +423,8 @@ class _LocationTabState extends State<LocationTab>
         if (mounted && _sheet.isAttached) {
           _sheet.animateTo(
             MapTokens.sheetMaxSize,
-            duration: MotionDurations.fast,
-            curve: Curves.easeOut,
+            duration: MotionDurations.spring,
+            curve: MotionCurves.springSoft,
           );
         }
       });
@@ -667,8 +661,8 @@ class _LocationTabState extends State<LocationTab>
           .clamp(_closedExtent, MapTokens.sheetMaxSize);
       _sheet.animateTo(
         extent,
-        duration: MotionDurations.fast,
-        curve: Curves.easeOut,
+        duration: MotionDurations.spring,
+        curve: MotionCurves.springSoft,
       );
     });
   }
@@ -814,7 +808,6 @@ class _LocationTabState extends State<LocationTab>
                 },
               ),
             ),
-            // Marks the map as ready after the first frame when standalone.
             if (widget.sharedMap == null)
               Builder(
                 builder: (_) {
@@ -822,7 +815,6 @@ class _LocationTabState extends State<LocationTab>
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (!mounted) return;
                       _localMapReady = true;
-                      // The edge pins read the camera: tell them it exists now.
                       _cameraTick.value++;
                     });
                   }
@@ -981,11 +973,7 @@ class _LocationTabState extends State<LocationTab>
                               onVerticalDragStart: _onHandleDragStart,
                               onVerticalDragUpdate: _onHandleDragUpdate,
                               onVerticalDragEnd: _onHandleDragEnd,
-                              child: const SizedBox(
-                                height: Heights.sheetDragHandle,
-                                width: double.infinity,
-                                child: SheetHandle(),
-                              ),
+                              child: const SheetHandle(),
                             ),
                             if (selected == null && _sheetExpanded) ...<Widget>[
                               Padding(
@@ -1094,34 +1082,37 @@ class _CircleSwitcherPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GlassSurface(
-    key: const ValueKey<String>('circle-switcher'),
-    borderRadius: Radii.chip,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          height: Sizes.floatingButton,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacings.xl),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: Widths.dialogMax / 2,
+  Widget build(BuildContext context) => SpringPress(
+    pressedScale: 0.94,
+    child: GlassSurface(
+      key: const ValueKey<String>('circle-switcher'),
+      borderRadius: Radii.chip,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            height: Sizes.floatingButton,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacings.xl),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: Widths.dialogMax / 2,
+                    ),
+                    child: Text(
+                      name,
+                      style: TextStyles.bodyStrong,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  child: Text(
-                    name,
-                    style: TextStyles.bodyStrong,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: Spacings.xs),
-                const AppIcon(AppIcons.chevronDown, size: IconSizes.sm),
-              ],
+                  const SizedBox(width: Spacings.xs),
+                  const AppIcon(AppIcons.chevronDown, size: IconSizes.sm),
+                ],
+              ),
             ),
           ),
         ),

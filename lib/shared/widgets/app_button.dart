@@ -4,6 +4,7 @@ import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 import 'glass_surface.dart';
 import 'loading_indicator.dart';
+import 'spring_motion.dart';
 
 enum AppButtonVariant { primary, secondary, outline, text, danger, google, apple, onBrand }
 
@@ -96,15 +97,22 @@ class AppButton extends StatelessWidget {
         ),
       ),
     );
-    return AnimatedOpacity(
-      duration: MotionDurations.fast,
-      opacity: enabled || loading ? 1 : Opacities.disabled,
-      child: SizedBox(
-        width: expand ? double.infinity : null,
-        height: small ? Heights.buttonSmall : Heights.button,
-        child: c.glass
-            ? GlassSurface(borderRadius: Radii.button, color: c.background, child: ink)
-            : ink,
+    return SpringPress(
+      enabled: enabled,
+      child: AnimatedOpacity(
+        duration: MotionDurations.fast,
+        opacity: enabled || loading ? 1 : Opacities.disabled,
+        child: SizedBox(
+          width: expand ? double.infinity : null,
+          height: small ? Heights.buttonSmall : Heights.button,
+          child: c.glass
+              ? GlassSurface(
+                  borderRadius: Radii.button,
+                  color: c.background,
+                  child: ink,
+                )
+              : ink,
+        ),
       ),
     );
   }

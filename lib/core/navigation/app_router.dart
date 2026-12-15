@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/system_bars.dart';
 import '../design/tokens.dart';
 import '../../features/feed/feed_screen.dart';
@@ -53,10 +54,44 @@ abstract final class AppRouter {
       _ => null,
     };
     if (page == null) return null;
-    return MaterialPageRoute<dynamic>(
+    final Widget wrapped = SystemBars(
+      color: _systemBarColor(settings.name),
+      child: page,
+    );
+    return PageRouteBuilder<dynamic>(
       settings: settings,
-      builder: (_) =>
-          SystemBars(color: _systemBarColor(settings.name), child: page),
+      transitionDuration: MotionDurations.pageTransition,
+      reverseTransitionDuration: MotionDurations.sheetExit,
+      pageBuilder: (_, _, _) => wrapped,
+      transitionsBuilder:
+          (
+            BuildContext context,
+            Animation<double> animation,
+            Animation<double> secondaryAnimation,
+            Widget child,
+          ) {
+            if (reduceMotion(context)) return child;
+            final Animation<Offset> slide =
+                Tween<Offset>(
+                  begin: const Offset(0.08, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: MotionCurves.springSoft,
+                    reverseCurve: MotionCurves.exit,
+                  ),
+                );
+            final Animation<double> fade = CurvedAnimation(
+              parent: animation,
+              curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
+              reverseCurve: MotionCurves.exit,
+            );
+            return FadeTransition(
+              opacity: fade,
+              child: SlideTransition(position: slide, child: child),
+            );
+          },
     );
   }
 

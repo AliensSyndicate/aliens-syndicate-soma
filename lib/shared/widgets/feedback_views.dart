@@ -241,17 +241,22 @@ class _CenterToastState extends State<_CenterToast> {
     child: Material(
       type: MaterialType.transparency,
       child: Center(
-        child: AnimatedOpacity(
-          opacity: _visible ? 1 : 0,
-          duration: MotionDurations.normal,
-          curve: Curves.easeOut,
-          child: Text(
-            widget.message,
-            style: TextStyles.bodyStrong.copyWith(
-              color: widget.positive ? TextColors.success : TextColors.danger,
-              decoration: TextDecoration.none,
+        child: AnimatedScale(
+          scale: _visible ? 1.0 : 0.84,
+          duration: _visible ? MotionDurations.spring : MotionDurations.normal,
+          curve: _visible ? MotionCurves.spring : MotionCurves.exit,
+          child: AnimatedOpacity(
+            opacity: _visible ? 1 : 0,
+            duration: MotionDurations.normal,
+            curve: Curves.easeOut,
+            child: Text(
+              widget.message,
+              style: TextStyles.bodyStrong.copyWith(
+                color: widget.positive ? TextColors.success : TextColors.danger,
+                decoration: TextDecoration.none,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
         ),
       ),

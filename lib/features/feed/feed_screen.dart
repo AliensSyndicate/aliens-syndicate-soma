@@ -50,13 +50,7 @@ class FeedScreen extends StatefulWidget {
   final List<CheckInFeedItem>? items;
   final ValueChanged<CheckInFeedItem>? onActiveCheckInChanged;
   final RastroVideoBuilder? rastroVideoBuilder;
-
-  /// When provided by [HomeFeedMapStage], this screen drives the shared
-  /// persistent map instead of mounting its own [AppMap].
   final SharedMapHandle? sharedMap;
-
-  /// Fired whenever Feed becomes the active map tab so the shared map glides
-  /// to the active check-in pin.
   final ValueListenable<MapFocusRequest?>? focusSignal;
 
   @override
@@ -588,8 +582,6 @@ class _FeedScreenState extends State<FeedScreen>
                   clusterBuilder: mapSpec.clusterBuilder,
                 ),
               ),
-            // Marks the map ready after first frame and frames the first pin
-            // when running standalone.
             if (widget.sharedMap == null)
               Builder(
                 builder: (_) {

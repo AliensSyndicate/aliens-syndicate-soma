@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/design/tokens.dart';
 import '../../../shared/widgets/glass_surface.dart';
+import '../../../shared/widgets/spring_motion.dart';
 import '../check_in_feed_item.dart';
 
 /// Builds the floating reaction picker shown above [anchorKey]'s widget, or
@@ -46,25 +47,42 @@ OverlayEntry? buildReactionPickerEntry(
           top: top,
           width: pickerWidth,
           height: pickerHeight,
-          child: Material(
-            type: MaterialType.transparency,
-            child: GlassSurface(
-              key: ValueKey<String>('reaction-picker-$itemId'),
-              borderRadius: Radii.chip,
-              color: Glass.sheetTint,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  for (final CheckInReaction reaction in CheckInReaction.values)
-                    _ReactionOption(
-                      key: ValueKey<String>(
-                        'reaction-option-$itemId-${reaction.name}',
+          child: ElasticPopIn(
+            alignment: Alignment.bottomCenter,
+            beginScale: 0.78,
+            duration: MotionDurations.spring,
+            curve: MotionCurves.spring,
+            slideOffset: const Offset(0, 10),
+            child: Material(
+              type: MaterialType.transparency,
+              child: GlassSurface(
+                key: ValueKey<String>('reaction-picker-$itemId'),
+                borderRadius: Radii.chip,
+                color: Glass.sheetTint,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    for (int i = 0; i < CheckInReaction.values.length; i++)
+                      ElasticPopIn(
+                        delay: Duration(milliseconds: i * 22),
+                        duration: MotionDurations.spring,
+                        beginScale: 0.6,
+                        curve: MotionCurves.spring,
+                        child: _ReactionOption(
+                          key: ValueKey<String>(
+                            'reaction-option-$itemId-${CheckInReaction.values[i].name}',
+                          ),
+                          reaction: CheckInReaction.values[i],
+                          selected: selected == CheckInReaction.values[i],
+                          onTap: () => onSelect(
+                            selected == CheckInReaction.values[i]
+                                ? null
+                                : CheckInReaction.values[i],
+                          ),
+                        ),
                       ),
-                      reaction: reaction,
-                      selected: selected == reaction,
-                      onTap: () => onSelect(selected == reaction ? null : reaction),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -87,18 +105,28 @@ class _ReactionOption extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: selected ? Glass.selected : Colors.transparent,
-        shape: BoxShape.circle,
+  Widget build(BuildContext context) => SpringPress(
+    pressedScale: 0.82,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: MotionDurations.fast,
+        curve: MotionCurves.springSnappy,
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: selected ? Glass.selected : Colors.transparent,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: AnimatedScale(
+          scale: selected ? 1.14 : 1.0,
+          duration: MotionDurations.spring,
+          curve: MotionCurves.spring,
+          child: Text(reaction.emoji, style: const TextStyle(fontSize: 22)),
+        ),
       ),
-      alignment: Alignment.center,
-      child: Text(reaction.emoji, style: const TextStyle(fontSize: 22)),
     ),
   );
 }

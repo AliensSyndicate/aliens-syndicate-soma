@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/design/tokens.dart';
 import 'app_button.dart';
 import 'glass_surface.dart';
+import 'map_markers.dart';
 
 /// Glass dialog with title, message and up to two actions.
 class AppDialog extends StatelessWidget {
@@ -66,6 +67,48 @@ class AppDialog extends StatelessWidget {
       );
 }
 
+Future<T?> _showAnimatedDialog<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
+  final bool reduced = reduceMotion(context);
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: AppColors.scrim.withValues(alpha: Opacities.scrim),
+    transitionDuration: reduced ? Duration.zero : MotionDurations.spring,
+    pageBuilder: (BuildContext ctx, _, _) => builder(ctx),
+    transitionBuilder:
+        (
+          BuildContext ctx,
+          Animation<double> animation,
+          Animation<double> secondaryAnimation,
+          Widget child,
+        ) {
+          if (reduced) return child;
+          final bool closing = animation.status == AnimationStatus.reverse;
+          final Animation<double> scale =
+              Tween<double>(begin: closing ? 0.92 : 0.86, end: 1.0).animate(
+                CurvedAnimation(
+                  parent: animation,
+                  curve: MotionCurves.springSoft,
+                  reverseCurve: MotionCurves.exit,
+                ),
+              );
+          final Animation<double> fade = CurvedAnimation(
+            parent: animation,
+            curve: const Interval(0.0, 0.55, curve: Curves.easeOut),
+            reverseCurve: MotionCurves.exit,
+          );
+          return FadeTransition(
+            opacity: fade,
+            child: ScaleTransition(scale: scale, child: child),
+          );
+        },
+  );
+}
+
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
@@ -74,9 +117,8 @@ Future<bool> showConfirmDialog(
   required String cancelLabel,
   bool destructive = false,
 }) async =>
-    await showDialog<bool>(
-      context: context,
-      barrierColor: AppColors.scrim.withValues(alpha: Opacities.scrim),
+    await _showAnimatedDialog<bool>(
+      context,
       builder: (_) => AppDialog(
         title: title,
         message: message,
@@ -87,9 +129,13 @@ Future<bool> showConfirmDialog(
     ) ??
     false;
 
-Future<void> showInfoDialog(BuildContext context, {required String title, String? message, required String okLabel}) =>
-    showDialog<bool>(
-      context: context,
-      barrierColor: AppColors.scrim.withValues(alpha: Opacities.scrim),
-      builder: (_) => AppDialog(title: title, message: message, confirmLabel: okLabel),
-    );
+Future<void> showInfoDialog(
+  BuildContext context, {
+  required String title,
+  String? message,
+  required String okLabel,
+}) => _showAnimatedDialog<bool>(
+  context,
+  builder: (_) =>
+      AppDialog(title: title, message: message, confirmLabel: okLabel),
+);

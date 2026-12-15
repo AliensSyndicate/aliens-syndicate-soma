@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
 import 'glass_surface.dart';
+import 'spring_motion.dart';
 
 /// Round glass button floating over the map (settings, layers, recenter).
 class FloatingMapButton extends StatelessWidget {
@@ -73,13 +74,17 @@ class FloatingMapButton extends StatelessWidget {
                 top: 1,
                 right: 1,
                 child: IgnorePointer(
-                  child: Container(
-                    key: const ValueKey<String>('floating-button-badge'),
-                    width: Sizes.statusDot,
-                    height: Sizes.statusDot,
-                    decoration: const BoxDecoration(
-                      color: AppColors.danger,
-                      shape: BoxShape.circle,
+                  child: ElasticPopIn(
+                    beginScale: 0.2,
+                    duration: MotionDurations.spring,
+                    child: Container(
+                      key: const ValueKey<String>('floating-button-badge'),
+                      width: Sizes.statusDot,
+                      height: Sizes.statusDot,
+                      decoration: const BoxDecoration(
+                        color: AppColors.danger,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ),
@@ -87,6 +92,9 @@ class FloatingMapButton extends StatelessWidget {
             ],
           )
         : surface;
-    return tooltip == null ? body : Tooltip(message: tooltip!, child: body);
+    final Widget interactive = SpringPress(pressedScale: 0.90, child: body);
+    return tooltip == null
+        ? interactive
+        : Tooltip(message: tooltip!, child: interactive);
   }
 }

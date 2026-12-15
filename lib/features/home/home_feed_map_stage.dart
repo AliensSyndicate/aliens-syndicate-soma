@@ -13,8 +13,6 @@ import '../feed/feed_screen.dart';
 import '../map/location_tab.dart';
 import 'home_controller.dart';
 
-/// Request emitted by [HomeFeedMapStage] when a map tab becomes active and
-/// should frame its target pin on the shared map.
 class MapFocusRequest {
   const MapFocusRequest({required this.id, required this.animate});
 
@@ -22,8 +20,6 @@ class MapFocusRequest {
   final bool animate;
 }
 
-/// Declarative map overlays supplied by a tab (Home or Feed) to the single
-/// persistent [AppMap] in [HomeFeedMapStage].
 class MapLayerSpec {
   const MapLayerSpec({
     this.markers = const <AppMapMarker>[],
@@ -50,9 +46,6 @@ class MapLayerSpec {
   final double initialZoom;
 }
 
-/// Bridge handed by [HomeFeedMapStage] to [LocationTab] and [FeedScreen] so
-/// both tabs drive one persistent [AppMap] and [MapCameraAnimator] instead of
-/// mounting separate maps.
 class SharedMapHandle {
   SharedMapHandle({
     required this.controller,
@@ -80,11 +73,6 @@ class SharedMapHandle {
       _onLayerUpdated(tab, spec);
 }
 
-/// Shared map stage for [HomeTab.home] and [HomeTab.feed].
-///
-/// Renders a single persistent [AppMap] underneath both tabs. Switching
-/// between Home and Feed glides the shared map camera to the destination tab's
-/// active pin while cross-fading the screen overlays.
 class HomeFeedMapStage extends StatefulWidget {
   const HomeFeedMapStage({super.key});
 
@@ -106,14 +94,12 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
   final ValueNotifier<MapFocusRequest?> _feedFocusSignal =
       ValueNotifier<MapFocusRequest?>(null);
 
-  /// 0.0 = Home fully visible, 1.0 = Feed fully visible.
+  // 0.0 = Home visível, 1.0 = Feed visível.
   late final AnimationController _transition = AnimationController(
     vsync: this,
     duration: MotionDurations.slow,
   );
 
-  /// Home fades out over 0.0..0.55 when leaving and fades in over 0.55..0.0
-  /// when returning.
   late final Animation<double> _homeOpacity = Tween<double>(begin: 1, end: 0)
       .animate(
         CurvedAnimation(
@@ -123,8 +109,6 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
         ),
       );
 
-  /// Feed fades in over 0.45..1.0 when entering and fades out over 1.0..0.45
-  /// when leaving.
   late final Animation<double> _feedOpacity = Tween<double>(begin: 0, end: 1)
       .animate(
         CurvedAnimation(
@@ -281,8 +265,7 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
             },
           ),
         ),
-        // Marks the shared map ready after its first frame so camera glides
-        // and edge-pin projections are safe.
+        // Marca o mapa como pronto após o primeiro frame para liberar animações de câmera.
         Builder(
           builder: (_) {
             if (!_mapReady) {

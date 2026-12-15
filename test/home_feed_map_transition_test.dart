@@ -83,7 +83,6 @@ void main() {
       await tester.pumpWidget(BruciApp(services: app));
       await tester.pump(const Duration(milliseconds: 400));
 
-      // Exactly one AppMap / FlutterMap exists in the entire HomeShell tree.
       expect(find.byType(AppMap, skipOffstage: false), findsOneWidget);
       expect(find.byType(FlutterMap, skipOffstage: false), findsOneWidget);
 
@@ -95,22 +94,18 @@ void main() {
           .controller;
       final LatLng homeCenter = mapController.camera.center;
 
-      // Home overlay is visible; Feed overlay is offstage.
       expect(find.byType(LocationTab), findsOneWidget);
       expect(find.byType(FeedScreen), findsNothing);
 
-      // Transition Home -> Feed.
       await tester.tap(find.byKey(const ValueKey<String>('nav-feed')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 225));
 
-      // Same persistent FlutterMap element during transition.
       expect(
         tester.element(find.byType(FlutterMap, skipOffstage: false)),
         same(mapElementBefore),
       );
 
-      // Mid-transition: overlays are fading (at least one intermediate opacity).
       final Iterable<Opacity> opacitiesMidForward = tester.widgetList<Opacity>(
         find.ancestor(
           of: find.byType(LocationTab, skipOffstage: false),
@@ -122,7 +117,6 @@ void main() {
         isTrue,
       );
 
-      // Let camera glide (600ms) and cross-fade (450ms) finish.
       await tester.pumpAndSettle();
 
       expect(app.home.tab, HomeTab.feed);
@@ -133,7 +127,6 @@ void main() {
         same(mapElementBefore),
       );
 
-      // Shared map camera moved toward the Feed check-in pin (-23.5874, -46.6576).
       final LatLng feedCenter = mapController.camera.center;
       expect(
         (feedCenter.latitude - homeCenter.latitude).abs() +
@@ -141,12 +134,10 @@ void main() {
         greaterThan(0.01),
       );
 
-      // Transition Feed -> Home.
       await tester.tap(find.byKey(const ValueKey<String>('nav-home')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 225));
 
-      // Still the exact same FlutterMap instance.
       expect(
         tester.element(find.byType(FlutterMap, skipOffstage: false)),
         same(mapElementBefore),
@@ -162,7 +153,6 @@ void main() {
         same(mapElementBefore),
       );
 
-      // Shared map camera glided back toward Home's pin.
       final LatLng returnedHomeCenter = mapController.camera.center;
       expect(
         (returnedHomeCenter.latitude - homeCenter.latitude).abs(),
@@ -195,7 +185,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('nav-feed')));
       await tester.pump();
 
-      // Immediately shows Feed (no Home fade-out ghost) on the same AppMap.
       expect(find.byType(FeedScreen), findsOneWidget);
       expect(find.byType(LocationTab), findsNothing);
       expect(

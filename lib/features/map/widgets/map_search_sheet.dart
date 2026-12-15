@@ -11,6 +11,8 @@ import '../../../shared/widgets/app_list_tile.dart';
 import '../../../shared/widgets/app_search_field.dart';
 import '../../../shared/widgets/feedback_views.dart';
 import '../../../shared/widgets/glass_surface.dart';
+import '../../../shared/widgets/map_markers.dart';
+import '../../../shared/widgets/spring_motion.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../circles/circle_controller.dart';
 import '../../home/home_controller.dart';
@@ -45,6 +47,9 @@ Future<MapSearchSelection?> showMapSearchSheet(
   backgroundColor: Colors.transparent,
   barrierColor: AppColors.scrim.withValues(alpha: Opacities.scrim),
   shape: const RoundedRectangleBorder(borderRadius: Radii.sheet),
+  sheetAnimationStyle: reduceMotion(context)
+      ? AnimationStyle.noAnimation
+      : AppMotion.sheet,
   builder: (BuildContext ctx) => _MapSearchSheet(
     circles: circles,
     home: home,
