@@ -188,7 +188,7 @@ class AppMap extends StatelessWidget {
               ),
           ],
         ),
-        if (pins.isNotEmpty && clusterBuilder != null)
+        if (clusterBuilder != null)
           MapPinLayer(
             pins: pins,
             clusterBuilder: clusterBuilder!,

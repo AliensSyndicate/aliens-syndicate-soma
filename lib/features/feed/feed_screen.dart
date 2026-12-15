@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
@@ -21,6 +22,7 @@ import '../../shared/widgets/map_pin_layer.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../circles/circle_controller.dart';
 import '../home/home_controller.dart';
+import '../home/home_feed_map_stage.dart';
 import '../rastro/rastro_controller.dart';
 import '../rastro/rastro_record_screen.dart';
 import '../rastro/rastro_reels_screen.dart';
@@ -41,11 +43,21 @@ class FeedScreen extends StatefulWidget {
     this.items,
     this.onActiveCheckInChanged,
     this.rastroVideoBuilder,
+    this.sharedMap,
+    this.focusSignal,
   });
 
   final List<CheckInFeedItem>? items;
   final ValueChanged<CheckInFeedItem>? onActiveCheckInChanged;
   final RastroVideoBuilder? rastroVideoBuilder;
+
+  /// When provided by [HomeFeedMapStage], this screen drives the shared
+  /// persistent map instead of mounting its own [AppMap].
+  final SharedMapHandle? sharedMap;
+
+  /// Fired whenever Feed becomes the active map tab so the shared map glides
+  /// to the active check-in pin.
+  final ValueListenable<MapFocusRequest?>? focusSignal;
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -53,11 +65,21 @@ class FeedScreen extends StatefulWidget {
 
 class _FeedScreenState extends State<FeedScreen>
     with SingleTickerProviderStateMixin {
-  final MapController _map = MapController();
-  late final MapCameraAnimator _camera = MapCameraAnimator(
-    controller: _map,
-    vsync: this,
-  );
+  MapController? _localMap;
+  MapCameraAnimator? _localCamera;
+  bool _localMapReady = false;
+  int _handledFocusSignal = 0;
+
+  MapController get _map =>
+      widget.sharedMap?.controller ?? (_localMap ??= MapController());
+
+  MapCameraAnimator get _camera =>
+      widget.sharedMap?.camera ??
+      (_localCamera ??= MapCameraAnimator(controller: _map, vsync: this));
+
+  bool get _mapReady => widget.sharedMap?.isReady ?? _localMapReady;
+  bool get _isMapActive => widget.sharedMap?.isActiveTab(HomeTab.feed) ?? true;
+
   final ScrollController _scroll = ScrollController();
   final GlobalKey _feedViewportKey = GlobalKey();
   final Map<String, GlobalKey> _cardKeys = <String, GlobalKey>{};
@@ -70,7 +92,6 @@ class _FeedScreenState extends State<FeedScreen>
 
   int _activeIndex = 0;
   int _handledFeedFocus = 0;
-  bool _mapReady = false;
   bool _initialFramed = false;
   bool _isScrolling = false;
   bool _isSnapping = false;
@@ -88,9 +109,45 @@ class _FeedScreenState extends State<FeedScreen>
   List<CheckInFeedItem> get _items => widget.items ?? _streamItems;
 
   @override
+  void initState() {
+    super.initState();
+    widget.focusSignal?.addListener(_onFocusSignal);
+  }
+
+  void _onFocusSignal() {
+    final MapFocusRequest? req = widget.focusSignal?.value;
+    if (req == null || req.id == _handledFocusSignal) return;
+    _handledFocusSignal = req.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_mapReady || !_isMapActive) return;
+      final HomeController home = context.services.home;
+      if (home.feedFocusRequest != _handledFeedFocus) return;
+      if (_items.isNotEmpty) {
+        _initialFramed = true;
+        _focusCheckIn(_items[_activeIndex], animate: req.animate);
+      } else {
+        final GeoCoordinate? fallback = _fallbackCenter(
+          context.services.circles,
+        );
+        if (fallback != null) {
+          _camera.fit(
+            CameraFit.coordinates(
+              coordinates: <GeoCoordinate>[fallback].map(toLatLng).toList(),
+              padding: _visibleMapInsets(),
+              maxZoom: MapTokens.memberFocusZoom,
+            ),
+            animate: req.animate && !reduceMotion(context),
+          );
+        }
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    widget.focusSignal?.removeListener(_onFocusSignal);
     _eventsSub?.cancel();
-    _camera.dispose();
+    _localCamera?.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -98,6 +155,10 @@ class _FeedScreenState extends State<FeedScreen>
   @override
   void didUpdateWidget(FeedScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusSignal != widget.focusSignal) {
+      oldWidget.focusSignal?.removeListener(_onFocusSignal);
+      widget.focusSignal?.addListener(_onFocusSignal);
+    }
     if (widget.items != null) {
       _eventsSub?.cancel();
       _eventsSub = null;
@@ -106,7 +167,7 @@ class _FeedScreenState extends State<FeedScreen>
     _clampActiveIndex();
     if (oldWidget.items != widget.items && _items.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_mapReady) return;
+        if (!mounted || !_mapReady || !_isMapActive) return;
         _focusCheckIn(_items[_activeIndex], animate: true);
       });
     }
@@ -157,9 +218,9 @@ class _FeedScreenState extends State<FeedScreen>
         _streamItems = next;
         _clampActiveIndex();
       });
-      if (wasEmpty && next.isNotEmpty && _mapReady) {
+      if (wasEmpty && next.isNotEmpty && _mapReady && _isMapActive) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || _items.isEmpty) return;
+          if (!mounted || _items.isEmpty || !_isMapActive) return;
           _initialFramed = true;
           _focusCheckIn(_items[_activeIndex], animate: true);
         });
@@ -489,51 +550,62 @@ class _FeedScreenState extends State<FeedScreen>
         final double feedTop =
             MediaQuery.sizeOf(context).height * _mapHeaderFraction;
 
+        final MapLayerSpec mapSpec = MapLayerSpec(
+          initialCenter: initialCenter,
+          initialZoom: MapTokens.memberFocusZoom,
+          pins: _buildPins(),
+          clusterBuilder: (BuildContext context, List<MapPin> members) =>
+              ClusterMarker(
+                count: members.length,
+                sharing: true,
+                avatars: <ClusterAvatar>[
+                  for (final MapPin pin in members)
+                    if (items
+                        .where((CheckInFeedItem x) => x.id == pin.id)
+                        .firstOrNull
+                        case final CheckInFeedItem item)
+                      ClusterAvatar(
+                        seed: item.authorUid,
+                        initials: item.authorInitials,
+                        photoUrl: item.authorPhotoUrl,
+                      ),
+                ],
+              ),
+        );
+        widget.sharedMap?.updateLayer(HomeTab.feed, mapSpec);
+
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            Positioned.fill(
-              child: AppMap(
-                controller: _map,
-                style: context.services.settings.value.mapStyle,
-                initialCenter: initialCenter,
-                initialZoom: MapTokens.memberFocusZoom,
-                pins: _buildPins(),
-                clusterBuilder: (BuildContext context, List<MapPin> members) =>
-                    ClusterMarker(
-                      count: members.length,
-                      sharing: true,
-                      avatars: <ClusterAvatar>[
-                        for (final MapPin pin in members)
-                          if (items
-                              .where((CheckInFeedItem x) => x.id == pin.id)
-                              .firstOrNull
-                              case final CheckInFeedItem item)
-                            ClusterAvatar(
-                              seed: item.authorUid,
-                              initials: item.authorInitials,
-                              photoUrl: item.authorPhotoUrl,
-                            ),
-                      ],
-                    ),
+            if (widget.sharedMap == null)
+              Positioned.fill(
+                child: AppMap(
+                  controller: _map,
+                  style: context.services.settings.value.mapStyle,
+                  initialCenter: mapSpec.initialCenter,
+                  initialZoom: mapSpec.initialZoom,
+                  pins: mapSpec.pins,
+                  clusterBuilder: mapSpec.clusterBuilder,
+                ),
               ),
-            ),
-            // Marks the map ready after first frame and frames the first pin.
-            Builder(
-              builder: (_) {
-                if (!_mapReady) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted) return;
-                    _mapReady = true;
-                    if (!_initialFramed && _items.isNotEmpty) {
-                      _initialFramed = true;
-                      _focusCheckIn(_items[_activeIndex], animate: false);
-                    }
-                  });
-                }
-                return const SizedBox.shrink();
-              },
-            ),
+            // Marks the map ready after first frame and frames the first pin
+            // when running standalone.
+            if (widget.sharedMap == null)
+              Builder(
+                builder: (_) {
+                  if (!_localMapReady) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      _localMapReady = true;
+                      if (!_initialFramed && _items.isNotEmpty) {
+                        _initialFramed = true;
+                        _focusCheckIn(_items[_activeIndex], animate: false);
+                      }
+                    });
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
             if (items.isEmpty)
               Positioned(
                 left: Spacings.lg,

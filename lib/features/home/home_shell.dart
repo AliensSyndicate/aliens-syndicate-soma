@@ -8,11 +8,10 @@ import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_navigation.dart';
 import '../../shared/widgets/system_bars.dart';
 import '../connections/connections_screen.dart';
-import '../feed/feed_screen.dart';
 import '../groups/groups_screen.dart';
-import '../map/location_tab.dart';
 import '../settings/settings_screen.dart';
 import 'home_controller.dart';
+import 'home_feed_map_stage.dart';
 
 /// Signed-in home: five tabs (Home, Feed, Groups, Connections, Profile) kept
 /// alive in an [IndexedStack] with the floating [AppNavigation] bar.
@@ -48,10 +47,14 @@ class HomeShell extends StatelessWidget {
               backgroundColor: BackgroundColors.screen,
               extendBody: true,
               body: IndexedStack(
-                index: home.tab.index,
+                index: switch (home.tab) {
+                  HomeTab.home || HomeTab.feed => 0,
+                  HomeTab.groups => 1,
+                  HomeTab.connections => 2,
+                  HomeTab.profile => 3,
+                },
                 children: const <Widget>[
-                  LocationTab(),
-                  FeedScreen(),
+                  HomeFeedMapStage(),
                   GroupsScreen(),
                   ConnectionsScreen(),
                   SettingsScreen(),
