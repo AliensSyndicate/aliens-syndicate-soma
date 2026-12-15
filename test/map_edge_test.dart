@@ -146,4 +146,36 @@ void main() {
     expect(screen.height - pin.bottom, lessThan(12));
     app.dispose();
   });
+
+  testWidgets(
+    'edge pins ignore status bar and navigation bar system padding',
+    (WidgetTester tester) async {
+      final double dpr = tester.view.devicePixelRatio;
+      tester.view.padding = FakeViewPadding(
+        top: 50 * dpr,
+        bottom: 40 * dpr,
+      );
+      addTearDown(tester.view.resetPadding);
+
+      final AppServices northApp = await _openWithGuestAt(
+        tester,
+        const GeoCoordinate(40, -46.6333),
+      );
+      expect(find.byType(EdgeMarker), findsOneWidget);
+      final Rect northPin = tester.getRect(find.byType(EdgeMarker));
+      expect(northPin.top, lessThan(12));
+      northApp.dispose();
+
+      final AppServices southApp = await _openWithGuestAt(
+        tester,
+        const GeoCoordinate(-60, -46.6333),
+      );
+      expect(find.byType(EdgeMarker), findsOneWidget);
+      final Rect southPin = tester.getRect(find.byType(EdgeMarker));
+      final Rect screen =
+          Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+      expect(screen.height - southPin.bottom, lessThan(12));
+      southApp.dispose();
+    },
+  );
 }

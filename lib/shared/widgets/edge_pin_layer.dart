@@ -59,8 +59,7 @@ class EdgePinOverlay extends StatelessWidget {
   final bool Function() ready;
   final List<MapPin> pins;
 
-  /// Margin kept free at the screen edges (system bars), not the area covered
-  /// by app UI.
+  /// Margin kept free at the device screen edges (not system bars or app UI).
   final EdgeInsets insets;
   final void Function(List<MapPin> members) onTap;
 

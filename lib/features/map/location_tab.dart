@@ -630,21 +630,11 @@ class _LocationTabState extends State<LocationTab>
             : circles.memberById(home.selectedMemberUid!);
         final bool sharing = circles.sharingAnywhere;
         final double sheetTop = _sheetTopFromBottom();
-        // Off-screen members sit on the real screen border, clear only of the
-        // system bars. Buttons, menu and sheet are drawn over the pins and
-        // the pins pass behind them: nothing here reacts to that UI. The
-        // view's own padding is used because the Scaffold adds the height of
-        // the bottom menu to MediaQuery.padding for the body.
-        final EdgeInsets systemInsets = MediaQueryData.fromView(
-          View.of(context),
-        ).padding;
-        const double edgePinMargin = 8;
-        final EdgeInsets edgeInsets = EdgeInsets.fromLTRB(
-          edgePinMargin,
-          systemInsets.top + edgePinMargin,
-          edgePinMargin,
-          systemInsets.bottom + edgePinMargin,
-        );
+        // Off-screen members sit on the device edges, ignoring the status bar,
+        // navigation bar, buttons, menu and sheet. All of that UI draws over
+        // the pins and the pins pass behind them.
+        const double edgePinMargin = (Sizes.edgeMarker - Sizes.edgeBody) / 2;
+        const EdgeInsets edgeInsets = EdgeInsets.all(edgePinMargin);
         return Stack(
           children: <Widget>[
             Positioned.fill(
