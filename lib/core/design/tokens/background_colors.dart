@@ -21,4 +21,7 @@ abstract final class BackgroundColors {
   static const Color appleButton = PaletteColors.black;
   static const Color successSoft = PaletteColors.greenSoft;
   static const Color warningSoft = PaletteColors.amberSoft;
+
+  /// Darker row background used to highlight unread notifications.
+  static const Color unread = PaletteColors.black;
 }

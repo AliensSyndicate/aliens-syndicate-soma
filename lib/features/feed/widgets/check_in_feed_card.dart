@@ -235,7 +235,7 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                     vertical: Spacings.md,
                   ),
                   decoration: const BoxDecoration(
-                    color: Glass.navSelected,
+                    color: Glass.secondary,
                     borderRadius: Radii.dialog,
                   ),
                   child: Row(

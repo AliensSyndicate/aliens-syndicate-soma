@@ -1092,7 +1092,7 @@ class _GroupPickerButton extends StatelessWidget {
 }
 
 /// Circular hold-to-record button with frosted glass fill (darkening to
-/// [Glass.navSelected] while pressed) and an outer glass ring that fills white
+/// [Glass.secondary] while pressed) and an outer glass ring that fills white
 /// from 0–3 s and luminous brand lime gradient from 3–5 s.
 class _HoldRecordButton extends StatelessWidget {
   const _HoldRecordButton({
@@ -1142,14 +1142,14 @@ class _HoldRecordButton extends StatelessWidget {
                     height: innerSize,
                     child: GlassSurface(
                       borderRadius: BorderRadius.circular(innerSize / 2),
-                      color: recording ? Glass.navSelected : Glass.tint,
+                      color: recording ? Glass.secondary : Glass.tint,
                       child: AnimatedContainer(
                         duration: MotionDurations.fast,
                         curve: Curves.easeOutCubic,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: recording
-                              ? Glass.navSelected.withValues(alpha: 0.45)
+                              ? Glass.secondary.withValues(alpha: 0.45)
                               : Colors.transparent,
                         ),
                       ),

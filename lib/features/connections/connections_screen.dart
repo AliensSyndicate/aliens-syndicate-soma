@@ -9,7 +9,7 @@ import '../../data/models/connection_user.dart';
 import '../../domain/connections/user_code.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_icon.dart';
-import '../../shared/widgets/app_text_field.dart';
+import '../../shared/widgets/app_search_field.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/loading_indicator.dart';
@@ -213,29 +213,16 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                     Spacings.lg,
                     Spacings.md,
                   ),
-                  child: AppTextField(
+                  child: AppSearchField(
                     key: const ValueKey<String>('connections-search'),
                     controller: _search,
                     hint: l10n.connectionsSearchHint,
-                    prefixIcon: AppIcons.search,
                     textCapitalization: TextCapitalization.none,
-                    textInputAction: TextInputAction.search,
                     onChanged: _onSearchChanged,
                     onSubmitted: (_) => FocusScope.of(context).unfocus(),
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            key: const ValueKey<String>(
-                              'connections-search-clear',
-                            ),
-                            tooltip: l10n.actionCancel,
-                            onPressed: _clearSearch,
-                            icon: const AppIcon(
-                              AppIcons.close,
-                              size: IconSizes.sm,
-                              color: TextColors.tertiary,
-                            ),
-                          ),
+                    onClear: _clearSearch,
+                    clearKey: const ValueKey<String>('connections-search-clear'),
+                    clearTooltip: l10n.actionCancel,
                   ),
                 ),
                 Expanded(

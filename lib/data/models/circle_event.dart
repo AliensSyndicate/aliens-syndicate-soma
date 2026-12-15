@@ -33,6 +33,7 @@ class CircleEvent {
     required this.createdAt,
     this.actorPhotoUrl,
     this.targetUid,
+    this.targetEventId,
     this.groupName,
     this.groupNames = const <String>[],
     this.reactions = const <String, String>{},
@@ -57,6 +58,7 @@ class CircleEvent {
   final DateTime createdAt;
   final String? actorPhotoUrl;
   final String? targetUid;
+  final String? targetEventId;
   final String? groupName;
   final List<String> groupNames;
   final Map<String, String> reactions;
@@ -89,6 +91,7 @@ class CircleEvent {
     'createdAt': createdAt.millisecondsSinceEpoch,
     'actorPhotoUrl': actorPhotoUrl,
     'targetUid': targetUid,
+    if (targetEventId != null) 'targetEventId': targetEventId,
     'groupName': groupName,
     'groupNames': groupNames,
     'reactions': reactions,
@@ -124,6 +127,7 @@ class CircleEvent {
       createdAt: map.time('createdAt'),
       actorPhotoUrl: map.strOrNull('actorPhotoUrl'),
       targetUid: map.strOrNull('targetUid'),
+      targetEventId: map.strOrNull('targetEventId'),
       groupName: map.strOrNull('groupName'),
       groupNames: groups,
       reactions: reactions,

@@ -20,6 +20,7 @@ import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/map_pin_layer.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../circles/circle_controller.dart';
+import '../home/home_controller.dart';
 import '../rastro/rastro_controller.dart';
 import '../rastro/rastro_record_screen.dart';
 import '../rastro/rastro_reels_screen.dart';
@@ -68,6 +69,7 @@ class _FeedScreenState extends State<FeedScreen>
   List<CheckInFeedItem> _streamItems = const <CheckInFeedItem>[];
 
   int _activeIndex = 0;
+  int _handledFeedFocus = 0;
   bool _mapReady = false;
   bool _initialFramed = false;
   bool _isScrolling = false;
@@ -419,6 +421,43 @@ class _FeedScreenState extends State<FeedScreen>
     );
   }
 
+  void _handlePendingFeedEvent(
+    HomeController home,
+    CircleController circles,
+    Formatters fmt,
+  ) {
+    if (home.feedFocusRequest == _handledFeedFocus) return;
+    _handledFeedFocus = home.feedFocusRequest;
+    final String? targetId = home.pendingFeedEventId;
+    final bool openComments = home.pendingFeedOpenComments;
+    home.clearPendingFeedEvent();
+    if (targetId == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _items.isEmpty) return;
+      int idx = _items.indexWhere((CheckInFeedItem i) => i.id == targetId);
+      if (idx < 0) idx = 0;
+      final CheckInFeedItem target = _items[idx];
+      setState(() => _activeIndex = idx);
+      _focusCheckIn(target, animate: true);
+      final BuildContext? cardCtx = _cardKeys[target.id]?.currentContext;
+      if (cardCtx != null) {
+        Scrollable.ensureVisible(
+          cardCtx,
+          duration: MotionDurations.fast,
+          curve: MotionCurves.standard,
+        );
+      }
+      if (openComments) {
+        showCheckInCommentsSheet(
+          context,
+          item: target,
+          circles: circles,
+          fmt: fmt,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final CircleController circles = context.services.circles;
@@ -428,16 +467,19 @@ class _FeedScreenState extends State<FeedScreen>
       context.l10n,
       context.services.settings.value.distanceUnit,
     );
+    final HomeController home = context.services.home;
     final DateTime now = DateTime.now();
 
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[
         circles,
+        home,
         rastros,
         context.services.settings,
       ]),
       builder: (BuildContext context, _) {
         _syncEventStream(circles);
+        _handlePendingFeedEvent(home, circles, fmt);
         final List<CheckInFeedItem> items = _items;
         final GeoCoordinate? initialCenter = items.isNotEmpty
             ? items[_activeIndex].coordinate

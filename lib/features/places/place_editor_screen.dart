@@ -19,6 +19,7 @@ import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/app_switch.dart';
+import '../../shared/widgets/app_search_field.dart';
 import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
@@ -244,12 +245,10 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: Spacings.lg),
-                  AppTextField(
+                  AppSearchField(
                     controller: _search,
                     label: l10n.placeAddress,
                     hint: _address ?? l10n.searchAddressHint,
-                    prefixIcon: AppIcons.search,
-                    textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _runSearch(),
                   ),
                   for (final AddressMatch m in _matches)

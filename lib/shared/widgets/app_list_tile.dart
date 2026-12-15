@@ -19,6 +19,7 @@ class AppListTile extends StatelessWidget {
     this.titleColor = TextColors.primary,
     this.dense = false,
     this.showDivider = true,
+    this.backgroundColor,
   });
 
   final String title;
@@ -32,6 +33,7 @@ class AppListTile extends StatelessWidget {
   final Color titleColor;
   final bool dense;
   final bool showDivider;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +47,7 @@ class AppListTile extends StatelessWidget {
                 color: leadingIconColor,
               ));
     return Material(
-      color: Colors.transparent,
+      color: backgroundColor ?? Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(

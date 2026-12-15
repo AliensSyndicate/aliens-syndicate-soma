@@ -8,7 +8,7 @@ import '../../../data/models/place.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_list_tile.dart';
-import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_search_field.dart';
 import '../../../shared/widgets/feedback_views.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -213,22 +213,11 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
                       Spacings.lg,
                       Spacings.md,
                     ),
-                    child: AppTextField(
+                    child: AppSearchField(
                       key: const ValueKey<String>('map-search-input'),
                       controller: _controller,
                       hint: l10n.searchHint,
-                      prefixIcon: AppIcons.search,
-                      textInputAction: TextInputAction.search,
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              onPressed: _controller.clear,
-                              icon: const AppIcon(
-                                AppIcons.close,
-                                size: IconSizes.sm,
-                                color: TextColors.secondary,
-                              ),
-                            ),
+                      onClear: _controller.clear,
                     ),
                   ),
                   Expanded(

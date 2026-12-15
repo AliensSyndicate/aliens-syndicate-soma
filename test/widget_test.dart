@@ -6,6 +6,7 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
+import 'package:bruci/features/home/home_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,8 +97,27 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Notifications'), findsWidgets);
-      expect(find.text('No notifications yet'), findsOneWidget);
-      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      expect(
+        find.byKey(const ValueKey<String>('notifications-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('notification-mock-checkin')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('notification-mock-comment-reply')),
+        findsOneWidget,
+      );
+      expect(app.home.isNotificationRead('mock-checkin'), isFalse);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('notification-mock-checkin')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(app.home.isNotificationRead('mock-checkin'), isTrue);
+      expect(app.home.tab, HomeTab.feed);
+      app.home.selectTab(HomeTab.home);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(

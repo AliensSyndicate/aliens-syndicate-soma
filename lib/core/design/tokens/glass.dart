@@ -23,7 +23,11 @@ abstract final class Glass {
   /// Fill of the selected item inside a glass control (segment, chip).
   static const Color selected = Color(0x33FFFFFF);
 
-  /// Translucent darker fill for the active button inside the floating glass
+  /// Standard secondary glass tint used to highlight elements placed over
+  /// [tint] or [sheetTint] (search inputs, active nav button, inset surfaces).
+  static const Color secondary = Color(0x4D15161B);
+
+  /// Alias of [secondary] for the active button inside the floating glass
   /// navigation bar.
-  static const Color navSelected = Color(0x4D15161B);
+  static const Color navSelected = secondary;
 }

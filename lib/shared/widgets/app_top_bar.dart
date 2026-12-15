@@ -53,3 +53,70 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
   );
 }
+
+/// Round surface button used in screen headers (back, close, actions).
+class AppHeaderButton extends StatelessWidget {
+  const AppHeaderButton({super.key, required this.icon, required this.onTap});
+
+  final AppIconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Container(
+      width: 48,
+      height: 48,
+      decoration: const BoxDecoration(
+        color: BackgroundColors.surfaceMuted,
+        shape: BoxShape.circle,
+      ),
+      child: Center(child: AppIcon(icon)),
+    ),
+  );
+}
+
+/// Flat screen header with the standard round back button and centred title.
+class AppScreenHeader extends StatelessWidget {
+  const AppScreenHeader({
+    super.key,
+    required this.title,
+    required this.onBack,
+    this.backKey,
+  });
+
+  final String title;
+  final VoidCallback onBack;
+  final Key? backKey;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      Spacings.lg,
+      Spacings.sm,
+      Spacings.lg,
+      Spacings.sm,
+    ),
+    child: Row(
+      children: <Widget>[
+        AppHeaderButton(
+          key: backKey,
+          icon: AppIcons.back,
+          onTap: onBack,
+        ),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyles.subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        // Same width as the back button, so the title stays centred.
+        const SizedBox(width: 48),
+      ],
+    ),
+  );
+}

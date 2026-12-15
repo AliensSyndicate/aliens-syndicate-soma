@@ -1,5 +1,6 @@
 abstract final class IconSizes {
   static const double xs = 14;
+  static const double search = 16;
   static const double sm = 18;
   static const double md = 22;
   static const double lg = 26;

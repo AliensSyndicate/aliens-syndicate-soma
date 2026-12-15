@@ -12,6 +12,7 @@ import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_dialog.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_switch.dart';
+import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
@@ -112,8 +113,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _Header(
+        AppScreenHeader(
           title: group.name,
+          backKey: const ValueKey<String>('group-back'),
           onBack: () => Navigator.of(context).maybePop(),
         ),
         Expanded(
@@ -235,67 +237,6 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     Navigator.of(context)
         .pushNamed(AppRoutes.groupAddMembers, arguments: group.id);
   }
-}
-
-/// Round button of the header.
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({super.key, required this.icon, required this.onTap});
-
-  final AppIconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Container(
-      width: 48,
-      height: 48,
-      decoration: const BoxDecoration(
-        color: BackgroundColors.surfaceMuted,
-        shape: BoxShape.circle,
-      ),
-      child: Center(child: AppIcon(icon)),
-    ),
-  );
-}
-
-/// Back button and the group name with a caption.
-class _Header extends StatelessWidget {
-  const _Header({required this.title, required this.onBack});
-
-  final String title;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      Spacings.lg,
-      Spacings.sm,
-      Spacings.lg,
-      Spacings.sm,
-    ),
-    child: Row(
-      children: <Widget>[
-        _RoundButton(
-          key: const ValueKey<String>('group-back'),
-          icon: AppIcons.back,
-          onTap: onBack,
-        ),
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyles.subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        // Same width as the back button, so the title stays centred.
-        const SizedBox(width: 48),
-      ],
-    ),
-  );
 }
 
 /// Name and description in one rounded card; tapping it edits the group.
