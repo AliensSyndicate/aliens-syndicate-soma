@@ -217,7 +217,11 @@ class FirebaseAuthRepository implements AuthRepository {
     if (user == null) return null;
     try {
       await user.reload();
-      return _toSession(_auth.currentUser);
+      final User? refreshed = _auth.currentUser;
+      if (refreshed != null && refreshed.emailVerified) {
+        await refreshed.getIdToken(true);
+      }
+      return _toSession(refreshed);
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
     }

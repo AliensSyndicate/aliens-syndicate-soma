@@ -73,7 +73,7 @@ class _ProfileFlowState extends State<ProfileFlow> {
     final SessionController session = context.services.session;
     if (_step == 0) {
       return StepScaffold(
-        progress: 0.25,
+        progress: 0.5,
         title: l10n.onboardingNameTitle,
         subtitle: l10n.onboardingNameSubtitle,
         primaryLabel: l10n.actionContinue,
@@ -106,7 +106,7 @@ class _ProfileFlowState extends State<ProfileFlow> {
     return ListenableBuilder(
       listenable: session,
       builder: (BuildContext context, _) => StepScaffold(
-        progress: 0.5,
+        progress: 1.0,
         title: l10n.onboardingPhotoTitle,
         subtitle: l10n.onboardingPhotoSubtitle,
         onBack: () => setState(() => _step = 0),

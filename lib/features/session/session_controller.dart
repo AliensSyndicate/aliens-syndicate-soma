@@ -12,7 +12,7 @@ import '../../data/repositories/circle_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../settings/settings_controller.dart';
 
-enum SessionStage { loading, signedOut, verifyEmail, profile, circle, ready }
+enum SessionStage { loading, signedOut, verifyEmail, profile, ready }
 
 class SessionController extends ChangeNotifier {
   SessionController({
@@ -71,7 +71,6 @@ class SessionController extends ChangeNotifier {
     }
     if (!_userResolved || !_circlesResolved) return SessionStage.loading;
     if (_user == null || !_user!.hasName) return SessionStage.profile;
-    if (_circleList.isEmpty) return SessionStage.circle;
     return SessionStage.ready;
   }
 
@@ -185,6 +184,24 @@ class SessionController extends ChangeNotifier {
     } finally {
       _busy = false;
       notifyListeners();
+    }
+  }
+
+  /// Verificação silenciosa em segundo plano (retorno ao app ou polling) sem exibir loading nem erros.
+  Future<bool> checkEmailVerifiedSilently() async {
+    if (_busy || _session == null || _session!.emailVerified) {
+      return _session?.emailVerified ?? false;
+    }
+    try {
+      final AuthSession? refreshed = await _auth.reloadSession();
+      if (refreshed != null && refreshed.emailVerified) {
+        _session = refreshed;
+        notifyListeners();
+        return true;
+      }
+      return false;
+    } on Object {
+      return false;
     }
   }
 

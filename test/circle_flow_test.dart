@@ -68,7 +68,7 @@ void main() {
 
     await app.session.saveProfile(firstName: 'Ana', lastName: 'Silva');
     await _settle();
-    expect(app.session.stage, SessionStage.circle);
+    expect(app.session.stage, SessionStage.ready);
 
     final Circle circle = await app.circles.createCircle('Family');
     await _settle();

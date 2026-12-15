@@ -18,18 +18,42 @@ class VerifyEmailScreen extends StatefulWidget {
   State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
 }
 
-class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
+class _VerifyEmailScreenState extends State<VerifyEmailScreen>
+    with WidgetsBindingObserver {
   static const int _resendCooldownSeconds = 60;
+  static const Duration _autoCheckInterval = Duration(seconds: 4);
 
   Timer? _cooldownTimer;
+  Timer? _pollTimer;
   int _cooldown = 0;
   String? _statusMessage;
   bool _statusIsWarning = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _pollTimer = Timer.periodic(_autoCheckInterval, (_) => _silentCheck());
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pollTimer?.cancel();
     _cooldownTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_silentCheck());
+    }
+  }
+
+  Future<void> _silentCheck() async {
+    if (!mounted) return;
+    await context.services.session.checkEmailVerifiedSilently();
   }
 
   void _startCooldown() {
