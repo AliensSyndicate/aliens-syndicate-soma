@@ -31,6 +31,11 @@ abstract final class FirestorePaths {
     String authorUid,
     String rastroId,
   ) => 'rastros/$circleId/$authorUid/$rastroId.jpg';
+  static String checkInPhoto(
+    String circleId,
+    String authorUid,
+    String eventId,
+  ) => 'checkins/$circleId/$authorUid/$eventId.jpg';
   static String history(String circleId, String uid) =>
       '${member(circleId, uid)}/history';
   static String photo(String uid) => 'avatars/$uid.jpg';

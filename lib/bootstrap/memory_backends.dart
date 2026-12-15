@@ -16,6 +16,7 @@ import '../services/geocoding/geocoding_service.dart';
 import '../services/location/scripted_location_source.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/permissions/permission_service.dart';
+import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/rastro/rastro_video_compressor.dart';
@@ -47,6 +48,7 @@ class MemoryBackends {
   final RecordingNotificationService notifications = RecordingNotificationService();
   final MemoryPermissionService permissions = MemoryPermissionService();
   final RecordingExternalActions actions = RecordingExternalActions();
+  final MemoryNearbyPlacesService nearbyPlaces = MemoryNearbyPlacesService();
 
   AppBackends toBackends() => AppBackends(
         auth: auth,
@@ -65,6 +67,7 @@ class MemoryBackends {
         location: location,
         battery: battery,
         geocoding: const NoGeocodingService(),
+        nearbyPlaces: nearbyPlaces,
         notifications: notifications,
         permissions: permissions,
         actions: actions,

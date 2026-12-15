@@ -428,6 +428,19 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
                             ),
                           ],
                         ),
+                        if (rastro.caption != null &&
+                            rastro.caption!.trim().isNotEmpty) ...<Widget>[
+                          const SizedBox(height: Spacings.sm),
+                          Text(
+                            rastro.caption!.trim(),
+                            key: ValueKey<String>('rastro-caption-${rastro.id}'),
+                            style: TextStyles.body.copyWith(
+                              color: TextColors.primary,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                         if (rastro.placeName != null &&
                             rastro.placeName!.isNotEmpty) ...<Widget>[
                           const SizedBox(height: Spacings.sm),

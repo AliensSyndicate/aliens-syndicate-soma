@@ -1381,4 +1381,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyEmailUseAnother => 'Use another account';
+
+  @override
+  String get checkInSheetTitle => 'Check in';
+
+  @override
+  String get checkInSearchHint => 'Search places or addresses';
+
+  @override
+  String get checkInNearbyPlaces => 'Nearby places';
+
+  @override
+  String get checkInCurrentLocation => 'Current location';
+
+  @override
+  String get checkInCustomPlaceAction => 'Use custom name';
+
+  @override
+  String get checkInCustomPlaceHint => 'Place name (e.g. Corner Cafe)';
+
+  @override
+  String get checkInLocationError => 'Couldn\'t get your current location.';
+
+  @override
+  String get checkInNoPlacesFound =>
+      'No places found. You can use a custom name.';
+
+  @override
+  String get checkInCommentHint => 'Add a comment (optional)';
+
+  @override
+  String get checkInAddPhoto => 'Photo';
+
+  @override
+  String get checkInAddRastro => 'Rastro';
+
+  @override
+  String get checkInRastroAttached => 'Rastro attached';
+
+  @override
+  String get checkInShareWith => 'Share with';
+
+  @override
+  String get checkInPublish => 'Publish check-in';
+
+  @override
+  String get checkInPublishing => 'Publishing...';
+
+  @override
+  String get checkInViewOnMap => 'View on map';
+
+  @override
+  String get placeCategory => 'Category';
+
+  @override
+  String get placeCategoryHome => 'Home';
+
+  @override
+  String get placeCategorySchool => 'School';
+
+  @override
+  String get placeCategoryWork => 'Work';
+
+  @override
+  String get placeCategoryGym => 'Gym';
+
+  @override
+  String get placeCategoryCollege => 'College';
+
+  @override
+  String get placeCategoryOther => 'Other';
+
+  @override
+  String get placeScheduleHeader => 'Days & schedule (optional)';
+
+  @override
+  String get placeScheduleToggle => 'Limit days and hours';
+
+  @override
+  String get placeScheduleStart => 'Start';
+
+  @override
+  String get placeScheduleEnd => 'End';
+
+  @override
+  String get placeScheduleAlways => 'Every day, all day';
+
+  @override
+  String get placeMemberNotSharing => 'Location paused';
+
+  @override
+  String get rastroCommentHint => 'Add a comment';
 }

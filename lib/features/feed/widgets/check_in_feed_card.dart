@@ -22,6 +22,7 @@ class CheckInFeedCard extends StatefulWidget {
     this.onSelectReaction,
     this.onComment,
     this.onRoute,
+    this.onViewOnMap,
     this.onOpenRastro,
   });
 
@@ -34,6 +35,7 @@ class CheckInFeedCard extends StatefulWidget {
   final ValueChanged<CheckInReaction?>? onSelectReaction;
   final VoidCallback? onComment;
   final VoidCallback? onRoute;
+  final VoidCallback? onViewOnMap;
   final VoidCallback? onOpenRastro;
 
   @override
@@ -381,6 +383,15 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                     icon: AppIcons.rastro,
                     tooltip: l10n.feedOpenRastro,
                     onTap: widget.onOpenRastro,
+                  ),
+                ],
+                if (widget.onViewOnMap != null) ...<Widget>[
+                  const SizedBox(width: Spacings.xs),
+                  _ActionButton(
+                    key: ValueKey<String>('checkin-view-map-${item.id}'),
+                    icon: AppIcons.mapLocation,
+                    tooltip: l10n.checkInViewOnMap,
+                    onTap: widget.onViewOnMap,
                   ),
                 ],
               ],

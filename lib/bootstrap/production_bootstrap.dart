@@ -31,6 +31,7 @@ import '../services/geocoding/geocoding_service.dart';
 import '../services/location/geolocator_location_source.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/permissions/permission_service.dart';
+import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
@@ -61,6 +62,7 @@ abstract final class ProductionBootstrap {
       },
     );
 
+    final PlatformGeocodingService geocodingService = PlatformGeocodingService();
     final AppBackends backends = AppBackends(
       auth: firebaseReady ? FirebaseAuthRepository() : const UnavailableAuthRepository(),
       // Sem Firebase não há login, então estes fluxos nunca são alcançados; os
@@ -88,7 +90,10 @@ abstract final class ProductionBootstrap {
       cache: HiveCacheRepository(),
       location: locationSource,
       battery: DeviceBatterySource(),
-      geocoding: PlatformGeocodingService(),
+      geocoding: geocodingService,
+      nearbyPlaces: OpenStreetMapNearbyPlacesService(
+        geocoding: geocodingService,
+      ),
       notifications: notificationService,
       permissions: DevicePermissionService(
         location: locationSource,

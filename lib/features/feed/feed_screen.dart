@@ -16,6 +16,8 @@ import '../../data/models/rastro.dart';
 import '../../domain/rastro/rastro_rules.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../shared/widgets/app_map.dart';
+import '../../shared/widgets/feedback_views.dart';
+import '../../shared/widgets/floating_map_button.dart';
 import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/map_pin_layer.dart';
@@ -30,6 +32,7 @@ import '../rastro/widgets/rastro_stories_header.dart';
 import 'check_in_feed_item.dart';
 import 'widgets/check_in_comments_sheet.dart';
 import 'widgets/check_in_feed_card.dart';
+import 'widgets/check_in_sheet.dart';
 
 class FeedScreen extends StatefulWidget {
   const FeedScreen({
@@ -368,6 +371,27 @@ class _FeedScreenState extends State<FeedScreen>
     ];
   }
 
+  Future<void> _openCheckInSheet() async {
+    final CircleEvent? created = await showCheckInSheet(context);
+    if (created == null || !mounted) return;
+    showAppSnack(context, context.l10n.checkInSent);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          0,
+          duration: MotionDurations.fast,
+          curve: MotionCurves.standard,
+        );
+      }
+      final int idx = _items.indexWhere((CheckInFeedItem i) => i.id == created.id);
+      if (idx >= 0) {
+        setState(() => _activeIndex = idx);
+        _focusCheckIn(_items[idx], animate: true);
+      }
+    });
+  }
+
   Future<void> _openRastroRecorder() async {
     final bool granted = await ensureAppPermission(
       context,
@@ -585,7 +609,7 @@ class _FeedScreenState extends State<FeedScreen>
               Positioned(
                 left: Spacings.lg,
                 right: Spacings.lg,
-                bottom: bottomInset,
+                bottom: bottomInset + Sizes.floatingButton + Spacings.lg,
                 child: const CheckInEmptyCard(),
               )
             else
@@ -617,7 +641,7 @@ class _FeedScreenState extends State<FeedScreen>
                       Spacings.lg,
                       _topFadeHeight + Spacings.xs,
                       Spacings.lg,
-                      bottomInset,
+                      bottomInset + Sizes.floatingButton + Spacings.xl,
                     ),
                     itemCount: items.length,
                     separatorBuilder: (_, _) =>
@@ -683,6 +707,11 @@ class _FeedScreenState extends State<FeedScreen>
                             ),
                             onRoute: () => context.services.backends.actions
                                 .openDirections(item.coordinate),
+                            onViewOnMap: () {
+                              setState(() => _activeIndex = index);
+                              _focusCheckIn(item, animate: true);
+                              widget.onActiveCheckInChanged?.call(item);
+                            },
                             onOpenRastro: item.rastroVideoUrl != null
                                 ? () => _openRastroFromCheckIn(rastros, item)
                                 : null,
@@ -693,6 +722,21 @@ class _FeedScreenState extends State<FeedScreen>
                   ),
                 ),
               ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: bottomInset,
+              child: Center(
+                child: FloatingMapButton(
+                  key: const ValueKey<String>('check-in'),
+                  icon: AppIcons.checkIn,
+                  label: context.l10n.checkIn,
+                  background: BackgroundColors.brand,
+                  foreground: TextColors.onBrand,
+                  onPressed: _openCheckInSheet,
+                ),
+              ),
+            ),
             Positioned(
               top: 0,
               left: 0,

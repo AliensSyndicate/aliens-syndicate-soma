@@ -129,6 +129,7 @@ class RastroController extends ChangeNotifier {
     required Duration duration,
     Uint8List? thumbnailBytes,
     String? circleId,
+    String? caption,
     String? placeName,
     String? address,
     GeoCoordinate? coordinate,
@@ -136,6 +137,7 @@ class RastroController extends ChangeNotifier {
     int height = RastroRules.outputHeight,
     int fps = RastroRules.outputFps,
     int? bitrateBps,
+    bool createFeedEvent = true,
   }) async {
     final String? targetCircleId = circleId ?? _circles.activeCircle?.id;
     final AppUser? user = _circles.user;
@@ -191,6 +193,8 @@ class RastroController extends ChangeNotifier {
         }
       }
       final DateTime createdAt = _clock();
+      final String? normalizedCaption =
+          caption != null && caption.trim().isNotEmpty ? caption.trim() : null;
       final Rastro rastro = Rastro(
         id: id,
         circleId: targetCircleId,
@@ -202,6 +206,7 @@ class RastroController extends ChangeNotifier {
         durationMs: duration.inMilliseconds,
         createdAt: createdAt,
         expiresAt: RastroRules.computeExpiresAt(createdAt),
+        caption: normalizedCaption,
         placeName: placeName,
         address: address,
         coordinate: coordinate,
@@ -224,7 +229,7 @@ class RastroController extends ChangeNotifier {
       );
 
       // Reutiliza o mesmo arquivo do Storage no evento de check-in sem duplicar upload.
-      if (coordinate != null && _events != null) {
+      if (createFeedEvent && coordinate != null && _events != null) {
         final Circle? targetCircle = _circles.circles
             .where((Circle c) => c.id == targetCircleId)
             .firstOrNull;
@@ -242,6 +247,7 @@ class RastroController extends ChangeNotifier {
               groupNames: targetCircle == null
                   ? const <String>[]
                   : <String>[targetCircle.name],
+              message: normalizedCaption,
               placeName: placeName,
               address: address,
               coordinate: coordinate,

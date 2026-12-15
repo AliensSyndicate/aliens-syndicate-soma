@@ -27,9 +27,20 @@ import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/system_bars.dart';
 
 class RastroRecordScreen extends StatefulWidget {
-  const RastroRecordScreen({super.key, this.placeName});
+  const RastroRecordScreen({
+    super.key,
+    this.placeName,
+    this.pickForCheckIn = false,
+    this.initialPreviewForTest,
+  });
 
   final String? placeName;
+
+  /// Quando verdadeiro, devolve o vídeo comprimido para anexar a um Check-in sem publicar diretamente.
+  final bool pickForCheckIn;
+
+  /// Usado apenas em testes de widget para abrir diretamente a etapa de pré-visualização.
+  final CompressedRastroVideo? initialPreviewForTest;
 
   @override
   State<RastroRecordScreen> createState() => _RastroRecordScreenState();
@@ -54,6 +65,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
 
   CompressedRastroVideo? _compressedVideo;
   VideoPlayerController? _previewController;
+  final TextEditingController _commentController = TextEditingController();
   String? _selectedCircleId;
   bool _publishing = false;
   double _horizontalDragDx = 0;
@@ -63,7 +75,11 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _recordProgress.addStatusListener(_onProgressStatusChanged);
-    _initCamera();
+    if (widget.initialPreviewForTest != null) {
+      _compressedVideo = widget.initialPreviewForTest;
+    } else {
+      _initCamera();
+    }
   }
 
   void _onProgressStatusChanged(AnimationStatus status) {
@@ -296,6 +312,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     if (thumb != null) await _deleteLocalFile(thumb);
     if (mounted) {
       _recordProgress.reset();
+      _commentController.clear();
       setState(() {
         _compressedVideo = null;
       });
@@ -403,9 +420,18 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
   Future<void> _publish() async {
     final CompressedRastroVideo? compressed = _compressedVideo;
     if (compressed == null || _publishing || _compressing) return;
+    if (widget.pickForCheckIn) {
+      await _disposePreview();
+      _compressedVideo = null;
+      if (mounted) Navigator.of(context).pop(compressed);
+      return;
+    }
     final AppLocalizations l10n = context.l10n;
     final locInfo = _currentLocationInfo(context);
     final Circle? targetCircle = _resolvedTargetCircle(context);
+    final String? caption = _commentController.text.trim().isEmpty
+        ? null
+        : _commentController.text.trim();
     setState(() => _publishing = true);
     try {
       final File compressedFile = File(compressed.outputPath);
@@ -421,6 +447,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
         thumbnailBytes: thumbBytes,
         duration: compressed.duration,
         circleId: targetCircle?.id,
+        caption: caption,
         placeName: locInfo.placeLabel ?? locInfo.geoLabel,
         address: locInfo.address,
         coordinate: locInfo.coordinate,
@@ -432,6 +459,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
       await _deleteLocalFile(compressed.outputPath);
       if (thumbPath != null) await _deleteLocalFile(thumbPath);
       _compressedVideo = null;
+      _commentController.clear();
       if (!mounted) return;
       showCenterToast(context, l10n.rastroPublished, positive: true);
       Navigator.of(context).pop(true);
@@ -466,6 +494,7 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _commentController.dispose();
     _recordProgress.removeStatusListener(_onProgressStatusChanged);
     _recordProgress.dispose();
     final String? leftoverPath = _compressedVideo?.outputPath;
@@ -502,6 +531,8 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
       child: Scaffold(
         key: const ValueKey<String>('rastro-record-screen'),
         backgroundColor: BackgroundColors.screen,
+        // Preserva o tamanho e estado do vídeo enquanto o teclado sobe na etapa de comentário.
+        resizeToAvoidBottomInset: false,
         body: SafeArea(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -761,40 +792,120 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
                                 Positioned(
                                   left: Spacings.lg,
                                   right: Spacings.lg,
-                                  bottom: 20,
+                                  bottom:
+                                      20 +
+                                      (inPreview
+                                          ? MediaQuery.viewInsetsOf(
+                                              context,
+                                            ).bottom
+                                          : 0),
                                   child: inPreview
-                                      ? Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                      ? Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
                                           children: <Widget>[
-                                            Flexible(
-                                              child: _GroupPickerButton(
+                                            if (!widget.pickForCheckIn) ...<Widget>[
+                                              TextField(
                                                 key: const ValueKey<String>(
-                                                  'rastro-group-picker',
+                                                  'rastro-comment-field',
                                                 ),
-                                                groupName:
-                                                    _resolvedTargetCircle(
-                                                      context,
-                                                    )?.name ??
-                                                    l10n.rastroSelectGroupTitle,
+                                                controller: _commentController,
                                                 enabled: !_publishing,
-                                                onPressed: _pickTargetGroup,
+                                                maxLength: 300,
+                                                minLines: 1,
+                                                maxLines: 3,
+                                                textInputAction:
+                                                    TextInputAction.done,
+                                                textCapitalization:
+                                                    TextCapitalization
+                                                        .sentences,
+                                                cursorColor: TextColors.primary,
+                                                style: TextStyles.body.copyWith(
+                                                  color: TextColors.primary,
+                                                ),
+                                                decoration: InputDecoration(
+                                                  hintText:
+                                                      l10n.rastroCommentHint,
+                                                  hintStyle: TextStyles.body
+                                                      .copyWith(
+                                                        color: TextColors
+                                                            .primary
+                                                            .withValues(
+                                                              alpha: 0.72,
+                                                            ),
+                                                      ),
+                                                  counterText: '',
+                                                  filled: false,
+                                                  fillColor: Colors.transparent,
+                                                  isCollapsed: true,
+                                                  contentPadding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: Spacings.xs,
+                                                      ),
+                                                  border: InputBorder.none,
+                                                  enabledBorder:
+                                                      InputBorder.none,
+                                                  focusedBorder:
+                                                      InputBorder.none,
+                                                  disabledBorder:
+                                                      InputBorder.none,
+                                                  errorBorder: InputBorder.none,
+                                                  focusedErrorBorder:
+                                                      InputBorder.none,
+                                                ),
                                               ),
-                                            ),
-                                            const SizedBox(width: Spacings.md),
-                                            AppButton(
-                                              key: const ValueKey<String>(
-                                                'rastro-publish-button',
+                                              const SizedBox(
+                                                height: Spacings.md,
                                               ),
-                                              label: _publishing
-                                                  ? l10n.rastroUploading
-                                                  : l10n.rastroPublish,
-                                              variant: AppButtonVariant.primary,
-                                              expand: false,
-                                              loading: _publishing,
-                                              onPressed: _publishing
-                                                  ? null
-                                                  : _publish,
+                                            ],
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: <Widget>[
+                                                if (!widget.pickForCheckIn)
+                                                  Flexible(
+                                                    child: _GroupPickerButton(
+                                                      key:
+                                                          const ValueKey<
+                                                            String
+                                                          >(
+                                                            'rastro-group-picker',
+                                                          ),
+                                                      groupName:
+                                                          _resolvedTargetCircle(
+                                                            context,
+                                                          )?.name ??
+                                                          l10n.rastroSelectGroupTitle,
+                                                      enabled: !_publishing,
+                                                      onPressed:
+                                                          _pickTargetGroup,
+                                                    ),
+                                                  )
+                                                else
+                                                  const SizedBox.shrink(),
+                                                const SizedBox(
+                                                  width: Spacings.md,
+                                                ),
+                                                AppButton(
+                                                  key: const ValueKey<String>(
+                                                    'rastro-publish-button',
+                                                  ),
+                                                  label: widget.pickForCheckIn
+                                                      ? l10n.actionDone
+                                                      : (_publishing
+                                                            ? l10n.rastroUploading
+                                                            : l10n.rastroPublish),
+                                                  variant:
+                                                      AppButtonVariant.primary,
+                                                  expand: false,
+                                                  loading: _publishing,
+                                                  onPressed: _publishing
+                                                      ? null
+                                                      : _publish,
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         )

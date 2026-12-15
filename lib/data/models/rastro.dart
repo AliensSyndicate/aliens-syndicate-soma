@@ -14,6 +14,7 @@ class Rastro {
     required this.createdAt,
     required this.expiresAt,
     this.authorPhotoUrl,
+    this.caption,
     this.placeName,
     this.address,
     this.coordinate,
@@ -37,6 +38,7 @@ class Rastro {
   final int durationMs;
   final DateTime createdAt;
   final DateTime expiresAt;
+  final String? caption;
   final String? placeName;
   final String? address;
   final GeoCoordinate? coordinate;
@@ -101,6 +103,7 @@ class Rastro {
     'durationMs': durationMs,
     'createdAt': createdAt.millisecondsSinceEpoch,
     'expiresAt': expiresAt.millisecondsSinceEpoch,
+    if (caption != null && caption!.isNotEmpty) 'caption': caption,
     if (placeName != null) 'placeName': placeName,
     if (address != null) 'address': address,
     if (coordinate != null) 'coordinate': coordinate!.toMap(),
@@ -131,6 +134,7 @@ class Rastro {
       expiresAt: DateTime.fromMillisecondsSinceEpoch(
         (map['expiresAt'] as num).toInt(),
       ),
+      caption: map['caption'] as String?,
       placeName: map['placeName'] as String?,
       address: map['address'] as String?,
       coordinate: coord == null ? null : GeoCoordinate.fromMap(coord),

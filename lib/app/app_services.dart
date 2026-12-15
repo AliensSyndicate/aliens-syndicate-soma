@@ -25,6 +25,7 @@ import '../services/location/location_tracker.dart';
 import '../services/notifications/alert_dispatcher.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/permissions/permission_service.dart';
+import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
@@ -53,6 +54,7 @@ class AppBackends {
     required this.location,
     required this.battery,
     required this.geocoding,
+    this.nearbyPlaces = const NoopNearbyPlacesService(),
     required this.notifications,
     required this.permissions,
     required this.actions,
@@ -78,6 +80,7 @@ class AppBackends {
   final LocationSource location;
   final BatterySource battery;
   final GeocodingService geocoding;
+  final NearbyPlacesService nearbyPlaces;
   final NotificationService notifications;
   final PermissionService permissions;
   final ExternalActions actions;

@@ -203,9 +203,16 @@ class LocationTracker extends ChangeNotifier {
 
       for (final String circleId in ctx.sharingCircleIds) {
         final List<Place> places = ctx.placesByCircle[circleId] ?? const <Place>[];
-        final GeofenceEngine engine = _geofences.putIfAbsent(circleId, GeofenceEngine.new);
-        final List<GeofenceTransition> transitions =
-            engine.update(fix.coordinate, fix.accuracyMeters, places);
+        final GeofenceEngine engine = _geofences.putIfAbsent(
+          circleId,
+          () => GeofenceEngine(transitionCooldown: const Duration(minutes: 2)),
+        );
+        final List<GeofenceTransition> transitions = engine.update(
+          fix.coordinate,
+          fix.accuracyMeters,
+          places,
+          now: fix.timestamp,
+        );
         final Place? current = engine.currentPlace(places);
         final MemberLocation location = MemberLocation(
           coordinate: fix.coordinate,

@@ -254,8 +254,8 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'home-search',
     'sharing-toggle',
     'profile-avatar',
-    'check-in',
     'map-style',
+    'recenter',
   ];
   final List<String> missing = expected
       .where((String k) => !keys.contains(k))

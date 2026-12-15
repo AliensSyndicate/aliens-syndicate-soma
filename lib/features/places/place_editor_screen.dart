@@ -18,8 +18,8 @@ import '../../shared/widgets/app_dialog.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_map.dart';
-import '../../shared/widgets/app_switch.dart';
 import '../../shared/widgets/app_search_field.dart';
+import '../../shared/widgets/app_switch.dart';
 import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
@@ -48,6 +48,13 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   GeoCoordinate? _center;
   String? _address;
   double _radius = PlaceEditorScreen.defaultRadius;
+  PlaceCategory _category = PlaceCategory.other;
+  bool _scheduleEnabled = false;
+  Set<int> _daysOfWeek = <int>{1, 2, 3, 4, 5};
+  TimeOfDay _startTime = const TimeOfDay(hour: 8, minute: 0);
+  TimeOfDay _endTime = const TimeOfDay(hour: 18, minute: 0);
+  final Map<String, ({bool onArrive, bool onLeave})> _draftAlerts =
+      <String, ({bool onArrive, bool onLeave})>{};
   bool _saving = false;
   bool _submitted = false;
   List<AddressMatch> _matches = const <AddressMatch>[];
@@ -66,12 +73,30 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       _name.text = p.name;
       _center = p.center;
       _radius = p.radiusMeters;
+      _category = p.category;
       _address = p.address;
+      if (p.schedule != null) {
+        _scheduleEnabled = true;
+        _daysOfWeek = p.schedule!.daysOfWeek.toSet();
+        _startTime = TimeOfDay(
+          hour: p.schedule!.startMinute ~/ 60,
+          minute: p.schedule!.startMinute % 60,
+        );
+        _endTime = TimeOfDay(
+          hour: p.schedule!.endMinute ~/ 60,
+          minute: p.schedule!.endMinute % 60,
+        );
+      }
     } else {
       _center =
           context.services.tracker.lastFix?.coordinate ??
           context.services.circles.me?.location?.coordinate;
       _address = context.services.tracker.lastAddress;
+      for (final CircleMember m in context.services.circles.members) {
+        if (m.uid != context.services.circles.uid && m.sharingLocation) {
+          _draftAlerts[m.uid] = (onArrive: true, onLeave: true);
+        }
+      }
     }
   }
 
@@ -104,6 +129,32 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
     setState(() => _center = c);
   }
 
+  PlaceSchedule? _buildSchedule() {
+    if (!_scheduleEnabled || _daysOfWeek.isEmpty) return null;
+    final List<int> sortedDays = _daysOfWeek.toList()..sort();
+    return PlaceSchedule(
+      daysOfWeek: sortedDays,
+      startMinute: _startTime.hour * 60 + _startTime.minute,
+      endMinute: _endTime.hour * 60 + _endTime.minute,
+    );
+  }
+
+  Future<void> _pickTime({required bool isStart}) async {
+    final TimeOfDay initial = isStart ? _startTime : _endTime;
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (isStart) {
+        _startTime = picked;
+      } else {
+        _endTime = picked;
+      }
+    });
+  }
+
   Future<void> _save() async {
     setState(() => _submitted = true);
     final GeoCoordinate? center = _center;
@@ -117,12 +168,17 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
           await context.services.backends.geocoding.addressFor(center) ??
           _address;
       if (!mounted) return;
+      final PlaceSchedule? schedule = _buildSchedule();
       await context.services.circles.savePlace(
         id: widget.placeId,
         name: _name.text,
         center: center,
         radiusMeters: _radius,
+        category: _category,
+        schedule: schedule,
+        clearSchedule: !_scheduleEnabled,
         address: address,
+        initialAlerts: widget.placeId == null ? _draftAlerts : null,
       );
       if (mounted) Navigator.of(context).pop();
     } on Object catch (e) {
@@ -159,6 +215,17 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       );
       if (!granted || !mounted) return;
     }
+    if (widget.placeId == null) {
+      final ({bool onArrive, bool onLeave}) current =
+          _draftAlerts[memberUid] ?? (onArrive: false, onLeave: false);
+      setState(() {
+        _draftAlerts[memberUid] = (
+          onArrive: arrive ?? current.onArrive,
+          onLeave: leave ?? current.onLeave,
+        );
+      });
+      return;
+    }
     try {
       await context.services.circles.setAlert(
         widget.placeId!,
@@ -171,6 +238,25 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
     }
   }
 
+  String _categoryLabel(AppLocalizations l10n, PlaceCategory category) =>
+      switch (category) {
+        PlaceCategory.home => l10n.placeCategoryHome,
+        PlaceCategory.school => l10n.placeCategorySchool,
+        PlaceCategory.work => l10n.placeCategoryWork,
+        PlaceCategory.gym => l10n.placeCategoryGym,
+        PlaceCategory.college => l10n.placeCategoryCollege,
+        PlaceCategory.other => l10n.placeCategoryOther,
+      };
+
+  AppIconData _categoryIcon(PlaceCategory category) => switch (category) {
+    PlaceCategory.home => AppIcons.placeHome,
+    PlaceCategory.school => AppIcons.placeSchool,
+    PlaceCategory.work => AppIcons.placeWork,
+    PlaceCategory.gym => AppIcons.speed,
+    PlaceCategory.college => AppIcons.placeSchool,
+    PlaceCategory.other => AppIcons.place,
+  };
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -181,6 +267,10 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       context.services.settings.value.distanceUnit,
     );
     final bool editing = widget.placeId != null;
+    final List<CircleMember> otherMembers = circles.members
+        .where((CircleMember m) => m.uid != circles.uid)
+        .toList();
+
     return Scaffold(
       appBar: AppTopBar(
         title: editing ? l10n.editPlace : l10n.addPlace,
@@ -243,6 +333,23 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: Spacings.lg),
+                  Text(l10n.placeCategory, style: TextStyles.bodyStrong),
+                  const SizedBox(height: Spacings.sm),
+                  Wrap(
+                    spacing: Spacings.sm,
+                    runSpacing: Spacings.sm,
+                    children: <Widget>[
+                      for (final PlaceCategory cat in PlaceCategory.values)
+                        _CategoryChip(
+                          key: ValueKey<String>('place-category-${cat.name}'),
+                          icon: _categoryIcon(cat),
+                          label: _categoryLabel(l10n, cat),
+                          selected: _category == cat,
+                          onTap: () => setState(() => _category = cat),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacings.lg),
                   AppSearchField(
                     controller: _search,
                     label: l10n.placeAddress,
@@ -283,6 +390,121 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     max: PlaceEditorScreen.maxRadius,
                     onChanged: (double v) => setState(() => _radius = v),
                   ),
+                ],
+              ),
+            ),
+            SectionHeader(l10n.placeScheduleHeader),
+            Padding(
+              padding: Paddings.listTile,
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.placeScheduleToggle,
+                          style: TextStyles.bodyStrong,
+                        ),
+                        if (!_scheduleEnabled)
+                          Text(
+                            l10n.placeScheduleAlways,
+                            style: TextStyles.footnote,
+                          ),
+                      ],
+                    ),
+                  ),
+                  AppSwitch(
+                    key: const ValueKey<String>('place-schedule-toggle'),
+                    value: _scheduleEnabled,
+                    onChanged: (bool v) => setState(() => _scheduleEnabled = v),
+                  ),
+                ],
+              ),
+            ),
+            if (_scheduleEnabled) ...<Widget>[
+              Padding(
+                padding: Paddings.screen,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _WeekdaySelector(
+                      selectedDays: _daysOfWeek,
+                      onToggle: (int day) {
+                        setState(() {
+                          if (_daysOfWeek.contains(day)) {
+                            if (_daysOfWeek.length > 1) _daysOfWeek.remove(day);
+                          } else {
+                            _daysOfWeek.add(day);
+                          }
+                        });
+                      },
+                    ),
+                    const SizedBox(height: Spacings.md),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: AppButton(
+                            key: const ValueKey<String>('place-schedule-start'),
+                            label:
+                                '${l10n.placeScheduleStart}: ${_startTime.format(context)}',
+                            variant: AppButtonVariant.secondary,
+                            small: true,
+                            onPressed: () => _pickTime(isStart: true),
+                          ),
+                        ),
+                        const SizedBox(width: Spacings.sm),
+                        Expanded(
+                          child: AppButton(
+                            key: const ValueKey<String>('place-schedule-end'),
+                            label:
+                                '${l10n.placeScheduleEnd}: ${_endTime.format(context)}',
+                            variant: AppButtonVariant.secondary,
+                            small: true,
+                            onPressed: () => _pickTime(isStart: false),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Spacings.md),
+            ],
+            SectionHeader(l10n.placeAlertsHeader),
+            for (final CircleMember m in otherMembers)
+              _AlertRow(
+                member: m,
+                alert: editing
+                    ? circles.alertFor(widget.placeId!, m.uid)
+                    : PlaceAlert(
+                        circleId: circles.activeCircle?.id ?? '',
+                        placeId: '',
+                        subscriberUid: circles.uid ?? '',
+                        memberUid: m.uid,
+                        onArrive: _draftAlerts[m.uid]?.onArrive ?? false,
+                        onLeave: _draftAlerts[m.uid]?.onLeave ?? false,
+                      ),
+                onArrive: m.sharingLocation
+                    ? (bool v) => _toggle(m.uid, arrive: v)
+                    : null,
+                onLeave: m.sharingLocation
+                    ? (bool v) => _toggle(m.uid, leave: v)
+                    : null,
+              ),
+            if (otherMembers.isEmpty)
+              Padding(
+                padding: Paddings.listTile,
+                child: Text(
+                  l10n.placeAlertsNoMembers,
+                  style: TextStyles.footnote,
+                ),
+              ),
+            Padding(
+              padding: Paddings.screenAll,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
                   if (_error != null) ...<Widget>[
                     ErrorMessage(message: l10n.errorMessage(_error)),
                     const SizedBox(height: Spacings.md),
@@ -296,32 +518,114 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                 ],
               ),
             ),
-            if (editing) ...<Widget>[
-              SectionHeader(l10n.placeAlertsHeader),
-              for (final CircleMember m in circles.members.where(
-                (CircleMember m) => m.uid != circles.uid,
-              ))
-                _AlertRow(
-                  member: m,
-                  alert: circles.alertFor(widget.placeId!, m.uid),
-                  onArrive: (bool v) => _toggle(m.uid, arrive: v),
-                  onLeave: (bool v) => _toggle(m.uid, leave: v),
-                ),
-              if (circles.members.length < 2)
-                Padding(
-                  padding: Paddings.listTile,
-                  child: Text(
-                    l10n.placeAlertsNoMembers,
-                    style: TextStyles.footnote,
-                  ),
-                ),
-              const SizedBox(height: Spacings.xl),
-            ],
+            const SizedBox(height: Spacings.xl),
           ],
         ),
       ),
     );
   }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppIconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? BackgroundColors.chipSelected : BackgroundColors.chip,
+    borderRadius: Radii.chip,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacings.md,
+          vertical: Spacings.sm,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppIcon(
+              icon,
+              size: IconSizes.sm,
+              color: selected ? TextColors.onBrand : TextColors.primary,
+            ),
+            const SizedBox(width: Spacings.xs),
+            Text(
+              label,
+              style: TextStyles.caption.copyWith(
+                color: selected ? TextColors.onBrand : TextColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _WeekdaySelector extends StatelessWidget {
+  const _WeekdaySelector({
+    required this.selectedDays,
+    required this.onToggle,
+  });
+
+  final Set<int> selectedDays;
+  final ValueChanged<int> onToggle;
+
+  static const List<String> _labels = <String>[
+    'S',
+    'T',
+    'Q',
+    'Q',
+    'S',
+    'S',
+    'D',
+  ];
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: <Widget>[
+      for (int i = 0; i < 7; i++)
+        GestureDetector(
+          key: ValueKey<String>('place-weekday-${i + 1}'),
+          onTap: () => onToggle(i + 1),
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selectedDays.contains(i + 1)
+                  ? BackgroundColors.brand
+                  : BackgroundColors.chip,
+            ),
+            child: Center(
+              child: Text(
+                _labels[i],
+                style: TextStyles.caption.copyWith(
+                  color: selectedDays.contains(i + 1)
+                      ? TextColors.onBrand
+                      : TextColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 class _AlertRow extends StatelessWidget {
@@ -334,8 +638,8 @@ class _AlertRow extends StatelessWidget {
 
   final CircleMember member;
   final PlaceAlert alert;
-  final ValueChanged<bool> onArrive;
-  final ValueChanged<bool> onLeave;
+  final ValueChanged<bool>? onArrive;
+  final ValueChanged<bool>? onLeave;
 
   @override
   Widget build(BuildContext context) {
@@ -351,18 +655,38 @@ class _AlertRow extends StatelessWidget {
             size: Sizes.avatarSm,
           ),
           const SizedBox(width: Spacings.md),
-          Expanded(child: Text(member.firstName, style: TextStyles.bodyStrong)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(member.firstName, style: TextStyles.bodyStrong),
+                if (!member.sharingLocation)
+                  Text(
+                    l10n.placeMemberNotSharing,
+                    style: TextStyles.footnote.copyWith(
+                      color: TextColors.tertiary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
           Column(
             children: <Widget>[
               Text(l10n.alertArrives, style: TextStyles.caption),
-              AppSwitch(value: alert.onArrive, onChanged: onArrive),
+              AppSwitch(
+                value: member.sharingLocation && alert.onArrive,
+                onChanged: onArrive,
+              ),
             ],
           ),
           const SizedBox(width: Spacings.sm),
           Column(
             children: <Widget>[
               Text(l10n.alertLeaves, style: TextStyles.caption),
-              AppSwitch(value: alert.onLeave, onChanged: onLeave),
+              AppSwitch(
+                value: member.sharingLocation && alert.onLeave,
+                onChanged: onLeave,
+              ),
             ],
           ),
         ],

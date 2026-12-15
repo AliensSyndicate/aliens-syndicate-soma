@@ -2409,6 +2409,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use another account'**
   String get verifyEmailUseAnother;
+
+  /// No description provided for @checkInSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get checkInSheetTitle;
+
+  /// No description provided for @checkInSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search places or addresses'**
+  String get checkInSearchHint;
+
+  /// No description provided for @checkInNearbyPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby places'**
+  String get checkInNearbyPlaces;
+
+  /// No description provided for @checkInCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get checkInCurrentLocation;
+
+  /// No description provided for @checkInCustomPlaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use custom name'**
+  String get checkInCustomPlaceAction;
+
+  /// No description provided for @checkInCustomPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place name (e.g. Corner Cafe)'**
+  String get checkInCustomPlaceHint;
+
+  /// No description provided for @checkInLocationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your current location.'**
+  String get checkInLocationError;
+
+  /// No description provided for @checkInNoPlacesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found. You can use a custom name.'**
+  String get checkInNoPlacesFound;
+
+  /// No description provided for @checkInCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment (optional)'**
+  String get checkInCommentHint;
+
+  /// No description provided for @checkInAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get checkInAddPhoto;
+
+  /// No description provided for @checkInAddRastro.
+  ///
+  /// In en, this message translates to:
+  /// **'Rastro'**
+  String get checkInAddRastro;
+
+  /// No description provided for @checkInRastroAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Rastro attached'**
+  String get checkInRastroAttached;
+
+  /// No description provided for @checkInShareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with'**
+  String get checkInShareWith;
+
+  /// No description provided for @checkInPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish check-in'**
+  String get checkInPublish;
+
+  /// No description provided for @checkInPublishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing...'**
+  String get checkInPublishing;
+
+  /// No description provided for @checkInViewOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'View on map'**
+  String get checkInViewOnMap;
+
+  /// No description provided for @placeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get placeCategory;
+
+  /// No description provided for @placeCategoryHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get placeCategoryHome;
+
+  /// No description provided for @placeCategorySchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get placeCategorySchool;
+
+  /// No description provided for @placeCategoryWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get placeCategoryWork;
+
+  /// No description provided for @placeCategoryGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get placeCategoryGym;
+
+  /// No description provided for @placeCategoryCollege.
+  ///
+  /// In en, this message translates to:
+  /// **'College'**
+  String get placeCategoryCollege;
+
+  /// No description provided for @placeCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get placeCategoryOther;
+
+  /// No description provided for @placeScheduleHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Days & schedule (optional)'**
+  String get placeScheduleHeader;
+
+  /// No description provided for @placeScheduleToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit days and hours'**
+  String get placeScheduleToggle;
+
+  /// No description provided for @placeScheduleStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get placeScheduleStart;
+
+  /// No description provided for @placeScheduleEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get placeScheduleEnd;
+
+  /// No description provided for @placeScheduleAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day, all day'**
+  String get placeScheduleAlways;
+
+  /// No description provided for @placeMemberNotSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Location paused'**
+  String get placeMemberNotSharing;
+
+  /// No description provided for @rastroCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment'**
+  String get rastroCommentHint;
 }
 
 class _AppLocalizationsDelegate

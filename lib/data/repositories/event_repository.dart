@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/circle_event.dart';
 import '../models/event_comment.dart';
 
@@ -7,6 +9,13 @@ abstract interface class EventRepository {
   Future<void> addEvent(CircleEvent event);
 
   String newEventId(String circleId);
+
+  Future<String> uploadCheckInPhoto({
+    required String circleId,
+    required String authorUid,
+    required String eventId,
+    required Uint8List bytes,
+  });
 
   Stream<List<EventComment>> watchComments(String circleId, String eventId);
 

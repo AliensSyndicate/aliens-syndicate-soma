@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/circle_event.dart';
 import '../models/event_comment.dart';
 import '../repositories/event_repository.dart';
@@ -29,6 +31,14 @@ class MemoryEventRepository implements EventRepository {
 
   @override
   Future<void> addEvent(CircleEvent event) async => events.put(event.id, event);
+
+  @override
+  Future<String> uploadCheckInPhoto({
+    required String circleId,
+    required String authorUid,
+    required String eventId,
+    required Uint8List bytes,
+  }) async => 'https://memory.local/checkins/$circleId/$authorUid/$eventId.jpg';
 
   @override
   Stream<List<EventComment>> watchComments(String circleId, String eventId) =>

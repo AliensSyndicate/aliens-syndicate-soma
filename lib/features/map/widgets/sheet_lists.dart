@@ -124,13 +124,22 @@ class ClosedMembersStrip extends StatelessWidget {
   }
 }
 
+AppIconData _iconForPlaceCategory(PlaceCategory category) => switch (category) {
+  PlaceCategory.home => AppIcons.placeHome,
+  PlaceCategory.school => AppIcons.placeSchool,
+  PlaceCategory.work => AppIcons.placeWork,
+  PlaceCategory.gym => AppIcons.speed,
+  PlaceCategory.college => AppIcons.placeSchool,
+  PlaceCategory.other => AppIcons.place,
+};
+
 Widget _placeTile(
   Place p, {
   required bool hasAlerts,
   required ValueChanged<Place> onSelect,
 }) => AppListTile(
   key: ValueKey<String>('place-row-${p.id}'),
-  leading: const AddRowIcon(icon: AppIcons.place),
+  leading: AddRowIcon(icon: _iconForPlaceCategory(p.category)),
   title: p.name,
   subtitle: p.address,
   trailing: hasAlerts

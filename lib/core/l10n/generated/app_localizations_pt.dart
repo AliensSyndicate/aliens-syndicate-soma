@@ -1383,4 +1383,96 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get verifyEmailUseAnother => 'Usar outra conta';
+
+  @override
+  String get checkInSheetTitle => 'Fazer check-in';
+
+  @override
+  String get checkInSearchHint => 'Buscar lugares ou endereços';
+
+  @override
+  String get checkInNearbyPlaces => 'Lugares próximos';
+
+  @override
+  String get checkInCurrentLocation => 'Localização atual';
+
+  @override
+  String get checkInCustomPlaceAction => 'Usar nome personalizado';
+
+  @override
+  String get checkInCustomPlaceHint => 'Nome do lugar (ex.: Café da esquina)';
+
+  @override
+  String get checkInLocationError =>
+      'Não foi possível obter sua localização atual.';
+
+  @override
+  String get checkInNoPlacesFound =>
+      'Nenhum lugar encontrado. Você pode usar um nome personalizado.';
+
+  @override
+  String get checkInCommentHint => 'Adicione um comentário (opcional)';
+
+  @override
+  String get checkInAddPhoto => 'Foto';
+
+  @override
+  String get checkInAddRastro => 'Rastro';
+
+  @override
+  String get checkInRastroAttached => 'Rastro anexado';
+
+  @override
+  String get checkInShareWith => 'Compartilhar com';
+
+  @override
+  String get checkInPublish => 'Publicar check-in';
+
+  @override
+  String get checkInPublishing => 'Publicando...';
+
+  @override
+  String get checkInViewOnMap => 'Ver no mapa';
+
+  @override
+  String get placeCategory => 'Categoria';
+
+  @override
+  String get placeCategoryHome => 'Casa';
+
+  @override
+  String get placeCategorySchool => 'Escola';
+
+  @override
+  String get placeCategoryWork => 'Trabalho';
+
+  @override
+  String get placeCategoryGym => 'Academia';
+
+  @override
+  String get placeCategoryCollege => 'Faculdade';
+
+  @override
+  String get placeCategoryOther => 'Outro';
+
+  @override
+  String get placeScheduleHeader => 'Dias e horários (opcional)';
+
+  @override
+  String get placeScheduleToggle => 'Limitar dias e horários';
+
+  @override
+  String get placeScheduleStart => 'Início';
+
+  @override
+  String get placeScheduleEnd => 'Fim';
+
+  @override
+  String get placeScheduleAlways => 'Todos os dias, o dia todo';
+
+  @override
+  String get placeMemberNotSharing => 'Localização pausada';
+
+  @override
+  String get rastroCommentHint => 'Adicione um comentário';
 }

@@ -507,21 +507,6 @@ class _LocationTabState extends State<LocationTab>
     _recenterOnMe(circles);
   }
 
-  Future<void> _checkIn() async {
-    final AppLocalizations l10n = context.l10n;
-    final String? circleId = context.services.circles.activeCircle?.id;
-    if (circleId == null) return;
-    final bool granted = await ensureAppPermission(
-      context,
-      AppPermission.location,
-    );
-    if (!granted || !mounted) return;
-    final bool ok = await context.services.tracker.checkIn(circleId);
-    if (mounted) {
-      showAppSnack(context, ok ? l10n.checkInSent : l10n.checkInFailed);
-    }
-  }
-
   Future<void> _toggleSharing(bool enabled) async {
     final AppLocalizations l10n = context.l10n;
     if (enabled) {
@@ -845,46 +830,28 @@ class _LocationTabState extends State<LocationTab>
                   ignoring: _sheetExpanded,
                   child: Row(
                     children: <Widget>[
-                      FloatingMapButton(
-                        key: const ValueKey<String>('check-in'),
-                        icon: AppIcons.checkIn,
-                        label: l10n.checkIn,
-                        onPressed: _checkIn,
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _CircleSwitcherPill(
+                            name: circles.activeCircle?.name ?? '',
+                            onTap: () => showCircleSwitcher(context),
+                          ),
+                        ),
                       ),
-                      const Spacer(),
-                      _CircleSwitcherPill(
-                        name: circles.activeCircle?.name ?? '',
-                        onTap: () => showCircleSwitcher(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: Spacings.lg,
-              bottom:
-                  sheetTop + Spacings.lg + Sizes.floatingButton + Sizes.navGap,
-              child: AnimatedOpacity(
-                opacity: _sheetExpanded ? 0 : 1,
-                duration: MotionDurations.fast,
-                child: IgnorePointer(
-                  ignoring: _sheetExpanded,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: <Widget>[
-                      FloatingMapButton(
-                        icon: AppIcons.recenter,
-                        tooltip: l10n.recenter,
-                        onPressed: () => _onRecenterTapped(circles),
-                      ),
-                      const SizedBox(height: Sizes.navGap),
+                      const SizedBox(width: Spacings.md),
                       FloatingMapButton(
                         key: const ValueKey<String>('map-style'),
                         icon: AppIcons.layers,
                         tooltip: l10n.mapType,
                         onPressed: _pickMapStyle,
+                      ),
+                      const SizedBox(width: Sizes.navGap),
+                      FloatingMapButton(
+                        key: const ValueKey<String>('recenter'),
+                        icon: AppIcons.recenter,
+                        tooltip: l10n.recenter,
+                        onPressed: () => _onRecenterTapped(circles),
                       ),
                     ],
                   ),
@@ -965,7 +932,6 @@ class _LocationTabState extends State<LocationTab>
                                         isMe: selected.uid == circles.uid,
                                         fmt: fmt,
                                         onClose: () => home.selectMember(null),
-                                        onCheckIn: _checkIn,
                                       ),
                                     )
                                   else if (!_sheetExpanded)

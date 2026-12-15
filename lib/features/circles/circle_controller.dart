@@ -415,7 +415,11 @@ class CircleController extends ChangeNotifier {
     required String name,
     required GeoCoordinate center,
     required double radiusMeters,
+    PlaceCategory category = PlaceCategory.other,
+    PlaceSchedule? schedule,
+    bool clearSchedule = false,
     String? address,
+    Map<String, ({bool onArrive, bool onLeave})>? initialAlerts,
   }) async {
     final Circle c = _requireCircle();
     final Place? existing = id == null ? null : placeById(id);
@@ -424,6 +428,9 @@ class CircleController extends ChangeNotifier {
           name: name.trim(),
           center: center,
           radiusMeters: radiusMeters,
+          category: category,
+          schedule: schedule,
+          clearSchedule: clearSchedule,
           address: address,
         ) ??
         Place(
@@ -432,6 +439,8 @@ class CircleController extends ChangeNotifier {
           name: name.trim(),
           center: center,
           radiusMeters: radiusMeters,
+          category: category,
+          schedule: schedule,
           address: address,
           createdBy: _requireUser().uid,
           createdAt: DateTime.now(),
@@ -439,11 +448,20 @@ class CircleController extends ChangeNotifier {
     final Place saved = await _places.savePlace(place);
     if (existing == null) {
       for (final CircleMember m in members.where(
-        (CircleMember m) => m.uid != uid,
+        (CircleMember m) => m.uid != uid && m.sharingLocation,
       )) {
-        await _places.saveAlert(
-          alertFor(saved.id, m.uid).copyWith(onArrive: true, onLeave: true),
-        );
+        final ({bool onArrive, bool onLeave})? configured =
+            initialAlerts?[m.uid];
+        final bool onArrive = configured?.onArrive ?? (initialAlerts == null);
+        final bool onLeave = configured?.onLeave ?? (initialAlerts == null);
+        if (onArrive || onLeave) {
+          await _places.saveAlert(
+            alertFor(saved.id, m.uid).copyWith(
+              onArrive: onArrive,
+              onLeave: onLeave,
+            ),
+          );
+        }
       }
     }
     return saved;

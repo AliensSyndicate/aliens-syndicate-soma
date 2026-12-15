@@ -19,14 +19,12 @@ class MemberDetailPanel extends StatelessWidget {
     required this.isMe,
     required this.fmt,
     required this.onClose,
-    required this.onCheckIn,
   });
 
   final CircleMember member;
   final bool isMe;
   final Formatters fmt;
   final VoidCallback onClose;
-  final VoidCallback onCheckIn;
 
   @override
   Widget build(BuildContext context) {
@@ -101,27 +99,21 @@ class MemberDetailPanel extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: Spacings.sm),
-              Expanded(
-                child: isMe
-                    ? AppButton(
-                        label: l10n.checkIn,
-                        icon: AppIcons.checkIn,
-                        variant: AppButtonVariant.secondary,
-                        small: true,
-                        onPressed: onCheckIn,
-                      )
-                    : AppButton(
-                        label: l10n.directions,
-                        icon: AppIcons.directions,
-                        variant: AppButtonVariant.secondary,
-                        small: true,
-                        onPressed: hasLocation
-                            ? () => context.services.backends.actions
-                                  .openDirections(member.location!.coordinate)
-                            : null,
-                      ),
-              ),
+              if (!isMe) ...<Widget>[
+                const SizedBox(width: Spacings.sm),
+                Expanded(
+                  child: AppButton(
+                    label: l10n.directions,
+                    icon: AppIcons.directions,
+                    variant: AppButtonVariant.secondary,
+                    small: true,
+                    onPressed: hasLocation
+                        ? () => context.services.backends.actions
+                              .openDirections(member.location!.coordinate)
+                        : null,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: Spacings.lg),
