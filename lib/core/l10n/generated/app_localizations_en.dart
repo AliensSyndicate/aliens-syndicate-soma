@@ -1238,4 +1238,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsEmptyBody => 'Your notifications will appear here.';
+
+  @override
+  String get welcomeTagline =>
+      'Stay close to the people who matter on one private map, in real time.';
+
+  @override
+  String get authOrDivider => 'or';
+
+  @override
+  String get emailHint => 'Email';
+
+  @override
+  String get passwordHint => 'Password';
+
+  @override
+  String get continueWithEmail => 'Continue with email';
+
+  @override
+  String get validationInvalidEmail => 'Enter a valid email address';
+
+  @override
+  String get validationPasswordTooShort =>
+      'Password must be at least 6 characters';
+
+  @override
+  String get welcomeTermsPrefix => 'By continuing, you agree to our ';
+
+  @override
+  String get welcomeTermsAnd => ' and ';
+
+  @override
+  String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get errorInvalidEmail => 'The email address is not valid.';
+
+  @override
+  String get errorInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get errorEmailAlreadyInUse =>
+      'This email is already registered. Try signing in instead.';
+
+  @override
+  String get errorWeakPassword =>
+      'Choose a stronger password with at least 8 characters.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get orTryWithEmail => 'Or try with your email';
+
+  @override
+  String get orTryWithEmailPrefix => 'Or try with your ';
+
+  @override
+  String get orTryWithEmailHighlight => 'email';
+
+  @override
+  String get emailAuthTitle => 'Email';
+
+  @override
+  String get emailAuthSignInTab => 'Sign in';
+
+  @override
+  String get emailAuthSignUpTab => 'Create account';
+
+  @override
+  String get emailPlaceholder => 'name@example.com';
+
+  @override
+  String get confirmPasswordHint => 'Confirm password';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get passwordResetSent =>
+      'We sent a password reset link to your email.';
+
+  @override
+  String get passwordRuleMinLength => 'At least 8 characters';
+
+  @override
+  String get passwordRuleUppercase => 'At least one uppercase letter';
+
+  @override
+  String get passwordRuleLowercase => 'At least one lowercase letter';
+
+  @override
+  String get passwordRuleNumber => 'At least one number';
+
+  @override
+  String get validationPasswordRequirements =>
+      'Password must meet all requirements above';
+
+  @override
+  String get validationPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get validationAcceptTerms =>
+      'Accept the Terms of Use and Privacy Policy to continue';
+
+  @override
+  String get emailAuthSignInAction => 'Sign in';
+
+  @override
+  String get emailAuthCreateAccount => 'Create account';
+
+  @override
+  String get verifyEmailTitle => 'Verify your email';
+
+  @override
+  String verifyEmailBody(String email) {
+    return 'We sent a verification link to $email. Open the link in your inbox, then tap below to continue.';
+  }
+
+  @override
+  String get verifyEmailCheckAction => 'I\'ve verified my email';
+
+  @override
+  String get verifyEmailResend => 'Resend verification email';
+
+  @override
+  String verifyEmailResendCooldown(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailResent =>
+      'Verification email sent again. Check your inbox and spam folder.';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Your email is not verified yet. Open the link we sent and try again.';
+
+  @override
+  String get verifyEmailUseAnother => 'Use another account';
 }

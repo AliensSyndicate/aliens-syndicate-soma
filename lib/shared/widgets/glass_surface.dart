@@ -22,15 +22,19 @@ class GlassSurface extends StatelessWidget {
     required this.child,
     this.borderRadius = Radii.card,
     this.blur = true,
+    this.blurSigma = Glass.blur,
     this.color,
+    this.gradient,
     this.shape,
   });
 
   final Widget child;
   final BorderRadius borderRadius;
   final bool blur;
+  final double blurSigma;
 
   final Color? color;
+  final Gradient? gradient;
 
   final ShapeBorder? shape;
 
@@ -41,7 +45,10 @@ class GlassSurface extends StatelessWidget {
       final Widget panel = DecoratedBox(
         decoration: ShapeDecoration(color: color ?? Glass.tint, shape: outline),
         child: DecoratedBox(
-          decoration: ShapeDecoration(gradient: Glass.fill, shape: outline),
+          decoration: ShapeDecoration(
+            gradient: gradient ?? Glass.fill,
+            shape: outline,
+          ),
           child: GlassScope(child: child),
         ),
       );
@@ -50,8 +57,8 @@ class GlassSurface extends StatelessWidget {
         child: blur
             ? BackdropFilter(
                 filter: ImageFilter.blur(
-                  sigmaX: Glass.blur,
-                  sigmaY: Glass.blur,
+                  sigmaX: blurSigma,
+                  sigmaY: blurSigma,
                 ),
                 child: panel,
               )
@@ -65,7 +72,7 @@ class GlassSurface extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: Glass.fill,
+          gradient: gradient ?? Glass.fill,
           borderRadius: borderRadius,
         ),
         child: GlassScope(child: child),
@@ -75,7 +82,7 @@ class GlassSurface extends StatelessWidget {
       borderRadius: borderRadius,
       child: blur
           ? BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: Glass.blur, sigmaY: Glass.blur),
+              filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
               child: panel,
             )
           : panel,

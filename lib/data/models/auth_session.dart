@@ -1,4 +1,4 @@
-enum AuthProvider { google, apple, unknown }
+enum AuthProvider { google, apple, email, unknown }
 
 class AuthSession {
   const AuthSession({
@@ -7,6 +7,7 @@ class AuthSession {
     this.email,
     this.displayName,
     this.photoUrl,
+    this.emailVerified = true,
   });
 
   final String uid;
@@ -14,6 +15,7 @@ class AuthSession {
   final String? email;
   final String? displayName;
   final String? photoUrl;
+  final bool emailVerified;
 
   (String, String) get splitName {
     final List<String> parts = (displayName ?? '').trim().split(RegExp(r'\s+'));

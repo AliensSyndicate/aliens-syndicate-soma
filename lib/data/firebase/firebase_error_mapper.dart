@@ -10,6 +10,13 @@ abstract final class FirebaseErrorMapper {
       return AppException(switch (error.code) {
         'network-request-failed' => AppErrorCode.network,
         'user-disabled' => AppErrorCode.accountDisabled,
+        'invalid-email' => AppErrorCode.invalidEmail,
+        'wrong-password' ||
+        'invalid-credential' ||
+        'INVALID_LOGIN_CREDENTIALS' => AppErrorCode.invalidCredentials,
+        'email-already-in-use' => AppErrorCode.emailAlreadyInUse,
+        'weak-password' => AppErrorCode.weakPassword,
+        'too-many-requests' => AppErrorCode.tooManyRequests,
         'user-token-expired' ||
         'invalid-user-token' ||
         'user-not-found' => AppErrorCode.sessionExpired,

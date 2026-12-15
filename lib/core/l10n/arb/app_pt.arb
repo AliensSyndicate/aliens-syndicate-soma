@@ -664,5 +664,62 @@
   "connectionsUserFallbackName": "Usuário",
   "notificationsTitle": "Notificações",
   "notificationsEmptyTitle": "Nenhuma notificação",
-  "notificationsEmptyBody": "Suas notificações aparecerão aqui."
+  "notificationsEmptyBody": "Suas notificações aparecerão aqui.",
+  "welcomeTagline": "Fique perto de quem importa em um mapa privado, em tempo real.",
+  "authOrDivider": "ou",
+  "emailHint": "E-mail",
+  "passwordHint": "Senha",
+  "continueWithEmail": "Continuar com e-mail",
+  "validationInvalidEmail": "Digite um e-mail válido",
+  "validationPasswordTooShort": "A senha deve ter pelo menos 6 caracteres",
+  "welcomeTermsPrefix": "Ao continuar, você concorda com nossos ",
+  "welcomeTermsAnd": " e ",
+  "termsOfUse": "Termos de Uso",
+  "privacyPolicy": "Política de Privacidade",
+  "errorInvalidEmail": "O endereço de e-mail não é válido.",
+  "errorInvalidCredentials": "E-mail ou senha incorretos.",
+  "errorEmailAlreadyInUse": "Este e-mail já está cadastrado. Tente entrar na sua conta.",
+  "errorWeakPassword": "Escolha uma senha mais forte com pelo menos 8 caracteres.",
+  "errorTooManyRequests": "Muitas tentativas. Aguarde um instante e tente novamente.",
+  "orTryWithEmail": "Ou tente com seu e-mail",
+  "orTryWithEmailPrefix": "Ou tente com seu ",
+  "orTryWithEmailHighlight": "e-mail",
+  "emailAuthTitle": "E-mail",
+  "emailAuthSignInTab": "Entrar",
+  "emailAuthSignUpTab": "Criar conta",
+  "emailPlaceholder": "nome@exemplo.com",
+  "confirmPasswordHint": "Confirmar senha",
+  "forgotPassword": "Esqueci minha senha",
+  "passwordResetSent": "Enviamos um link para redefinir sua senha por e-mail.",
+  "passwordRuleMinLength": "Pelo menos 8 caracteres",
+  "passwordRuleUppercase": "Pelo menos uma letra maiúscula",
+  "passwordRuleLowercase": "Pelo menos uma letra minúscula",
+  "passwordRuleNumber": "Pelo menos um número",
+  "validationPasswordRequirements": "A senha precisa atender a todos os requisitos acima",
+  "validationPasswordMismatch": "As senhas não coincidem",
+  "validationAcceptTerms": "Aceite os Termos de Uso e a Política de Privacidade para continuar",
+  "emailAuthSignInAction": "Entrar",
+  "emailAuthCreateAccount": "Criar conta",
+  "verifyEmailTitle": "Verifique seu e-mail",
+  "verifyEmailBody": "Enviamos um link de verificação para {email}. Abra o link na sua caixa de entrada e toque abaixo para continuar.",
+  "@verifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailCheckAction": "Já verifiquei meu e-mail",
+  "verifyEmailResend": "Reenviar e-mail de verificação",
+  "verifyEmailResendCooldown": "Reenviar em {seconds}s",
+  "@verifyEmailResendCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailResent": "E-mail de verificação reenviado. Confira sua caixa de entrada e spam.",
+  "verifyEmailNotYet": "Seu e-mail ainda não foi verificado. Abra o link enviado e tente novamente.",
+  "verifyEmailUseAnother": "Usar outra conta"
 }

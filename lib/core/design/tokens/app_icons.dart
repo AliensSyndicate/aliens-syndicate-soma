@@ -99,6 +99,8 @@ abstract final class AppIcons {
   static const AppIconData logout = HugeIcons.strokeRoundedLogout01;
   static const AppIconData email = HugeIcons.strokeRoundedMail01;
   static const AppIconData key = HugeIcons.strokeRoundedKey01;
+  static const AppIconData visibility = HugeIcons.strokeRoundedView;
+  static const AppIconData visibilityOff = HugeIcons.strokeRoundedViewOffSlash;
 
   static const AppIconData google = HugeIcons.strokeRoundedGoogle;
   static const AppIconData apple = HugeIcons.strokeRoundedApple;

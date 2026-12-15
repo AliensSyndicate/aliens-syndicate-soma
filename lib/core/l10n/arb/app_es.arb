@@ -664,5 +664,62 @@
   "connectionsUserFallbackName": "Usuario",
   "notificationsTitle": "Notificaciones",
   "notificationsEmptyTitle": "Sin notificaciones",
-  "notificationsEmptyBody": "Tus notificaciones aparecerán aquí."
+  "notificationsEmptyBody": "Tus notificaciones aparecerán aquí.",
+  "welcomeTagline": "Mantente cerca de quienes importan en un mapa privado y en tiempo real.",
+  "authOrDivider": "o",
+  "emailHint": "Correo electrónico",
+  "passwordHint": "Contraseña",
+  "continueWithEmail": "Continuar con correo",
+  "validationInvalidEmail": "Introduce un correo electrónico válido",
+  "validationPasswordTooShort": "La contraseña debe tener al menos 6 caracteres",
+  "welcomeTermsPrefix": "Al continuar, aceptas nuestras ",
+  "welcomeTermsAnd": " y ",
+  "termsOfUse": "Condiciones de uso",
+  "privacyPolicy": "Política de privacidad",
+  "errorInvalidEmail": "La dirección de correo electrónico no es válida.",
+  "errorInvalidCredentials": "Correo electrónico o contraseña incorrectos.",
+  "errorEmailAlreadyInUse": "Este correo ya está registrado. Intenta iniciar sesión.",
+  "errorWeakPassword": "Elige una contraseña más segura de al menos 8 caracteres.",
+  "errorTooManyRequests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+  "orTryWithEmail": "O intenta con tu correo",
+  "orTryWithEmailPrefix": "O intenta con tu ",
+  "orTryWithEmailHighlight": "correo",
+  "emailAuthTitle": "Correo electrónico",
+  "emailAuthSignInTab": "Iniciar sesión",
+  "emailAuthSignUpTab": "Crear cuenta",
+  "emailPlaceholder": "nombre@ejemplo.com",
+  "confirmPasswordHint": "Confirmar contraseña",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "passwordResetSent": "Enviamos un enlace para restablecer tu contraseña a tu correo.",
+  "passwordRuleMinLength": "Al menos 8 caracteres",
+  "passwordRuleUppercase": "Al menos una letra mayúscula",
+  "passwordRuleLowercase": "Al menos una letra minúscula",
+  "passwordRuleNumber": "Al menos un número",
+  "validationPasswordRequirements": "La contraseña debe cumplir todos los requisitos anteriores",
+  "validationPasswordMismatch": "Las contraseñas no coinciden",
+  "validationAcceptTerms": "Acepta las Condiciones de uso y la Política de privacidad para continuar",
+  "emailAuthSignInAction": "Iniciar sesión",
+  "emailAuthCreateAccount": "Crear cuenta",
+  "verifyEmailTitle": "Verifica tu correo",
+  "verifyEmailBody": "Enviamos un enlace de verificación a {email}. Abre el enlace en tu bandeja de entrada y toca abajo para continuar.",
+  "@verifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailCheckAction": "Ya verifiqué mi correo",
+  "verifyEmailResend": "Reenviar correo de verificación",
+  "verifyEmailResendCooldown": "Reenviar en {seconds}s",
+  "@verifyEmailResendCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailResent": "Correo de verificación reenviado. Revisa tu bandeja de entrada y spam.",
+  "verifyEmailNotYet": "Tu correo aún no está verificado. Abre el enlace que enviamos e inténtalo de nuevo.",
+  "verifyEmailUseAnother": "Usar otra cuenta"
 }

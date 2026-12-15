@@ -279,13 +279,23 @@ class _CheckInCommentsSheetState extends State<_CheckInCommentsSheet> {
                                 color: TextColors.tertiary,
                               ),
                               filled: true,
-                              fillColor: BackgroundColors.input,
+                              fillColor: GlassScope.of(context)
+                                  ? Glass.secondary
+                                  : BackgroundColors.input,
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: Spacings.md,
                                 vertical: Spacings.sm,
                               ),
                               border: const OutlineInputBorder(
+                                borderRadius: Radii.chip,
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderRadius: Radii.chip,
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: const OutlineInputBorder(
                                 borderRadius: Radii.chip,
                                 borderSide: BorderSide.none,
                               ),

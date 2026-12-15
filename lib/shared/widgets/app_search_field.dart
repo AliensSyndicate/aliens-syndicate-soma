@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
+import 'glass_surface.dart';
 
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
@@ -56,7 +57,9 @@ class AppSearchField extends StatelessWidget {
             hintText: hint,
             hintStyle: TextStyles.body.copyWith(color: TextColors.tertiary),
             filled: true,
-            fillColor: Glass.secondary,
+            fillColor: GlassScope.of(context)
+                ? Glass.secondary
+                : BackgroundColors.input,
             contentPadding: Paddings.input,
             prefixIcon: const Padding(
               padding: EdgeInsets.only(left: Spacings.md, right: Spacings.xs),

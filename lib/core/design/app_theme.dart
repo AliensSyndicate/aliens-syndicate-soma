@@ -56,6 +56,25 @@ abstract final class AppTheme {
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
       textSelectionTheme: const TextSelectionThemeData(cursorColor: AppColors.primary),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: BackgroundColors.input,
+        contentPadding: Paddings.input,
+        hintStyle: TextStyles.body.copyWith(color: TextColors.tertiary),
+        errorStyle: TextStyles.caption.copyWith(color: TextColors.danger),
+        border: const OutlineInputBorder(
+          borderRadius: Radii.chip,
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: Radii.chip,
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: Radii.chip,
+          borderSide: BorderSide.none,
+        ),
+      ),
     );
   }
 }

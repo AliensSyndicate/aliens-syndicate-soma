@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/design/tokens.dart';
 import 'app_icon.dart';
+import 'glass_surface.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -24,6 +25,8 @@ class AppTextField extends StatelessWidget {
     this.style,
     this.textAlign = TextAlign.start,
     this.maxLines = 1,
+    this.obscureText = false,
+    this.autofillHints,
   });
 
   final TextEditingController controller;
@@ -43,11 +46,15 @@ class AppTextField extends StatelessWidget {
   final TextStyle? style;
   final TextAlign textAlign;
   final int? maxLines;
+  final bool obscureText;
+  final Iterable<String>? autofillHints;
 
-  OutlineInputBorder _border(Color color, double width) => OutlineInputBorder(
-        borderRadius: Radii.input,
-        borderSide: BorderSide(color: color, width: width),
-      );
+  OutlineInputBorder _border({Color? errorColor}) => OutlineInputBorder(
+    borderRadius: maxLines == 1 ? Radii.chip : Radii.card,
+    borderSide: errorColor == null
+        ? BorderSide.none
+        : BorderSide(color: errorColor, width: BorderWidths.thin),
+  );
 
   @override
   Widget build(BuildContext context) => Column(
@@ -69,27 +76,42 @@ class AppTextField extends StatelessWidget {
             textInputAction: textInputAction,
             textAlign: textAlign,
             maxLines: maxLines,
+            obscureText: obscureText,
+            autofillHints: autofillHints,
             style: style ?? TextStyles.body,
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: TextStyles.body.copyWith(color: TextColors.tertiary),
               filled: true,
-              fillColor: BackgroundColors.input,
+              fillColor: GlassScope.of(context)
+                  ? Glass.secondary
+                  : BackgroundColors.input,
               counterText: '',
               contentPadding: Paddings.input,
               prefixIcon: prefixIcon == null
                   ? null
                   : Padding(
-                      padding: Paddings.iconButton,
-                      child: AppIcon(prefixIcon!, size: IconSizes.sm, color: TextColors.tertiary),
+                      padding: const EdgeInsets.only(
+                        left: Spacings.md,
+                        right: Spacings.xs,
+                      ),
+                      child: AppIcon(
+                        prefixIcon!,
+                        size: IconSizes.search,
+                        color: TextColors.tertiary,
+                      ),
                     ),
+              prefixIconConstraints: prefixIcon == null
+                  ? null
+                  : const BoxConstraints(minWidth: 36, minHeight: 36),
               suffixIcon: suffixIcon,
               errorText: errorText,
               errorStyle: TextStyles.caption.copyWith(color: TextColors.danger),
-              enabledBorder: _border(BorderColors.subtle, BorderWidths.thin),
-              focusedBorder: _border(BorderColors.focus, BorderWidths.regular),
-              errorBorder: _border(BorderColors.error, BorderWidths.thin),
-              focusedErrorBorder: _border(BorderColors.error, BorderWidths.regular),
+              border: _border(),
+              enabledBorder: _border(),
+              focusedBorder: _border(),
+              errorBorder: _border(errorColor: BorderColors.error),
+              focusedErrorBorder: _border(errorColor: BorderColors.error),
             ),
           ),
         ],

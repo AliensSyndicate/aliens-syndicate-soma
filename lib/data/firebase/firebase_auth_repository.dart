@@ -70,11 +70,12 @@ class FirebaseAuthRepository implements AuthRepository {
       final GoogleSignInAccount account = await GoogleSignIn.instance
           .authenticate();
       final String? idToken = account.authentication.idToken;
-      if (idToken == null)
+      if (idToken == null) {
         throw const AppException(
           AppErrorCode.authFailed,
           details: 'no id token',
         );
+      }
       final UserCredential result = await _auth.signInWithCredential(
         GoogleAuthProvider.credential(idToken: idToken),
       );
@@ -142,6 +143,87 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthSession> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final UserCredential result = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      return _toSession(result.user)!;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        throw AppException(AppErrorCode.invalidCredentials, details: e.code);
+      }
+      throw FirebaseErrorMapper.map(e);
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
+
+  @override
+  Future<AuthSession> signUpWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final UserCredential created = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final User? user = created.user;
+      if (user != null && !user.emailVerified) {
+        try {
+          await user.sendEmailVerification();
+        } on Object catch (e) {
+          debugPrint('Email verification send failed: $e');
+        }
+      }
+      return _toSession(user)!;
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      // Evita enumeração de contas cadastradas quando o e-mail não existe.
+      if (e.code == 'user-not-found') return;
+      throw FirebaseErrorMapper.map(e);
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    final User? user = _auth.currentUser;
+    if (user == null || user.emailVerified) return;
+    try {
+      await user.sendEmailVerification();
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
+
+  @override
+  Future<AuthSession?> reloadSession() async {
+    final User? user = _auth.currentUser;
+    if (user == null) return null;
+    try {
+      await user.reload();
+      return _toSession(_auth.currentUser);
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
+
+  @override
   Future<void> validateSession() async {
     final User? user = _auth.currentUser;
     if (user == null) return;
@@ -184,16 +266,20 @@ class FirebaseAuthRepository implements AuthRepository {
     final Iterable<String> providers = user.providerData.map(
       (UserInfo i) => i.providerId,
     );
+    final AuthProvider provider = providers.contains('apple.com')
+        ? AuthProvider.apple
+        : providers.contains('google.com')
+        ? AuthProvider.google
+        : providers.contains('password')
+        ? AuthProvider.email
+        : AuthProvider.unknown;
     return AuthSession(
       uid: user.uid,
-      provider: providers.contains('apple.com')
-          ? AuthProvider.apple
-          : providers.contains('google.com')
-          ? AuthProvider.google
-          : AuthProvider.unknown,
+      provider: provider,
       email: user.email,
       displayName: user.displayName,
       photoUrl: user.photoURL,
+      emailVerified: provider != AuthProvider.email || user.emailVerified,
     );
   }
 

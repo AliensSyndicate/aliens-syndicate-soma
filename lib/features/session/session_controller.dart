@@ -12,7 +12,7 @@ import '../../data/repositories/circle_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../settings/settings_controller.dart';
 
-enum SessionStage { loading, signedOut, profile, circle, ready }
+enum SessionStage { loading, signedOut, verifyEmail, profile, circle, ready }
 
 class SessionController extends ChangeNotifier {
   SessionController({
@@ -47,6 +47,7 @@ class SessionController extends ChangeNotifier {
   bool _userResolved = false;
   bool _circlesResolved = false;
   bool _busy = false;
+  AuthProvider? _busyProvider;
   AppException? _error;
   bool _expiredNotice = false;
 
@@ -54,6 +55,7 @@ class SessionController extends ChangeNotifier {
   AppUser? get user => _user;
   List<Circle> get circles => _circleList;
   bool get busy => _busy;
+  AuthProvider? get busyProvider => _busyProvider;
   AppException? get error => _error;
   bool get backendAvailable => _auth.isAvailable;
   bool get supportsApple => _auth.supportsAppleSignIn;
@@ -64,6 +66,9 @@ class SessionController extends ChangeNotifier {
   SessionStage get stage {
     if (!_authResolved) return SessionStage.loading;
     if (_session == null) return SessionStage.signedOut;
+    if (_session!.provider == AuthProvider.email && !_session!.emailVerified) {
+      return SessionStage.verifyEmail;
+    }
     if (!_userResolved || !_circlesResolved) return SessionStage.loading;
     if (_user == null || !_user!.hasName) return SessionStage.profile;
     if (_circleList.isEmpty) return SessionStage.circle;
@@ -134,12 +139,87 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signInWithGoogle() => _run(_auth.signInWithGoogle);
+  Future<void> signInWithGoogle() =>
+      _run(_auth.signInWithGoogle, provider: AuthProvider.google);
 
-  Future<void> signInWithApple() => _run(_auth.signInWithApple);
+  Future<void> signInWithApple() =>
+      _run(_auth.signInWithApple, provider: AuthProvider.apple);
 
-  Future<void> _run(Future<Object?> Function() action) async {
+  Future<bool> signInWithEmail({
+    required String email,
+    required String password,
+  }) => _runBool(
+    () => _auth.signInWithEmail(email: email, password: password),
+    provider: AuthProvider.email,
+  );
+
+  Future<bool> signUpWithEmail({
+    required String email,
+    required String password,
+  }) => _runBool(
+    () => _auth.signUpWithEmail(email: email, password: password),
+    provider: AuthProvider.email,
+  );
+
+  Future<bool> sendPasswordResetEmail(String email) =>
+      _runBool(() => _auth.sendPasswordResetEmail(email));
+
+  Future<bool> sendEmailVerification() =>
+      _runBool(_auth.sendEmailVerification);
+
+  Future<bool> checkEmailVerified() async {
+    if (_busy) return false;
     _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final AuthSession? refreshed = await _auth.reloadSession();
+      if (refreshed != null) _session = refreshed;
+      return _session?.emailVerified ?? false;
+    } on AppException catch (e) {
+      _error = e;
+      return false;
+    } on Object catch (e) {
+      _error = AppException(AppErrorCode.unknown, details: '$e');
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> _runBool(
+    Future<Object?> Function() action, {
+    AuthProvider? provider,
+  }) async {
+    if (_busy) return false;
+    _busy = true;
+    _busyProvider = provider;
+    _error = null;
+    notifyListeners();
+    try {
+      await action();
+      return true;
+    } on AppException catch (e) {
+      if (e.code != AppErrorCode.authCancelled) _error = e;
+      return false;
+    } on Object catch (e) {
+      _error = AppException(AppErrorCode.unknown, details: '$e');
+      return false;
+    } finally {
+      _busy = false;
+      _busyProvider = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _run(
+    Future<Object?> Function() action, {
+    AuthProvider? provider,
+  }) async {
+    if (_busy) return;
+    _busy = true;
+    _busyProvider = provider;
     _error = null;
     notifyListeners();
     try {
@@ -150,6 +230,7 @@ class SessionController extends ChangeNotifier {
       _error = AppException(AppErrorCode.unknown, details: '$e');
     } finally {
       _busy = false;
+      _busyProvider = null;
       notifyListeners();
     }
   }

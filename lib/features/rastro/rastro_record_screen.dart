@@ -498,10 +498,10 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     final locInfo = _currentLocationInfo(context);
 
     return SystemBars(
-      color: Colors.black,
+      color: BackgroundColors.screen,
       child: Scaffold(
         key: const ValueKey<String>('rastro-record-screen'),
-        backgroundColor: Colors.black,
+        backgroundColor: BackgroundColors.screen,
         body: SafeArea(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,

@@ -664,5 +664,62 @@
   "connectionsUserFallbackName": "User",
   "notificationsTitle": "Notifications",
   "notificationsEmptyTitle": "No notifications yet",
-  "notificationsEmptyBody": "Your notifications will appear here."
+  "notificationsEmptyBody": "Your notifications will appear here.",
+  "welcomeTagline": "Stay close to the people who matter on one private map, in real time.",
+  "authOrDivider": "or",
+  "emailHint": "Email",
+  "passwordHint": "Password",
+  "continueWithEmail": "Continue with email",
+  "validationInvalidEmail": "Enter a valid email address",
+  "validationPasswordTooShort": "Password must be at least 6 characters",
+  "welcomeTermsPrefix": "By continuing, you agree to our ",
+  "welcomeTermsAnd": " and ",
+  "termsOfUse": "Terms of Use",
+  "privacyPolicy": "Privacy Policy",
+  "errorInvalidEmail": "The email address is not valid.",
+  "errorInvalidCredentials": "Incorrect email or password.",
+  "errorEmailAlreadyInUse": "This email is already registered. Try signing in instead.",
+  "errorWeakPassword": "Choose a stronger password with at least 8 characters.",
+  "errorTooManyRequests": "Too many attempts. Please wait a moment and try again.",
+  "orTryWithEmail": "Or try with your email",
+  "orTryWithEmailPrefix": "Or try with your ",
+  "orTryWithEmailHighlight": "email",
+  "emailAuthTitle": "Email",
+  "emailAuthSignInTab": "Sign in",
+  "emailAuthSignUpTab": "Create account",
+  "emailPlaceholder": "name@example.com",
+  "confirmPasswordHint": "Confirm password",
+  "forgotPassword": "Forgot password?",
+  "passwordResetSent": "We sent a password reset link to your email.",
+  "passwordRuleMinLength": "At least 8 characters",
+  "passwordRuleUppercase": "At least one uppercase letter",
+  "passwordRuleLowercase": "At least one lowercase letter",
+  "passwordRuleNumber": "At least one number",
+  "validationPasswordRequirements": "Password must meet all requirements above",
+  "validationPasswordMismatch": "Passwords do not match",
+  "validationAcceptTerms": "Accept the Terms of Use and Privacy Policy to continue",
+  "emailAuthSignInAction": "Sign in",
+  "emailAuthCreateAccount": "Create account",
+  "verifyEmailTitle": "Verify your email",
+  "verifyEmailBody": "We sent a verification link to {email}. Open the link in your inbox, then tap below to continue.",
+  "@verifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailCheckAction": "I've verified my email",
+  "verifyEmailResend": "Resend verification email",
+  "verifyEmailResendCooldown": "Resend in {seconds}s",
+  "@verifyEmailResendCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailResent": "Verification email sent again. Check your inbox and spam folder.",
+  "verifyEmailNotYet": "Your email is not verified yet. Open the link we sent and try again.",
+  "verifyEmailUseAnother": "Use another account"
 }

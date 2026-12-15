@@ -494,10 +494,10 @@ class _RastroReelsScreenState extends State<RastroReelsScreen> {
 
     // Mantém barras pretas não imersivas e conteúdo na SafeArea para o vídeo não invadir as barras no Android edge-to-edge.
     return SystemBars(
-      color: Colors.black,
+      color: BackgroundColors.screen,
       child: Scaffold(
         key: const ValueKey<String>('rastro-reels-screen'),
-        backgroundColor: Colors.black,
+        backgroundColor: BackgroundColors.screen,
         body: SafeArea(
           child: _playlist.isEmpty
               ? const SizedBox.shrink()

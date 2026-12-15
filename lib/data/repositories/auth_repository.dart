@@ -17,6 +17,22 @@ abstract interface class AuthRepository {
 
   Future<AuthSession> signInWithApple();
 
+  Future<AuthSession> signInWithEmail({
+    required String email,
+    required String password,
+  });
+
+  Future<AuthSession> signUpWithEmail({
+    required String email,
+    required String password,
+  });
+
+  Future<void> sendPasswordResetEmail(String email);
+
+  Future<void> sendEmailVerification();
+
+  Future<AuthSession?> reloadSession();
+
   /// Força a renovação do token para detectar sessão expirada.
   Future<void> validateSession();
 

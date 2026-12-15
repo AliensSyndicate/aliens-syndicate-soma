@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/system_bars.dart';
 import '../design/tokens.dart';
+import '../../features/auth/email_auth_screen.dart';
+import '../../features/auth/legal_document_screen.dart';
 import '../../features/feed/feed_screen.dart';
 import '../../features/groups/add_members_screen.dart';
 import '../../features/groups/group_detail_screen.dart';
@@ -50,6 +52,9 @@ abstract final class AppRouter {
       ),
       AppRoutes.memberHistory when args is MemberHistoryArgs =>
         MemberHistoryScreen(memberUid: args.memberUid),
+      AppRoutes.emailAuth => const EmailAuthScreen(),
+      AppRoutes.legalDocument when args is LegalDocumentArgs =>
+        LegalDocumentScreen(title: args.title, url: args.url),
       _ => null,
     };
     if (page == null) return null;

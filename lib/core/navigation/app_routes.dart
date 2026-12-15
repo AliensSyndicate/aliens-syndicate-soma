@@ -18,6 +18,8 @@ abstract final class AppRoutes {
   static const String groupRemoveMembers = '/group/remove';
   static const String placeEditor = '/place';
   static const String memberHistory = '/member/history';
+  static const String emailAuth = '/auth/email';
+  static const String legalDocument = '/legal';
 }
 
 class PlaceEditorArgs {
@@ -30,4 +32,11 @@ class MemberHistoryArgs {
   const MemberHistoryArgs(this.memberUid);
 
   final String memberUid;
+}
+
+class LegalDocumentArgs {
+  const LegalDocumentArgs({required this.title, required this.url});
+
+  final String title;
+  final String url;
 }

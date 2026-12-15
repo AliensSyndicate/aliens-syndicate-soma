@@ -2151,6 +2151,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your notifications will appear here.'**
   String get notificationsEmptyBody;
+
+  /// No description provided for @welcomeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay close to the people who matter on one private map, in real time.'**
+  String get welcomeTagline;
+
+  /// No description provided for @authOrDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOrDivider;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailHint;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordHint;
+
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get continueWithEmail;
+
+  /// No description provided for @validationInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get validationInvalidEmail;
+
+  /// No description provided for @validationPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters'**
+  String get validationPasswordTooShort;
+
+  /// No description provided for @welcomeTermsPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our '**
+  String get welcomeTermsPrefix;
+
+  /// No description provided for @welcomeTermsAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get welcomeTermsAnd;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @errorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'The email address is not valid.'**
+  String get errorInvalidEmail;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Try signing in instead.'**
+  String get errorEmailAlreadyInUse;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password with at least 8 characters.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @orTryWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Or try with your email'**
+  String get orTryWithEmail;
+
+  /// No description provided for @orTryWithEmailPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Or try with your '**
+  String get orTryWithEmailPrefix;
+
+  /// No description provided for @orTryWithEmailHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'email'**
+  String get orTryWithEmailHighlight;
+
+  /// No description provided for @emailAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailAuthTitle;
+
+  /// No description provided for @emailAuthSignInTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get emailAuthSignInTab;
+
+  /// No description provided for @emailAuthSignUpTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get emailAuthSignUpTab;
+
+  /// No description provided for @emailPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get emailPlaceholder;
+
+  /// No description provided for @confirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordHint;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @passwordResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a password reset link to your email.'**
+  String get passwordResetSent;
+
+  /// No description provided for @passwordRuleMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordRuleMinLength;
+
+  /// No description provided for @passwordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one uppercase letter'**
+  String get passwordRuleUppercase;
+
+  /// No description provided for @passwordRuleLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one lowercase letter'**
+  String get passwordRuleLowercase;
+
+  /// No description provided for @passwordRuleNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one number'**
+  String get passwordRuleNumber;
+
+  /// No description provided for @validationPasswordRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must meet all requirements above'**
+  String get validationPasswordRequirements;
+
+  /// No description provided for @validationPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get validationPasswordMismatch;
+
+  /// No description provided for @validationAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the Terms of Use and Privacy Policy to continue'**
+  String get validationAcceptTerms;
+
+  /// No description provided for @emailAuthSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get emailAuthSignInAction;
+
+  /// No description provided for @emailAuthCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get emailAuthCreateAccount;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}. Open the link in your inbox, then tap below to continue.'**
+  String verifyEmailBody(String email);
+
+  /// No description provided for @verifyEmailCheckAction.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified my email'**
+  String get verifyEmailCheckAction;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend verification email'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String verifyEmailResendCooldown(int seconds);
+
+  /// No description provided for @verifyEmailResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent again. Check your inbox and spam folder.'**
+  String get verifyEmailResent;
+
+  /// No description provided for @verifyEmailNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is not verified yet. Open the link we sent and try again.'**
+  String get verifyEmailNotYet;
+
+  /// No description provided for @verifyEmailUseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get verifyEmailUseAnother;
 }
 
 class _AppLocalizationsDelegate

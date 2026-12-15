@@ -1245,4 +1245,149 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notificationsEmptyBody => 'Tus notificaciones aparecerán aquí.';
+
+  @override
+  String get welcomeTagline =>
+      'Mantente cerca de quienes importan en un mapa privado y en tiempo real.';
+
+  @override
+  String get authOrDivider => 'o';
+
+  @override
+  String get emailHint => 'Correo electrónico';
+
+  @override
+  String get passwordHint => 'Contraseña';
+
+  @override
+  String get continueWithEmail => 'Continuar con correo';
+
+  @override
+  String get validationInvalidEmail => 'Introduce un correo electrónico válido';
+
+  @override
+  String get validationPasswordTooShort =>
+      'La contraseña debe tener al menos 6 caracteres';
+
+  @override
+  String get welcomeTermsPrefix => 'Al continuar, aceptas nuestras ';
+
+  @override
+  String get welcomeTermsAnd => ' y ';
+
+  @override
+  String get termsOfUse => 'Condiciones de uso';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get errorInvalidEmail =>
+      'La dirección de correo electrónico no es válida.';
+
+  @override
+  String get errorInvalidCredentials =>
+      'Correo electrónico o contraseña incorrectos.';
+
+  @override
+  String get errorEmailAlreadyInUse =>
+      'Este correo ya está registrado. Intenta iniciar sesión.';
+
+  @override
+  String get errorWeakPassword =>
+      'Elige una contraseña más segura de al menos 8 caracteres.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get orTryWithEmail => 'O intenta con tu correo';
+
+  @override
+  String get orTryWithEmailPrefix => 'O intenta con tu ';
+
+  @override
+  String get orTryWithEmailHighlight => 'correo';
+
+  @override
+  String get emailAuthTitle => 'Correo electrónico';
+
+  @override
+  String get emailAuthSignInTab => 'Iniciar sesión';
+
+  @override
+  String get emailAuthSignUpTab => 'Crear cuenta';
+
+  @override
+  String get emailPlaceholder => 'nombre@ejemplo.com';
+
+  @override
+  String get confirmPasswordHint => 'Confirmar contraseña';
+
+  @override
+  String get forgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get passwordResetSent =>
+      'Enviamos un enlace para restablecer tu contraseña a tu correo.';
+
+  @override
+  String get passwordRuleMinLength => 'Al menos 8 caracteres';
+
+  @override
+  String get passwordRuleUppercase => 'Al menos una letra mayúscula';
+
+  @override
+  String get passwordRuleLowercase => 'Al menos una letra minúscula';
+
+  @override
+  String get passwordRuleNumber => 'Al menos un número';
+
+  @override
+  String get validationPasswordRequirements =>
+      'La contraseña debe cumplir todos los requisitos anteriores';
+
+  @override
+  String get validationPasswordMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get validationAcceptTerms =>
+      'Acepta las Condiciones de uso y la Política de privacidad para continuar';
+
+  @override
+  String get emailAuthSignInAction => 'Iniciar sesión';
+
+  @override
+  String get emailAuthCreateAccount => 'Crear cuenta';
+
+  @override
+  String get verifyEmailTitle => 'Verifica tu correo';
+
+  @override
+  String verifyEmailBody(String email) {
+    return 'Enviamos un enlace de verificación a $email. Abre el enlace en tu bandeja de entrada y toca abajo para continuar.';
+  }
+
+  @override
+  String get verifyEmailCheckAction => 'Ya verifiqué mi correo';
+
+  @override
+  String get verifyEmailResend => 'Reenviar correo de verificación';
+
+  @override
+  String verifyEmailResendCooldown(int seconds) {
+    return 'Reenviar en ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailResent =>
+      'Correo de verificación reenviado. Revisa tu bandeja de entrada y spam.';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Tu correo aún no está verificado. Abre el enlace que enviamos e inténtalo de nuevo.';
+
+  @override
+  String get verifyEmailUseAnother => 'Usar otra cuenta';
 }

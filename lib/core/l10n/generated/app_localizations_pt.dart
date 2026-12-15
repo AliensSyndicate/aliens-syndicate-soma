@@ -1240,4 +1240,147 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationsEmptyBody => 'Suas notificações aparecerão aqui.';
+
+  @override
+  String get welcomeTagline =>
+      'Fique perto de quem importa em um mapa privado, em tempo real.';
+
+  @override
+  String get authOrDivider => 'ou';
+
+  @override
+  String get emailHint => 'E-mail';
+
+  @override
+  String get passwordHint => 'Senha';
+
+  @override
+  String get continueWithEmail => 'Continuar com e-mail';
+
+  @override
+  String get validationInvalidEmail => 'Digite um e-mail válido';
+
+  @override
+  String get validationPasswordTooShort =>
+      'A senha deve ter pelo menos 6 caracteres';
+
+  @override
+  String get welcomeTermsPrefix => 'Ao continuar, você concorda com nossos ';
+
+  @override
+  String get welcomeTermsAnd => ' e ';
+
+  @override
+  String get termsOfUse => 'Termos de Uso';
+
+  @override
+  String get privacyPolicy => 'Política de Privacidade';
+
+  @override
+  String get errorInvalidEmail => 'O endereço de e-mail não é válido.';
+
+  @override
+  String get errorInvalidCredentials => 'E-mail ou senha incorretos.';
+
+  @override
+  String get errorEmailAlreadyInUse =>
+      'Este e-mail já está cadastrado. Tente entrar na sua conta.';
+
+  @override
+  String get errorWeakPassword =>
+      'Escolha uma senha mais forte com pelo menos 8 caracteres.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Muitas tentativas. Aguarde um instante e tente novamente.';
+
+  @override
+  String get orTryWithEmail => 'Ou tente com seu e-mail';
+
+  @override
+  String get orTryWithEmailPrefix => 'Ou tente com seu ';
+
+  @override
+  String get orTryWithEmailHighlight => 'e-mail';
+
+  @override
+  String get emailAuthTitle => 'E-mail';
+
+  @override
+  String get emailAuthSignInTab => 'Entrar';
+
+  @override
+  String get emailAuthSignUpTab => 'Criar conta';
+
+  @override
+  String get emailPlaceholder => 'nome@exemplo.com';
+
+  @override
+  String get confirmPasswordHint => 'Confirmar senha';
+
+  @override
+  String get forgotPassword => 'Esqueci minha senha';
+
+  @override
+  String get passwordResetSent =>
+      'Enviamos um link para redefinir sua senha por e-mail.';
+
+  @override
+  String get passwordRuleMinLength => 'Pelo menos 8 caracteres';
+
+  @override
+  String get passwordRuleUppercase => 'Pelo menos uma letra maiúscula';
+
+  @override
+  String get passwordRuleLowercase => 'Pelo menos uma letra minúscula';
+
+  @override
+  String get passwordRuleNumber => 'Pelo menos um número';
+
+  @override
+  String get validationPasswordRequirements =>
+      'A senha precisa atender a todos os requisitos acima';
+
+  @override
+  String get validationPasswordMismatch => 'As senhas não coincidem';
+
+  @override
+  String get validationAcceptTerms =>
+      'Aceite os Termos de Uso e a Política de Privacidade para continuar';
+
+  @override
+  String get emailAuthSignInAction => 'Entrar';
+
+  @override
+  String get emailAuthCreateAccount => 'Criar conta';
+
+  @override
+  String get verifyEmailTitle => 'Verifique seu e-mail';
+
+  @override
+  String verifyEmailBody(String email) {
+    return 'Enviamos um link de verificação para $email. Abra o link na sua caixa de entrada e toque abaixo para continuar.';
+  }
+
+  @override
+  String get verifyEmailCheckAction => 'Já verifiquei meu e-mail';
+
+  @override
+  String get verifyEmailResend => 'Reenviar e-mail de verificação';
+
+  @override
+  String verifyEmailResendCooldown(int seconds) {
+    return 'Reenviar em ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailResent =>
+      'E-mail de verificação reenviado. Confira sua caixa de entrada e spam.';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Seu e-mail ainda não foi verificado. Abra o link enviado e tente novamente.';
+
+  @override
+  String get verifyEmailUseAnother => 'Usar outra conta';
 }

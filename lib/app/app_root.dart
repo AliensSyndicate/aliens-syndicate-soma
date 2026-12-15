@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/design/tokens.dart';
 import '../core/l10n/l10n.dart';
 import '../features/auth/splash_screen.dart';
+import '../features/auth/verify_email_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/circles/create_circle_screen.dart';
 import '../features/home/home_shell.dart';
@@ -35,6 +36,7 @@ class AppRoot extends StatelessWidget {
         final Widget child = switch (session.stage) {
           SessionStage.loading => const SplashScreen(),
           SessionStage.signedOut => const WelcomeScreen(),
+          SessionStage.verifyEmail => const VerifyEmailScreen(),
           SessionStage.profile => const ProfileFlow(),
           SessionStage.circle => const CreateCircleScreen(onboarding: true),
           SessionStage.ready => const HomeShell(),
