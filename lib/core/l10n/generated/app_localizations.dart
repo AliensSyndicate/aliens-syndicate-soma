@@ -2133,6 +2133,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User'**
   String get connectionsUserFallbackName;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notifications will appear here.'**
+  String get notificationsEmptyBody;
 }
 
 class _AppLocalizationsDelegate

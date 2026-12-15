@@ -9,6 +9,7 @@ import '../../features/groups/group_create_screen.dart';
 import '../../features/groups/group_edit_screen.dart';
 import '../../features/groups/remove_members_screen.dart';
 import '../../features/history/member_history_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 import '../../features/places/place_editor_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/settings/account_screen.dart';
@@ -22,6 +23,7 @@ abstract final class AppRouter {
     final Object? args = settings.arguments;
     final Widget? page = switch (settings.name) {
       AppRoutes.settings => const SettingsScreen(),
+      AppRoutes.notifications => const NotificationsScreen(),
       AppRoutes.search => const SearchScreen(),
       AppRoutes.feed => const FeedScreen(),
       AppRoutes.account => const AccountScreen(),

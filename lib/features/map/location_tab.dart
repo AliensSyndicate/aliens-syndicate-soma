@@ -9,14 +9,12 @@ import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_settings.dart';
-import '../../data/models/app_user.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
 import '../../core/utils/geo.dart';
 import '../../domain/map/pin_clustering.dart';
 import '../../services/permissions/permission_service.dart';
-import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_map.dart';
@@ -60,14 +58,15 @@ class _LocationTabState extends State<LocationTab>
   double _sheetExtent = MapTokens.sheetMinSize;
   double _closedExtent = MapTokens.sheetMinSize;
   bool _closedExtentReady = false;
-  double _closedRowHeight = Heights.listTile;
+  double _closedContentHeight = ClosedMembersStrip.height;
+  double? _dragStartExtent;
   final GlobalKey _closedPreviewKey = GlobalKey();
   final GlobalKey _detailPanelKey = GlobalKey();
   String? _prevSelectedUid;
   GeoCoordinate? _lastFollowedCoordinate;
   double? _extentBeforeSelect;
   int _handledFocus = -1;
-  int _handledExpand = -1;
+  int? _handledExpand;
   bool _framedOnce = false;
   bool _appForeground = true;
   CircleController? _circlesRef;
@@ -140,8 +139,13 @@ class _LocationTabState extends State<LocationTab>
   /// The sheet is pulled up past its starting size: the map buttons hide.
   bool get _sheetExpanded => _sheetExtent > _closedExtent + 0.01;
 
-  /// Dragging the handle resizes the sheet directly, regardless of how much
-  /// content the list holds, so closed (one row) is always easy to expand.
+  void _onHandleDragStart(DragStartDetails details) {
+    if (!_sheet.isAttached) return;
+    _dragStartExtent = _sheet.size;
+  }
+
+  /// Dragging the handle (or closed strip vertically) resizes the sheet
+  /// directly so any upward swipe opens it cleanly.
   void _onHandleDragUpdate(DragUpdateDetails details) {
     if (!_sheet.isAttached) return;
     final double height = MediaQuery.sizeOf(context).height;
@@ -153,29 +157,26 @@ class _LocationTabState extends State<LocationTab>
     _sheet.jumpTo(next);
   }
 
-  /// Snaps the handle drag to closed or open, whichever is nearer, or the
-  /// other one on a fast flick in its direction.
+  /// Snaps to open on any upward movement from closed, or to closed on any
+  /// downward movement from open.
   void _onHandleDragEnd(DragEndDetails details) {
     if (!_sheet.isAttached) return;
-    final List<double> stages = <double>[_closedExtent, MapTokens.sheetMaxSize];
     final double current = _sheet.size;
+    final double start = _dragStartExtent ?? current;
+    _dragStartExtent = null;
     final double velocity = details.primaryVelocity ?? 0;
+    final double delta = current - start;
     double target;
-    if (velocity < -200) {
-      target = stages.firstWhere(
-        (double s) => s > current + 0.01,
-        orElse: () => stages.last,
-      );
-    } else if (velocity > 200) {
-      target = stages.lastWhere(
-        (double s) => s < current - 0.01,
-        orElse: () => stages.first,
-      );
+    if (velocity < -100 || (start <= _closedExtent + 0.01 && delta > 0.015)) {
+      target = MapTokens.sheetMaxSize;
+    } else if (velocity > 100 ||
+        (start >= MapTokens.sheetMaxSize - 0.01 && delta < -0.015)) {
+      target = _closedExtent;
     } else {
-      target = stages.reduce(
-        (double a, double b) =>
-            (current - a).abs() <= (current - b).abs() ? a : b,
-      );
+      target = (current - _closedExtent).abs() <=
+              (current - MapTokens.sheetMaxSize).abs()
+          ? _closedExtent
+          : MapTokens.sheetMaxSize;
     }
     _sheet.animateTo(
       target,
@@ -343,6 +344,7 @@ class _LocationTabState extends State<LocationTab>
       }
       _prevSelectedUid = nowSelected;
     }
+    _handledExpand ??= home.expandSheetRequest;
     if (home.expandSheetRequest != _handledExpand) {
       _handledExpand = home.expandSheetRequest;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -540,21 +542,20 @@ class _LocationTabState extends State<LocationTab>
     }
   }
 
-  /// Extent of the closed stage: the handle plus one full, uncropped
-  /// person row. [_closedRowHeight] starts as an estimate and is corrected,
-  /// once the actual preview row is laid out, by [_measureClosedRow].
+  /// Extent of the closed stage: the handle, the People/Places tabs, and one
+  /// full, uncropped preview row. [_closedContentHeight] starts as an estimate
+  /// and is corrected once laid out by [_measureClosedRow].
   double _closedSheetExtentFor(BuildContext context) {
     final double available =
         MediaQuery.sizeOf(context).height - _sheetBottomInset();
-    return ((Heights.sheetDragHandle + _closedRowHeight) / available).clamp(
+    return ((Heights.sheetDragHandle + _closedContentHeight) / available).clamp(
       0.0,
       MapTokens.sheetMaxSize,
     );
   }
 
-  /// The preview row's text can wrap onto a second line, making it taller
-  /// than [Heights.listTile]: once it is laid out, measure it for real and
-  /// correct the closed extent so the row is never cropped.
+  /// Measures the closed stage's real height (tabs + one preview row) once
+  /// laid out and corrects the closed extent so the row is never cropped.
   void _measureClosedRow() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -562,10 +563,10 @@ class _LocationTabState extends State<LocationTab>
           (_closedPreviewKey.currentContext?.findRenderObject() as RenderBox?)
               ?.size
               .height;
-      if (height == null || (height - _closedRowHeight).abs() < 0.5) return;
+      if (height == null || (height - _closedContentHeight).abs() < 0.5) return;
       final bool wasAtClosed = !_sheetExpanded;
       setState(() {
-        _closedRowHeight = height;
+        _closedContentHeight = height;
         _closedExtent = _closedSheetExtentFor(context);
       });
       if (wasAtClosed && _sheet.isAttached) _sheet.jumpTo(_closedExtent);
@@ -597,6 +598,7 @@ class _LocationTabState extends State<LocationTab>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _handledExpand ??= context.services.home.expandSheetRequest;
     _closedExtent = _closedSheetExtentFor(context);
     _closedExtentReady = true;
     // Keep the two in sync before the sheet has reported its own extent, so
@@ -758,6 +760,19 @@ class _LocationTabState extends State<LocationTab>
                         ),
                         const SizedBox(width: Sizes.navGap),
                         FloatingMapButton(
+                          key: const ValueKey<String>('home-notifications'),
+                          icon: AppIcons.notifications,
+                          tooltip: l10n.notificationsTitle,
+                          showBadge: home.hasUnreadNotifications,
+                          onPressed: () {
+                            home.setHasUnreadNotifications(false);
+                            Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.notifications);
+                          },
+                        ),
+                        const SizedBox(width: Sizes.navGap),
+                        FloatingMapButton(
                           key: const ValueKey<String>('sharing-toggle'),
                           icon: AppIcons.mapLocation,
                           tooltip: sharing
@@ -765,19 +780,11 @@ class _LocationTabState extends State<LocationTab>
                               : l10n.sharingResumeTooltip,
                           background: sharing
                               ? BackgroundColors.brand
-                              : Glass.tint,
+                              : AppColors.danger,
                           foreground: sharing
                               ? TextColors.onBrand
-                              : TextColors.primary,
+                              : TextColors.inverse,
                           onPressed: () => _toggleSharing(!sharing),
-                        ),
-                        const SizedBox(width: Sizes.navGap),
-                        _ProfileButton(
-                          user: circles.user,
-                          tooltip: l10n.tabProfile,
-                          onTap: () =>
-                              Navigator.of(context)
-                                  .pushNamed(AppRoutes.settings),
                         ),
                       ],
                     ),
@@ -877,90 +884,93 @@ class _LocationTabState extends State<LocationTab>
                       GlassSurface(
                         borderRadius: Radii.sheet,
                         color: Glass.sheetTint,
-                        // The handle sits above the list, outside its
-                        // scrollable, so dragging it always resizes the sheet
-                        // instead of competing with the list's own scrolling.
-                        child: Stack(
+                        // The handle (and, when expanded, the People/Places
+                        // tabs) sit above the list outside its scrollable, so
+                        // dragging the handle always resizes the sheet and the
+                        // tabs stay pinned while the list scrolls.
+                        child: Column(
                           children: <Widget>[
-                            ListView(
-                              key: const ValueKey<String>('map-sheet'),
-                              controller: scroll,
-                              padding: const EdgeInsets.only(
-                                top: Heights.sheetDragHandle,
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onVerticalDragStart: _onHandleDragStart,
+                              onVerticalDragUpdate: _onHandleDragUpdate,
+                              onVerticalDragEnd: _onHandleDragEnd,
+                              child: const SizedBox(
+                                height: Heights.sheetDragHandle,
+                                width: double.infinity,
+                                child: SheetHandle(),
                               ),
-                              children: <Widget>[
-                                if (selected != null)
-                                  KeyedSubtree(
-                                    key: _detailPanelKey,
-                                    child: MemberDetailPanel(
-                                      member: selected,
-                                      isMe: selected.uid == circles.uid,
-                                      fmt: fmt,
-                                      onClose: () => home.selectMember(null),
-                                      onCheckIn: _checkIn,
-                                    ),
-                                  )
-                                else if (!_sheetExpanded)
-                                  for (final Widget row in closedPreviewRow(
-                                    context,
-                                    circles: circles,
-                                    fmt: fmt,
-                                    onSelect: (CircleMember m) =>
-                                        home.selectMember(m.uid),
-                                  ))
+                            ),
+                            if (selected == null && _sheetExpanded) ...<Widget>[
+                              Padding(
+                                padding: Paddings.screen,
+                                child: SegmentedTabs(
+                                  labels: <String>[
+                                    l10n.sheetPeople,
+                                    l10n.sheetPlaces,
+                                  ],
+                                  keys: const <Key>[
+                                    ValueKey<String>('sheet-people'),
+                                    ValueKey<String>('sheet-places'),
+                                  ],
+                                  selected: home.sheetTab.index,
+                                  onChanged: (int i) => home.selectSheetTab(
+                                    SheetTab.values[i],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: Spacings.sm),
+                            ],
+                            Expanded(
+                              child: ListView(
+                                key: const ValueKey<String>('map-sheet'),
+                                controller: scroll,
+                                padding: Paddings.none,
+                                children: <Widget>[
+                                  if (selected != null)
+                                    KeyedSubtree(
+                                      key: _detailPanelKey,
+                                      child: MemberDetailPanel(
+                                        member: selected,
+                                        isMe: selected.uid == circles.uid,
+                                        fmt: fmt,
+                                        onClose: () => home.selectMember(null),
+                                        onCheckIn: _checkIn,
+                                      ),
+                                    )
+                                  else if (!_sheetExpanded)
                                     KeyedSubtree(
                                       key: _closedPreviewKey,
-                                      child: row,
-                                    )
-                                else ...<Widget>[
-                                  Padding(
-                                    padding: Paddings.screen,
-                                    child: SegmentedTabs(
-                                      labels: <String>[
-                                        l10n.sheetPeople,
-                                        l10n.sheetPlaces,
-                                      ],
-                                      keys: const <Key>[
-                                        ValueKey<String>('sheet-people'),
-                                        ValueKey<String>('sheet-places'),
-                                      ],
-                                      selected: home.sheetTab.index,
-                                      onChanged: (int i) => home.selectSheetTab(
-                                        SheetTab.values[i],
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.translucent,
+                                        onVerticalDragStart: _onHandleDragStart,
+                                        onVerticalDragUpdate:
+                                            _onHandleDragUpdate,
+                                        onVerticalDragEnd: _onHandleDragEnd,
+                                        child: ClosedMembersStrip(
+                                          circles: circles,
+                                          onSelect: (CircleMember m) =>
+                                              home.selectMember(m.uid),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: Spacings.sm),
-                                  ...switch (home.sheetTab) {
-                                    SheetTab.people => peopleRows(
-                                      context,
-                                      circles: circles,
-                                      fmt: fmt,
-                                      onSelect: (CircleMember m) =>
-                                          home.selectMember(m.uid),
-                                    ),
-                                    SheetTab.places => placeRows(
-                                      context,
-                                      circles: circles,
-                                      onSelect: (Place p) =>
-                                          openPlace(context, p),
-                                    ),
-                                  },
+                                    )
+                                  else
+                                    ...switch (home.sheetTab) {
+                                      SheetTab.people => peopleRows(
+                                        context,
+                                        circles: circles,
+                                        fmt: fmt,
+                                        onSelect: (CircleMember m) =>
+                                            home.selectMember(m.uid),
+                                      ),
+                                      SheetTab.places => placeRows(
+                                        context,
+                                        circles: circles,
+                                        onSelect: (Place p) =>
+                                            openPlace(context, p),
+                                      ),
+                                    },
                                 ],
-                              ],
-                            ),
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onVerticalDragUpdate: _onHandleDragUpdate,
-                                onVerticalDragEnd: _onHandleDragEnd,
-                                child: const SizedBox(
-                                  height: Heights.sheetDragHandle,
-                                  child: SheetHandle(),
-                                ),
                               ),
                             ),
                           ],
@@ -988,35 +998,6 @@ class _BrandLogo extends StatelessWidget {
     key: const ValueKey<String>('home-brand'),
     height: Sizes.floatingButton * 0.7,
     semanticsLabel: 'Bruci',
-  );
-}
-
-/// Profile avatar in the top bar, round like the other floating buttons.
-class _ProfileButton extends StatelessWidget {
-  const _ProfileButton({
-    required this.user,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final AppUser? user;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: GestureDetector(
-      key: const ValueKey<String>('profile-avatar'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: AppAvatar(
-        seed: user?.uid ?? '',
-        initials: user?.initials ?? '?',
-        photoUrl: user?.photoUrl,
-        size: Sizes.floatingButton,
-      ),
-    ),
   );
 }
 

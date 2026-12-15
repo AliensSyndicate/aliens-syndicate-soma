@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_routes.dart';
 import '../../../data/models/circle_member.dart';
 import '../../../data/models/place.dart';
+import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_list_tile.dart';
 import '../../circles/circle_controller.dart';
@@ -39,7 +40,6 @@ List<Widget> peopleRows(
   required Formatters fmt,
   required ValueChanged<CircleMember> onSelect,
 }) {
-  final AppLocalizations l10n = context.l10n;
   final DateTime now = DateTime.now();
   return <Widget>[
     // Someone who paused sharing is hidden from everyone else; the person
@@ -53,37 +53,101 @@ List<Widget> peopleRows(
           now: now,
           onTap: () => onSelect(m),
         ),
-    AppListTile(
-      key: const ValueKey<String>('add-member'),
-      leading: const AddRowIcon(icon: AppIcons.userAdd),
-      title: l10n.addMember,
-      titleColor: TextColors.brand,
-      showDivider: false,
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.groupAddMembers),
-    ),
   ];
 }
 
-/// Single row shown when the sheet is closed: the first person in the
-/// circle, full and uncropped.
-List<Widget> closedPreviewRow(
-  BuildContext context, {
-  required CircleController circles,
-  required Formatters fmt,
-  required ValueChanged<CircleMember> onSelect,
-}) {
-  if (circles.members.isEmpty) return const <Widget>[];
-  final CircleMember first = circles.members.first;
-  return <Widget>[
-    MemberRow(
-      member: first,
-      isMe: first.uid == circles.uid,
-      fmt: fmt,
-      now: DateTime.now(),
-      onTap: () => onSelect(first),
-    ),
-  ];
+/// Horizontal Stories-style strip of circle members shown when the map sheet
+/// is closed: avatar + first name only, with no ring around the avatar.
+class ClosedMembersStrip extends StatelessWidget {
+  const ClosedMembersStrip({
+    super.key,
+    required this.circles,
+    required this.onSelect,
+  });
+
+  final CircleController circles;
+  final ValueChanged<CircleMember> onSelect;
+
+  static const double _slotWidth = 56;
+  static const double height =
+      Sizes.avatarMd + Spacings.xs + 18 + Spacings.md;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<CircleMember> visible = circles.members
+        .where((CircleMember m) => m.uid == circles.uid || m.sharingLocation)
+        .toList();
+    if (visible.isEmpty) return const SizedBox(height: Spacings.md);
+    return SizedBox(
+      key: const ValueKey<String>('closed-members-strip'),
+      height: height,
+      child: ListView.separated(
+        key: const ValueKey<String>('closed-members-list'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+          Spacings.lg,
+          0,
+          Spacings.lg,
+          Spacings.md,
+        ),
+        itemCount: visible.length,
+        separatorBuilder: (_, _) => const SizedBox(width: Spacings.sm),
+        itemBuilder: (BuildContext context, int index) {
+          final CircleMember m = visible[index];
+          return SizedBox(
+            width: _slotWidth,
+            child: GestureDetector(
+              key: ValueKey<String>('closed-member-${m.uid}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onSelect(m),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  AppAvatar(
+                    seed: m.uid,
+                    initials: m.initials,
+                    photoUrl: m.photoUrl,
+                    size: Sizes.avatarMd,
+                  ),
+                  const SizedBox(height: Spacings.xs),
+                  Text(
+                    m.firstName,
+                    style: TextStyles.caption.copyWith(
+                      color: TextColors.primary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
+
+Widget _placeTile(
+  Place p, {
+  required bool hasAlerts,
+  required ValueChanged<Place> onSelect,
+}) => AppListTile(
+  key: ValueKey<String>('place-row-${p.id}'),
+  leading: const AddRowIcon(icon: AppIcons.place),
+  title: p.name,
+  subtitle: p.address,
+  trailing: hasAlerts
+      ? const AppIcon(
+          AppIcons.notifications,
+          size: IconSizes.sm,
+          color: AppColors.primary,
+        )
+      : null,
+  showChevron: true,
+  onTap: () => onSelect(p),
+);
 
 /// Places tab of the map sheet.
 List<Widget> placeRows(
@@ -95,30 +159,11 @@ List<Widget> placeRows(
   final Set<String> withAlerts = circles.placesWithAlerts;
   return <Widget>[
     for (final Place p in circles.places)
-      AppListTile(
-        key: ValueKey<String>('place-row-${p.id}'),
-        leading: const AddRowIcon(icon: AppIcons.place),
-        title: p.name,
-        subtitle: p.address,
-        trailing: withAlerts.contains(p.id)
-            ? const AppIcon(
-                AppIcons.notifications,
-                size: IconSizes.sm,
-                color: AppColors.primary,
-              )
-            : null,
-        showChevron: true,
-        onTap: () => onSelect(p),
+      _placeTile(
+        p,
+        hasAlerts: withAlerts.contains(p.id),
+        onSelect: onSelect,
       ),
-    AppListTile(
-      key: const ValueKey<String>('add-place'),
-      leading: const AddRowIcon(icon: AppIcons.add),
-      title: l10n.addPlace,
-      titleColor: TextColors.brand,
-      showDivider: false,
-      onTap: () => Navigator.of(context)
-          .pushNamed(AppRoutes.placeEditor, arguments: const PlaceEditorArgs()),
-    ),
     if (circles.places.isEmpty)
       Padding(
         padding: Paddings.listTile,

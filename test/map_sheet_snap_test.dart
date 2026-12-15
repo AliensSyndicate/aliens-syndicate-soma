@@ -69,12 +69,9 @@ void main() {
     addTearDown(tester.view.resetPadding);
     await tester.pumpWidget(BruciApp(services: app));
     await tester.pump(const Duration(milliseconds: 500));
-    // A few more pumps let the closed stage's measured row-height
-    // correction (a post-frame setState and a controller jump) land before
-    // anything is asserted.
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
+    // Let all startup frames and any animations settle so a spurious expand
+    // on startup would fail this test.
+    await tester.pumpAndSettle();
 
     double sheetSize() => tester
         .widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet))
@@ -93,28 +90,50 @@ void main() {
     final double closed = sheetSize();
     expect(closed, lessThan(0.3));
     expect(
-      find.byType(MemberRow).evaluate().length,
-      1,
-      reason: 'the closed stage shows exactly one person row',
+      find.byType(SegmentedTabs),
+      findsNothing,
+      reason: 'People/Places tabs are hidden in the closed stage',
     );
+    expect(
+      find.byKey(const ValueKey<String>('closed-members-strip')),
+      findsOneWidget,
+      reason: 'the closed stage shows the horizontal avatar strip',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('closed-member-owner')),
+      findsOneWidget,
+    );
+    expect(find.byType(MemberRow), findsNothing);
+    expect(find.byKey(const ValueKey<String>('add-member')), findsNothing);
     final Rect closedSheetRect = tester.getRect(
       find.byKey(const ValueKey<String>('map-sheet')),
     );
-    final Rect closedRow = tester.getRect(find.byType(MemberRow).first);
+    final Rect closedStrip = tester.getRect(
+      find.byKey(const ValueKey<String>('closed-members-strip')),
+    );
     expect(
-      closedRow.bottom,
+      closedStrip.bottom,
       lessThanOrEqualTo(closedSheetRect.bottom + 1),
-      reason: 'the one row is shown in full, not cropped',
+      reason: 'the horizontal avatar strip is shown in full, not cropped',
     );
 
-    await flingHandle(-300);
+    // Any upward drag on the closed strip opens the sheet.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('closed-members-strip')),
+      const Offset(0, -60),
+    );
+    await tester.pumpAndSettle();
     expect(
       sheetSize(),
       greaterThan(0.9),
       reason: 'an upward drag opens the sheet, skipping any middle stage',
     );
     expect(find.byType(SegmentedTabs), findsOneWidget);
+    expect(find.byType(MemberRow), findsWidgets);
+    expect(find.byKey(const ValueKey<String>('add-member')), findsNothing);
 
+    final double tabsTopBeforeScroll =
+        tester.getTopLeft(find.byType(SegmentedTabs)).dy;
     final ScrollController list = listController();
     await tester.dragFrom(const Offset(200, 500), const Offset(0, -150));
     await tester.pumpAndSettle();
@@ -122,6 +141,11 @@ void main() {
       list.offset,
       greaterThan(0),
       reason: 'the people list scrolls once the sheet is open',
+    );
+    expect(
+      tester.getTopLeft(find.byType(SegmentedTabs)).dy,
+      closeTo(tabsTopBeforeScroll, 0.5),
+      reason: 'the People/Places tabs stay pinned at the top while scrolling',
     );
 
     await flingHandle(300);
@@ -179,7 +203,7 @@ void main() {
           .size;
       final double closed = sheetSize();
 
-      await tester.tap(find.byType(MemberRow).first);
+      await tester.tap(find.byKey(const ValueKey<String>('closed-member-owner')));
       await tester.pump();
       await tester.pumpAndSettle();
       expect(

@@ -1236,4 +1236,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connectionsUserFallbackName => 'Usuario';
+
+  @override
+  String get notificationsTitle => 'Notificaciones';
+
+  @override
+  String get notificationsEmptyTitle => 'Sin notificaciones';
+
+  @override
+  String get notificationsEmptyBody => 'Tus notificaciones aparecerán aquí.';
 }

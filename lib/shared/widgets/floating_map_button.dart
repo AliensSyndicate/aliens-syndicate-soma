@@ -15,6 +15,7 @@ class FloatingMapButton extends StatelessWidget {
     this.foreground = TextColors.primary,
     this.label,
     this.tooltip,
+    this.showBadge = false,
   });
 
   final AppIconData icon;
@@ -24,11 +25,12 @@ class FloatingMapButton extends StatelessWidget {
   final Color foreground;
   final String? label;
   final String? tooltip;
+  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = BorderRadius.circular(size / 2);
-    final Widget body = GlassSurface(
+    final Widget surface = GlassSurface(
       borderRadius: radius,
       color: background,
       child: Material(
@@ -62,6 +64,29 @@ class FloatingMapButton extends StatelessWidget {
         ),
       ),
     );
+    final Widget body = showBadge
+        ? Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              surface,
+              Positioned(
+                top: 1,
+                right: 1,
+                child: IgnorePointer(
+                  child: Container(
+                    key: const ValueKey<String>('floating-button-badge'),
+                    width: Sizes.statusDot,
+                    height: Sizes.statusDot,
+                    decoration: const BoxDecoration(
+                      color: AppColors.danger,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        : surface;
     return tooltip == null ? body : Tooltip(message: tooltip!, child: body);
   }
 }

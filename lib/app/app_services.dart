@@ -109,6 +109,7 @@ class AppServices {
       notifications: backends.notifications,
       texts: alertTexts,
       settings: () => settings.value,
+      onDelivered: () => home.setHasUnreadNotifications(true),
     );
     session = SessionController(
       auth: backends.auth,

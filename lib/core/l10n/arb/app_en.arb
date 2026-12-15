@@ -661,5 +661,8 @@
       }
     }
   },
-  "connectionsUserFallbackName": "User"
+  "connectionsUserFallbackName": "User",
+  "notificationsTitle": "Notifications",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyBody": "Your notifications will appear here."
 }

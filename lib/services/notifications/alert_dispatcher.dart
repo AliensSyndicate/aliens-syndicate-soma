@@ -32,12 +32,14 @@ class AlertDispatcher {
     required AlertTexts Function() texts,
     required AppSettings Function() settings,
     DateTime Function()? now,
+    void Function()? onDelivered,
   })  : _events = events,
         _places = places,
         _notifications = notifications,
         _texts = texts,
         _settings = settings,
-        _now = now ?? DateTime.now;
+        _now = now ?? DateTime.now,
+        _onDelivered = onDelivered;
 
   final EventRepository _events;
   final PlaceRepository _places;
@@ -45,6 +47,7 @@ class AlertDispatcher {
   final AlertTexts Function() _texts;
   final AppSettings Function() _settings;
   final DateTime Function() _now;
+  final void Function()? _onDelivered;
 
   final Map<String, StreamSubscription<List<CircleEvent>>> _eventSubs =
       <String, StreamSubscription<List<CircleEvent>>>{};
@@ -117,6 +120,7 @@ class AlertDispatcher {
     };
     if (n == null) return;
     delivered++;
+    _onDelivered?.call();
     await _notifications.show(channel: n.$1, title: n.$2, body: n.$3);
   }
 

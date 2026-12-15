@@ -12,6 +12,7 @@ class HomeController extends ChangeNotifier {
   String? _selectedMemberUid;
   int _focusRequest = 0;
   int _expandSheetRequest = 0;
+  bool _hasUnreadNotifications = false;
   final List<String> _recentMemberUids = <String>[];
   final List<String> _recentPlaceIds = <String>[];
 
@@ -20,6 +21,7 @@ class HomeController extends ChangeNotifier {
   HomeTab get tab => _tab;
   SheetTab get sheetTab => _sheetTab;
   String? get selectedMemberUid => _selectedMemberUid;
+  bool get hasUnreadNotifications => _hasUnreadNotifications;
   List<String> get recentMemberUids => List<String>.unmodifiable(_recentMemberUids);
   List<String> get recentPlaceIds => List<String>.unmodifiable(_recentPlaceIds);
 
@@ -43,6 +45,12 @@ class HomeController extends ChangeNotifier {
 
   void requestExpandSheet() {
     _expandSheetRequest++;
+    notifyListeners();
+  }
+
+  void setHasUnreadNotifications(bool value) {
+    if (_hasUnreadNotifications == value) return;
+    _hasUnreadNotifications = value;
     notifyListeners();
   }
 

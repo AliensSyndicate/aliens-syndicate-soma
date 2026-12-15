@@ -1231,4 +1231,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get connectionsUserFallbackName => 'Usuário';
+
+  @override
+  String get notificationsTitle => 'Notificações';
+
+  @override
+  String get notificationsEmptyTitle => 'Nenhuma notificação';
+
+  @override
+  String get notificationsEmptyBody => 'Suas notificações aparecerão aqui.';
 }
