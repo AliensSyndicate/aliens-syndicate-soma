@@ -75,7 +75,7 @@ Future<(MemoryBackends, AppServices, Circle)> _buildSignedInServices() async {
 Widget _wrapApp(AppServices services, Widget child) => AppScope(
   services: services,
   child: MaterialApp(
-    theme: AppTheme.dark(),
+    theme: AppTheme.light(),
     locale: const Locale('pt'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -207,7 +207,7 @@ void main() {
         AppScope(
           services: services,
           child: MaterialApp(
-            theme: AppTheme.dark(),
+            theme: AppTheme.light(),
             locale: const Locale('pt'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

@@ -194,7 +194,7 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                                 vertical: Spacings.xxxs,
                               ),
                               decoration: const BoxDecoration(
-                                color: BackgroundColors.chip,
+                                color: Glass.secondary,
                                 borderRadius: Radii.chip,
                               ),
                               child: Text(
@@ -238,7 +238,7 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                       const AppIcon(
                         AppIcons.tabFeed,
                         size: IconSizes.md,
-                        color: TextColors.inverse,
+                        color: TextColors.primary,
                       ),
                       const SizedBox(width: Spacings.md),
                       Expanded(
@@ -248,7 +248,7 @@ class _CheckInFeedCardState extends State<CheckInFeedCard> {
                             Text(
                               item.placeName,
                               style: TextStyles.bodyStrong.copyWith(
-                                color: TextColors.inverse,
+                                color: TextColors.primary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -438,7 +438,9 @@ class _ActionButton extends StatelessWidget {
             width: _width,
             height: _height,
             decoration: BoxDecoration(
-              color: highlighted ? Glass.selected : BackgroundColors.chip,
+              color: highlighted
+                  ? BackgroundColors.chipSelected
+                  : Glass.secondary,
               borderRadius: Radii.chip,
             ),
             child: Center(

@@ -133,8 +133,8 @@ class _NavButton extends StatelessWidget {
                         item.icon!,
                         size: IconSizes.lg,
                         color: selected
-                            ? TextColors.inverse
-                            : TextColors.tertiary,
+                            ? TextColors.onBrand
+                            : TextColors.secondary,
                       ),
               ),
             ),

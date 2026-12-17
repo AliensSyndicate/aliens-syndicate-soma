@@ -17,8 +17,7 @@ class BrandMark extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: inverted ? BackgroundColors.surface : null,
-          gradient: inverted ? null : BackgroundColors.brandGradient,
+          color: inverted ? BackgroundColors.surface : BackgroundColors.brand,
           border: inverted ? Border.all(color: BorderColors.subtle, width: BorderWidths.thin) : null,
         ),
         padding: EdgeInsets.all(size * 0.12),

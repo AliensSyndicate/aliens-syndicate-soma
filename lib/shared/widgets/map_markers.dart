@@ -291,7 +291,7 @@ class ClusterMarker extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: BackgroundColors.brandGradient,
+                color: BackgroundColors.brand,
                 borderRadius: Radii.chip,
                 border: Border.all(color: BorderColors.markerOutline, width: BorderWidths.thick),
               ),
@@ -370,7 +370,7 @@ class EdgeMarker extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 5),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: BackgroundColors.brandGradient,
+                color: BackgroundColors.brand,
                 borderRadius: Radii.chip,
                 border: Border.all(color: BorderColors.markerOutline, width: BorderWidths.thick),
               ),
@@ -414,13 +414,13 @@ class PlaceMarker extends StatelessWidget {
     width: Sizes.placeMarker,
     height: Sizes.placeMarker,
     decoration: BoxDecoration(
-      color: BackgroundColors.surface,
+      color: BackgroundColors.brand,
       shape: BoxShape.circle,
       border: Border.all(color: BorderColors.markerOutline, width: BorderWidths.thick),
       boxShadow: Shadows.marker,
     ),
     child: Center(
-      child: AppIcon(icon, size: IconSizes.sm, color: AppColors.primary),
+      child: AppIcon(icon, size: IconSizes.sm, color: TextColors.onBrand),
     ),
   );
 }

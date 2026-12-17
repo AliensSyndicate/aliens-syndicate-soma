@@ -65,7 +65,7 @@ class AppHeaderButton extends StatelessWidget {
       width: 48,
       height: 48,
       decoration: const BoxDecoration(
-        color: BackgroundColors.surfaceMuted,
+        color: BackgroundColors.surface,
         shape: BoxShape.circle,
       ),
       child: Center(child: AppIcon(icon)),

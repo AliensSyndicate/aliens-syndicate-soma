@@ -547,10 +547,10 @@ class _RastroRecordScreenState extends State<RastroRecordScreen>
     final locInfo = _currentLocationInfo(context);
 
     return SystemBars(
-      color: BackgroundColors.screen,
+      color: AppColors.scrim,
       child: Scaffold(
         key: const ValueKey<String>('rastro-record-screen'),
-        backgroundColor: BackgroundColors.screen,
+        backgroundColor: AppColors.scrim,
         // Preserva o tamanho e estado do vídeo enquanto o teclado sobe na etapa de comentário.
         resizeToAvoidBottomInset: false,
         body: SafeArea(
@@ -991,10 +991,6 @@ class _SplitRecordProgressBar extends StatelessWidget {
   final double segment1;
   final double segment2;
 
-  static const Color _limeSpecular = Color(0xFFF4FFDF);
-  static const Color _limeOrigin = BackgroundColors.brand;
-  static const Color _limeVibrant = Color(0xFFC5FA78);
-
   @override
   Widget build(BuildContext context) => Row(
     children: <Widget>[
@@ -1015,19 +1011,9 @@ class _SplitRecordProgressBar extends StatelessWidget {
         child: _SegmentTrack(
           key: const ValueKey<String>('rastro-progress-seg2'),
           progress: segment2,
-          fillDecoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: <Color>[_limeSpecular, _limeOrigin, _limeVibrant],
-            ),
+          fillDecoration: const BoxDecoration(
+            color: BackgroundColors.brand,
             borderRadius: Radii.chip,
-            boxShadow: segment2 > 0
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: BackgroundColors.brand.withValues(alpha: 0.55),
-                      blurRadius: 8,
-                    ),
-                  ]
-                : null,
           ),
         ),
       ),
@@ -1274,10 +1260,6 @@ class _RecordRingPainter extends CustomPainter {
   final double strokeWidth;
   final Animation<double> progress;
 
-  static const Color _limeSpecular = Color(0xFFF4FFDF);
-  static const Color _limeOrigin = BackgroundColors.brand;
-  static const Color _limeVibrant = Color(0xFFC5FA78);
-
   @override
   void paint(Canvas canvas, Size size) {
     final double t = progress.value;
@@ -1331,27 +1313,11 @@ class _RecordRingPainter extends CustomPainter {
       final double seg2Start = startAngle + seg1MaxSweep;
       final double seg2Sweep = seg2MaxSweep * segment2;
 
-      final Paint glowPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth + 3
-        ..strokeCap = StrokeCap.round
-        ..color = BackgroundColors.brand.withValues(alpha: 0.40)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-      canvas.drawArc(arcRect, seg2Start, seg2Sweep, false, glowPaint);
-
       final Paint seg2Paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round
-        ..shader = const SweepGradient(
-          transform: GradientRotation(startAngle),
-          colors: <Color>[
-            _limeSpecular,
-            _limeOrigin,
-            _limeVibrant,
-            _limeOrigin,
-          ],
-        ).createShader(arcRect);
+        ..color = BackgroundColors.brand;
       canvas.drawArc(arcRect, seg2Start, seg2Sweep, false, seg2Paint);
     }
   }

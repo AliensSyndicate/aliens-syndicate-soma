@@ -59,7 +59,7 @@ Future<({MemoryBackends mem, AppServices services})> _mount(
     AppScope(
       services: services,
       child: MaterialApp(
-        theme: AppTheme.dark(),
+        theme: AppTheme.light(),
         locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

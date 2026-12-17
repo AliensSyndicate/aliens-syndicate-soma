@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Estiliza as barras do sistema para tema escuro (ícones claros), com cor sólida ou transparente.
+/// Estiliza as barras do sistema para tema claro (ícones escuros), com cor sólida ou transparente.
 class SystemBars extends StatelessWidget {
   const SystemBars({super.key, required Color this.color, required this.child})
     : transparent = false;
@@ -14,23 +14,31 @@ class SystemBars extends StatelessWidget {
   final bool transparent;
   final Widget child;
 
-  static SystemUiOverlayStyle styleFor(Color color) => SystemUiOverlayStyle(
-    statusBarColor: color,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: color,
-    systemNavigationBarDividerColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
-    systemNavigationBarContrastEnforced: false,
-  );
+  static SystemUiOverlayStyle styleFor(Color color) {
+    final bool isDark =
+        ThemeData.estimateBrightnessForColor(color) == Brightness.dark;
+    final Brightness iconBrightness =
+        isDark ? Brightness.light : Brightness.dark;
+    final Brightness iosStatusBarBrightness =
+        isDark ? Brightness.dark : Brightness.light;
+    return SystemUiOverlayStyle(
+      statusBarColor: color,
+      statusBarIconBrightness: iconBrightness,
+      statusBarBrightness: iosStatusBarBrightness,
+      systemNavigationBarColor: color,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: iconBrightness,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   static const SystemUiOverlayStyle transparentStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
     systemNavigationBarColor: Colors.transparent,
     systemNavigationBarDividerColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.dark,
     systemNavigationBarContrastEnforced: false,
   );
 

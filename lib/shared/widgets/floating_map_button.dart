@@ -65,7 +65,7 @@ class FloatingMapButton extends StatelessWidget {
     final Widget surface = isPrimaryBrand
         ? DecoratedBox(
             decoration: BoxDecoration(
-              gradient: BackgroundColors.brandGradient,
+              color: BackgroundColors.brand,
               borderRadius: radius,
               boxShadow: Shadows.floating,
             ),

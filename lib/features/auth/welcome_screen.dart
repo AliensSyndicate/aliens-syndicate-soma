@@ -36,16 +36,16 @@ class WelcomeScreen extends StatelessWidget {
     ],
   );
 
-  // Véu fosco suave para manter leitura sem esconder o mapa ao fundo.
+  // Véu fosco claro para manter leitura sem esconder o mapa ao fundo.
   static const LinearGradient _frostVeilGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: <double>[0.0, 0.32, 0.58, 1.0],
     colors: <Color>[
-      Color(0x000C0D10),
-      Color(0x000C0D10),
-      Color(0x400C0D10),
-      Color(0x730C0D10),
+      Color(0x00F2F2F2),
+      Color(0x00F2F2F2),
+      Color(0x88F2F2F2),
+      Color(0xE6F2F2F2),
     ],
   );
 
@@ -78,10 +78,13 @@ class WelcomeScreen extends StatelessWidget {
         body: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            Image.asset(
-              _mapBackgroundAsset,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
+            ColorFiltered(
+              colorFilter: MapTokens.welcomeTone,
+              child: Image.asset(
+                _mapBackgroundAsset,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+              ),
             ),
             ShaderMask(
               blendMode: BlendMode.dstIn,
@@ -93,10 +96,13 @@ class WelcomeScreen extends StatelessWidget {
                   sigmaY: _frostBlurSigma,
                   tileMode: TileMode.mirror,
                 ),
-                child: Image.asset(
-                  _mapBackgroundAsset,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
+                child: ColorFiltered(
+                  colorFilter: MapTokens.welcomeTone,
+                  child: Image.asset(
+                    _mapBackgroundAsset,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                  ),
                 ),
               ),
             ),

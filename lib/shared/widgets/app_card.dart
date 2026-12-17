@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
-import 'glass_surface.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -23,12 +22,21 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: margin,
-        child: GlassSurface(
-          blur: false,
-          color: color,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color ?? BackgroundColors.surface,
+            borderRadius: Radii.card,
+            boxShadow: Shadows.card,
+          ),
+          child: ClipRRect(
+            borderRadius: Radii.card,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(padding: padding, child: child),
+              ),
+            ),
           ),
         ),
       );

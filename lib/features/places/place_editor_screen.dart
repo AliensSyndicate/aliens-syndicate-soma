@@ -542,39 +542,33 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: selected ? Colors.transparent : BackgroundColors.chip,
+    color: selected ? BackgroundColors.brand : BackgroundColors.chip,
     borderRadius: Radii.chip,
     clipBehavior: Clip.antiAlias,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: selected ? BackgroundColors.brandGradient : null,
-        borderRadius: Radii.chip,
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacings.md,
-            vertical: Spacings.sm,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              AppIcon(
-                icon,
-                size: IconSizes.sm,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacings.md,
+          vertical: Spacings.sm,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppIcon(
+              icon,
+              size: IconSizes.sm,
+              color: selected ? TextColors.onBrand : TextColors.primary,
+            ),
+            const SizedBox(width: Spacings.xs),
+            Text(
+              label,
+              style: TextStyles.caption.copyWith(
                 color: selected ? TextColors.onBrand : TextColors.primary,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(width: Spacings.xs),
-              Text(
-                label,
-                style: TextStyles.caption.copyWith(
-                  color: selected ? TextColors.onBrand : TextColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),
@@ -613,10 +607,9 @@ class _WeekdaySelector extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: selectedDays.contains(i + 1) ? null : BackgroundColors.chip,
-              gradient: selectedDays.contains(i + 1)
-                  ? BackgroundColors.brandGradient
-                  : null,
+              color: selectedDays.contains(i + 1)
+                  ? BackgroundColors.brand
+                  : BackgroundColors.chip,
             ),
             child: Center(
               child: Text(

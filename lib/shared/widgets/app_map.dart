@@ -128,18 +128,31 @@ class AppMap extends StatelessWidget {
               },
       ),
       children: <Widget>[
-        TileLayer(
-          urlTemplate: style == MapStyle.satellite
-              ? MapTokens.tileUrlSatellite
-              : MapTokens.tileUrlStandard,
-          userAgentPackageName: MapTokens.userAgentPackage,
-          tileDimension: MapTokens.tileDimension,
-          zoomOffset: MapTokens.tileZoomOffset,
-          keepBuffer: MapTokens.tileKeepBuffer,
-          panBuffer: MapTokens.tilePanBuffer,
-          evictErrorTileStrategy:
-              EvictErrorTileStrategy.notVisibleRespectMargin,
-        ),
+        if (style == MapStyle.satellite)
+          TileLayer(
+            urlTemplate: MapTokens.tileUrlSatellite,
+            userAgentPackageName: MapTokens.userAgentPackage,
+            tileDimension: MapTokens.tileDimension,
+            zoomOffset: MapTokens.tileZoomOffset,
+            keepBuffer: MapTokens.tileKeepBuffer,
+            panBuffer: MapTokens.tilePanBuffer,
+            evictErrorTileStrategy:
+                EvictErrorTileStrategy.notVisibleRespectMargin,
+          )
+        else
+          ColorFiltered(
+            colorFilter: MapTokens.tileTone,
+            child: TileLayer(
+              urlTemplate: MapTokens.tileUrlStandard,
+              userAgentPackageName: MapTokens.userAgentPackage,
+              tileDimension: MapTokens.tileDimension,
+              zoomOffset: MapTokens.tileZoomOffset,
+              keepBuffer: MapTokens.tileKeepBuffer,
+              panBuffer: MapTokens.tilePanBuffer,
+              evictErrorTileStrategy:
+                  EvictErrorTileStrategy.notVisibleRespectMargin,
+            ),
+          ),
         if (circles.isNotEmpty)
           CircleLayer(
             circles: <CircleMarker>[

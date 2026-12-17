@@ -191,11 +191,7 @@ class _RoundActionButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final bool isPrimaryBrand =
-        backgroundColor == AppColors.primary ||
-        backgroundColor == BackgroundColors.brand;
-    return Semantics(
+  Widget build(BuildContext context) => Semantics(
       button: true,
       label: tooltip,
       child: Tooltip(
@@ -205,8 +201,7 @@ class _RoundActionButton extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isPrimaryBrand ? null : backgroundColor,
-              gradient: isPrimaryBrand ? BackgroundColors.brandGradient : null,
+              color: backgroundColor,
             ),
             child: Material(
               type: MaterialType.transparency,
@@ -231,5 +226,4 @@ class _RoundActionButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }

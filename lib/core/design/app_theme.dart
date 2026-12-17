@@ -4,18 +4,19 @@ import 'package:flutter/services.dart';
 import 'tokens.dart';
 
 abstract final class AppTheme {
-  static ThemeData dark() {
+  static ThemeData light() {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       error: AppColors.danger,
       surface: BackgroundColors.surface,
+      onSurface: TextColors.primary,
     );
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       colorScheme: scheme,
       fontFamily: FontFamilies.primary,
       scaffoldBackgroundColor: BackgroundColors.screen,
@@ -39,23 +40,27 @@ abstract final class AppTheme {
         scrolledUnderElevation: Elevations.none,
         centerTitle: true,
         titleTextStyle: TextStyles.subtitle,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: BackgroundColors.surfaceMuted,
+        backgroundColor: BackgroundColors.snackbar,
         contentTextStyle: TextStyle(
-          color: TextColors.primary,
+          color: TextColors.inverse,
           fontSize: FontSizes.body,
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: AppColors.primary,
+        activeTrackColor: AppColors.primaryDark,
         thumbColor: AppColors.primary,
         inactiveTrackColor: BorderColors.subtle,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
-      textSelectionTheme: const TextSelectionThemeData(cursorColor: AppColors.primary),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.primaryDark,
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppColors.primaryDark,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: BackgroundColors.input,

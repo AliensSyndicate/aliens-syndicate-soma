@@ -230,7 +230,7 @@ AppServices _buildServices(_FaultyAuthRepository auth) {
 Widget _buildApp(AppServices services) => AppScope(
   services: services,
   child: MaterialApp(
-    theme: AppTheme.dark(),
+    theme: AppTheme.light(),
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

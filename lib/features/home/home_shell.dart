@@ -126,7 +126,7 @@ class _NavProfileAvatar extends StatelessWidget {
     initials: user?.initials ?? '?',
     photoUrl: user?.photoUrl,
     size: Sizes.avatarSm,
-    ringColor: selected ? TextColors.inverse : null,
+    ringColor: selected ? TextColors.onBrand : null,
     ringWidth: BorderWidths.regular,
   );
 }

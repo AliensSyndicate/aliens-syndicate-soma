@@ -2,16 +2,23 @@ import 'package:flutter/painting.dart';
 
 /// Paleta bruta da marca e neutros; telas devem usar apenas tokens semânticos.
 abstract final class PaletteColors {
-  // brand800 é a tinta escura para texto e ícones sobre o verde-lima.
-  static const Color brand50 = Color(0xFFF4FFDF);
-  static const Color brand100 = Color(0xFFE7F4D3);
-  static const Color brand300 = Color(0xFF86A86F);
-  static const Color brand500 = Color(0xFFDEFFA9);
-  static const Color brand600 = Color(0xFFC5FA78);
-  static const Color brand800 = Color(0xFF23341B);
-  static const Color limeSoft = Color(0x2EDEFFA9);
+  // Paleta oficial do protótipo eSpin: lima #D9E732, oliva #A7B223, musgo #575D0F e grafite #2F302F.
+  static const Color brand50 = Color(0xFFF6F9D2);
+  static const Color brand100 = Color(0xFFEDF3A4);
+  static const Color brand300 = Color(0xFFC0CE2A);
+  static const Color brand500 = Color(0xFFD9E732);
+  static const Color brand600 = Color(0xFFA7B223);
+  static const Color brand700 = Color(0xFF575D0F);
+  static const Color brand800 = Color(0xFF2F302F);
+  static const Color limeSoft = Color(0x33D9E732);
 
   static const Color white = Color(0xFFFFFFFF);
+  static const Color canvas = Color(0xFFF2F2F2);
+  static const Color surfaceMutedLight = Color(0xFFE9E9E9);
+  static const Color inkPrimary = Color(0xFF2F302F);
+  static const Color inkSecondary = Color(0xFF6E6E6E);
+  static const Color inkTertiary = Color(0xFF9A9A9A);
+  static const Color inkDisabled = Color(0xFFC2C2C2);
 
   static const Color night950 = Color(0xFF0F0E13);
   static const Color night900 = Color(0xFF0C0D10);

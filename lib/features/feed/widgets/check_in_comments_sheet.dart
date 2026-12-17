@@ -316,7 +316,7 @@ class _CheckInCommentsSheetState extends State<_CheckInCommentsSheet> {
                                 width: 40,
                                 height: 40,
                                 decoration: const BoxDecoration(
-                                  gradient: BackgroundColors.brandGradient,
+                                  color: BackgroundColors.brand,
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Center(

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../core/design/tokens.dart';
@@ -96,7 +94,7 @@ class _OwnRastroSlot extends StatelessWidget {
               child: Container(
                 decoration: ShapeDecoration(
                   shape: AppAvatar.shapeFor(RastroStoriesHeader._avatarSize),
-                  gradient: BackgroundColors.brandGradient,
+                  color: BackgroundColors.brand,
                 ),
                 alignment: Alignment.center,
                 child: uploading
@@ -263,11 +261,6 @@ class _GradientGlassRingPainter extends CustomPainter {
   final bool unseen;
   final double cornerRadius;
 
-  static const Color _limeSpecular = Color(0xFFF4FFDF);
-  static const Color _limeOrigin = BackgroundColors.brand;
-  static const Color _limeVibrant = Color(0xFFC5FA78);
-  static const Color _limeDeep = Color(0xFF7FA95E);
-
   @override
   void paint(Canvas canvas, Size size) {
     final Rect bounds = Offset.zero & size;
@@ -284,29 +277,20 @@ class _GradientGlassRingPainter extends CustomPainter {
 
     final Paint ringPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..shader = unseen
-          ? const SweepGradient(
-              transform: GradientRotation(-math.pi * 0.75),
-              colors: <Color>[
-                _limeSpecular,
-                _limeOrigin,
-                _limeVibrant,
-                _limeDeep,
-                _limeOrigin,
-                _limeSpecular,
-              ],
-              stops: <double>[0.0, 0.22, 0.48, 0.72, 0.88, 1.0],
-            ).createShader(bounds)
-          : LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[
-                Colors.white.withValues(alpha: 0.42),
-                Colors.white.withValues(alpha: 0.16),
-                Colors.white.withValues(alpha: 0.28),
-              ],
-            ).createShader(bounds);
+      ..strokeWidth = strokeWidth;
+    if (unseen) {
+      ringPaint.color = BackgroundColors.brand;
+    } else {
+      ringPaint.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: <Color>[
+          Colors.white.withValues(alpha: 0.42),
+          Colors.white.withValues(alpha: 0.16),
+          Colors.white.withValues(alpha: 0.28),
+        ],
+      ).createShader(bounds);
+    }
     canvas.drawRSuperellipse(outerShape, ringPaint);
 
     final double innerInset = strokeWidth;

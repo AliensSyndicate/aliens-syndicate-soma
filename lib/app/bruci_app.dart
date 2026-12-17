@@ -39,7 +39,7 @@ class BruciApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         ),
         onGenerateTitle: (BuildContext context) => context.l10n.appName,
-        theme: AppTheme.dark(),
+        theme: AppTheme.light(),
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,

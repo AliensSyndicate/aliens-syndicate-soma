@@ -1,20 +1,15 @@
 import 'package:flutter/painting.dart';
 
 abstract final class MapTokens {
-  /// Mapa padrão no visual escuro do Uber, só nos tiles: terreno ~#1C1C1C,
-  /// vias ~#363636, água ~#0F0F0F e rótulos cinza-claros; tudo neutro, e só a
-  /// rota e os pins do app (lima) têm cor.
-  ///
-  /// A base é o `dark-v11` (terreno 0,16, vias 0,24, água 0,12, medidos em um
-  /// tile real). O filtro tira o leve tom de cor e dá mais contraste
-  /// (`saída = 1,3 * luminância - 0,10`), com o terreno indo a #1C1C1C. O
-  /// satélite não passa por ele.
-  static const double _uberGain = 1.3;
-  static const double _uberOffset = -0.10 * 255;
+  /// Mapa claro monocromático estilo eSpin: dessatura o `light-v11` mantendo
+  /// vias brancas (`#FFFFFF`) e quadras cinza-claras (`#F2F2F2`), destacando
+  /// apenas rotas e pins no lima `#D9E732`. O satélite não passa por este filtro.
+  static const double _lightGain = 1.15;
+  static const double _lightOffset = -38;
   static const ColorFilter tileTone = ColorFilter.matrix(<double>[
-    _uberGain * 0.2126, _uberGain * 0.7152, _uberGain * 0.0722, 0, _uberOffset, //
-    _uberGain * 0.2126, _uberGain * 0.7152, _uberGain * 0.0722, 0, _uberOffset,
-    _uberGain * 0.2126, _uberGain * 0.7152, _uberGain * 0.0722, 0, _uberOffset,
+    _lightGain * 0.2126, _lightGain * 0.7152, _lightGain * 0.0722, 0, _lightOffset, //
+    _lightGain * 0.2126, _lightGain * 0.7152, _lightGain * 0.0722, 0, _lightOffset,
+    _lightGain * 0.2126, _lightGain * 0.7152, _lightGain * 0.0722, 0, _lightOffset,
     0, 0, 0, 1, 0,
   ]);
 
@@ -46,7 +41,7 @@ abstract final class MapTokens {
   static const int tilePanBuffer = 2;
 
   static const String tileUrlStandard =
-      '$_mapboxTiles/mapbox/dark-v11/tiles/512/{z}/{x}/{y}?access_token=$mapboxAccessToken';
+      '$_mapboxTiles/mapbox/light-v11/tiles/512/{z}/{x}/{y}?access_token=$mapboxAccessToken';
   static const String tileUrlSatellite =
       '$_mapboxTiles/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}?access_token=$mapboxAccessToken';
   static const String userAgentPackage = 'com.alienssyndicate.bruci';

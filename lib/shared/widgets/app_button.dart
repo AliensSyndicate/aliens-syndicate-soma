@@ -41,16 +41,16 @@ class AppButton extends StatelessWidget {
   _ButtonColors get _colors => switch (variant) {
         AppButtonVariant.primary => const _ButtonColors(AppColors.primary, AppColors.onPrimary, null),
         AppButtonVariant.secondary =>
-          const _ButtonColors(Glass.tint, TextColors.brand, null, glass: true),
-        AppButtonVariant.outline => const _ButtonColors(Glass.tint, TextColors.brand, null, glass: true),
+          const _ButtonColors(Glass.tint, TextColors.primary, null, glass: true),
+        AppButtonVariant.outline => const _ButtonColors(Glass.tint, TextColors.primary, null, glass: true),
         AppButtonVariant.text => const _ButtonColors(Colors.transparent, TextColors.brand, null),
         AppButtonVariant.danger => _ButtonColors(
-            AppColors.danger.withValues(alpha: 0.78), TextColors.inverse, null, glass: true),
+            AppColors.danger.withValues(alpha: 0.90), TextColors.inverse, null, glass: true),
         AppButtonVariant.google =>
           const _ButtonColors(BackgroundColors.googleButton, TextColors.googleButton, BorderColors.googleButton),
         AppButtonVariant.apple =>
           const _ButtonColors(BackgroundColors.appleButton, TextColors.appleButton, BorderColors.subtle),
-        AppButtonVariant.onBrand => const _ButtonColors(Glass.tint, TextColors.brand, null, glass: true),
+        AppButtonVariant.onBrand => const _ButtonColors(Glass.tint, TextColors.onBrand, null, glass: true),
       };
 
   @override
@@ -76,8 +76,7 @@ class AppButton extends StatelessWidget {
             ],
           );
     final bool transparent = variant == AppButtonVariant.text;
-    final bool isPrimaryBrand = variant == AppButtonVariant.primary;
-    final bool filled = !transparent && !c.glass && !isPrimaryBrand;
+    final bool filled = !transparent && !c.glass;
     final Widget ink = Material(
       color: filled ? c.background : Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -107,14 +106,6 @@ class AppButton extends StatelessWidget {
               ? GlassSurface(
                   borderRadius: Radii.button,
                   color: c.background,
-                  child: ink,
-                )
-              : isPrimaryBrand
-              ? DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: BackgroundColors.brandGradient,
-                    borderRadius: Radii.button,
-                  ),
                   child: ink,
                 )
               : ink,
