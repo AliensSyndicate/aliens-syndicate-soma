@@ -44,6 +44,7 @@ abstract final class FirebaseErrorMapper {
         'group-full' => AppErrorCode.groupFull,
         'already-member' => AppErrorCode.alreadyMember,
         'request-rejected' => AppErrorCode.requestRejected,
+        'not-admin' => AppErrorCode.notGroupAdmin,
         'too-soon' ||
         'too-many-invites' ||
         'too-many-requests' => AppErrorCode.tooManyRequests,

@@ -7,6 +7,9 @@ import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
 import '../../data/models/group.dart';
+import '../../domain/plus/plus_plans.dart';
+import '../plus/plus_controller.dart';
+import '../plus/plus_upsell_sheet.dart';
 import '../../data/models/connection_profile.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_button.dart';
@@ -16,11 +19,19 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 
 class GroupDraft {
-  const GroupDraft({required this.name, this.description = '', this.photo});
+  const GroupDraft({
+    required this.name,
+    this.description = '',
+    this.photo,
+    this.plusTier,
+  });
 
   final String name;
   final String description;
   final Uint8List? photo;
+
+  /// Faixa Plus escolhida; a compra acontece depois que o grupo é criado.
+  final PlusTier? plusTier;
 }
 
 /// Retorna `true` ao concluir a criação do grupo.
@@ -40,7 +51,8 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
   bool _busy = false;
 
   /// Exclui o criador, que já entra automaticamente.
-  static const int _maxPicked = Group.maxMembers - 1;
+  int get _maxPicked =>
+      (widget.draft.plusTier?.maxMembers ?? Group.maxMembers) - 1;
 
   @override
   void didChangeDependencies() {
@@ -50,7 +62,13 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
 
   void _toggle(ConnectionProfile person, bool value) {
     if (value && _selected.length >= _maxPicked) {
-      showAppSnack(context, context.l10n.errorGroupFull(Group.maxMembers));
+      final PlusTier? plus = widget.draft.plusTier;
+      showAppSnack(
+        context,
+        plus == null
+            ? context.l10n.errorGroupFull(Group.maxMembers)
+            : context.l10n.plusTierPeople(plus.maxMembers),
+      );
       return;
     }
     setState(() {
@@ -108,6 +126,19 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.errorMessage(failure))),
       );
+    }
+    // Grupo Plus: só depois de existir (e já com os membros) vai à loja. Se a
+    // compra não sair, ele continua como grupo comum e pode virar Plus depois.
+    final PlusTier? plusTier = draft.plusTier;
+    if (plusTier != null && mounted) {
+      final PlusPurchaseResult? r = await purchasePlus(
+        context,
+        groupId: group.id,
+        tier: plusTier,
+      );
+      if (r == null) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.groupCreatePlusFailed)));
+      }
     }
     if (navigator.mounted) navigator.pop(true);
   }

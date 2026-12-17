@@ -256,7 +256,8 @@ class GroupController extends ChangeNotifier {
 
   Future<InvitePreview> previewInvite(String token) => _invites.preview(token);
 
-  Future<void> requestJoin(String token) => _invites.requestJoin(token);
+  Future<JoinRequestStatus> requestJoin(String token) =>
+      _invites.requestJoin(token);
 
   Future<void> cancelJoinRequest(String token) =>
       _invites.cancelRequest(token);

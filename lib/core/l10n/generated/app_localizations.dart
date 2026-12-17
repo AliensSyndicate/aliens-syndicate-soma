@@ -2619,6 +2619,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your groups were notified'**
   String get arrivedSafeSent;
+
+  /// No description provided for @errorNotGroupAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person who pays for this Plus group can do that.'**
+  String get errorNotGroupAdmin;
+
+  /// No description provided for @errorPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase could not be completed. Please try again.'**
+  String get errorPurchaseFailed;
+
+  /// No description provided for @errorBillingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are not available right now.'**
+  String get errorBillingUnavailable;
+
+  /// No description provided for @plusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus group'**
+  String get plusTitle;
+
+  /// No description provided for @plusMakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this a Plus group'**
+  String get plusMakeTitle;
+
+  /// No description provided for @plusUpgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade this group'**
+  String get plusUpgradeTitle;
+
+  /// No description provided for @plusDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Family group'**
+  String get plusDefaultName;
+
+  /// No description provided for @plusCommonGroupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A common group is free and has no administrator. A Plus group has one payer who manages the members.'**
+  String get plusCommonGroupBody;
+
+  /// No description provided for @plusPayerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You become the only administrator: you add and remove members. Anyone can leave on their own. The plan covers everyone in the group.'**
+  String get plusPayerNote;
+
+  /// No description provided for @plusBenefitAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'One administrator manages who is in the group'**
+  String get plusBenefitAdmin;
+
+  /// No description provided for @plusBenefitLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite links add people straight away, with no approval step'**
+  String get plusBenefitLink;
+
+  /// No description provided for @plusComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon to Plus groups: 30-day location history and reports, smart alerts, trip follow, Destination mode and recurring sharing.'**
+  String get plusComingSoon;
+
+  /// No description provided for @plusTierPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} people'**
+  String plusTierPeople(int count);
+
+  /// No description provided for @plusPricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month'**
+  String plusPricePerMonth(String price);
+
+  /// No description provided for @plusSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plusSubscribe;
+
+  /// No description provided for @plusConfirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming your purchase…'**
+  String get plusConfirming;
+
+  /// No description provided for @plusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done! Your group is now Plus.'**
+  String get plusConfirmed;
+
+  /// No description provided for @plusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase made. It is still being confirmed and the group will update by itself in a moment.'**
+  String get plusPending;
+
+  /// No description provided for @plusRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get plusRestore;
+
+  /// No description provided for @plusRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored'**
+  String get plusRestored;
+
+  /// No description provided for @plusManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get plusManage;
+
+  /// No description provided for @plusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are not available in this version of the app.'**
+  String get plusUnavailable;
+
+  /// No description provided for @plusNoLargerPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'This group is already on the largest plan (100 people).'**
+  String get plusNoLargerPlan;
+
+  /// No description provided for @plusAskPayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person who pays for this group can add people or change the plan. Ask them.'**
+  String get plusAskPayer;
+
+  /// No description provided for @plusGroupSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} people · paid until {date}'**
+  String plusGroupSummary(int count, String date);
+
+  /// No description provided for @plusBillingIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not renew the subscription. The group stays active until {date}; after that it is hidden and later deleted.'**
+  String plusBillingIssue(String date);
+
+  /// No description provided for @plusCancelledUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription cancelled. The group stays active until {date}.'**
+  String plusCancelledUntil(String date);
+
+  /// No description provided for @groupCreatePlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus group'**
+  String get groupCreatePlus;
+
+  /// No description provided for @groupCreatePlusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid. You administer it and pick how many people it holds.'**
+  String get groupCreatePlusBody;
+
+  /// No description provided for @groupCreatePlusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The group was created as a common group because the purchase was not completed. You can make it Plus later, from the group page.'**
+  String get groupCreatePlusFailed;
+
+  /// No description provided for @subscriptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus subscriptions'**
+  String get subscriptionsTitle;
+
+  /// No description provided for @subscriptionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t pay for any Plus group.'**
+  String get subscriptionsEmpty;
+
+  /// No description provided for @subscriptionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active · up to {count} people · paid until {date}'**
+  String subscriptionActive(int count, String date);
+
+  /// No description provided for @subscriptionInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until payment is fixed. Deleted on {date} if nothing changes.'**
+  String subscriptionInactive(String date);
+
+  /// No description provided for @subscriptionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get subscriptionDeleted;
+
+  /// No description provided for @subscriptionUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus group'**
+  String get subscriptionUnnamed;
+
+  /// No description provided for @joinJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined {group}'**
+  String joinJoined(String group);
+
+  /// No description provided for @joinAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a Plus group: the link adds you straight away.'**
+  String get joinAutoNote;
 }
 
 class _AppLocalizationsDelegate

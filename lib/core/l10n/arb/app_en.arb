@@ -787,5 +787,105 @@
   },
   "channelRequests": "Requests",
   "arrivedSafe": "I arrived safely",
-  "arrivedSafeSent": "Your groups were notified"
+  "arrivedSafeSent": "Your groups were notified",
+  "errorNotGroupAdmin": "Only the person who pays for this Plus group can do that.",
+  "errorPurchaseFailed": "The purchase could not be completed. Please try again.",
+  "errorBillingUnavailable": "Purchases are not available right now.",
+  "plusTitle": "Plus group",
+  "plusMakeTitle": "Make this a Plus group",
+  "plusUpgradeTitle": "Upgrade this group",
+  "plusDefaultName": "Family group",
+  "plusCommonGroupBody": "A common group is free and has no administrator. A Plus group has one payer who manages the members.",
+  "plusPayerNote": "You become the only administrator: you add and remove members. Anyone can leave on their own. The plan covers everyone in the group.",
+  "plusBenefitAdmin": "One administrator manages who is in the group",
+  "plusBenefitLink": "Invite links add people straight away, with no approval step",
+  "plusComingSoon": "Coming soon to Plus groups: 30-day location history and reports, smart alerts, trip follow, Destination mode and recurring sharing.",
+  "plusTierPeople": "Up to {count} people",
+  "@plusTierPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plusPricePerMonth": "{price} per month",
+  "@plusPricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plusSubscribe": "Subscribe",
+  "plusConfirming": "Confirming your purchase…",
+  "plusConfirmed": "Done! Your group is now Plus.",
+  "plusPending": "Purchase made. It is still being confirmed and the group will update by itself in a moment.",
+  "plusRestore": "Restore purchases",
+  "plusRestored": "Purchases restored",
+  "plusManage": "Manage subscription",
+  "plusUnavailable": "Purchases are not available in this version of the app.",
+  "plusNoLargerPlan": "This group is already on the largest plan (100 people).",
+  "plusAskPayer": "Only the person who pays for this group can add people or change the plan. Ask them.",
+  "plusGroupSummary": "Up to {count} people · paid until {date}",
+  "@plusGroupSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusBillingIssue": "We could not renew the subscription. The group stays active until {date}; after that it is hidden and later deleted.",
+  "@plusBillingIssue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusCancelledUntil": "Subscription cancelled. The group stays active until {date}.",
+  "@plusCancelledUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupCreatePlus": "Plus group",
+  "groupCreatePlusBody": "Paid. You administer it and pick how many people it holds.",
+  "groupCreatePlusFailed": "The group was created as a common group because the purchase was not completed. You can make it Plus later, from the group page.",
+  "subscriptionsTitle": "Plus subscriptions",
+  "subscriptionsEmpty": "You don't pay for any Plus group.",
+  "subscriptionActive": "Active · up to {count} people · paid until {date}",
+  "@subscriptionActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionInactive": "Hidden until payment is fixed. Deleted on {date} if nothing changes.",
+  "@subscriptionInactive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionDeleted": "Deleted",
+  "subscriptionUnnamed": "Plus group",
+  "joinJoined": "You joined {group}",
+  "@joinJoined": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAutoNote": "This is a Plus group: the link adds you straight away."
 }

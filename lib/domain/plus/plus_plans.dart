@@ -6,6 +6,10 @@ class PlusTier {
   /// Capacidade contratada (o titular conta como integrante).
   final int maxMembers;
   final int monthlyPriceCents;
+
+  /// Produto na loja (RevenueCat): `bruci_plus_<capacidade>`. O servidor lê a
+  /// capacidade desse mesmo padrão (`functions/revenuecat.js`).
+  String get productId => 'bruci_plus_$maxMembers';
 }
 
 enum InviteDecisionKind {
@@ -27,6 +31,10 @@ class InviteDecision {
 }
 
 abstract final class PlusPlans {
+  /// Faixas que comportam [members] integrantes.
+  static List<PlusTier> fitting(int members) =>
+      tiers.where((PlusTier t) => t.maxMembers >= members).toList();
+
   static const List<PlusTier> tiers = <PlusTier>[
     PlusTier(maxMembers: 5, monthlyPriceCents: 990),
     PlusTier(maxMembers: 10, monthlyPriceCents: 1490),

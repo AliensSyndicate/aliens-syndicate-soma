@@ -5,7 +5,7 @@ import '../models/group_invite.dart';
 ///
 /// Erros: `AppErrorCode.inviteInvalid`, `inviteExpired`, `inviteRevoked`,
 /// `groupUnavailable`, `groupFull`, `alreadyMember`, `requestRejected`,
-/// `tooManyRequests`, `permissionDenied`.
+/// `tooManyRequests`, `permissionDenied`, `notGroupAdmin`.
 abstract interface class InviteRepository {
   Future<CreatedInvite> createInvite(String groupId, {Duration? ttl});
 
@@ -15,14 +15,15 @@ abstract interface class InviteRepository {
 
   Future<InvitePreview> preview(String token);
 
-  /// Pede para entrar; só entra depois que um membro aprovar.
-  Future<void> requestJoin(String token);
+  /// Pede para entrar. Em grupo comum fica `pending` até um membro aprovar; em
+  /// grupo Plus o link já vale como autorização e a resposta é `approved`.
+  Future<JoinRequestStatus> requestJoin(String token);
 
   /// Cancela o próprio pedido pendente feito com [token].
   Future<void> cancelRequest(String token);
 
   Stream<List<JoinRequest>> watchPendingRequests(String groupId);
 
-  /// Qualquer membro aprova ou recusa (o grupo não tem administrador).
+  /// Grupo comum: qualquer membro aprova ou recusa. Grupo Plus: só o titular.
   Future<void> decide(String groupId, String requesterUid, {required bool approve});
 }

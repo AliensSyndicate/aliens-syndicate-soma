@@ -12,6 +12,9 @@ abstract interface class ExternalActions {
   Future<bool> call(String phone);
 
   Future<bool> sendSms(List<String> phones, String body);
+
+  /// Abre um endereço no navegador/app externo (ex.: gerenciar assinatura na loja).
+  Future<bool> openUrl(String url);
 }
 
 class PlatformExternalActions implements ExternalActions {
@@ -41,6 +44,12 @@ class PlatformExternalActions implements ExternalActions {
   Future<bool> sendSms(List<String> phones, String body) => _launch(
         Uri(scheme: 'sms', path: phones.join(','), queryParameters: <String, String>{'body': body}),
       );
+
+  @override
+  Future<bool> openUrl(String url) {
+    final Uri? uri = Uri.tryParse(url);
+    return uri == null ? Future<bool>.value(false) : _launch(uri);
+  }
 
   Future<bool> _launch(Uri uri) async {
     try {
@@ -73,6 +82,12 @@ class RecordingExternalActions implements ExternalActions {
   @override
   Future<bool> sendSms(List<String> phones, String body) async {
     log.add('sms:${phones.join(',')}');
+    return true;
+  }
+
+  @override
+  Future<bool> openUrl(String url) async {
+    log.add('url:$url');
     return true;
   }
 }

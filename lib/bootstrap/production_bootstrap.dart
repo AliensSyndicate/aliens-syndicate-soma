@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
 
 import '../app/app_services.dart';
 import '../core/l10n/generated/app_localizations.dart';
@@ -12,6 +13,10 @@ import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_invite_repository.dart';
+import '../data/firebase/firestore_subscription_repository.dart';
+import '../data/memory/memory_subscription_repository.dart';
+import '../services/billing/billing_service.dart';
+import '../services/billing/revenuecat_billing_service.dart';
 import '../services/push/fcm_push_service.dart';
 import '../services/push/push_service.dart';
 import '../data/firebase/firestore_place_repository.dart';
@@ -66,6 +71,17 @@ abstract final class ProductionBootstrap {
       },
     );
 
+    const String androidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
+    const String iosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
+    final String billingKey = defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
+    // Sem a chave pública do RevenueCat neste build, não há compra (só leitura).
+    final BillingService billing = billingKey.isEmpty
+        ? const UnavailableBillingService()
+        : RevenueCatBillingService(
+            apiKey: billingKey,
+            actions: const PlatformExternalActions(),
+          );
+
     final PlatformGeocodingService geocodingService = PlatformGeocodingService();
     final AppBackends backends = AppBackends(
       auth: firebaseReady ? FirebaseAuthRepository() : const UnavailableAuthRepository(),
@@ -87,6 +103,10 @@ abstract final class ProductionBootstrap {
               users: MemoryUserRepository(),
               uid: () => null,
             ),
+      subscriptions: firebaseReady
+          ? FirestoreSubscriptionRepository()
+          : MemorySubscriptionRepository(),
+      billing: billing,
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),

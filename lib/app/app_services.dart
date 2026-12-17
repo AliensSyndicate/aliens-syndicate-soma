@@ -33,6 +33,9 @@ import '../services/platform/external_actions.dart';
 import '../data/repositories/invite_repository.dart';
 import '../data/repositories/privacy_repository.dart';
 import '../services/platform/photo_picker.dart';
+import '../services/billing/billing_service.dart';
+import '../data/repositories/subscription_repository.dart';
+import '../features/plus/plus_controller.dart';
 import '../services/push/push_service.dart';
 import '../services/platform/sharing_tile.dart';
 
@@ -44,6 +47,8 @@ class AppBackends {
     required this.connections,
     required this.privacy,
     required this.invites,
+    required this.subscriptions,
+    required this.billing,
     required this.places,
     required this.history,
     required this.events,
@@ -67,6 +72,8 @@ class AppBackends {
   final ConnectionRepository connections;
   final PrivacyRepository privacy;
   final InviteRepository invites;
+  final SubscriptionRepository subscriptions;
+  final BillingService billing;
   final PlaceRepository places;
   final HistoryRepository history;
   final EventRepository events;
@@ -115,6 +122,11 @@ class AppServices {
       cache: backends.cache,
       settings: settings,
     );
+    plus = PlusController(
+      subscriptions: backends.subscriptions,
+      billing: backends.billing,
+      uid: () => groups.uid,
+    );
     session.beforeSignOut = (String uid) {
       if (_pushUid == uid) _pushUid = null;
       return backends.push.unregister(uid);
@@ -142,6 +154,7 @@ class AppServices {
   late final AlertDispatcher alerts;
   late final SessionController session;
   late final GroupController groups;
+  late final PlusController plus;
   final HomeController home = HomeController();
 
   /// Navegador do app: usado para abrir a tela certa ao tocar em uma notificação.

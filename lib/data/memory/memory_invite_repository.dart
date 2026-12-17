@@ -32,6 +32,17 @@ class MemoryInviteRepository implements InviteRepository {
   /// Capacidade contratada por grupo (Plus); sem entrada vale o limite gratuito.
   final Map<String, int> capacity = <String, int>{};
 
+  /// Titular de cada grupo Plus (grupo comum não tem entrada).
+  final Map<String, String> payers = <String, String>{};
+
+  void _assertCanManage(Group g, String me) {
+    if (!g.hasMember(me)) throw const AppException(AppErrorCode.permissionDenied);
+    final String? payer = payers[g.id];
+    if (payer != null && payer != me) {
+      throw const AppException(AppErrorCode.notGroupAdmin);
+    }
+  }
+
   static const Duration defaultTtl = Duration(days: 7);
   static const Duration maxTtl = Duration(days: 30);
   static const int maxActiveInvites = 10;
@@ -83,7 +94,7 @@ class MemoryInviteRepository implements InviteRepository {
   Future<CreatedInvite> createInvite(String groupId, {Duration? ttl}) async {
     final String me = _me();
     final Group g = _group(groupId);
-    if (!g.hasMember(me)) throw const AppException(AppErrorCode.permissionDenied);
+    _assertCanManage(g, me);
     final DateTime now = _clock();
     final int active = _invites.values
         .where((GroupInvite i) => i.groupId == groupId && i.stateAt(now) == InviteState.active)
@@ -110,9 +121,7 @@ class MemoryInviteRepository implements InviteRepository {
   @override
   Future<void> revokeInvite(String groupId, String inviteId) async {
     final String me = _me();
-    if (!_group(groupId).hasMember(me)) {
-      throw const AppException(AppErrorCode.permissionDenied);
-    }
+    _assertCanManage(_group(groupId), me);
     final GroupInvite? i = _invites[inviteId];
     if (i == null || i.groupId != groupId) {
       throw const AppException(AppErrorCode.inviteInvalid);
@@ -152,12 +161,13 @@ class MemoryInviteRepository implements InviteRepository {
       inviterName: inviter?.firstName ?? '',
       expiresAt: invite.expiresAt,
       alreadyMember: g.hasMember(me),
+      autoJoin: payers.containsKey(g.id),
       pending: _requests['${g.id}_$me']?.status == JoinRequestStatus.pending,
     );
   }
 
   @override
-  Future<void> requestJoin(String token) async {
+  Future<JoinRequestStatus> requestJoin(String token) async {
     final String me = _me();
     final GroupInvite invite = _validInvite(token);
     final Group g = _group(invite.groupId);
@@ -167,11 +177,38 @@ class MemoryInviteRepository implements InviteRepository {
     }
     final String key = '${g.id}_$me';
     final JoinRequest? prev = _requests[key];
-    if (prev != null && prev.status == JoinRequestStatus.pending) return;
+    if (prev != null && prev.status == JoinRequestStatus.pending) {
+      return JoinRequestStatus.pending;
+    }
     if (prev != null && prev.status == JoinRequestStatus.rejected) {
       throw const AppException(AppErrorCode.requestRejected);
     }
     final AppUser? profile = users.users[me];
+    if (payers.containsKey(g.id)) {
+      // Grupo Plus: o link já é a autorização do titular.
+      groups.seedMember(
+        GroupMember(
+          uid: me,
+          groupId: g.id,
+          firstName: profile?.firstName ?? '',
+          lastName: profile?.lastName ?? '',
+          photoUrl: profile?.photoUrl,
+          sharingLocation: false,
+          joinedAt: _clock(),
+        ),
+      );
+      _requests[key] = JoinRequest(
+        groupId: g.id,
+        uid: me,
+        firstName: profile?.firstName ?? '',
+        lastName: profile?.lastName ?? '',
+        photoUrl: profile?.photoUrl,
+        status: JoinRequestStatus.approved,
+        createdAt: _clock(),
+      );
+      _changes.add(null);
+      return JoinRequestStatus.approved;
+    }
     _requests[key] = JoinRequest(
       groupId: g.id,
       uid: me,
@@ -182,6 +219,7 @@ class MemoryInviteRepository implements InviteRepository {
       createdAt: _clock(),
     );
     _changes.add(null);
+    return JoinRequestStatus.pending;
   }
 
   @override
@@ -209,7 +247,7 @@ class MemoryInviteRepository implements InviteRepository {
   Future<void> decide(String groupId, String requesterUid, {required bool approve}) async {
     final String me = _me();
     final Group g = _group(groupId);
-    if (!g.hasMember(me)) throw const AppException(AppErrorCode.permissionDenied);
+    _assertCanManage(g, me);
     final String key = '${groupId}_$requesterUid';
     final JoinRequest? r = _requests[key];
     if (r == null || r.status != JoinRequestStatus.pending) {

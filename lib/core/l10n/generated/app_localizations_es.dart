@@ -1488,4 +1488,149 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get arrivedSafeSent => 'Tus grupos fueron avisados';
+
+  @override
+  String get errorNotGroupAdmin =>
+      'Solo quien paga este grupo Plus puede hacerlo.';
+
+  @override
+  String get errorPurchaseFailed =>
+      'No se pudo completar la compra. Inténtalo de nuevo.';
+
+  @override
+  String get errorBillingUnavailable =>
+      'Las compras no están disponibles en este momento.';
+
+  @override
+  String get plusTitle => 'Grupo Plus';
+
+  @override
+  String get plusMakeTitle => 'Convertir en grupo Plus';
+
+  @override
+  String get plusUpgradeTitle => 'Ampliar este grupo';
+
+  @override
+  String get plusDefaultName => 'Grupo Familia';
+
+  @override
+  String get plusCommonGroupBody =>
+      'Un grupo común es gratis y no tiene administrador. Un grupo Plus tiene un titular que paga y gestiona a los integrantes.';
+
+  @override
+  String get plusPayerNote =>
+      'Serás el único administrador: añades y quitas integrantes. Cualquiera puede salir por su cuenta. El plan cubre a todo el grupo.';
+
+  @override
+  String get plusBenefitAdmin =>
+      'Un administrador controla quién está en el grupo';
+
+  @override
+  String get plusBenefitLink =>
+      'Los enlaces de invitación añaden a las personas al instante, sin aprobación';
+
+  @override
+  String get plusComingSoon =>
+      'Próximamente en los grupos Plus: historial de 30 días e informes, alertas inteligentes, seguir viaje, Modo Destino y uso compartido recurrente.';
+
+  @override
+  String plusTierPeople(int count) {
+    return 'Hasta $count personas';
+  }
+
+  @override
+  String plusPricePerMonth(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String get plusSubscribe => 'Suscribirse';
+
+  @override
+  String get plusConfirming => 'Confirmando tu compra…';
+
+  @override
+  String get plusConfirmed => '¡Listo! Tu grupo ahora es Plus.';
+
+  @override
+  String get plusPending =>
+      'Compra realizada. Aún se está confirmando y el grupo se actualizará solo en un momento.';
+
+  @override
+  String get plusRestore => 'Restaurar compras';
+
+  @override
+  String get plusRestored => 'Compras restauradas';
+
+  @override
+  String get plusManage => 'Gestionar suscripción';
+
+  @override
+  String get plusUnavailable =>
+      'Las compras no están disponibles en esta versión de la app.';
+
+  @override
+  String get plusNoLargerPlan =>
+      'Este grupo ya está en el plan más grande (100 personas).';
+
+  @override
+  String get plusAskPayer =>
+      'Solo quien paga este grupo puede añadir personas o cambiar el plan. Habla con esa persona.';
+
+  @override
+  String plusGroupSummary(int count, String date) {
+    return 'Hasta $count personas · pagado hasta $date';
+  }
+
+  @override
+  String plusBillingIssue(String date) {
+    return 'No pudimos renovar la suscripción. El grupo sigue activo hasta $date; después queda oculto y más adelante se elimina.';
+  }
+
+  @override
+  String plusCancelledUntil(String date) {
+    return 'Suscripción cancelada. El grupo sigue activo hasta $date.';
+  }
+
+  @override
+  String get groupCreatePlus => 'Grupo Plus';
+
+  @override
+  String get groupCreatePlusBody =>
+      'De pago. Tú lo administras y eliges cuántas personas caben.';
+
+  @override
+  String get groupCreatePlusFailed =>
+      'El grupo se creó como común porque la compra no se completó. Puedes convertirlo en Plus después, desde la página del grupo.';
+
+  @override
+  String get subscriptionsTitle => 'Suscripciones Plus';
+
+  @override
+  String get subscriptionsEmpty => 'No pagas ningún grupo Plus.';
+
+  @override
+  String subscriptionActive(int count, String date) {
+    return 'Activo · hasta $count personas · pagado hasta $date';
+  }
+
+  @override
+  String subscriptionInactive(String date) {
+    return 'Oculto hasta regularizar el pago. Se elimina el $date si nada cambia.';
+  }
+
+  @override
+  String get subscriptionDeleted => 'Eliminado';
+
+  @override
+  String get subscriptionUnnamed => 'Grupo Plus';
+
+  @override
+  String joinJoined(String group) {
+    return 'Te uniste a $group';
+  }
+
+  @override
+  String get joinAutoNote =>
+      'Este es un grupo Plus: el enlace te añade al instante.';
 }

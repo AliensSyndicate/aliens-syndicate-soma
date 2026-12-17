@@ -75,8 +75,14 @@ class FirestoreInviteRepository implements InviteRepository {
       InvitePreview.fromMap(await _call(<String, dynamic>{'action': 'preview', 'token': token}));
 
   @override
-  Future<void> requestJoin(String token) async {
-    await _call(<String, dynamic>{'action': 'request', 'token': token});
+  Future<JoinRequestStatus> requestJoin(String token) async {
+    final Map<String, dynamic> r = await _call(<String, dynamic>{
+      'action': 'request',
+      'token': token,
+    });
+    return r['status'] == 'approved'
+        ? JoinRequestStatus.approved
+        : JoinRequestStatus.pending;
   }
 
   @override

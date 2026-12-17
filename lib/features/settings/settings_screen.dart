@@ -106,6 +106,14 @@ class SettingsScreen extends StatelessWidget {
                     Navigator.of(context).pushNamed(AppRoutes.myPlaces),
               ),
               AppListTile(
+                key: const ValueKey<String>('open-subscriptions'),
+                leadingIcon: AppIcons.group,
+                title: l10n.subscriptionsTitle,
+                showChevron: true,
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.subscriptions),
+              ),
+              AppListTile(
                 leadingIcon: AppIcons.notifications,
                 title: l10n.smartNotifications,
                 showChevron: true,

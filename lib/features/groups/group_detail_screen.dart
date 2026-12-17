@@ -16,6 +16,10 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/section_header.dart';
 import '../groups/group_controller.dart';
+import '../../domain/plus/group_subscription.dart';
+import '../plus/plus_controller.dart';
+import '../plus/plus_group_section.dart';
+import '../plus/plus_upsell_sheet.dart';
 import 'invite_link_sheet.dart';
 import 'join_requests_section.dart';
 
@@ -104,9 +108,27 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     );
   }
 
+  Stream<GroupSubscription?>? _subscription;
+
   Widget _body(BuildContext context, GroupController groups, Group group) {
+    _subscription ??= context.services.plus.watch(group.id);
+    return StreamBuilder<GroupSubscription?>(
+      stream: _subscription,
+      builder: (BuildContext context, AsyncSnapshot<GroupSubscription?> snap) =>
+          _content(context, groups, group, snap.data),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    GroupController groups,
+    Group group,
+    GroupSubscription? sub,
+  ) {
     final AppLocalizations l10n = context.l10n;
     final List<GroupMember> members = groups.groupMembersOf(group.id);
+    // Grupo Plus: só o titular adiciona, remove e convida. Grupo comum: todos.
+    final bool manage = PlusController.canManage(sub, groups.uid);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -128,7 +150,8 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 ),
                 child: _InfoCard(group: group, onTap: () => _edit(group)),
               ),
-              JoinRequestsSection(groupId: group.id),
+              PlusGroupSection(group: group, sub: sub),
+              if (manage) JoinRequestsSection(groupId: group.id),
               Padding(
                 padding: const EdgeInsets.only(left: Spacings.lg),
                 child: SectionHeader(l10n.membersHeader(members.length)),
@@ -142,9 +165,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 crossAxisSpacing: 0,
                 mainAxisExtent: _memberRowHeight,
                 children: <Widget>[
-                  if (!group.isFull)
+                  if (manage)
                     _AddMemberCell(
-                      onTap: () => _addPeople(group),
+                      onTap: () => _addPeople(group, sub),
                       label: l10n.groupAddAction,
                       sublabel: l10n.groupAddPeopleSub,
                     ),
@@ -169,18 +192,20 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 crossAxisSpacing: Spacings.md,
                 mainAxisExtent: _settingCardHeight,
                 children: <Widget>[
-                  ActionCard(
-                    key: const ValueKey<String>('group-add-people'),
-                    icon: AppIcons.userAdd,
-                    title: l10n.groupAddPeople,
-                    onTap: () => _addPeople(group),
-                  ),
-                  ActionCard(
-                    key: const ValueKey<String>('group-invite-link'),
-                    icon: AppIcons.share,
-                    title: l10n.inviteByLink,
-                    onTap: () => showInviteLinkSheet(context, group),
-                  ),
+                  if (manage)
+                    ActionCard(
+                      key: const ValueKey<String>('group-add-people'),
+                      icon: AppIcons.userAdd,
+                      title: l10n.groupAddPeople,
+                      onTap: () => _addPeople(group, sub),
+                    ),
+                  if (manage)
+                    ActionCard(
+                      key: const ValueKey<String>('group-invite-link'),
+                      icon: AppIcons.share,
+                      title: l10n.inviteByLink,
+                      onTap: () => showInviteLinkSheet(context, group),
+                    ),
                   ActionCard(
                     key: const ValueKey<String>('group-sharing'),
                     icon: AppIcons.mapLocation,
@@ -199,12 +224,13 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                     title: l10n.groupEditTitle,
                     onTap: () => _edit(group),
                   ),
-                  ActionCard(
-                    key: const ValueKey<String>('group-remove-members'),
-                    icon: AppIcons.userRemove,
-                    title: l10n.groupRemoveMember,
-                    onTap: () => _removePeople(group),
-                  ),
+                  if (manage)
+                    ActionCard(
+                      key: const ValueKey<String>('group-remove-members'),
+                      icon: AppIcons.userRemove,
+                      title: l10n.groupRemoveMember,
+                      onTap: () => _removePeople(group),
+                    ),
                   ActionCard(
                     key: const ValueKey<String>('group-leave'),
                     icon: AppIcons.logout,
@@ -231,9 +257,15 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
       Navigator.of(context)
           .pushNamed(AppRoutes.groupRemoveMembers, arguments: group.id);
 
-  void _addPeople(Group group) {
-    if (group.isFull) {
-      showAppSnack(context, context.l10n.errorGroupFull(Group.maxMembers));
+  /// O botão fica sempre ativo; no limite, mostra o caminho para ampliar a
+  /// capacidade em vez de convidar além dela.
+  void _addPeople(Group group, GroupSubscription? sub) {
+    if (group.memberIds.length >= PlusController.capacityOf(sub)) {
+      if (context.services.plus.available) {
+        showPlusSheet(context, group: group, subscription: sub);
+      } else {
+        showAppSnack(context, context.l10n.errorGroupFull(Group.maxMembers));
+      }
       return;
     }
     Navigator.of(context)

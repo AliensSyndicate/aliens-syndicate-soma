@@ -2,7 +2,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
+import '../../domain/plus/plus_plans.dart';
+import '../../services/billing/billing_service.dart';
+import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_list_tile.dart';
+import '../../shared/widgets/app_switch.dart';
 import '../../core/l10n/l10n.dart';
 import '../../data/models/group.dart';
 import '../../shared/widgets/app_avatar.dart';
@@ -24,6 +30,9 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
   final TextEditingController _description = TextEditingController();
   Uint8List? _photo;
   bool _submitted = false;
+  bool _plus = false;
+  PlusTier _tier = PlusPlans.tiers.first;
+  Future<List<PlusOffer>>? _offers;
 
   @override
   void dispose() {
@@ -47,6 +56,7 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
             name: _name.text,
             description: _description.text,
             photo: _photo,
+            plusTier: _plus ? _tier : null,
           ),
         ),
       ),
@@ -85,6 +95,62 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
       ),
     );
   }
+
+  void _togglePlus(bool on) {
+    setState(() {
+      _plus = on;
+      _offers ??= context.services.plus.offers();
+      if (on && _name.text.trim().isEmpty) {
+        _name.text = context.l10n.plusDefaultName;
+      }
+    });
+  }
+
+  /// "Grupo Plus": opção paga, com a faixa escolhida já na criação. A compra só
+  /// acontece depois que o grupo existe (ver GroupCreateMembersScreen).
+  Widget _plusChoice(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      AppListTile(
+        key: const ValueKey<String>('group-plus-switch'),
+        title: l10n.groupCreatePlus,
+        subtitle: l10n.groupCreatePlusBody,
+        trailing: AppSwitch(value: _plus, onChanged: _togglePlus),
+        showDivider: false,
+      ),
+      if (_plus)
+        FutureBuilder<List<PlusOffer>>(
+          future: _offers,
+          builder: (BuildContext context, AsyncSnapshot<List<PlusOffer>> snap) {
+            final Map<int, PlusOffer> byTier = <int, PlusOffer>{
+              for (final PlusOffer o in snap.data ?? const <PlusOffer>[])
+                o.tier.maxMembers: o,
+            };
+            return Column(
+              children: <Widget>[
+                for (final PlusTier t in PlusPlans.tiers)
+                  if (byTier[t.maxMembers] != null)
+                    AppListTile(
+                      key: ValueKey<String>('group-plus-tier-${t.maxMembers}'),
+                      title: l10n.plusTierPeople(t.maxMembers),
+                      subtitle: byTier[t.maxMembers]!.priceLabel == null
+                          ? null
+                          : l10n.plusPricePerMonth(byTier[t.maxMembers]!.priceLabel!),
+                      trailing: AppIcon(
+                        AppIcons.checkCircle,
+                        color: t.maxMembers == _tier.maxMembers
+                            ? TextColors.brand
+                            : BorderColors.strong,
+                      ),
+                      onTap: () => setState(() => _tier = t),
+                    ),
+              ],
+            );
+          },
+        ),
+      const SizedBox(height: Spacings.lg),
+    ],
+  );
 
   Widget _form(AppLocalizations l10n) {
     final String name = _name.text.trim();
@@ -136,6 +202,7 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: Spacings.lg),
+          if (context.services.plus.available) _plusChoice(l10n),
           AppTextField(
             key: const ValueKey<String>('group-description'),
             controller: _description,

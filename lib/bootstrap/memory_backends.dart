@@ -19,6 +19,9 @@ import '../services/permissions/permission_service.dart';
 import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
+import '../data/memory/memory_subscription_repository.dart';
+import '../data/models/group.dart';
+import '../services/billing/billing_service.dart';
 import '../services/push/push_service.dart';
 
 class MemoryBackends {
@@ -40,6 +43,9 @@ class MemoryBackends {
     users: users,
     uid: () => auth.currentSession?.uid,
   );
+  final MemorySubscriptionRepository subscriptions =
+      MemorySubscriptionRepository();
+  late final MemoryBillingService billing = _wireBilling();
   final MemoryPlaceRepository places = MemoryPlaceRepository();
   final MemoryHistoryRepository history = MemoryHistoryRepository();
   final MemoryEventRepository events = MemoryEventRepository();
@@ -54,6 +60,22 @@ class MemoryBackends {
   final RecordingExternalActions actions = RecordingExternalActions();
   final MemoryNearbyPlacesService nearbyPlaces = MemoryNearbyPlacesService();
 
+  MemoryBillingService _wireBilling() {
+    subscriptions.onCapacityChanged = (String id, int? max, String? owner) {
+      if (max == null) {
+        invites.capacity.remove(id);
+        invites.payers.remove(id);
+      } else {
+        invites.capacity[id] = max;
+        invites.payers[id] = owner!;
+      }
+    };
+    groups.capacityOf = (String id) =>
+        subscriptions[id]?.maxMembers ?? Group.maxMembers;
+    groups.payerOf = (String id) => subscriptions[id]?.ownerUid;
+    return MemoryBillingService(subscriptions);
+  }
+
   AppBackends toBackends() => AppBackends(
         auth: auth,
         users: users,
@@ -61,6 +83,8 @@ class MemoryBackends {
         connections: connections,
         privacy: privacy,
         invites: invites,
+        subscriptions: subscriptions,
+        billing: billing,
         places: places,
         history: history,
         events: events,

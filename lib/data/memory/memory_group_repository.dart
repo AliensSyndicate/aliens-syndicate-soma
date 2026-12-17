@@ -97,6 +97,10 @@ class MemoryGroupRepository implements GroupRepository {
     return group;
   }
 
+  /// Liga a assinatura Plus: capacidade do grupo e titular (só ele adiciona).
+  int Function(String groupId)? capacityOf;
+  String? Function(String groupId)? payerOf;
+
   @override
   Future<void> addMember(
     String groupId, {
@@ -110,7 +114,13 @@ class MemoryGroupRepository implements GroupRepository {
     if (group.hasMember(person.uid)) {
       throw const AppException(AppErrorCode.alreadyMember);
     }
-    if (group.isFull) throw const AppException(AppErrorCode.groupFull);
+    final String? payer = payerOf?.call(groupId);
+    if (payer != null && payer != adder.uid) {
+      throw const AppException(AppErrorCode.notGroupAdmin);
+    }
+    if (group.memberIds.length >= (capacityOf?.call(groupId) ?? Group.maxMembers)) {
+      throw const AppException(AppErrorCode.groupFull);
+    }
     if (!connections.areConnected(adder.uid, person.uid)) {
       throw const AppException(AppErrorCode.notConnected);
     }

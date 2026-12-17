@@ -61,6 +61,7 @@ class InvitePreview {
     required this.expiresAt,
     required this.alreadyMember,
     required this.pending,
+    this.autoJoin = false,
   });
 
   final String groupName;
@@ -72,6 +73,9 @@ class InvitePreview {
   final bool alreadyMember;
   final bool pending;
 
+  /// Grupo Plus: o link já autoriza a entrada (sem aprovação de membros).
+  final bool autoJoin;
+
   static InvitePreview fromMap(Map<String, dynamic> map) => InvitePreview(
     groupName: map.str('groupName'),
     photoUrl: map.strOrNull('photoUrl'),
@@ -81,6 +85,7 @@ class InvitePreview {
     expiresAt: map.time('expiresAt'),
     alreadyMember: map.boolean('alreadyMember'),
     pending: map.boolean('pending'),
+    autoJoin: map.boolean('autoJoin'),
   );
 }
 

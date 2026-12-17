@@ -80,8 +80,16 @@ class _JoinWithInviteScreenState extends State<JoinWithInviteScreen> {
     final AppLocalizations l10n = context.l10n;
     setState(() => _busy = true);
     try {
-      await context.services.groups.requestJoin(_token!);
-      if (mounted) {
+      final JoinRequestStatus status = await context.services.groups
+          .requestJoin(_token!);
+      if (!mounted) return;
+      if (status == JoinRequestStatus.approved) {
+        // Grupo Plus: o link já autorizou; a pessoa entrou.
+        final String group = _preview?.groupName ?? '';
+        final NavigatorState nav = Navigator.of(context);
+        showAppSnack(context, l10n.joinJoined(group));
+        nav.pop();
+      } else {
         setState(() => _sent = true);
         showAppSnack(context, l10n.joinSent);
       }
@@ -178,6 +186,12 @@ class _JoinWithInviteScreenState extends State<JoinWithInviteScreen> {
             ),
             const SizedBox(height: Spacings.xs),
             Text(l10n.joinNoSharingNote, style: TextStyles.footnote),
+            if (p.autoJoin)
+              Text(
+                l10n.joinAutoNote,
+                key: const ValueKey<String>('join-auto-note'),
+                style: TextStyles.footnote,
+              ),
             const SizedBox(height: Spacings.lg),
             if (p.alreadyMember)
               Text(l10n.joinAlreadyMember, style: TextStyles.footnote)
