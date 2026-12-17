@@ -1,0 +1,46 @@
+// Retenção do histórico de localização (recurso Plus): 30 dias.
+//
+// - `purgeOldHistory` roda agendada e apaga, em lotes, os pontos mais velhos que
+//   a retenção. Idempotente: pode rodar de novo a qualquer momento.
+// - `purgeMemberData` apaga histórico e posições de quem saiu (ou foi removido)
+//   do grupo, para nada ficar órfão e ilegível no banco.
+const {onDocumentDeleted} = require('firebase-functions/v2/firestore');
+const {getFirestore} = require('firebase-admin/firestore');
+
+const DAY = 24 * 60 * 60 * 1000;
+/** Parâmetro configurável (spec: "até 30 dias"). */
+const RETENTION_MS = 30 * DAY;
+
+/**
+ * Apaga pontos anteriores a `now - retentionMs`. Devolve quantos apagou.
+ * @param {object} o
+ * @param {FirebaseFirestore.Firestore} o.db
+ * @param {number} o.now milissegundos UTC
+ */
+async function purgeOldHistory({db, now, retentionMs = RETENTION_MS, batchSize = 400, maxBatches = 50}) {
+  const cutoff = now - retentionMs;
+  let deleted = 0;
+  for (let i = 0; i < maxBatches; i++) {
+    const snap = await db.collectionGroup('history').where('timestamp', '<', cutoff).limit(batchSize).get();
+    if (snap.empty) break;
+    const batch = db.batch();
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+    deleted += snap.size;
+    if (snap.size < batchSize) break;
+  }
+  return {deleted, cutoff};
+}
+
+/** Apaga o que pertencia a um integrante que não está mais no grupo. */
+async function purgeMemberData(db, groupId, uid) {
+  const base = `groups/${groupId}/members/${uid}`;
+  await db.recursiveDelete(db.collection(`${base}/history`));
+  await db.recursiveDelete(db.collection(`${base}/locations`));
+}
+
+const onMemberDeleted = onDocumentDeleted('groups/{groupId}/members/{uid}', (event) =>
+  purgeMemberData(getFirestore(), event.params.groupId, event.params.uid),
+);
+
+module.exports = {RETENTION_MS, purgeOldHistory, purgeMemberData, onMemberDeleted};

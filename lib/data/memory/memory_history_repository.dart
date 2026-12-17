@@ -18,6 +18,11 @@ class MemoryHistoryRepository implements HistoryRepository {
   }
 
   @override
+  Future<void> deleteAll(String groupId, String uid) async {
+    points.removeWhere((String id, _) => id.startsWith('$groupId/$uid/'));
+  }
+
+  @override
   Future<List<LocationPoint>> fetchPoints(
     String groupId,
     String uid,

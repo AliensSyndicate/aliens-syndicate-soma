@@ -52,11 +52,12 @@ class HistoryTimelineBuilder {
 
     final List<TimelineEntry> entries = <TimelineEntry>[];
     List<LocationPoint> moving = <LocationPoint>[];
+    LocationPoint? departure; // último ponto da parada anterior
     for (final List<LocationPoint> cluster in clusters) {
       final Duration span = cluster.last.timestamp.difference(cluster.first.timestamp);
       if (span >= minStay || identical(cluster, clusters.first) || identical(cluster, clusters.last)) {
         if (moving.isNotEmpty) {
-          entries.add(_trip(moving, cluster.first));
+          entries.add(_trip(moving, departure, cluster.first));
           moving = <LocationPoint>[];
         }
         final GeoCoordinate center = cluster.first.coordinate;
@@ -67,6 +68,7 @@ class HistoryTimelineBuilder {
           _placeFor(center, places),
           cluster.first.address,
         ));
+        departure = cluster.last;
       } else {
         moving.addAll(cluster);
       }
@@ -74,9 +76,17 @@ class HistoryTimelineBuilder {
     return entries.reversed.toList();
   }
 
-  TimelineTrip _trip(List<LocationPoint> moving, LocationPoint arrival) {
+  TimelineTrip _trip(
+    List<LocationPoint> moving,
+    LocationPoint? departure,
+    LocationPoint arrival,
+  ) {
     double distance = 0;
     double top = 0;
+    // O trajeto começa onde a parada anterior terminou.
+    if (departure != null) {
+      distance += departure.coordinate.distanceTo(moving.first.coordinate);
+    }
     for (int i = 1; i < moving.length; i++) {
       distance += moving[i - 1].coordinate.distanceTo(moving[i].coordinate);
     }
@@ -84,7 +94,12 @@ class HistoryTimelineBuilder {
     for (final LocationPoint p in moving) {
       if (p.speedMps > top) top = p.speedMps;
     }
-    return TimelineTrip(moving.first.timestamp, arrival.timestamp, distance, top);
+    return TimelineTrip(
+      (departure ?? moving.first).timestamp,
+      arrival.timestamp,
+      distance,
+      top,
+    );
   }
 
   Place? _placeFor(GeoCoordinate point, List<Place> places) {

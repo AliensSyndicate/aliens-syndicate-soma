@@ -33,3 +33,10 @@ exports.cleanupDeletedGroups = onSchedule({schedule: 'every 60 minutes', timeout
   });
   console.log('cleanupDeletedGroups', JSON.stringify(result));
 });
+
+// Histórico Plus: retenção de 30 dias e limpeza de quem saiu do grupo. Ver history.js.
+exports.purgeOldHistory = onSchedule({schedule: 'every 24 hours', timeoutSeconds: 540}, async () => {
+  const result = await require('./history').purgeOldHistory({db: getFirestore(), now: Date.now()});
+  console.log('purgeOldHistory', JSON.stringify(result));
+});
+exports.onMemberDeleted = require('./history').onMemberDeleted;

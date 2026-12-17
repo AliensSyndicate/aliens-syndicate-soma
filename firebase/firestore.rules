@@ -49,6 +49,10 @@ service cloud.firestore {
       return exists(subPath(cid));
     }
 
+    function plusActive(cid) {
+      return isPlus(cid) && get(subPath(cid)).data.activeUntil > request.time.toMillis();
+    }
+
     function canManageMembers(cid) {
       return !isPlus(cid) || get(subPath(cid)).data.ownerUid == request.auth.uid;
     }
@@ -289,12 +293,19 @@ service cloud.firestore {
         // a person leaves, or any member removes another
         allow delete: if isSelf(uid) || isMember(cid);
 
+        // Location history is a Plus feature (30 days, purged by a scheduled
+        // function). It is recorded and read only while the group's Plus is
+        // active. Besides its owner, only members the owner currently shares an
+        // EXACT location with can read it: approximate or no access sees none.
         match /history/{pointId} {
-          allow read: if isMember(cid);
-          allow create: if isSelf(uid) && isMember(cid);
+          allow read: if isMember(cid) && plusActive(cid)
+            && (isSelf(uid)
+                || (canSeeLocation(uid, 'exact')
+                    && get(/databases/$(database)/documents/groups/$(cid)/members/$(uid)).data.sharingLocation == true));
+          allow create: if isSelf(uid) && isMember(cid) && plusActive(cid);
           allow update: if false;
-          // only when the last member deletes the whole group
-          allow delete: if isLastMember(cid);
+          // the owner can erase their own history; or the last member deletes the group
+          allow delete: if (isSelf(uid) && isMember(cid)) || isLastMember(cid);
         }
       }
 

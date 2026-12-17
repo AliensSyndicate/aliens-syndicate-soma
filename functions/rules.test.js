@@ -283,3 +283,53 @@ test('the payer lists their own subscriptions, nobody else\'s', async () => {
   await assertSucceeds(as('ana').collection('groupSubscriptions').where('ownerUid', '==', 'ana').get());
   await assertFails(as('bia').collection('groupSubscriptions').where('ownerUid', '==', 'ana').get());
 });
+
+// ---- Histórico (Plus) ----------------------------------------------------------
+
+const POINT = {id: 'p1', lat: -23.55, lng: -46.63, accuracy: 10, speed: 0, timestamp: NOW};
+
+test('history: only in an active Plus group, and only for those allowed the exact location', async () => {
+  await seed(async (db) => {
+    await sharingGroup(db, PREFS); // bia: approximate, caio: none, dani: exact
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'dani', maxMembers: 10, activeUntil: NOW + 86400000, deleteAfter: NOW + 2 * 86400000});
+    await db.doc('groups/g1/members/ana/history/p0').set(POINT);
+  });
+  // the owner records and reads; the others read only with the exact level
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/history/p1').set(POINT));
+  await assertSucceeds(as('ana').collection('groups/g1/members/ana/history').get());
+  await assertSucceeds(as('dani').collection('groups/g1/members/ana/history').get());
+  await assertFails(as('bia').collection('groups/g1/members/ana/history').get());
+  await assertFails(as('caio').collection('groups/g1/members/ana/history').get());
+  // nobody writes someone else's history
+  await assertFails(as('dani').doc('groups/g1/members/ana/history/p9').set(POINT));
+});
+
+test('history: not recorded or read in a common group, nor once sharing is paused', async () => {
+  await seed(async (db) => {
+    await sharingGroup(db, null);
+    await db.doc('groups/g1/members/ana/history/p0').set(POINT);
+  });
+  await assertFails(as('ana').doc('groups/g1/members/ana/history/p1').set(POINT));
+  await assertFails(as('ana').collection('groups/g1/members/ana/history').get());
+  await assertFails(as('dani').collection('groups/g1/members/ana/history').get());
+
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'dani', maxMembers: 10, activeUntil: NOW + 86400000, deleteAfter: NOW + 2 * 86400000});
+    await db.doc('groups/g1/members/ana').update({sharingLocation: false});
+  });
+  await assertSucceeds(as('ana').collection('groups/g1/members/ana/history').get());
+  await assertFails(as('dani').collection('groups/g1/members/ana/history').get());
+});
+
+test('history: an expired Plus group records and shows nothing; the owner can erase their own', async () => {
+  await seed(async (db) => {
+    await sharingGroup(db, null);
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'dani', maxMembers: 10, activeUntil: NOW - 1000, deleteAfter: NOW + 1000});
+  });
+  await assertFails(as('ana').doc('groups/g1/members/ana/history/p1').set(POINT));
+  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('groupSubscriptions/g1').update({activeUntil: NOW + 86400000}));
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/history/p1').set(POINT));
+  await assertFails(as('dani').doc('groups/g1/members/ana/history/p1').delete());
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/history/p1').delete());
+});

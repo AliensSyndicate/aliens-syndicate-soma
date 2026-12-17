@@ -23,6 +23,8 @@ import '../../data/repositories/privacy_repository.dart';
 import '../../domain/privacy/sharing_level.dart';
 import '../../services/location/location_tracker.dart';
 import '../../services/notifications/alert_dispatcher.dart';
+import '../../data/repositories/subscription_repository.dart';
+import '../../domain/plus/group_subscription.dart';
 import '../session/session_controller.dart';
 import '../settings/settings_controller.dart';
 
@@ -34,6 +36,7 @@ class GroupController extends ChangeNotifier {
     required ConnectionRepository connections,
     required PrivacyRepository privacy,
     required InviteRepository invites,
+    required SubscriptionRepository subscriptions,
     required PlaceRepository places,
     required EventRepository events,
     required CacheRepository cache,
@@ -45,6 +48,7 @@ class GroupController extends ChangeNotifier {
        _connections = connections,
        _privacy = privacy,
        _invites = invites,
+       _subscriptions = subscriptions,
        _places = places,
        _events = events,
        _cache = cache,
@@ -61,6 +65,7 @@ class GroupController extends ChangeNotifier {
   final ConnectionRepository _connections;
   final PrivacyRepository _privacy;
   final InviteRepository _invites;
+  final SubscriptionRepository _subscriptions;
   final PlaceRepository _places;
   final EventRepository _events;
   final CacheRepository _cache;
@@ -75,6 +80,19 @@ class GroupController extends ChangeNotifier {
       <String, StreamSubscription<List<PlaceAlert>>>{};
   final Map<String, List<GroupMember>> _members =
       <String, List<GroupMember>>{};
+  final Map<String, StreamSubscription<GroupSubscription?>> _subscriptionSubs =
+      <String, StreamSubscription<GroupSubscription?>>{};
+  final Map<String, GroupSubscription> _subscriptionOf =
+      <String, GroupSubscription>{};
+
+  /// Assinatura Plus do grupo, ou `null` se for um grupo comum.
+  GroupSubscription? subscriptionOf(String groupId) => _subscriptionOf[groupId];
+
+  /// Plus em dia (ou em tolerância): os recursos Plus do grupo estão liberados.
+  bool isPlusActive(String groupId) {
+    final GroupSubscription? s = _subscriptionOf[groupId];
+    return s != null && DateTime.now().isBefore(s.activeUntil);
+  }
 
   /// Última localização própria por círculo, mantida só neste aparelho
   /// (nunca publicada) para continuar desenhando o próprio pino ao pausar.
@@ -422,6 +440,17 @@ class GroupController extends ChangeNotifier {
         _pushTrackingContext();
         notifyListeners();
       }, onError: (Object e) => debugPrint('Members stream: $e'));
+      _subscriptionSubs[c.id] = _subscriptions.watchForGroup(c.id).listen((
+        GroupSubscription? s,
+      ) {
+        if (s == null) {
+          _subscriptionOf.remove(c.id);
+        } else {
+          _subscriptionOf[c.id] = s;
+        }
+        _pushTrackingContext();
+        notifyListeners();
+      }, onError: (Object e) => debugPrint('Subscription stream: $e'));
       _placeSubs[c.id] = _places.watchPlaces(c.id).listen((List<Place> list) {
         _placesByGroup[c.id] = list;
         _pushTrackingContext();
@@ -535,6 +564,10 @@ class GroupController extends ChangeNotifier {
           uid: id,
           displayName: u.firstName,
           sharingGroupIds: sharing,
+          historyGroupIds: <String>[
+            for (final String g in sharing)
+              if (isPlusActive(g)) g,
+          ],
           placesByGroup: Map<String, List<Place>>.of(_placesByGroup),
           lowBatteryAlertsEnabled: _settings.value.lowBatteryAlertsEnabled,
           liveMode: liveMode,
@@ -763,6 +796,8 @@ class GroupController extends ChangeNotifier {
     _memberSubs.remove(id)?.cancel();
     _placeSubs.remove(id)?.cancel();
     _alertSubs.remove(id)?.cancel();
+    _subscriptionSubs.remove(id)?.cancel();
+    _subscriptionOf.remove(id);
     _members.remove(id);
     _placesByGroup.remove(id);
     _alertsByGroup.remove(id);

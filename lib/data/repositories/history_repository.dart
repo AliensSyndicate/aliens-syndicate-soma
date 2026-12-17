@@ -1,6 +1,6 @@
 import '../models/location_point.dart';
 
-/// Histórico armazenado por círculo para isolar o que foi compartilhado com cada grupo.
+/// Histórico de localização (recurso Plus), armazenado por grupo para isolar o que foi compartilhado com cada grupo.
 abstract interface class HistoryRepository {
   Future<void> appendPoints(
     String groupId,
@@ -14,4 +14,7 @@ abstract interface class HistoryRepository {
     DateTime from,
     DateTime to,
   );
+
+  /// Apaga todo o histórico de [uid] neste grupo (só a própria pessoa pode).
+  Future<void> deleteAll(String groupId, String uid);
 }

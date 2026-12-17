@@ -11,6 +11,7 @@ import 'package:bruci/data/models/group.dart';
 import 'package:bruci/data/models/group_event.dart';
 import 'package:bruci/data/models/connection_profile.dart';
 import 'package:bruci/data/models/place.dart';
+import 'package:bruci/domain/plus/group_subscription.dart';
 import 'package:bruci/features/session/session_controller.dart';
 import 'package:bruci/services/location/location_source.dart';
 import 'package:bruci/services/platform/sharing_tile.dart';
@@ -148,7 +149,22 @@ void main() {
     final List<GroupEventType> types = mem.events.events.values.map((GroupEvent e) => e.type).toList();
     expect(types, containsAllInOrder(<GroupEventType>[GroupEventType.arrival, GroupEventType.departure]));
     expect(mem.events.events.values.first.placeId, place.id);
-    expect(mem.history.points.values, isNotEmpty);
+    // History is a Plus feature: a common group records none of it.
+    expect(mem.history.points.values, isEmpty);
+
+    final DateTime now = DateTime.now();
+    mem.subscriptions.grant(GroupSubscription(
+      groupId: app.groups.activeGroup!.id,
+      ownerUid: 'owner',
+      maxMembers: 10,
+      paidThrough: now.add(const Duration(days: 20)),
+      activeUntil: now.add(const Duration(days: 27)),
+      deleteAfter: now.add(const Duration(days: 34)),
+    ));
+    await _settle();
+    expect(app.groups.isPlusActive(app.groups.activeGroup!.id), isTrue);
+    await fix(start.offset(1000, 0), 180);
+    expect(mem.history.points.values, isNotEmpty, reason: 'once Plus is active the trail is kept');
     app.dispose();
   });
 

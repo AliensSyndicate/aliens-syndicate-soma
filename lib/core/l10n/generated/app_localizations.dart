@@ -2847,6 +2847,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is a Plus group: the link adds you straight away.'**
   String get joinAutoNote;
+
+  /// No description provided for @historyPlusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History is a Plus feature'**
+  String get historyPlusTitle;
+
+  /// No description provided for @historyPlusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus groups keep the last 30 days of location history and show travel reports. Older points are deleted automatically.'**
+  String get historyPlusBody;
+
+  /// No description provided for @historyPlusAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See Plus options'**
+  String get historyPlusAction;
+
+  /// No description provided for @historyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'History is not available for this person. They do not share their exact location with you.'**
+  String get historyUnavailable;
+
+  /// No description provided for @historyRetentionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'History keeps up to 30 days. Gaps mean the phone had no signal or sharing was paused.'**
+  String get historyRetentionNote;
+
+  /// No description provided for @historyDaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} traveled · {moving} moving · {places} saved places'**
+  String historyDaySummary(String distance, String moving, int places);
+
+  /// No description provided for @historyPeriodButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of the last days'**
+  String get historyPeriodButton;
+
+  /// No description provided for @historyPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel report'**
+  String get historyPeriodTitle;
+
+  /// No description provided for @historyPeriodDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String historyPeriodDays(int days);
+
+  /// No description provided for @historyReportDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get historyReportDistance;
+
+  /// No description provided for @historyReportMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Time moving'**
+  String get historyReportMoving;
+
+  /// No description provided for @historyReportStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Time stopped'**
+  String get historyReportStill;
+
+  /// No description provided for @historyReportTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get historyReportTrips;
+
+  /// No description provided for @historyReportTopSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Top speed'**
+  String get historyReportTopSpeed;
+
+  /// No description provided for @historyReportPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved places visited'**
+  String get historyReportPlaces;
+
+  /// No description provided for @historyReportOtherStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Other stops: {count}'**
+  String historyReportOtherStops(int count);
+
+  /// No description provided for @historyReportVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} visits · {duration}'**
+  String historyReportVisits(int count, String duration);
+
+  /// No description provided for @historyReportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded in this period.'**
+  String get historyReportEmpty;
+
+  /// No description provided for @historyReportDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on what was recorded; it may not show everything.'**
+  String get historyReportDisclaimer;
+
+  /// No description provided for @historyDeleteMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my history'**
+  String get historyDeleteMine;
+
+  /// No description provided for @historyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes all your recorded history in this group. It cannot be undone.'**
+  String get historyDeleteBody;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'History deleted'**
+  String get historyDeleted;
 }
 
 class _AppLocalizationsDelegate

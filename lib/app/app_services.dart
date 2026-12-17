@@ -138,6 +138,7 @@ class AppServices {
       connections: backends.connections,
       privacy: backends.privacy,
       invites: backends.invites,
+      subscriptions: backends.subscriptions,
       places: backends.places,
       events: backends.events,
       cache: backends.cache,

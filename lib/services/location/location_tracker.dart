@@ -23,6 +23,7 @@ class TrackingContext {
     required this.uid,
     required this.displayName,
     required this.sharingGroupIds,
+    this.historyGroupIds = const <String>[],
     required this.placesByGroup,
     required this.lowBatteryAlertsEnabled,
     this.liveMode = false,
@@ -32,6 +33,10 @@ class TrackingContext {
   final String displayName;
 
   final List<String> sharingGroupIds;
+
+  /// Grupos em que o histórico é gravado: só os Plus ativos (o histórico é um
+  /// recurso Plus). Nos demais a posição é compartilhada, mas nada fica guardado.
+  final List<String> historyGroupIds;
   final Map<String, List<Place>> placesByGroup;
   final bool lowBatteryAlertsEnabled;
 
@@ -258,8 +263,22 @@ class LocationTracker extends ChangeNotifier {
     return true;
   }
 
+  /// Quanto tempo o histórico vale (e quanto um ponto pode esperar na fila):
+  /// o servidor apaga o que passa disso, então enviá-lo seria inútil.
+  static const Duration historyRetention = Duration(days: 30);
+
   Future<void> flushPending() async {
-    final List<PendingPoint> items = _pending.pending();
+    final DateTime cutoff = _clock.now().subtract(historyRetention);
+    final List<PendingPoint> all = _pending.pending();
+    final List<PendingPoint> stale = all
+        .where((PendingPoint p) => p.point.timestamp.isBefore(cutoff))
+        .toList();
+    if (stale.isNotEmpty) {
+      await _pending.remove(stale.map((PendingPoint p) => p.key));
+    }
+    final List<PendingPoint> items = all
+        .where((PendingPoint p) => !p.point.timestamp.isBefore(cutoff))
+        .toList();
     if (items.isEmpty) return;
     final Map<(String, String), List<PendingPoint>> grouped = <(String, String), List<PendingPoint>>{};
     for (final PendingPoint p in items) {
@@ -313,7 +332,7 @@ class LocationTracker extends ChangeNotifier {
       address: _address,
     );
     _lastStored = point;
-    for (final String groupId in ctx.sharingGroupIds) {
+    for (final String groupId in ctx.historyGroupIds) {
       await _pending.enqueue(PendingPoint(groupId: groupId, uid: ctx.uid, point: point));
     }
     await flushPending();

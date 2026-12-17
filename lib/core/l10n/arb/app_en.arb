@@ -887,5 +887,64 @@
       }
     }
   },
-  "joinAutoNote": "This is a Plus group: the link adds you straight away."
+  "joinAutoNote": "This is a Plus group: the link adds you straight away.",
+  "historyPlusTitle": "History is a Plus feature",
+  "historyPlusBody": "Plus groups keep the last 30 days of location history and show travel reports. Older points are deleted automatically.",
+  "historyPlusAction": "See Plus options",
+  "historyUnavailable": "History is not available for this person. They do not share their exact location with you.",
+  "historyRetentionNote": "History keeps up to 30 days. Gaps mean the phone had no signal or sharing was paused.",
+  "historyDaySummary": "{distance} traveled · {moving} moving · {places} saved places",
+  "@historyDaySummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "moving": {
+        "type": "String"
+      },
+      "places": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPeriodButton": "Summary of the last days",
+  "historyPeriodTitle": "Travel report",
+  "historyPeriodDays": "Last {days} days",
+  "@historyPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "historyReportDistance": "Distance",
+  "historyReportMoving": "Time moving",
+  "historyReportStill": "Time stopped",
+  "historyReportTrips": "Trips",
+  "historyReportTopSpeed": "Top speed",
+  "historyReportPlaces": "Saved places visited",
+  "historyReportOtherStops": "Other stops: {count}",
+  "@historyReportOtherStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyReportVisits": "{count} visits · {duration}",
+  "@historyReportVisits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyReportEmpty": "Nothing recorded in this period.",
+  "historyReportDisclaimer": "Based only on what was recorded; it may not show everything.",
+  "historyDeleteMine": "Delete my history",
+  "historyDeleteBody": "This deletes all your recorded history in this group. It cannot be undone.",
+  "historyDeleted": "History deleted"
 }

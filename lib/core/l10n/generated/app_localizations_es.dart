@@ -1633,4 +1633,83 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get joinAutoNote =>
       'Este es un grupo Plus: el enlace te añade al instante.';
+
+  @override
+  String get historyPlusTitle => 'El historial es un recurso Plus';
+
+  @override
+  String get historyPlusBody =>
+      'Los grupos Plus guardan los últimos 30 días de historial de ubicación y muestran informes de desplazamiento. Los puntos más antiguos se eliminan automáticamente.';
+
+  @override
+  String get historyPlusAction => 'Ver opciones de Plus';
+
+  @override
+  String get historyUnavailable =>
+      'El historial no está disponible para esta persona. No comparte su ubicación exacta contigo.';
+
+  @override
+  String get historyRetentionNote =>
+      'El historial guarda hasta 30 días. Los huecos significan que el teléfono no tuvo señal o se pausó el uso compartido.';
+
+  @override
+  String historyDaySummary(String distance, String moving, int places) {
+    return '$distance recorridos · $moving en movimiento · $places lugares guardados';
+  }
+
+  @override
+  String get historyPeriodButton => 'Resumen de los últimos días';
+
+  @override
+  String get historyPeriodTitle => 'Informe de desplazamiento';
+
+  @override
+  String historyPeriodDays(int days) {
+    return 'Últimos $days días';
+  }
+
+  @override
+  String get historyReportDistance => 'Distancia';
+
+  @override
+  String get historyReportMoving => 'Tiempo en movimiento';
+
+  @override
+  String get historyReportStill => 'Tiempo detenido';
+
+  @override
+  String get historyReportTrips => 'Trayectos';
+
+  @override
+  String get historyReportTopSpeed => 'Velocidad máxima';
+
+  @override
+  String get historyReportPlaces => 'Lugares guardados visitados';
+
+  @override
+  String historyReportOtherStops(int count) {
+    return 'Otras paradas: $count';
+  }
+
+  @override
+  String historyReportVisits(int count, String duration) {
+    return '$count visitas · $duration';
+  }
+
+  @override
+  String get historyReportEmpty => 'Nada registrado en este período.';
+
+  @override
+  String get historyReportDisclaimer =>
+      'Basado solo en lo registrado; puede no mostrarlo todo.';
+
+  @override
+  String get historyDeleteMine => 'Borrar mi historial';
+
+  @override
+  String get historyDeleteBody =>
+      'Esto borra todo tu historial registrado en este grupo. No se puede deshacer.';
+
+  @override
+  String get historyDeleted => 'Historial borrado';
 }

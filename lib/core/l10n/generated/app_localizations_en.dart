@@ -1626,4 +1626,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get joinAutoNote =>
       'This is a Plus group: the link adds you straight away.';
+
+  @override
+  String get historyPlusTitle => 'History is a Plus feature';
+
+  @override
+  String get historyPlusBody =>
+      'Plus groups keep the last 30 days of location history and show travel reports. Older points are deleted automatically.';
+
+  @override
+  String get historyPlusAction => 'See Plus options';
+
+  @override
+  String get historyUnavailable =>
+      'History is not available for this person. They do not share their exact location with you.';
+
+  @override
+  String get historyRetentionNote =>
+      'History keeps up to 30 days. Gaps mean the phone had no signal or sharing was paused.';
+
+  @override
+  String historyDaySummary(String distance, String moving, int places) {
+    return '$distance traveled · $moving moving · $places saved places';
+  }
+
+  @override
+  String get historyPeriodButton => 'Summary of the last days';
+
+  @override
+  String get historyPeriodTitle => 'Travel report';
+
+  @override
+  String historyPeriodDays(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get historyReportDistance => 'Distance';
+
+  @override
+  String get historyReportMoving => 'Time moving';
+
+  @override
+  String get historyReportStill => 'Time stopped';
+
+  @override
+  String get historyReportTrips => 'Trips';
+
+  @override
+  String get historyReportTopSpeed => 'Top speed';
+
+  @override
+  String get historyReportPlaces => 'Saved places visited';
+
+  @override
+  String historyReportOtherStops(int count) {
+    return 'Other stops: $count';
+  }
+
+  @override
+  String historyReportVisits(int count, String duration) {
+    return '$count visits · $duration';
+  }
+
+  @override
+  String get historyReportEmpty => 'Nothing recorded in this period.';
+
+  @override
+  String get historyReportDisclaimer =>
+      'Based only on what was recorded; it may not show everything.';
+
+  @override
+  String get historyDeleteMine => 'Delete my history';
+
+  @override
+  String get historyDeleteBody =>
+      'This deletes all your recorded history in this group. It cannot be undone.';
+
+  @override
+  String get historyDeleted => 'History deleted';
 }

@@ -33,6 +33,26 @@ class FirestoreHistoryRepository implements HistoryRepository {
   }
 
   @override
+  Future<void> deleteAll(String groupId, String uid) async {
+    try {
+      final CollectionReference<Map<String, dynamic>> col = _db.collection(
+        FirestorePaths.history(groupId, uid),
+      );
+      for (;;) {
+        final QuerySnapshot<Map<String, dynamic>> q = await col.limit(400).get();
+        if (q.docs.isEmpty) return;
+        final WriteBatch batch = _db.batch();
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> d in q.docs) {
+          batch.delete(d.reference);
+        }
+        await batch.commit();
+      }
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
+
+  @override
   Future<List<LocationPoint>> fetchPoints(
     String groupId,
     String uid,
