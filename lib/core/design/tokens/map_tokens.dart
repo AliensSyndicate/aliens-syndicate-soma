@@ -1,8 +1,39 @@
+import 'package:flutter/painting.dart';
+
 abstract final class MapTokens {
+  /// Mapa padrão no visual escuro do Uber, só nos tiles: terreno ~#1C1C1C,
+  /// vias ~#363636, água ~#0F0F0F e rótulos cinza-claros; tudo neutro, e só a
+  /// rota e os pins do app (lima) têm cor.
+  ///
+  /// A base é o `dark-v11` (terreno 0,16, vias 0,24, água 0,12, medidos em um
+  /// tile real). O filtro tira o leve tom de cor e dá mais contraste
+  /// (`saída = 1,3 * luminância - 0,10`), com o terreno indo a #1C1C1C. O
+  /// satélite não passa por ele.
+  static const double _uberGain = 1.3;
+  static const double _uberOffset = -0.10 * 255;
+  static const ColorFilter tileTone = ColorFilter.matrix(<double>[
+    _uberGain * 0.2126, _uberGain * 0.7152, _uberGain * 0.0722, 0, _uberOffset, //
+    _uberGain * 0.2126, _uberGain * 0.7152, _uberGain * 0.0722, 0, _uberOffset,
+    _uberGain * 0.2126, _uberGain * 0.7152, _uberGain * 0.0722, 0, _uberOffset,
+    0, 0, 0, 1, 0,
+  ]);
+
+  /// Tom claro (paleta oficial) da imagem de fundo da tela de boas-vindas, que
+  /// segue com a interface clara: inverte a luminância do mapa escuro
+  /// (`saída = 1,29 - 3 * luminância`), terreno ~#CECECE e rótulos pretos.
+  static const double _welcomeGain = 3;
+  static const double _welcomeOffset = 1.29 * 255;
+  static const ColorFilter welcomeTone = ColorFilter.matrix(<double>[
+    -_welcomeGain * 0.2126, -_welcomeGain * 0.7152, -_welcomeGain * 0.0722, 0, _welcomeOffset, //
+    -_welcomeGain * 0.2126, -_welcomeGain * 0.7152, -_welcomeGain * 0.0722, 0, _welcomeOffset,
+    -_welcomeGain * 0.2126, -_welcomeGain * 0.7152, -_welcomeGain * 0.0722, 0, _welcomeOffset,
+    0, 0, 0, 1, 0,
+  ]);
+
   /// Token público do Mapbox (pk.*). Seguro para embutir no app; nunca use um
   /// token secreto (sk.*).
   static const String mapboxAccessToken =
-      'pk.eyJ1IjoiY2hhcmxlc3NhbnRvcyIsImEiOiJjbXhsNWdsZDAxNTYwMnlwdm05cG1sYWtuIn0.dqXI0m9AtFg6fspzJpksmA';
+      'pk.eyJ1IjoiY2hhcmxlc3NhbnRvcyIsImEiOiJjbXhxdWs0aXcwcnBsMnlweDFsbzMzODAxIn0.zVF7EJW7RxfLtIFv7PuelQ';
   static const String _mapboxTiles = 'https://api.mapbox.com/styles/v1';
 
   /// Tiles de 512 px exibidos a 256 dp: nítidos em telas Retina com um quarto
