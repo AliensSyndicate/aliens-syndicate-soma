@@ -443,6 +443,9 @@ class GroupController extends ChangeNotifier {
   }) async {
     final Group c = _requireGroup();
     final Place? existing = id == null ? null : placeById(id);
+    if (existing != null && !existing.canBeEditedBy(uid)) {
+      throw const AppException(AppErrorCode.permissionDenied);
+    }
     final Place place =
         existing?.copyWith(
           name: name.trim(),
@@ -487,8 +490,13 @@ class GroupController extends ChangeNotifier {
     return saved;
   }
 
-  Future<void> deletePlace(String placeId) =>
-      _places.deletePlace(_requireGroup().id, placeId);
+  Future<void> deletePlace(String placeId) async {
+    final Place? existing = placeById(placeId);
+    if (existing != null && !existing.canBeEditedBy(uid)) {
+      throw const AppException(AppErrorCode.permissionDenied);
+    }
+    await _places.deletePlace(_requireGroup().id, placeId);
+  }
 
   Future<void> setAlert(
     String placeId,

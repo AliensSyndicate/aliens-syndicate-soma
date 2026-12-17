@@ -168,7 +168,11 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
     });
   }
 
+  bool get _canEdit =>
+      _existing?.canBeEditedBy(context.services.groups.uid) ?? true;
+
   Future<void> _save() async {
+    if (!_canEdit) return;
     setState(() => _submitted = true);
     final GeoCoordinate? center = _center;
     if (_name.text.trim().isEmpty || center == null) return;
@@ -202,6 +206,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   }
 
   Future<void> _delete() async {
+    if (!_canEdit) return;
     final AppLocalizations l10n = context.l10n;
     final bool ok = await showConfirmDialog(
       context,
@@ -288,8 +293,9 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       appBar: AppTopBar(
         title: editing ? l10n.editPlace : l10n.addPlace,
         actions: <Widget>[
-          if (editing)
+          if (editing && _canEdit)
             IconButton(
+              key: const ValueKey<String>('delete-place'),
               onPressed: _delete,
               icon: const AppIcon(AppIcons.delete, color: AppColors.danger),
             ),
@@ -526,7 +532,8 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     key: const ValueKey<String>('save-place'),
                     label: l10n.actionSave,
                     loading: _saving,
-                    onPressed: _save,
+                    // Local de outra pessoa é somente leitura: só o criador edita.
+                    onPressed: _canEdit ? _save : null,
                   ),
                 ],
               ),

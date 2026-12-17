@@ -23,8 +23,30 @@ service cloud.firestore {
       return /databases/$(database)/documents/groups/$(cid);
     }
 
+    // Plus billing: `groupSubscriptions/{cid}` is written only by the backend
+    // (billing webhook). A group without it is a free group. `activeUntil` and
+    // `deleteAfter` come from the due timestamp (7 days active after a failed
+    // renewal, then 7 days inactive, then deleted by a scheduled function).
+    function subPath(cid) {
+      return /databases/$(database)/documents/groupSubscriptions/$(cid);
+    }
+
+    // Inactive and deleted groups are hidden and blocked: no read, no write.
+    function groupUsable(cid) {
+      return !exists(subPath(cid))
+        || get(subPath(cid)).data.activeUntil > request.time.toMillis();
+    }
+
+    // Seats: 51 for free groups, the contracted tier for Plus groups. Nobody is
+    // added beyond it without an upgrade confirmed by the billing webhook.
+    function capacity(cid) {
+      return exists(subPath(cid)) ? get(subPath(cid)).data.maxMembers : 51;
+    }
+
     function isMember(cid) {
-      return signedIn() && request.auth.uid in get(groupPath(cid)).data.memberIds;
+      return signedIn()
+        && request.auth.uid in get(groupPath(cid)).data.memberIds
+        && groupUsable(cid);
     }
 
     // True when the signed-in person is the only member left: the one who
@@ -110,9 +132,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---- Plus subscriptions ------------------------------------------------
+    // Server-only writes. The payer and the members of the group may read it
+    // (to show capacity and billing state in the app).
+    match /groupSubscriptions/{cid} {
+      allow read: if signedIn()
+        && (resource.data.createdBy == request.auth.uid
+            || request.auth.uid in get(groupPath(cid)).data.memberIds);
+      allow write: if false;
+    }
+
     // ---- Groups ----------------------------------------------------------
     match /groups/{cid} {
-      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds
+        && groupUsable(cid);
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.memberIds == [request.auth.uid];
@@ -126,7 +159,8 @@ service cloud.firestore {
           && changesOnly(['memberIds'])
           && request.resource.data.memberIds.hasAll(resource.data.memberIds)
           && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
-          && request.resource.data.memberIds.size() <= 51
+          && request.resource.data.memberIds.size() <= capacity(cid)
+          && groupUsable(cid)
           && connected(request.auth.uid, addedUid()))
         // leaving
         || (request.auth.uid in resource.data.memberIds
@@ -173,10 +207,23 @@ service cloud.firestore {
         }
       }
 
+      // Places belong to whoever created them: any member may create and share
+      // their own, only the creator edits or deletes. If the creator leaves the
+      // group, their places stop showing there (they stay on their account).
+      // Documents from before `createdBy` existed (legacy) keep the old rule.
       match /places/{placeId} {
-        allow read: if isMember(cid);
-        allow create, update: if isMember(cid) && request.resource.data.groupId == cid;
-        allow delete: if isMember(cid);
+        allow read: if isMember(cid)
+          && (!('createdBy' in resource.data)
+              || resource.data.createdBy in get(groupPath(cid)).data.memberIds);
+        allow create: if isMember(cid)
+          && request.resource.data.groupId == cid
+          && request.resource.data.createdBy == request.auth.uid;
+        allow update: if isMember(cid)
+          && request.resource.data.groupId == cid
+          && (!('createdBy' in resource.data) || resource.data.createdBy == request.auth.uid)
+          && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null);
+        allow delete: if isMember(cid)
+          && (!('createdBy' in resource.data) || resource.data.createdBy == request.auth.uid);
       }
 
       match /placeAlerts/{alertId} {

@@ -87,6 +87,9 @@ class Place {
   final String createdBy;
   final DateTime createdAt;
 
+  /// Só o criador edita ou exclui (locais antigos sem criador seguem a regra legada).
+  bool canBeEditedBy(String? uid) => createdBy.isEmpty || createdBy == uid;
+
   bool contains(GeoCoordinate point) =>
       center.distanceTo(point) <= radiusMeters;
 

@@ -122,3 +122,41 @@ conexão por código/QR, limite de 51 em grupos comuns.
   constantes isoladas), não decisões fechadas.
 - Compras só são verificáveis com contas de teste das lojas; sem elas, o
   fluxo é coberto por testes com backend em memória.
+
+## 6. Estado da implementação (17/12/2026)
+
+Legenda: FEITO = código + teste executado; PARCIAL = existe, mas falta parte do
+spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
+
+| Módulo | Estado | Evidência / o que falta |
+|---|---|---|
+| Remoção do social (Feed, Rastro, comentários) | FEITO | `flutter test` 111 passando; pacotes e pontes nativas removidos |
+| Barra Home/Conexões/Grupos/Perfil, sino, busca | FEITO | `app_navigation_test` |
+| Busca Home: conexões do grupo, lugares, endereços externos | PARCIAL | Falta buscar conexões fora do grupo ativo (depende do modelo de privacidade por conexão) |
+| Overlays somem em gesto manual (200 ms / 1 s / 300 ms) | FEITO | `map_features_test`, `map_interaction_test`. Só arrastar/zoom/inércia: o mapa não gira nem inclina (limite do `flutter_map`) |
+| Camadas Rua/Satélite/Automático com histerese, persistidas | FEITO | `map_interaction_test`; limiares 17,5/16,5 são configuráveis e não validados |
+| Pins: branco recente, vermelho desatualizado com horário, nenhum se não compartilha | FEITO | `map_features_test` |
+| Pressão longa: pin temporário + sheet (Salvar local/Rota), fecha e remove | FEITO | `map_features_test`; geocodificação externa com fallback para coordenadas |
+| Rota com aviso de posição desatualizada | FEITO | Sem teste automatizado (usa `url_launcher`) |
+| Atribuição Mapbox/OSM sempre visível | PARCIAL | Texto fixo; falta o logotipo (asset do Mapbox) |
+| Locais: só o criador edita/exclui | FEITO | Regras testadas no Emulator; UI somente leitura para não criadores |
+| Locais compartilhados por grupo (`placeShares`), visibilidade "Somente eu", foto, tela "Lugares" | PENDENTE | Hoje o local pertence a um grupo; falta o modelo por usuário |
+| Renomear `circles` para `groups` | FEITO | Código, regras, Functions; migração em `functions/migrations/rename_circles_to_groups.js` (não executada) |
+| Privacidade por conexão (exata/aproximada/nenhuma), pausa, agenda | PENDENTE | |
+| Convites (aceite, link com token, QR, solicitações), deferred deep link | PENDENTE | Precisa do domínio dos links |
+| "Cheguei bem" por push, FCM com Aprovar/Recusar | PENDENTE | Sem `firebase_messaging`; hoje só notificação local |
+| Faixas Plus, capacidade e upsell (regra) | FEITO | `plus_domain_test`, `rules.test.js` (vaga extra recusada no servidor); falta a tela do upsell e a compra |
+| Ciclo 7+7 dias, restauração, limpeza agendada com revalidação | FEITO | `billing.test.js`, `group_cleanup.test.js` (Emulator). Não implantado |
+| Webhook RevenueCat | PARCIAL | `revenuecat.test.js`; falta segredo, produtos `bruci_plus_<n>` e SDK no app |
+| Acesso por status (inativo/deletado bloqueado) | FEITO | `rules.test.js` |
+| Histórico 30 dias, relatórios, alertas inteligentes, Acompanhar, Modo Destino | PENDENTE | |
+| Regras: leitura de localização só por autorizado | PARCIAL | Só membros leem; falta o recorte por conexão |
+| Testes de integração Android/iOS, background, links, pagamentos reais | PENDENTE | Exige dispositivo e contas de loja |
+
+### Decisões abertas para o dono
+
+1. Cancelamento voluntário: carência após o fim do período pago? O código usa 0.
+2. Domínio dos links de convite e conta RevenueCat com produtos.
+3. Chave APNs e configuração do FCM nos dois sistemas.
+4. Há usuários reais em produção? Define a janela da migração `circles`→`groups`.
+5. Logotipo do Mapbox: fornecer o asset oficial.
