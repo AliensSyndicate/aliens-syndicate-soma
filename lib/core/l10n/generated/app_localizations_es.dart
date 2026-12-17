@@ -1712,4 +1712,137 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyDeleted => 'Historial borrado';
+
+  @override
+  String get errorTripNeedsSharing =>
+      'Activa el uso compartido de ubicación en un grupo Plus para usar el Modo Destino.';
+
+  @override
+  String notifDestDeparted(String name, String place) {
+    return '$name salió hacia $place';
+  }
+
+  @override
+  String notifDestArrived(String name, String place) {
+    return '$name llegó a $place';
+  }
+
+  @override
+  String notifDestEnded(String name, String place) {
+    return '$name terminó el viaje a $place';
+  }
+
+  @override
+  String get tripTitle => 'Modo Destino';
+
+  @override
+  String get tripIntro =>
+      'Elige a dónde vas. Las personas de los grupos Plus que elijas reciben un aviso cuando sales y cuando llegas. Solo usa tu ubicación mientras está activado y puedes terminarlo cuando quieras.';
+
+  @override
+  String get tripDestination => 'Destino';
+
+  @override
+  String get tripPickPlace => 'Lugar guardado';
+
+  @override
+  String get tripSearchHint => 'Buscar una dirección';
+
+  @override
+  String get tripNoResults => 'No se encontró ninguna dirección.';
+
+  @override
+  String get tripNotify => 'A quién se avisa';
+
+  @override
+  String get tripStart => 'Iniciar viaje';
+
+  @override
+  String get tripEnd => 'Terminar viaje';
+
+  @override
+  String get tripStarted => 'Viaje iniciado';
+
+  @override
+  String get tripEnded => 'Viaje terminado';
+
+  @override
+  String tripActiveTitle(String place) {
+    return 'Rumbo a $place';
+  }
+
+  @override
+  String get tripActiveWaiting =>
+      'Esperando a que salgas. Se avisa a las personas cuando salgas.';
+
+  @override
+  String get tripActiveMoving =>
+      'En camino. Se avisa a las personas cuando llegues.';
+
+  @override
+  String get tripNoEligible =>
+      'El Modo Destino necesita un grupo Plus con tu uso compartido de ubicación activado.';
+
+  @override
+  String get tripNote =>
+      'La llegada se detecta por tu ubicación y puede retrasarse o fallar si la señal es mala. No es una alerta de emergencia.';
+
+  @override
+  String get tripOpen => 'Modo Destino';
+
+  @override
+  String tripOpenActive(String place) {
+    return 'De viaje a $place';
+  }
+
+  @override
+  String get followAsk => 'Seguir viaje';
+
+  @override
+  String get followRequested => 'Solicitud enviada · cancelar';
+
+  @override
+  String get followFollowing => 'Siguiendo · dejar';
+
+  @override
+  String followSent(String name) {
+    return 'Solicitud enviada a $name. Debe aceptar.';
+  }
+
+  @override
+  String get followSectionTitle => 'Seguir mi viaje';
+
+  @override
+  String followIncoming(String name) {
+    return '$name quiere seguir tu viaje';
+  }
+
+  @override
+  String get followIncomingBody =>
+      'Si aceptas, la persona ve tu ubicación exacta durante 4 horas, aunque la hayas restringido. Puedes terminarlo cuando quieras.';
+
+  @override
+  String get followAccept => 'Aceptar';
+
+  @override
+  String get followDecline => 'Rechazar';
+
+  @override
+  String followGranted(String name, String time) {
+    return '$name te sigue hasta $time';
+  }
+
+  @override
+  String get followStop => 'Terminar';
+
+  @override
+  String get followEnded => 'Seguimiento terminado';
+
+  @override
+  String get followAccepted => 'Aceptado por 4 horas';
+
+  @override
+  String notifDestStopped(String name, String place) {
+    return '$name lleva un rato detenido(a) de camino a $place';
+  }
 }

@@ -1,4 +1,4 @@
-// Push (FCM): pedidos para entrar em um grupo e "Cheguei bem".
+// Push (FCM): pedidos para entrar em um grupo, pedidos para acompanhar e "Cheguei bem".
 //
 // - Os tokens ficam em `users/{uid}/devices/{id}` (o próprio app grava, com o
 //   idioma do aparelho). O texto é localizado aqui, por aparelho.
@@ -20,14 +20,17 @@ const TEXTS = {
   pt: {
     joinRequest: (p) => ({title: p.group, body: `${p.name} quer entrar no grupo. Toque para aprovar ou recusar.`}),
     arrivedSafe: (p) => ({title: p.name, body: 'Cheguei bem!'}),
+    followRequest: (p) => ({title: p.name, body: 'quer acompanhar sua viagem. Toque para aceitar ou recusar.'}),
   },
   en: {
     joinRequest: (p) => ({title: p.group, body: `${p.name} wants to join the group. Tap to approve or decline.`}),
     arrivedSafe: (p) => ({title: p.name, body: 'I arrived safely!'}),
+    followRequest: (p) => ({title: p.name, body: 'wants to follow your trip. Tap to accept or decline.'}),
   },
   es: {
     joinRequest: (p) => ({title: p.group, body: `${p.name} quiere unirse al grupo. Toca para aprobar o rechazar.`}),
     arrivedSafe: (p) => ({title: p.name, body: '¡Llegué bien!'}),
+    followRequest: (p) => ({title: p.name, body: 'quiere seguir tu viaje. Toca para aceptar o rechazar.'}),
   },
 };
 
@@ -44,7 +47,7 @@ function buildMessage({type, locale, platform, params, data = {}}) {
   const message = {
     notification: {title, body},
     data: {type, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)]))},
-    android: {priority: 'high', notification: {channelId: type === 'joinRequest' ? 'requests' : 'checkIns'}},
+    android: {priority: 'high', notification: {channelId: type === 'joinRequest' || type === 'followRequest' ? 'requests' : 'checkIns'}},
     apns: {payload: {aps: {sound: 'default', ...(type === 'joinRequest' ? {category: 'JOIN_REQUEST'} : {})}}},
   };
   if (platform === 'ios') delete message.android;
@@ -91,6 +94,27 @@ async function notifyJoinRequest({db, messaging, request}) {
       type: 'joinRequest', locale: dev.locale, platform: dev.platform,
       params: {name, group: group.name || ''},
       data: {groupId: request.groupId, requesterUid: request.uid},
+    }),
+  });
+}
+
+/** Avisa só a pessoa a ser acompanhada, quando alguém pede para acompanhá-la. */
+async function notifyFollowRequest({db, messaging, groupId, follow}) {
+  if (!follow || follow.status !== 'pending' || !follow.targetUid || !follow.followerUid) {
+    return {sent: 0, removed: 0};
+  }
+  const [groupSnap, followerSnap] = await Promise.all([
+    db.doc(`groups/${groupId}`).get(), db.doc(`users/${follow.followerUid}`).get(),
+  ]);
+  if (!groupSnap.exists) return {sent: 0, removed: 0};
+  const name = fullName(followerSnap.data());
+  return sendToUsers({
+    db, messaging,
+    uids: [follow.targetUid],
+    build: (dev) => buildMessage({
+      type: 'followRequest', locale: dev.locale, platform: dev.platform,
+      params: {name},
+      data: {groupId, fromUid: follow.followerUid},
     }),
   });
 }
@@ -142,7 +166,14 @@ const onJoinRequestCreated = onDocumentCreated('groupJoinRequests/{id}', (event)
   notifyJoinRequest({db: getFirestore(), messaging: getMessaging(), request: event.data && event.data.data()}),
 );
 
+const onFollowCreated = onDocumentCreated('groups/{groupId}/follows/{id}', (event) =>
+  notifyFollowRequest({
+    db: getFirestore(), messaging: getMessaging(),
+    groupId: event.params.groupId, follow: event.data && event.data.data(),
+  }),
+);
+
 module.exports = {
-  MIN_ARRIVED_INTERVAL_MS, buildMessage, sendToUsers, notifyJoinRequest, arrivedSafe,
-  arrivedSafeCall, onJoinRequestCreated,
+  MIN_ARRIVED_INTERVAL_MS, buildMessage, sendToUsers, notifyJoinRequest, notifyFollowRequest, arrivedSafe,
+  arrivedSafeCall, onJoinRequestCreated, onFollowCreated,
 };

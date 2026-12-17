@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_scope.dart';
+import '../../../app/app_services.dart';
+import '../../../domain/follow/trip_follow.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/l10n/error_messages.dart';
 import '../../../core/l10n/formatters.dart';
@@ -156,9 +158,65 @@ class MemberDetailPanel extends StatelessWidget {
               ],
             ],
           ),
+          if (!isMe) _followRow(context, l10n),
           const SizedBox(height: Spacings.lg),
         ],
       ),
+    );
+  }
+
+  /// "Acompanhar" (Plus): pedir para acompanhar a viagem desta pessoa, que
+  /// precisa aceitar. Tocar de novo cancela o pedido ou encerra o acompanhamento.
+  Widget _followRow(BuildContext context, AppLocalizations l10n) {
+    final AppServices services = context.services;
+    final String? groupId = services.groups.activeGroup?.id;
+    if (groupId == null || !services.groups.isPlusActive(groupId)) {
+      return const SizedBox.shrink();
+    }
+    return ListenableBuilder(
+      listenable: services.follow,
+      builder: (BuildContext context, _) {
+        final TripFollow? f = services.follow.mineFor(member.uid);
+        final bool granted = f != null && f.isGranted(DateTime.now());
+        final bool pending = f != null && f.isPending;
+        final String label = granted
+            ? l10n.followFollowing
+            : pending
+            ? l10n.followRequested
+            : l10n.followAsk;
+        return Padding(
+          padding: const EdgeInsets.only(top: Spacings.sm),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: AppButton(
+                  key: const ValueKey<String>('member-follow'),
+                  label: label,
+                  icon: AppIcons.route,
+                  variant: AppButtonVariant.secondary,
+                  small: true,
+                  onPressed: () async {
+                    try {
+                      if (f == null) {
+                        await services.follow.request(member.uid);
+                        if (context.mounted) {
+                          showAppSnack(context, l10n.followSent(member.firstName));
+                        }
+                      } else {
+                        await services.follow.end(f);
+                      }
+                    } on Object catch (e) {
+                      if (context.mounted) {
+                        showAppSnack(context, l10n.errorMessage(e));
+                      }
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

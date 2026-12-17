@@ -21,5 +21,10 @@ abstract interface class CacheRepository {
 
   Future<void> saveOwnLocation(String groupId, MemberLocation location);
 
+  /// Viagem em Modo Destino em andamento (só neste aparelho, por pessoa).
+  Map<String, dynamic>? activeTrip(String uid);
+
+  Future<void> saveActiveTrip(String uid, Map<String, dynamic>? trip);
+
   Future<void> clear();
 }

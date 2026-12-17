@@ -11,6 +11,7 @@ import '../data/firebase/firebase_bootstrap.dart';
 import '../data/firebase/firestore_group_repository.dart';
 import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
+import '../data/firebase/firestore_follow_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_invite_repository.dart';
 import '../data/firebase/firestore_subscription_repository.dart';
@@ -32,6 +33,7 @@ import '../data/memory/memory_invite_repository.dart';
 import '../data/memory/memory_privacy_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
+import '../data/memory/memory_follow_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_place_repository.dart';
 import '../data/memory/memory_user_repository.dart';
@@ -109,6 +111,7 @@ abstract final class ProductionBootstrap {
       billing: billing,
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
+      follows: firebaseReady ? FirestoreFollowRepository() : MemoryFollowRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),
       settings: HiveSettingsRepository(),
       pending: HivePendingSyncRepository(),

@@ -11,6 +11,12 @@ enum GroupEventType {
   driveStarted,
   driveEnded,
 
+  /// Modo Destino (Plus): saiu rumo ao destino, chegou, ou encerrou a viagem.
+  destinationDeparted,
+  destinationArrived,
+  destinationEnded,
+  destinationStopped,
+
   /// Fallback para eventos de versões desconhecidas por esta versão do app.
   unknown;
 

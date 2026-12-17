@@ -1705,4 +1705,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDeleted => 'History deleted';
+
+  @override
+  String get errorTripNeedsSharing =>
+      'Turn on location sharing in a Plus group to use Destination mode.';
+
+  @override
+  String notifDestDeparted(String name, String place) {
+    return '$name left for $place';
+  }
+
+  @override
+  String notifDestArrived(String name, String place) {
+    return '$name arrived at $place';
+  }
+
+  @override
+  String notifDestEnded(String name, String place) {
+    return '$name ended the trip to $place';
+  }
+
+  @override
+  String get tripTitle => 'Destination mode';
+
+  @override
+  String get tripIntro =>
+      'Pick where you are going. People in the Plus groups you choose are told when you leave and when you arrive. It only uses your location while it is on, and you can end it anytime.';
+
+  @override
+  String get tripDestination => 'Destination';
+
+  @override
+  String get tripPickPlace => 'Saved place';
+
+  @override
+  String get tripSearchHint => 'Search an address';
+
+  @override
+  String get tripNoResults => 'No address found.';
+
+  @override
+  String get tripNotify => 'Who is told';
+
+  @override
+  String get tripStart => 'Start trip';
+
+  @override
+  String get tripEnd => 'End trip';
+
+  @override
+  String get tripStarted => 'Trip started';
+
+  @override
+  String get tripEnded => 'Trip ended';
+
+  @override
+  String tripActiveTitle(String place) {
+    return 'Heading to $place';
+  }
+
+  @override
+  String get tripActiveWaiting =>
+      'Waiting for you to leave. People are told when you do.';
+
+  @override
+  String get tripActiveMoving => 'On the way. People are told when you arrive.';
+
+  @override
+  String get tripNoEligible =>
+      'Destination mode needs a Plus group with your location sharing on.';
+
+  @override
+  String get tripNote =>
+      'Arrival is detected from your location and may be late or miss if the signal is poor. It is not an emergency alert.';
+
+  @override
+  String get tripOpen => 'Destination mode';
+
+  @override
+  String tripOpenActive(String place) {
+    return 'On a trip to $place';
+  }
+
+  @override
+  String get followAsk => 'Follow trip';
+
+  @override
+  String get followRequested => 'Request sent · cancel';
+
+  @override
+  String get followFollowing => 'Following · stop';
+
+  @override
+  String followSent(String name) {
+    return 'Request sent to $name. They have to accept.';
+  }
+
+  @override
+  String get followSectionTitle => 'Following my trip';
+
+  @override
+  String followIncoming(String name) {
+    return '$name wants to follow your trip';
+  }
+
+  @override
+  String get followIncomingBody =>
+      'If you accept, they see your exact location for 4 hours, even if you restricted them. You can stop it anytime.';
+
+  @override
+  String get followAccept => 'Accept';
+
+  @override
+  String get followDecline => 'Decline';
+
+  @override
+  String followGranted(String name, String time) {
+    return '$name is following you until $time';
+  }
+
+  @override
+  String get followStop => 'Stop';
+
+  @override
+  String get followEnded => 'Following ended';
+
+  @override
+  String get followAccepted => 'Accepted for 4 hours';
+
+  @override
+  String notifDestStopped(String name, String place) {
+    return '$name has been stopped for a while on the way to $place';
+  }
 }

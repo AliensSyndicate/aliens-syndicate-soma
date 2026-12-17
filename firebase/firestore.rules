@@ -53,6 +53,18 @@ service cloud.firestore {
       return isPlus(cid) && get(subPath(cid)).data.activeUntil > request.time.toMillis();
     }
 
+    function followPath(cid, follower, target) {
+      return /databases/$(database)/documents/groups/$(cid)/follows/$(follower + '_' + target);
+    }
+
+    // The target accepted that [me] follows their trip, and it has not expired.
+    function followsWithConsent(cid, target) {
+      return exists(followPath(cid, request.auth.uid, target))
+        && get(followPath(cid, request.auth.uid, target)).data.status == 'approved'
+        && get(followPath(cid, request.auth.uid, target)).data.expiresAt > request.time.toMillis()
+        && plusActive(cid);
+    }
+
     function canManageMembers(cid) {
       return !isPlus(cid) || get(subPath(cid)).data.ownerUid == request.auth.uid;
     }
@@ -259,7 +271,10 @@ service cloud.firestore {
       match /members/{uid} {
         match /locations/{level} {
           allow read: if isMember(cid)
-            && (isSelf(uid) || (level in ['exact', 'approx'] && canSeeLocation(uid, level)));
+            && (isSelf(uid)
+                || (level in ['exact', 'approx'] && canSeeLocation(uid, level))
+                // explicit, time-limited consent to follow a trip (Plus)
+                || followsWithConsent(cid, uid));
           // Only while sharing is on for this group.
           allow create, update: if isSelf(uid) && isMember(cid)
             && level in ['exact', 'approx']
@@ -338,11 +353,38 @@ service cloud.firestore {
 
       // Eventos operacionais (chegada, saída, bateria, entrada): sem comentários
       // nem reações (o app não é rede social).
+      // "Acompanhar" (Plus): follower asks, the followed person accepts for a
+      // limited time (up to 12 h) and either side can end it at any moment.
+      match /follows/{followId} {
+        allow read: if isMember(cid)
+          && (resource.data.followerUid == request.auth.uid || resource.data.targetUid == request.auth.uid);
+        allow create: if isMember(cid) && plusActive(cid)
+          && request.resource.data.followerUid == request.auth.uid
+          && request.resource.data.targetUid != request.auth.uid
+          && followId == request.auth.uid + '_' + request.resource.data.targetUid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.keys().hasOnly(['followerUid', 'targetUid', 'status', 'createdAt'])
+          && request.auth.uid in get(groupPath(cid)).data.memberIds
+          && request.resource.data.targetUid in get(groupPath(cid)).data.memberIds;
+        allow update: if isMember(cid) && plusActive(cid)
+          && resource.data.targetUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'approved'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'expiresAt'])
+          && request.resource.data.expiresAt > request.time.toMillis()
+          && request.resource.data.expiresAt <= request.time.toMillis() + 43200000;
+        allow delete: if isMember(cid)
+          && (resource.data.followerUid == request.auth.uid || resource.data.targetUid == request.auth.uid);
+      }
+
       match /events/{eventId} {
         allow read: if isMember(cid);
         allow create: if isMember(cid)
           && request.resource.data.actorUid == request.auth.uid
-          && request.resource.data.groupId == cid;
+          && request.resource.data.groupId == cid
+          // Destination mode is a Plus feature
+          && (!(request.resource.data.type in ['destinationDeparted', 'destinationArrived', 'destinationEnded', 'destinationStopped'])
+              || plusActive(cid));
         allow update: if false;
         // only when the last member deletes the whole group
         allow delete: if isLastMember(cid);

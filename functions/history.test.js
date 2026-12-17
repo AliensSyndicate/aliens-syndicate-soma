@@ -30,6 +30,16 @@ test('points older than 30 days are deleted, newer ones stay, and a second run c
   assert.equal((await purgeOldHistory({db, now: NOW})).deleted, 0);
 });
 
+test('leaving also ends any "follow" they were part of, on either side', async () => {
+  const f = 'groups/hist-g4/follows';
+  await db.doc(`${f}/a_b`).set({followerUid: 'hist-a', targetUid: 'hist-b'});
+  await db.doc(`${f}/b_c`).set({followerUid: 'hist-b', targetUid: 'hist-c'});
+  await db.doc(`${f}/a_c`).set({followerUid: 'hist-a', targetUid: 'hist-c'});
+  await purgeMemberData(db, 'hist-g4', 'hist-b');
+  const left = (await db.collection(f).get()).docs.map((d) => d.id);
+  assert.deepEqual(left, ['a_c']);
+});
+
 test('who leaves a group takes their history and positions with them, nobody else does', async () => {
   await db.doc('groups/hist-g3/members/hist-cai/history/a').set({timestamp: NOW});
   await db.doc('groups/hist-g3/members/hist-cai/locations/exact').set({timestamp: NOW});

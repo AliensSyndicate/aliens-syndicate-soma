@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const String smartNotifications = '/settings/notifications';
   static const String privacy = '/settings/privacy';
   static const String myPlaces = '/settings/places';
+  static const String trip = '/trip';
   static const String subscriptions = '/settings/subscriptions';
   static const String locationPrivacy = '/settings/location-privacy';
   static const String about = '/settings/about';

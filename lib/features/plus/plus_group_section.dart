@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../data/models/group.dart';
 import '../../domain/plus/group_billing.dart';
 import '../../domain/plus/group_subscription.dart';
@@ -93,6 +94,17 @@ class PlusGroupSection extends StatelessWidget {
                     key: const ValueKey<String>('plus-warning'),
                     style: TextStyles.footnote.copyWith(color: TextColors.danger),
                   ),
+                ),
+              if (s.statusAt(now) == GroupAccessStatus.active)
+                AppButton(
+                  key: const ValueKey<String>('group-trip'),
+                  label: context.services.trips.active == null
+                      ? l10n.tripOpen
+                      : l10n.tripOpenActive(context.services.trips.active!.name),
+                  variant: AppButtonVariant.text,
+                  small: true,
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.trip),
                 ),
               if (!payer)
                 Padding(

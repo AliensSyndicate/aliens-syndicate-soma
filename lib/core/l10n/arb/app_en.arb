@@ -946,5 +946,119 @@
   "historyReportDisclaimer": "Based only on what was recorded; it may not show everything.",
   "historyDeleteMine": "Delete my history",
   "historyDeleteBody": "This deletes all your recorded history in this group. It cannot be undone.",
-  "historyDeleted": "History deleted"
+  "historyDeleted": "History deleted",
+  "errorTripNeedsSharing": "Turn on location sharing in a Plus group to use Destination mode.",
+  "notifDestDeparted": "{name} left for {place}",
+  "@notifDestDeparted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDestArrived": "{name} arrived at {place}",
+  "@notifDestArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDestEnded": "{name} ended the trip to {place}",
+  "@notifDestEnded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTitle": "Destination mode",
+  "tripIntro": "Pick where you are going. People in the Plus groups you choose are told when you leave and when you arrive. It only uses your location while it is on, and you can end it anytime.",
+  "tripDestination": "Destination",
+  "tripPickPlace": "Saved place",
+  "tripSearchHint": "Search an address",
+  "tripNoResults": "No address found.",
+  "tripNotify": "Who is told",
+  "tripStart": "Start trip",
+  "tripEnd": "End trip",
+  "tripStarted": "Trip started",
+  "tripEnded": "Trip ended",
+  "tripActiveTitle": "Heading to {place}",
+  "@tripActiveTitle": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "tripActiveWaiting": "Waiting for you to leave. People are told when you do.",
+  "tripActiveMoving": "On the way. People are told when you arrive.",
+  "tripNoEligible": "Destination mode needs a Plus group with your location sharing on.",
+  "tripNote": "Arrival is detected from your location and may be late or miss if the signal is poor. It is not an emergency alert.",
+  "tripOpen": "Destination mode",
+  "tripOpenActive": "On a trip to {place}",
+  "@tripOpenActive": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "followAsk": "Follow trip",
+  "followRequested": "Request sent · cancel",
+  "followFollowing": "Following · stop",
+  "followSent": "Request sent to {name}. They have to accept.",
+  "@followSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followSectionTitle": "Following my trip",
+  "followIncoming": "{name} wants to follow your trip",
+  "@followIncoming": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followIncomingBody": "If you accept, they see your exact location for 4 hours, even if you restricted them. You can stop it anytime.",
+  "followAccept": "Accept",
+  "followDecline": "Decline",
+  "followGranted": "{name} is following you until {time}",
+  "@followGranted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "followStop": "Stop",
+  "followEnded": "Following ended",
+  "followAccepted": "Accepted for 4 hours",
+  "notifDestStopped": "{name} has been stopped for a while on the way to {place}",
+  "@notifDestStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  }
 }

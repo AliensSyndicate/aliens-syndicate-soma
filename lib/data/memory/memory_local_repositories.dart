@@ -69,8 +69,23 @@ class MemoryCacheRepository implements CacheRepository {
     MemberLocation location,
   ) async => _ownLocations[groupId] = location;
 
+  final Map<String, Map<String, dynamic>> _trips = <String, Map<String, dynamic>>{};
+
+  @override
+  Map<String, dynamic>? activeTrip(String uid) => _trips[uid];
+
+  @override
+  Future<void> saveActiveTrip(String uid, Map<String, dynamic>? trip) async {
+    if (trip == null) {
+      _trips.remove(uid);
+    } else {
+      _trips[uid] = trip;
+    }
+  }
+
   @override
   Future<void> clear() async {
+    _trips.clear();
     _users.clear();
     _groups.clear();
     _members.clear();

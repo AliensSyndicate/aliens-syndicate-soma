@@ -1,4 +1,4 @@
-enum PushType { joinRequest, arrivedSafe, unknown }
+enum PushType { joinRequest, arrivedSafe, followRequest, unknown }
 
 /// Dados que acompanham uma notificação push. Nunca há localização aqui: só o
 /// bastante para abrir a tela certa.
@@ -26,6 +26,7 @@ class PushPayload {
       type: switch (s('type')) {
         'joinRequest' => PushType.joinRequest,
         'arrivedSafe' => PushType.arrivedSafe,
+        'followRequest' => PushType.followRequest,
         _ => PushType.unknown,
       },
       groupId: s('groupId'),

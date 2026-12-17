@@ -5,6 +5,7 @@ import '../data/memory/memory_invite_repository.dart';
 import '../data/memory/memory_privacy_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
+import '../data/memory/memory_follow_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_local_repositories.dart';
 import '../data/memory/memory_place_repository.dart';
@@ -48,6 +49,7 @@ class MemoryBackends {
   late final MemoryBillingService billing = _wireBilling();
   final MemoryPlaceRepository places = MemoryPlaceRepository();
   final MemoryHistoryRepository history = MemoryHistoryRepository();
+  final MemoryFollowRepository follows = MemoryFollowRepository();
   final MemoryEventRepository events = MemoryEventRepository();
   final MemorySettingsRepository settingsRepo;
   final MemoryPendingSyncRepository pending = MemoryPendingSyncRepository();
@@ -87,6 +89,7 @@ class MemoryBackends {
         billing: billing,
         places: places,
         history: history,
+        follows: follows,
         events: events,
         settings: settingsRepo,
         pending: pending,

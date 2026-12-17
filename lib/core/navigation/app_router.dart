@@ -10,6 +10,7 @@ import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/group_create_screen.dart';
 import '../../features/places/my_places_screen.dart';
 import '../../features/plus/subscriptions_screen.dart';
+import '../../features/trips/trip_screen.dart';
 import '../../features/groups/join_with_invite_screen.dart';
 import '../../features/groups/group_edit_screen.dart';
 import '../../features/groups/remove_members_screen.dart';
@@ -50,6 +51,7 @@ abstract final class AppRouter {
       AppRoutes.locationPrivacy => const LocationPrivacyScreen(),
       AppRoutes.myPlaces => const MyPlacesScreen(),
       AppRoutes.subscriptions => const SubscriptionsScreen(),
+      AppRoutes.trip => const TripScreen(),
       AppRoutes.about => const AboutScreen(),
       AppRoutes.createGroup => const GroupCreateScreen(),
       AppRoutes.joinWithInvite => JoinWithInviteScreen(
@@ -119,6 +121,7 @@ abstract final class AppRouter {
     AppRoutes.locationPrivacy ||
     AppRoutes.myPlaces ||
     AppRoutes.subscriptions ||
+    AppRoutes.trip ||
     AppRoutes.about => BackgroundColors.grouped,
     _ => BackgroundColors.screen,
   };

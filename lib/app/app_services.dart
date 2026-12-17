@@ -36,6 +36,9 @@ import '../services/platform/photo_picker.dart';
 import '../services/billing/billing_service.dart';
 import '../data/repositories/subscription_repository.dart';
 import '../features/plus/plus_controller.dart';
+import '../features/follow/follow_controller.dart';
+import '../features/trips/trip_controller.dart';
+import '../data/repositories/follow_repository.dart';
 import '../services/push/push_service.dart';
 import '../services/platform/sharing_tile.dart';
 
@@ -51,6 +54,7 @@ class AppBackends {
     required this.billing,
     required this.places,
     required this.history,
+    required this.follows,
     required this.events,
     required this.settings,
     required this.pending,
@@ -76,6 +80,7 @@ class AppBackends {
   final BillingService billing;
   final PlaceRepository places;
   final HistoryRepository history;
+  final FollowRepository follows;
   final EventRepository events;
   final SettingsRepository settings;
   final PendingSyncRepository pending;
@@ -145,6 +150,13 @@ class AppServices {
       tracker: tracker,
       alerts: alerts,
     );
+    trips = TripController(
+      groups: groups,
+      cache: backends.cache,
+      events: backends.events,
+    );
+    tracker.onFix = trips.onFix;
+    follow = FollowController(groups: groups, repository: backends.follows);
   }
 
   final AppBackends backends;
@@ -156,6 +168,8 @@ class AppServices {
   late final SessionController session;
   late final GroupController groups;
   late final PlusController plus;
+  late final TripController trips;
+  late final FollowController follow;
   final HomeController home = HomeController();
 
   /// Navegador do app: usado para abrir a tela certa ao tocar em uma notificação.
@@ -187,6 +201,7 @@ class AppServices {
     }
     final String? previous = _pushUid;
     _pushUid = uid;
+    trips.bind(uid);
     if (previous != null) unawaited(backends.push.unregister(previous));
     if (uid != null) {
       final Locale locale = AppLocales.resolve(
@@ -226,6 +241,8 @@ class AppServices {
         home.selectTab(HomeTab.home);
         final String? from = payload.fromUid;
         if (from != null) home.selectMember(from);
+      case PushType.followRequest:
+        nav.pushNamed(AppRoutes.trip);
       case PushType.unknown:
         break;
     }
@@ -236,7 +253,8 @@ class AppServices {
     home.setHasUnreadNotifications(true);
     unawaited(
       backends.notifications.show(
-        channel: message.payload.type == PushType.joinRequest
+        channel: message.payload.type == PushType.joinRequest ||
+                message.payload.type == PushType.followRequest
             ? NotificationChannel.requests
             : NotificationChannel.checkIns,
         title: message.title,

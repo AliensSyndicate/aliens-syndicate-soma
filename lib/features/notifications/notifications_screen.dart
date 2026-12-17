@@ -95,6 +95,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       GroupEventType.arrival ||
       GroupEventType.departure ||
       GroupEventType.lowBattery ||
+      GroupEventType.destinationDeparted ||
+      GroupEventType.destinationArrived ||
+      GroupEventType.destinationEnded ||
+      GroupEventType.destinationStopped ||
       GroupEventType.memberJoined => true,
       _ => false,
     };
@@ -180,6 +184,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       GroupEventType.lowBattery => (
         texts.lowBatteryTitle(e.actorName),
         texts.lowBatteryBody(e.batteryLevel ?? 0),
+      ),
+      GroupEventType.destinationDeparted => (
+        texts.destDepartedTitle(e.actorName, e.placeName ?? ''),
+        texts.groupBody(group),
+      ),
+      GroupEventType.destinationArrived => (
+        texts.destArrivedTitle(e.actorName, e.placeName ?? ''),
+        texts.groupBody(group),
+      ),
+      GroupEventType.destinationEnded => (
+        texts.destEndedTitle(e.actorName, e.placeName ?? ''),
+        texts.groupBody(group),
+      ),
+      GroupEventType.destinationStopped => (
+        texts.destStoppedTitle(e.actorName, e.placeName ?? ''),
+        texts.groupBody(group),
       ),
       GroupEventType.memberJoined => (
         texts.joinedTitle(e.actorName, group),

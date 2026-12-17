@@ -208,6 +208,7 @@ AppServices _buildServices(_FaultyAuthRepository auth) {
     billing: base.billing,
     places: base.places,
     history: base.history,
+    follows: base.follows,
     events: base.events,
     settings: base.settings,
     pending: base.pending,

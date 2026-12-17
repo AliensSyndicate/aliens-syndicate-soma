@@ -83,6 +83,9 @@ class LocationTracker extends ChangeNotifier {
   static const Duration liveSpikeWindow = Duration(seconds: 15);
 
   TrackingContext? _context;
+
+  /// Recebe cada posição já processada (ex.: Modo Destino).
+  Future<void> Function(LocationFix fix)? onFix;
   StreamSubscription<LocationFix>? _subscription;
   Timer? _restartTimer;
   final Map<String, GeofenceEngine> _geofences = <String, GeofenceEngine>{};
@@ -245,6 +248,7 @@ class LocationTracker extends ChangeNotifier {
       }
       _lastBattery = battery.level;
       await _maybeStoreHistory(ctx, fix, battery.level);
+      await _safe(() async => await onFix?.call(fix));
       notifyListeners();
     } finally {
       _processing = false;

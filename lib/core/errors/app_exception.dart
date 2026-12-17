@@ -24,6 +24,7 @@ enum AppErrorCode {
   groupUnavailable,
   requestRejected,
   notGroupAdmin,
+  tripNeedsSharing,
   purchaseFailed,
   billingUnavailable,
   locationServicesDisabled,

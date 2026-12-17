@@ -78,6 +78,25 @@ test('a join request notifies every member (not the requester), each in their la
   assert.equal(messaging.sent.some((m) => m.token === `${out}-t1`), false, 'the requester is not a member yet');
 });
 
+test('a follow request reaches only the person being followed, in their language, without location', async () => {
+  const {ana, bia, caio, gid} = await seed();
+  const messaging = fakeMessaging();
+  const r = await push.notifyFollowRequest({
+    db, messaging, groupId: gid, follow: {followerUid: ana, targetUid: bia, status: 'pending'},
+  });
+  assert.equal(r.sent, 2);
+  assert.deepEqual(messaging.sent.map((m) => m.token).sort(), [`${bia}-t1`, `${bia}-t2`].sort());
+  const pt = messaging.sent.find((m) => m.token === `${bia}-t1`);
+  assert.match(pt.notification.body, /acompanhar sua viagem/);
+  assert.equal(pt.notification.title, 'Ana Silva');
+  assert.equal(pt.data.type, 'followRequest');
+  assert.equal(JSON.stringify(pt).toLowerCase().includes('lat'), false);
+  assert.equal(messaging.sent.some((m) => m.token === `${caio}-t1`), false);
+  // an answered request or an unknown group do not notify
+  assert.equal((await push.notifyFollowRequest({db, messaging, groupId: gid, follow: {followerUid: ana, targetUid: bia, status: 'approved'}})).sent, 0);
+  assert.equal((await push.notifyFollowRequest({db, messaging, groupId: 'nope', follow: {followerUid: ana, targetUid: bia, status: 'pending'}})).sent, 0);
+});
+
 test('only pending requests notify; unknown groups are ignored', async () => {
   const {gid, out} = await seed();
   const messaging = fakeMessaging();

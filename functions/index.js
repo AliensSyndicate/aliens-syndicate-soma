@@ -40,3 +40,4 @@ exports.purgeOldHistory = onSchedule({schedule: 'every 24 hours', timeoutSeconds
   console.log('purgeOldHistory', JSON.stringify(result));
 });
 exports.onMemberDeleted = require('./history').onMemberDeleted;
+exports.onFollowCreated = require('./push').onFollowCreated;

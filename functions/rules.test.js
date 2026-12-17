@@ -333,3 +333,83 @@ test('history: an expired Plus group records and shows nothing; the owner can er
   await assertFails(as('dani').doc('groups/g1/members/ana/history/p1').delete());
   await assertSucceeds(as('ana').doc('groups/g1/members/ana/history/p1').delete());
 });
+
+// ---- Modo Destino (Plus) ----
+const trip = (type) => ({id: 'e1', groupId: 'g1', type, actorUid: 'ana', actorName: 'Ana', createdAt: NOW, placeName: 'Casa'});
+
+test('destination events exist only in a Plus group with an active subscription; others stay open', async () => {
+  await seed(async (db) => {
+    await sharingGroup(db, null);
+  });
+  await assertSucceeds(as('ana').doc('groups/g1/events/e0').set(trip('arrival')));
+  await assertFails(as('ana').doc('groups/g1/events/e1').set(trip('destinationArrived')));
+  await env.withSecurityRulesDisabled((ctx) =>
+    ctx.firestore().doc('groupSubscriptions/g1').set({ownerUid: 'dani', maxMembers: 10, activeUntil: NOW + 86400000, deleteAfter: NOW + 2 * 86400000}));
+  for (const t of ['destinationDeparted', 'destinationArrived', 'destinationEnded', 'destinationStopped']) {
+    await assertSucceeds(as('ana').doc(`groups/g1/events/${t}`).set(trip(t)));
+  }
+  await assertFails(as('bia').doc('groups/g1/events/forged').set(trip('destinationArrived'))); // actorUid must be the caller
+  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('groupSubscriptions/g1').update({activeUntil: NOW - 1000}));
+  await assertFails(as('ana').doc('groups/g1/events/late').set(trip('destinationEnded')));
+});
+
+// ---- Acompanhar (Plus) ----
+const plusSub = (db, active = true) => db.doc('groupSubscriptions/g1').set({
+  ownerUid: 'dani', maxMembers: 10, activeUntil: active ? NOW + 86400000 : NOW - 1000, deleteAfter: NOW + 2 * 86400000,
+});
+const ask = (by, target) => ({followerUid: by, targetUid: target, status: 'pending', createdAt: NOW});
+const HOURS = 3600000;
+
+test('follow: needs Plus, is asked by the follower only, and only the followed person accepts', async () => {
+  await seed(async (db) => sharingGroup(db, null));
+  await assertFails(as('bia').doc('groups/g1/follows/bia_ana').set(ask('bia', 'ana'))); // common group
+  await env.withSecurityRulesDisabled((ctx) => plusSub(ctx.firestore()));
+  await assertSucceeds(as('bia').doc('groups/g1/follows/bia_ana').set(ask('bia', 'ana')));
+  await assertFails(as('caio').doc('groups/g1/follows/bia_ana').set(ask('caio', 'ana'))); // wrong id / not the follower
+  await assertFails(as('bia').doc('groups/g1/follows/bia_bia').set(ask('bia', 'bia'))); // not yourself
+  await assertFails(as('bia').doc('groups/g1/follows/bia_dani').set({...ask('bia', 'dani'), status: 'approved'})); // cannot self-approve
+  await assertFails(as('eve').doc('groups/g1/follows/eve_ana').set(ask('eve', 'ana'))); // outsider
+  // visible only to the two sides
+  await assertSucceeds(as('ana').doc('groups/g1/follows/bia_ana').get());
+  await assertSucceeds(as('bia').doc('groups/g1/follows/bia_ana').get());
+  await assertFails(as('caio').doc('groups/g1/follows/bia_ana').get());
+  await assertSucceeds(as('ana').collection('groups/g1/follows').where('targetUid', '==', 'ana').get());
+  // follower cannot approve; target can, for at most 12 hours
+  await assertFails(as('bia').doc('groups/g1/follows/bia_ana').update({status: 'approved', expiresAt: NOW + HOURS}));
+  await assertFails(as('ana').doc('groups/g1/follows/bia_ana').update({status: 'approved', expiresAt: NOW + 13 * HOURS}));
+  await assertFails(as('ana').doc('groups/g1/follows/bia_ana').update({status: 'approved', expiresAt: NOW + HOURS, followerUid: 'caio'}));
+  await assertSucceeds(as('ana').doc('groups/g1/follows/bia_ana').update({status: 'approved', expiresAt: Date.now() + 2 * HOURS}));
+});
+
+test('follow: the accepted follower reads the exact position even if the person hid it; it ends on revoke or expiry', async () => {
+  // bia is "approximate" and caio "none" by privacy settings; neither reads the exact doc
+  await seed(async (db) => { await sharingGroup(db, PREFS); await plusSub(db); });
+  await assertFails(as('caio').doc('groups/g1/members/ana/locations/exact').get());
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.doc('groups/g1/follows/caio_ana').set({...ask('caio', 'ana'), status: 'approved', expiresAt: Date.now() + 2 * HOURS});
+    await db.doc('groups/g1/follows/bia_ana').set(ask('bia', 'ana')); // still pending: grants nothing
+  });
+  await assertSucceeds(as('caio').doc('groups/g1/members/ana/locations/exact').get());
+  await assertFails(as('bia').doc('groups/g1/members/ana/locations/exact').get());
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc('sharingPrefs/dani').set({defaultLevel: 'none'});
+    await ctx.firestore().doc('groups/g1/members/dani/locations/exact').set({groupId: 'g1', lat: 1, lng: 1, timestamp: NOW});
+  });
+  await assertFails(as('caio').doc('groups/g1/members/dani/locations/exact').get()); // only the person who accepted
+  // either side can end it
+  await assertSucceeds(as('ana').doc('groups/g1/follows/caio_ana').delete());
+  await assertFails(as('caio').doc('groups/g1/members/ana/locations/exact').get());
+  // expired consent grants nothing
+  await env.withSecurityRulesDisabled((ctx) =>
+    ctx.firestore().doc('groups/g1/follows/caio_ana').set({...ask('caio', 'ana'), status: 'approved', expiresAt: Date.now() - 1000}));
+  await assertFails(as('caio').doc('groups/g1/members/ana/locations/exact').get());
+  await assertSucceeds(as('caio').doc('groups/g1/follows/caio_ana').delete());
+});
+
+test('follow: consent stops working when the Plus subscription lapses', async () => {
+  await seed(async (db) => { await sharingGroup(db, PREFS); await plusSub(db, false); });
+  await env.withSecurityRulesDisabled((ctx) =>
+    ctx.firestore().doc('groups/g1/follows/caio_ana').set({...ask('caio', 'ana'), status: 'approved', expiresAt: Date.now() + 2 * HOURS}));
+  await assertFails(as('caio').doc('groups/g1/members/ana/locations/exact').get());
+});

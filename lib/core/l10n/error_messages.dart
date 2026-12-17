@@ -33,6 +33,7 @@ extension ErrorMessages on AppLocalizations {
       AppErrorCode.groupUnavailable => errorGroupUnavailable,
       AppErrorCode.requestRejected => errorRequestRejected,
       AppErrorCode.notGroupAdmin => errorNotGroupAdmin,
+      AppErrorCode.tripNeedsSharing => errorTripNeedsSharing,
       AppErrorCode.purchaseFailed => errorPurchaseFailed,
       AppErrorCode.billingUnavailable => errorBillingUnavailable,
       AppErrorCode.locationServicesDisabled => errorLocationServicesDisabled,

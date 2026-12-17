@@ -155,7 +155,12 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 | Ciclo 7+7 dias, restauração, limpeza agendada com revalidação | FEITO | `billing.test.js`, `group_cleanup.test.js` (Emulator). Não implantado |
 | Webhook RevenueCat | PARCIAL | `revenuecat.test.js`; falta segredo, produtos `bruci_plus_<n>` e SDK no app |
 | Acesso por status (inativo/deletado bloqueado) | FEITO | `rules.test.js` |
-| Histórico 30 dias, relatórios, alertas inteligentes, Acompanhar, Modo Destino | PENDENTE | |
+| Histórico Plus de 30 dias (regras, retenção, limpeza ao sair) | FEITO | Só grava e lê com Plus ativo; só quem vê a localização exata do dono lê; `purgeOldHistory` diário e `onMemberDeleted` |
+| Relatórios de deslocamento (distância, tempo, lugares visitados) | FEITO | Resumo do dia e relatório de 7/30 dias na tela de histórico |
+| Modo Destino (destino salvo/novo, saída/chegada, encerramento) | FEITO | Plus; viagem fica só no aparelho; avisos por eventos do grupo |
+| Alertas inteligentes | PARCIAL | Só "parada longa no meio da viagem". Atraso e "padrões incomuns" NÃO feitos (ver observações) |
+| Acompanhar (pedido + aceite explícito, revogável) | FEITO | Aceite de até 12 h aplicado pelas regras; push só para quem é acompanhado |
+| Agenda recorrente de compartilhamento | PENDENTE | |
 | Regras: leitura de localização só por autorizado | FEITO | Posição em `members/{uid}/locations/{exact,approx}`; restrição por conexão vence a permissão de grupo (`rules.test.js`). O perfil do membro não carrega mais posição |
 | Testes de integração Android/iOS, background, links, pagamentos reais | PENDENTE | Exige dispositivo e contas de loja |
 
@@ -198,9 +203,23 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 ## Observações do módulo "Plus: compra e upsell"
 
 - **Plus não é "mais vagas".** Pela spec o grupo comum já comporta 51; as faixas Plus vão de 5 a 100. Um Plus de 5, 10, 20 ou 50 pessoas comporta MENOS que um grupo comum. O produto é o administrador, o link direto e os recursos Plus (histórico etc.), não a capacidade. A tela só oferece faixas que comportam os membros atuais. Decisão em aberto #8: confirmar esse desenho (ou tornar o comum menor/maior).
-- **Os recursos Plus ainda não existem.** Histórico de 30 dias, relatórios, alertas inteligentes, Acompanhar, Modo Destino e agenda recorrente estão PENDENTES. O upsell lista só o que existe hoje (administrador e link direto) e diz "em breve" para o resto. **Não publicar a compra nas lojas antes disso**: cobrar por recursos inexistentes é risco de reprovação e de reclamação.
+- **Atualização:** histórico, relatórios, Modo Destino, Acompanhar e parada longa já existem (módulo seguinte). Faltam atraso, padrões incomuns e agenda recorrente, e o texto do upsell ainda diz "em breve". **Não publicar a compra nas lojas antes de fechar isso e revisar o texto do upsell.**
 - **Limite das lojas.** Uma conta da Apple/Google tem no máximo uma assinatura ativa por grupo de assinaturas/produto. Pagar por dois grupos da mesma faixa não funciona; faixas diferentes exigem cada produto em um grupo de assinaturas próprio no App Store Connect. Ver decisão #9.
 - **Troca de faixa.** No Android usa `StoreProductChangeInfo` com cobrança proporcional; no iOS depende de as faixas estarem no mesmo grupo de assinaturas (upgrade nativo). Configurar no painel das lojas e no RevenueCat; não foi testado.
 - **Titular que sai.** A spec diz que o grupo Plus é encerrado e não há transferência. NÃO implementado: hoje o titular pode sair e a assinatura continua cobrando. Decisão #10: o que fazer (apagar o grupo? exigir cancelar antes?).
 - **Grupo inativo.** O titular o vê em "Assinaturas Plus" (Configurações) mesmo oculto, com data de exclusão; regularizar o pagamento restaura sozinho. Demais membros não veem nada (grupo oculto), como manda a spec.
 - **Pendências de configuração:** conta RevenueCat, produtos `bruci_plus_5/10/20/50/100`, segredo `REVENUECAT_WEBHOOK_AUTH`, URL do webhook no painel, Stripe/Play/Apple e revisão de preços.
+
+
+## Observações do módulo "Histórico e Modo Destino"
+
+- **Histórico é recurso Plus.** `groups/{g}/members/{u}/history` só aceita escrita com a assinatura Plus ativa e só é lido pelo dono ou por quem o dono deixa ver a localização EXATA (mesmo nível de privacidade da posição ao vivo) enquanto ele compartilha. O app só grava histórico em grupos Plus ativos (`TrackingContext.historyGroupIds`); em grupo comum a posição é compartilhada, mas nada fica guardado. Pontos na fila com mais de 30 dias são descartados antes do envio.
+- **Retenção.** `purgeOldHistory` (a cada 24 h) apaga o que passa de 30 dias (consulta `collectionGroup` com índice em `history.timestamp`, já em `firestore.indexes.json`) e `onMemberDeleted` apaga histórico, posições e acompanhamentos de quem sai do grupo. Se o Plus vence, o histórico existente fica ilegível (regra exige Plus ativo) e some em até 30 dias; o grupo inativo/excluído segue a rotina de exclusão já existente.
+- **Quem lê o histórico de outra pessoa** é quem já vê a posição exata dela. Se ela restringir alguém, o histórico some para essa pessoa. A pessoa pode apagar o próprio histórico (botão na tela).
+- **Relatórios** são calculados no aparelho, a partir dos pontos baixados (um dia por vez na linha do tempo, 7/30 dias no relatório). Mostram sempre que se baseiam só no que foi registrado. Correção incluída: o trajeto agora começa onde a parada anterior terminou (antes a distância deixava de fora o primeiro trecho).
+- **Modo Destino.** A viagem fica só no aparelho (Hive) e os avisos (saiu, chegou, encerrou, parou há um tempo) são eventos do grupo, só permitidos pelas regras com Plus ativo. Os avisos levam o nome do destino que a pessoa escolheu, nunca coordenadas. "Chegou" só vale depois de "saiu"; leituras imprecisas são ignoradas; a viagem se encerra sozinha após 12 h. Limites (200 m para sair, 150 m para chegar, 30 min / 100 m para parada) são parâmetros do `DestinationTripEngine`, **não validados**.
+- **Os avisos não afirmam emergência.** Textos neutros ("parado há um tempo no caminho"), e a tela explica que a chegada vem da localização e pode atrasar ou falhar.
+- **Acompanhar.** Documento `groups/{g}/follows/{follower_target}`: quem acompanha pede, só a pessoa acompanhada aceita (até 12 h; o app oferece 4 h) e qualquer um encerra. Com aceite válido e Plus ativo as regras liberam a posição EXATA dela para quem pediu, mesmo que ela o tenha restringido; isso está dito na tela de aceite. Push de pedido só para a pessoa acompanhada. O aceite expira sozinho; documentos vencidos ficam sem efeito (não há limpeza automática além da saída do grupo).
+- **Entrega dos avisos de viagem.** Chegam por evento do grupo como os de chegada/saída em lugares: em segundo plano dependem do mesmo mecanismo (foreground service no Android). Não há push do servidor para eles; seria o próximo passo se for preciso garantir entrega com o app fechado.
+- **Não feito:** alerta de atraso (precisa de horário esperado ou estimativa de rota, que a spec não define), "padrões incomuns" (precisa de baseline por pessoa e política de falsos positivos; a spec proíbe afirmar emergência por inferência) e agenda recorrente de compartilhamento.
+- **Decisão em aberto #11:** o aceite do Acompanhar revela a posição exata mesmo a quem o dono restringiu. Se preferir, restringir a "durante a viagem ativa".

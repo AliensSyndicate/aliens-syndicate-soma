@@ -17,6 +17,10 @@ abstract interface class AlertTexts {
   String lowBatteryBody(int level);
   String joinedTitle(String name, String group);
   String groupBody(String group);
+  String destDepartedTitle(String name, String place);
+  String destArrivedTitle(String name, String place);
+  String destEndedTitle(String name, String place);
+  String destStoppedTitle(String name, String place);
 }
 
 /// Monitora eventos do círculo (em primeiro plano, ou em segundo plano no Android
@@ -109,6 +113,14 @@ class AlertDispatcher {
         (NotificationChannel.checkIns, t.checkInTitle(e.actorName), t.checkInBody(e.placeName ?? e.address)),
       GroupEventType.lowBattery when settings.lowBatteryAlertsEnabled =>
         (NotificationChannel.battery, t.lowBatteryTitle(e.actorName), t.lowBatteryBody(e.batteryLevel ?? 0)),
+      GroupEventType.destinationDeparted =>
+        (NotificationChannel.placeAlerts, t.destDepartedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
+      GroupEventType.destinationArrived =>
+        (NotificationChannel.placeAlerts, t.destArrivedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
+      GroupEventType.destinationEnded =>
+        (NotificationChannel.placeAlerts, t.destEndedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
+      GroupEventType.destinationStopped =>
+        (NotificationChannel.placeAlerts, t.destStoppedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
       GroupEventType.memberJoined =>
         (NotificationChannel.checkIns, t.joinedTitle(e.actorName, group), t.groupBody(group)),
       _ => null,

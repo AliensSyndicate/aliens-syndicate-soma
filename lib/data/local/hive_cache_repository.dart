@@ -85,6 +85,25 @@ class HiveCacheRepository implements CacheRepository {
   Future<void> saveOwnLocation(String groupId, MemberLocation location) =>
       _box.put(_ownLocationKey(groupId), jsonEncode(location.toMap()));
 
+  String _tripKey(String uid) => 'trip:$uid';
+
+  @override
+  Map<String, dynamic>? activeTrip(String uid) {
+    final String? raw = _box.get(_tripKey(uid)) as String?;
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveActiveTrip(String uid, Map<String, dynamic>? trip) =>
+      trip == null
+      ? _box.delete(_tripKey(uid))
+      : _box.put(_tripKey(uid), jsonEncode(trip));
+
   @override
   Future<void> clear() => _box.clear();
 }

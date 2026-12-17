@@ -2979,6 +2979,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History deleted'**
   String get historyDeleted;
+
+  /// No description provided for @errorTripNeedsSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location sharing in a Plus group to use Destination mode.'**
+  String get errorTripNeedsSharing;
+
+  /// No description provided for @notifDestDeparted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left for {place}'**
+  String notifDestDeparted(String name, String place);
+
+  /// No description provided for @notifDestArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} arrived at {place}'**
+  String notifDestArrived(String name, String place);
+
+  /// No description provided for @notifDestEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ended the trip to {place}'**
+  String notifDestEnded(String name, String place);
+
+  /// No description provided for @tripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination mode'**
+  String get tripTitle;
+
+  /// No description provided for @tripIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick where you are going. People in the Plus groups you choose are told when you leave and when you arrive. It only uses your location while it is on, and you can end it anytime.'**
+  String get tripIntro;
+
+  /// No description provided for @tripDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get tripDestination;
+
+  /// No description provided for @tripPickPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved place'**
+  String get tripPickPlace;
+
+  /// No description provided for @tripSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search an address'**
+  String get tripSearchHint;
+
+  /// No description provided for @tripNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No address found.'**
+  String get tripNoResults;
+
+  /// No description provided for @tripNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is told'**
+  String get tripNotify;
+
+  /// No description provided for @tripStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start trip'**
+  String get tripStart;
+
+  /// No description provided for @tripEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End trip'**
+  String get tripEnd;
+
+  /// No description provided for @tripStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started'**
+  String get tripStarted;
+
+  /// No description provided for @tripEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ended'**
+  String get tripEnded;
+
+  /// No description provided for @tripActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to {place}'**
+  String tripActiveTitle(String place);
+
+  /// No description provided for @tripActiveWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to leave. People are told when you do.'**
+  String get tripActiveWaiting;
+
+  /// No description provided for @tripActiveMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way. People are told when you arrive.'**
+  String get tripActiveMoving;
+
+  /// No description provided for @tripNoEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination mode needs a Plus group with your location sharing on.'**
+  String get tripNoEligible;
+
+  /// No description provided for @tripNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival is detected from your location and may be late or miss if the signal is poor. It is not an emergency alert.'**
+  String get tripNote;
+
+  /// No description provided for @tripOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination mode'**
+  String get tripOpen;
+
+  /// No description provided for @tripOpenActive.
+  ///
+  /// In en, this message translates to:
+  /// **'On a trip to {place}'**
+  String tripOpenActive(String place);
+
+  /// No description provided for @followAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow trip'**
+  String get followAsk;
+
+  /// No description provided for @followRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent · cancel'**
+  String get followRequested;
+
+  /// No description provided for @followFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following · stop'**
+  String get followFollowing;
+
+  /// No description provided for @followSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {name}. They have to accept.'**
+  String followSent(String name);
+
+  /// No description provided for @followSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Following my trip'**
+  String get followSectionTitle;
+
+  /// No description provided for @followIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to follow your trip'**
+  String followIncoming(String name);
+
+  /// No description provided for @followIncomingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you accept, they see your exact location for 4 hours, even if you restricted them. You can stop it anytime.'**
+  String get followIncomingBody;
+
+  /// No description provided for @followAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get followAccept;
+
+  /// No description provided for @followDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get followDecline;
+
+  /// No description provided for @followGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is following you until {time}'**
+  String followGranted(String name, String time);
+
+  /// No description provided for @followStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get followStop;
+
+  /// No description provided for @followEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Following ended'**
+  String get followEnded;
+
+  /// No description provided for @followAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted for 4 hours'**
+  String get followAccepted;
+
+  /// No description provided for @notifDestStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has been stopped for a while on the way to {place}'**
+  String notifDestStopped(String name, String place);
 }
 
 class _AppLocalizationsDelegate

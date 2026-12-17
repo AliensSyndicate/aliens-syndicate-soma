@@ -22,6 +22,8 @@ abstract final class FirestorePaths {
   static String userPlaces(String uid) => 'users/$uid/places';
   static String placeAlerts(String groupId) => '$groups/$groupId/placeAlerts';
   static String events(String groupId) => '$groups/$groupId/events';
+  /// "Acompanhar": pedidos e aceites para seguir a viagem de alguém (Plus).
+  static String tripFollows(String groupId) => '$groups/$groupId/follows';
   static String history(String groupId, String uid) =>
       '${member(groupId, uid)}/history';
   static String photo(String uid) => 'avatars/$uid.jpg';
