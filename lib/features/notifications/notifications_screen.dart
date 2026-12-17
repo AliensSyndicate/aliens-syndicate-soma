@@ -96,7 +96,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       CircleEventType.departure ||
       CircleEventType.lowBattery ||
       CircleEventType.memberJoined => true,
-      CircleEventType.commentReply => e.targetUid == uid,
       _ => false,
     };
   }
@@ -117,18 +116,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       address: 'Av. Pedro Álvares Cabral, São Paulo',
       groupName: groupName,
       createdAt: now.subtract(const Duration(minutes: 2)),
-    ),
-    CircleEvent(
-      id: 'mock-comment-reply',
-      circleId: circleId,
-      type: CircleEventType.commentReply,
-      actorUid: 'mock-lucas',
-      actorName: 'Lucas Ferreira',
-      targetUid: targetUid,
-      targetEventId: 'mock-checkin',
-      message: 'Chego aí em 10 minutos!',
-      groupName: groupName,
-      createdAt: now.subtract(const Duration(minutes: 8)),
     ),
     CircleEvent(
       id: 'mock-arrival',
@@ -182,10 +169,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         texts.checkInTitle(e.actorName),
         texts.checkInBody(e.placeName ?? e.address),
       ),
-      CircleEventType.commentReply => (
-        texts.commentReplyTitle(e.actorName),
-        e.message,
-      ),
       CircleEventType.arrival => (
         texts.arrivedTitle(e.actorName, e.placeName ?? ''),
         texts.circleBody(group),
@@ -223,15 +206,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     CircleController circles,
   ) {
     home.markNotificationRead(e.id);
-    if (e.type == CircleEventType.commentReply) {
-      home.openFeedEvent(e.targetEventId ?? e.id, openComments: true);
-    } else if (e.type == CircleEventType.checkIn) {
-      home.openFeedEvent(e.id, openComments: false);
-    } else if (circles.memberById(e.actorUid) != null) {
-      home.selectTab(HomeTab.home);
+    // Todos os eventos operacionais levam ao mapa, focando a pessoa quando conhecida.
+    home.selectTab(HomeTab.home);
+    if (circles.memberById(e.actorUid) != null) {
       home.selectMember(e.actorUid);
-    } else {
-      home.openFeedEvent(e.targetEventId ?? e.id, openComments: false);
     }
     Navigator.of(context).pop();
   }

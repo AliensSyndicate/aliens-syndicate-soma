@@ -5,7 +5,6 @@ typedef AppIconData = List<List<dynamic>>;
 abstract final class AppIcons {
   static const AppIconData tabHome = HugeIcons.strokeRoundedHome09;
   static const AppIconData tabLocation = HugeIcons.strokeRoundedLocation01;
-  static const AppIconData tabFeed = HugeIcons.strokeRoundedLocationCheck01;
   static const AppIconData tabGroups = HugeIcons.strokeRoundedUserGroup02;
   static const AppIconData tabConnections = HugeIcons.strokeRoundedPlugSocket;
 
@@ -34,8 +33,6 @@ abstract final class AppIcons {
   static const AppIconData like = HugeIcons.strokeRoundedFavourite;
   static const AppIconData comment = HugeIcons.strokeRoundedThoughtBubble;
   static const AppIconData react = HugeIcons.strokeRoundedSmile;
-  static const AppIconData rastro = HugeIcons.strokeRoundedPlay;
-  static const AppIconData rastroCreate = HugeIcons.strokeRoundedPlus;
 
   static const AppIconData settings = HugeIcons.strokeRoundedSettings01;
   static const AppIconData layers = HugeIcons.strokeRoundedMapsGlobal01;

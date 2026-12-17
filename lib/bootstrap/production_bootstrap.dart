@@ -12,20 +12,17 @@ import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_place_repository.dart';
-import '../data/firebase/firestore_rastro_repository.dart';
 import '../data/firebase/firestore_user_repository.dart';
 import '../data/firebase/unavailable_auth_repository.dart';
 import '../data/local/hive_bootstrap.dart';
 import '../data/local/hive_cache_repository.dart';
 import '../data/local/hive_pending_sync_repository.dart';
-import '../data/local/hive_rastro_cache_repository.dart';
 import '../data/local/hive_settings_repository.dart';
 import '../data/memory/memory_circle_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_place_repository.dart';
-import '../data/memory/memory_rastro_repository.dart';
 import '../data/memory/memory_user_repository.dart';
 import '../services/device/battery_source.dart';
 import '../services/geocoding/geocoding_service.dart';
@@ -36,10 +33,7 @@ import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
-import '../services/rastro/rastro_thumbnailer.dart';
-import '../services/rastro/rastro_video_compressor.dart';
 import 'temporary_fake_members.dart';
-import 'temporary_fake_rastros.dart';
 
 abstract final class ProductionBootstrap {
   /// Traduções para código executado fora da árvore de widgets.
@@ -81,13 +75,6 @@ abstract final class ProductionBootstrap {
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),
-      // TEMPORÁRIO: 10 Rastros de exemplo para validar a UI e a mecânica de Reels.
-      rastros: FakeRastrosRepository(
-        firebaseReady ? FirestoreRastroRepository() : MemoryRastroRepository(),
-      ),
-      rastroCache: HiveRastroCacheRepository(),
-      rastroCompressor: const PlatformRastroVideoCompressor(),
-      rastroThumbnailer: const PlatformRastroThumbnailer(),
       settings: HiveSettingsRepository(),
       pending: HivePendingSyncRepository(),
       cache: HiveCacheRepository(),

@@ -193,9 +193,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabLocation => 'Ubicación';
 
   @override
-  String get tabFeed => 'Feed';
-
-  @override
   String get tabGroups => 'Grupos';
 
   @override
@@ -213,91 +210,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'Esta área está en construcción y llegará en una próxima actualización.';
-
-  @override
-  String get feedEmptyTitle =>
-      'Aquí aparecerán los check-ins de las personas que sigues';
-
-  @override
-  String get feedReact => 'Reaccionar';
-
-  @override
-  String get feedLike => 'Me gusta';
-
-  @override
-  String get feedComment => 'Comentar';
-
-  @override
-  String get feedOpenRastro => 'Abrir rastro';
-
-  @override
-  String get feedRoute => 'Cómo llegar';
-
-  @override
-  String get feedReactionYou => 'Reaccionaste';
-
-  @override
-  String feedReactionYouAndOthers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Tú y $count personas más',
-      one: 'Tú y 1 persona más',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String feedReactionOthers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count personas reaccionaron',
-      one: '1 persona reaccionó',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String feedCommentsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count comentarios',
-      one: '1 comentario',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String feedDistanceFromYou(String distance) {
-    return 'a $distance de ti';
-  }
-
-  @override
-  String get commentsTitle => 'Comentarios';
-
-  @override
-  String get commentsEmpty => 'Sé el primero en comentar.';
-
-  @override
-  String get commentHint => 'Escribe un comentario...';
-
-  @override
-  String get commentReply => 'Responder';
-
-  @override
-  String commentReplyingTo(String name) {
-    return 'Respondiendo a $name';
-  }
-
-  @override
-  String get commentSend => 'Enviar';
-
-  @override
-  String notifCommentReply(String name) {
-    return '$name respondió a tu comentario';
-  }
 
   @override
   String get settings => 'Ajustes';
@@ -884,91 +796,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchEmptyBody => 'Prueba con otro nombre o lugar.';
 
   @override
-  String get rastroTitle => 'Rastro';
-
-  @override
-  String get rastroFeedHeaderTitle => 'Check-ins';
-
-  @override
-  String get rastroYourSlot => 'Tu rastro';
-
-  @override
-  String get rastroAddTooltip => 'Crear rastro';
-
-  @override
-  String get rastroViewOwnOption => 'Ver mi rastro';
-
-  @override
-  String get rastroRecordNewOption => 'Grabar nuevo rastro';
-
-  @override
-  String get rastroRecordTitle => 'Nuevo rastro';
-
-  @override
-  String get rastroRecordHint => 'Vídeo sin audio en bucle · 3 a 5 segundos';
-
-  @override
-  String get rastroDurationTooShort => 'Graba al menos 3 segundos.';
-
-  @override
-  String get rastroDurationTooLong =>
-      'El vídeo debe durar como máximo 5 segundos.';
-
-  @override
-  String get rastroHoldToRecord => 'Mantén presionado para grabar (3 a 5 s)';
-
-  @override
-  String get rastroStopRecording => 'Detener grabación';
-
-  @override
-  String get rastroPublish => 'Publicar';
-
-  @override
-  String get rastroSelectGroupTitle => 'Elegir grupo';
-
-  @override
-  String get rastroRetake => 'Grabar de nuevo';
-
-  @override
-  String get rastroCompressing => 'Optimizando vídeo...';
-
-  @override
-  String get rastroCompressionFailed =>
-      'No se pudo comprimir el vídeo. Inténtalo de nuevo.';
-
-  @override
-  String get rastroUploading => 'Subiendo rastro...';
-
-  @override
-  String get rastroPublished => 'Rastro publicado por 24h';
-
-  @override
-  String get rastroDeleted => 'Rastro eliminado';
-
-  @override
-  String get rastroDeleteConfirmTitle => '¿Eliminar rastro?';
-
-  @override
-  String get rastroDeleteConfirmBody =>
-      'Se eliminará de inmediato para todo el grupo.';
-
-  @override
-  String get rastroExpiresBadge => '24h · Sin audio';
-
-  @override
-  String get rastroCameraUnavailable =>
-      'Cámara no disponible en este dispositivo.';
-
-  @override
-  String get rastroSwipeHint => 'Desliza hacia arriba o abajo';
-
-  @override
-  String get rastroVideoUnavailable => 'Video no disponible por ahora.';
-
-  @override
-  String get rastroOptions => 'Opciones';
-
-  @override
   String get groupsEmptyTitle => 'Aún no estás en ningún grupo';
 
   @override
@@ -1392,56 +1219,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifyEmailUseAnother => 'Usar otra cuenta';
 
   @override
-  String get checkInSheetTitle => 'Hacer check-in';
-
-  @override
-  String get checkInSearchHint => 'Buscar lugares o direcciones';
-
-  @override
-  String get checkInNearbyPlaces => 'Lugares cercanos';
-
-  @override
-  String get checkInCurrentLocation => 'Ubicación actual';
-
-  @override
-  String get checkInCustomPlaceAction => 'Usar nombre personalizado';
-
-  @override
-  String get checkInCustomPlaceHint =>
-      'Nombre del lugar (ej. Café de la esquina)';
-
-  @override
-  String get checkInLocationError => 'No se pudo obtener tu ubicación actual.';
-
-  @override
-  String get checkInNoPlacesFound =>
-      'No se encontraron lugares. Puedes usar un nombre personalizado.';
-
-  @override
-  String get checkInCommentHint => 'Agrega un comentario (opcional)';
-
-  @override
-  String get checkInAddPhoto => 'Foto';
-
-  @override
-  String get checkInAddRastro => 'Rastro';
-
-  @override
-  String get checkInRastroAttached => 'Rastro adjuntado';
-
-  @override
-  String get checkInShareWith => 'Compartir con';
-
-  @override
-  String get checkInPublish => 'Publicar check-in';
-
-  @override
-  String get checkInPublishing => 'Publicando...';
-
-  @override
-  String get checkInViewOnMap => 'Ver en el mapa';
-
-  @override
   String get placeCategory => 'Categoría';
 
   @override
@@ -1479,31 +1256,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placeMemberNotSharing => 'Ubicación en pausa';
-
-  @override
-  String get rastroCommentHint => 'Agrega un comentario';
-
-  @override
-  String get notifPublishingCheckInTitle => 'Publicando check-in';
-
-  @override
-  String get notifPublishingRastroTitle => 'Publicando rastro';
-
-  @override
-  String get notifPublishingBody => 'Tu publicación se está generando...';
-
-  @override
-  String get notifCheckInPublishedTitle => 'Check-in publicado';
-
-  @override
-  String get notifCheckInPublishedBody => 'Tu check-in ya está en el feed.';
-
-  @override
-  String get notifRastroPublishedTitle => 'Rastro publicado';
-
-  @override
-  String get notifRastroPublishedBody => 'Tu rastro ya está en el feed.';
-
-  @override
-  String get notifPublishFailedTitle => 'Error al publicar';
 }

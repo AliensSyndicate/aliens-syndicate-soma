@@ -11,7 +11,7 @@ import '../connections/connections_screen.dart';
 import '../groups/groups_screen.dart';
 import '../settings/settings_screen.dart';
 import 'home_controller.dart';
-import 'home_feed_map_stage.dart';
+import 'home_map_stage.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -24,9 +24,9 @@ class _HomeShellState extends State<HomeShell> {
   final Set<int> _mountedTabs = <int>{0};
 
   int _stackIndexFor(HomeTab tab) => switch (tab) {
-    HomeTab.home || HomeTab.feed => 0,
-    HomeTab.groups => 1,
-    HomeTab.connections => 2,
+    HomeTab.home => 0,
+    HomeTab.connections => 1,
+    HomeTab.groups => 2,
     HomeTab.profile => 3,
   };
 
@@ -62,12 +62,12 @@ class _HomeShellState extends State<HomeShell> {
               body: IndexedStack(
                 index: stackIndex,
                 children: <Widget>[
-                  const HomeFeedMapStage(),
+                  const HomeMapStage(),
                   _mountedTabs.contains(1)
-                      ? const GroupsScreen()
+                      ? const ConnectionsScreen()
                       : const SizedBox.shrink(),
                   _mountedTabs.contains(2)
-                      ? const ConnectionsScreen()
+                      ? const GroupsScreen()
                       : const SizedBox.shrink(),
                   _mountedTabs.contains(3)
                       ? const SettingsScreen()
@@ -84,19 +84,14 @@ class _HomeShellState extends State<HomeShell> {
                     semanticLabel: l10n.tabHome,
                   ),
                   AppNavigationItem(
-                    key: const ValueKey<String>('nav-feed'),
-                    icon: AppIcons.tabFeed,
-                    semanticLabel: l10n.tabFeed,
+                    key: const ValueKey<String>('nav-connections'),
+                    icon: AppIcons.tabConnections,
+                    semanticLabel: l10n.tabConnections,
                   ),
                   AppNavigationItem(
                     key: const ValueKey<String>('nav-groups'),
                     icon: AppIcons.tabGroups,
                     semanticLabel: l10n.tabGroups,
-                  ),
-                  AppNavigationItem(
-                    key: const ValueKey<String>('nav-connections'),
-                    icon: AppIcons.tabConnections,
-                    semanticLabel: l10n.tabConnections,
                   ),
                   AppNavigationItem(
                     key: const ValueKey<String>('nav-profile'),

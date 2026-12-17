@@ -5,7 +5,6 @@ import '../../shared/widgets/system_bars.dart';
 import '../design/tokens.dart';
 import '../../features/auth/email_auth_screen.dart';
 import '../../features/auth/legal_document_screen.dart';
-import '../../features/feed/feed_screen.dart';
 import '../../features/groups/add_members_screen.dart';
 import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/group_create_screen.dart';
@@ -27,7 +26,6 @@ abstract final class AppRouter {
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.notifications => const NotificationsScreen(),
       AppRoutes.search => const SearchScreen(),
-      AppRoutes.feed => const FeedScreen(),
       AppRoutes.account => const AccountScreen(),
       // A linha das configurações gerencia o grupo ativo no mapa.
       AppRoutes.circleManagement => const GroupDetailScreen(),

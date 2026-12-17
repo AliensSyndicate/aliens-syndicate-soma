@@ -7,9 +7,7 @@ import '../../core/design/tokens.dart';
 import '../../core/utils/geo.dart';
 import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/map_camera_animator.dart';
-import '../../shared/widgets/map_markers.dart';
 import '../../shared/widgets/map_pin_layer.dart';
-import '../feed/feed_screen.dart';
 import '../map/location_tab.dart';
 import 'home_controller.dart';
 
@@ -73,14 +71,16 @@ class SharedMapHandle {
       _onLayerUpdated(tab, spec);
 }
 
-class HomeFeedMapStage extends StatefulWidget {
-  const HomeFeedMapStage({super.key});
+/// Palco do mapa da Home: um único mapa compartilhado com a camada de
+/// localização por cima. (O Feed foi removido; ver docs/PLANO_IMPLEMENTACAO.md.)
+class HomeMapStage extends StatefulWidget {
+  const HomeMapStage({super.key});
 
   @override
-  State<HomeFeedMapStage> createState() => _HomeFeedMapStageState();
+  State<HomeMapStage> createState() => _HomeMapStageState();
 }
 
-class _HomeFeedMapStageState extends State<HomeFeedMapStage>
+class _HomeMapStageState extends State<HomeMapStage>
     with TickerProviderStateMixin {
   final MapController _map = MapController();
   late final MapCameraAnimator _camera = MapCameraAnimator(
@@ -91,129 +91,32 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
   final ValueNotifier<int> _layerVersion = ValueNotifier<int>(0);
   final ValueNotifier<MapFocusRequest?> _homeFocusSignal =
       ValueNotifier<MapFocusRequest?>(null);
-  final ValueNotifier<MapFocusRequest?> _feedFocusSignal =
-      ValueNotifier<MapFocusRequest?>(null);
-
-  // 0.0 = Home visível, 1.0 = Feed visível.
-  late final AnimationController _transition = AnimationController(
-    vsync: this,
-    duration: MotionDurations.slow,
-  );
-
-  late final Animation<double> _homeOpacity = Tween<double>(begin: 1, end: 0)
-      .animate(
-        CurvedAnimation(
-          parent: _transition,
-          curve: const Interval(0.0, 0.55, curve: MotionCurves.exit),
-          reverseCurve: const Interval(0.0, 0.55, curve: MotionCurves.enter),
-        ),
-      );
-
-  late final Animation<double> _feedOpacity = Tween<double>(begin: 0, end: 1)
-      .animate(
-        CurvedAnimation(
-          parent: _transition,
-          curve: const Interval(0.45, 1.0, curve: MotionCurves.enter),
-          reverseCurve: const Interval(0.45, 1.0, curve: MotionCurves.exit),
-        ),
-      );
 
   late final SharedMapHandle _sharedMap = SharedMapHandle(
     controller: _map,
     camera: _camera,
     cameraTick: _cameraTick,
     isReady: () => _mapReady,
-    activeTab: () => _activeMapTab,
+    activeTab: () => HomeTab.home,
     onLayerUpdated: _onLayerUpdated,
   );
 
-  HomeController? _home;
-  HomeTab _lastObservedTab = HomeTab.home;
-  HomeTab _activeMapTab = HomeTab.home;
   MapLayerSpec _homeLayer = const MapLayerSpec();
-  MapLayerSpec _feedLayer = const MapLayerSpec();
   bool _mapReady = false;
   bool _layerRefreshScheduled = false;
-  int _focusSeq = 0;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final HomeController home = context.services.home;
-    if (_home != home) {
-      _home?.removeListener(_onHomeChanged);
-      _home = home;
-      _lastObservedTab = home.tab;
-      _activeMapTab = home.tab == HomeTab.feed ? HomeTab.feed : HomeTab.home;
-      _transition.value = _activeMapTab == HomeTab.feed ? 1 : 0;
-      home.addListener(_onHomeChanged);
-    }
-  }
 
   @override
   void dispose() {
-    _home?.removeListener(_onHomeChanged);
-    _transition.dispose();
     _camera.dispose();
     _cameraTick.dispose();
     _layerVersion.dispose();
     _homeFocusSignal.dispose();
-    _feedFocusSignal.dispose();
     super.dispose();
   }
 
-  void _onHomeChanged() {
-    final HomeController? home = _home;
-    if (home == null) return;
-    final HomeTab next = home.tab;
-    if (next == _lastObservedTab) return;
-    final HomeTab prev = _lastObservedTab;
-    _lastObservedTab = next;
-
-    if (next != HomeTab.home && next != HomeTab.feed) return;
-    if (next == _activeMapTab) return;
-
-    final bool directMapSwap =
-        (prev == HomeTab.home && next == HomeTab.feed) ||
-        (prev == HomeTab.feed && next == HomeTab.home);
-    final bool animate = directMapSwap && mounted && !reduceMotion(context);
-
-    _activeMapTab = next;
-    _layerVersion.value++;
-
-    if (next == HomeTab.feed) {
-      if (animate) {
-        _transition.forward();
-      } else {
-        _transition.value = 1;
-      }
-      _feedFocusSignal.value = MapFocusRequest(
-        id: ++_focusSeq,
-        animate: animate,
-      );
-    } else {
-      if (animate) {
-        _transition.reverse();
-      } else {
-        _transition.value = 0;
-      }
-      _homeFocusSignal.value = MapFocusRequest(
-        id: ++_focusSeq,
-        animate: animate,
-      );
-    }
-    if (mounted) setState(() {});
-  }
-
   void _onLayerUpdated(HomeTab tab, MapLayerSpec spec) {
-    if (tab == HomeTab.home) {
-      _homeLayer = spec;
-    } else if (tab == HomeTab.feed) {
-      _feedLayer = spec;
-    } else {
-      return;
-    }
-    if (tab != _activeMapTab) return;
+    if (tab != HomeTab.home) return;
+    _homeLayer = spec;
     _scheduleLayerRefresh();
   }
 
@@ -244,9 +147,7 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
               context.services.settings,
             ]),
             builder: (BuildContext context, _) {
-              final MapLayerSpec layer = _activeMapTab == HomeTab.feed
-                  ? _feedLayer
-                  : _homeLayer;
+              final MapLayerSpec layer = _homeLayer;
               return AppMap(
                 controller: _map,
                 style: context.services.settings.value.mapStyle,
@@ -278,54 +179,8 @@ class _HomeFeedMapStageState extends State<HomeFeedMapStage>
             return const SizedBox.shrink();
           },
         ),
-        _FadingTabOverlay(
-          opacity: _homeOpacity,
-          interactive: _activeMapTab == HomeTab.home,
-          child: LocationTab(
-            sharedMap: _sharedMap,
-            focusSignal: _homeFocusSignal,
-          ),
-        ),
-        _FadingTabOverlay(
-          opacity: _feedOpacity,
-          interactive: _activeMapTab == HomeTab.feed,
-          child: FeedScreen(
-            sharedMap: _sharedMap,
-            focusSignal: _feedFocusSignal,
-          ),
-        ),
+        LocationTab(sharedMap: _sharedMap, focusSignal: _homeFocusSignal),
       ],
     );
   }
-}
-
-class _FadingTabOverlay extends StatelessWidget {
-  const _FadingTabOverlay({
-    required this.opacity,
-    required this.interactive,
-    required this.child,
-  });
-
-  final Animation<double> opacity;
-  final bool interactive;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: opacity,
-    child: child,
-    builder: (BuildContext context, Widget? child) {
-      final double value = opacity.value;
-      return Offstage(
-        offstage: value <= 0.001,
-        child: IgnorePointer(
-          ignoring: !interactive,
-          child: ExcludeSemantics(
-            excluding: !interactive,
-            child: Opacity(opacity: value, child: child),
-          ),
-        ),
-      );
-    },
-  );
 }

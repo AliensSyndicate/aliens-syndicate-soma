@@ -33,7 +33,7 @@ import '../../shared/widgets/spring_motion.dart';
 import '../circles/circle_controller.dart';
 import '../circles/circle_switcher_sheet.dart';
 import '../home/home_controller.dart';
-import '../home/home_feed_map_stage.dart';
+import '../home/home_map_stage.dart';
 import 'widgets/map_search_sheet.dart';
 import 'widgets/member_detail_panel.dart';
 import 'widgets/sheet_lists.dart';

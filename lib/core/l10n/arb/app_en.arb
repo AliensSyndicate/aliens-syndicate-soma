@@ -56,73 +56,12 @@
   "permissionPhotosDenied": "Photo access is off. Enable it in your device Settings to continue.",
   "tabHome": "Home",
   "tabLocation": "Location",
-  "tabFeed": "Feed",
   "tabGroups": "Groups",
   "tabSearch": "Search",
   "tabConnections": "Connections",
   "tabProfile": "Profile",
   "comingSoonTitle": "Coming soon",
   "comingSoonBody": "This area is being built and will be available in a future update.",
-  "feedEmptyTitle": "Check-ins from people you follow will appear here",
-  "feedReact": "React",
-  "feedLike": "Like",
-  "feedComment": "Comment",
-  "feedOpenRastro": "Open rastro",
-  "feedRoute": "Directions",
-  "feedReactionYou": "You reacted",
-  "feedReactionYouAndOthers": "{count, plural, =1{You and 1 other} other{You and {count} others}}",
-  "@feedReactionYouAndOthers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "feedReactionOthers": "{count, plural, =1{1 person reacted} other{{count} people reacted}}",
-  "@feedReactionOthers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "feedCommentsCount": "{count, plural, =1{1 comment} other{{count} comments}}",
-  "@feedCommentsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "feedDistanceFromYou": "{distance} away",
-  "@feedDistanceFromYou": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
-  "commentsTitle": "Comments",
-  "commentsEmpty": "Be the first to comment.",
-  "commentHint": "Write a comment...",
-  "commentReply": "Reply",
-  "commentReplyingTo": "Replying to {name}",
-  "@commentReplyingTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "commentSend": "Send",
-  "notifCommentReply": "{name} replied to your comment",
-  "@notifCommentReply": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "settings": "Settings",
   "mapType": "Map type",
   "mapTypeStandard": "Standard",
@@ -516,33 +455,6 @@
   "searchRecents": "Recents",
   "searchEmptyTitle": "No results",
   "searchEmptyBody": "Try another name or place.",
-  "rastroTitle": "Rastro",
-  "rastroFeedHeaderTitle": "Check-ins",
-  "rastroYourSlot": "Your rastro",
-  "rastroAddTooltip": "Create rastro",
-  "rastroViewOwnOption": "View my rastro",
-  "rastroRecordNewOption": "Record new rastro",
-  "rastroRecordTitle": "New rastro",
-  "rastroRecordHint": "Silent looping video · 3 to 5 seconds",
-  "rastroDurationTooShort": "Record at least 3 seconds.",
-  "rastroDurationTooLong": "Video must be at most 5 seconds.",
-  "rastroHoldToRecord": "Hold to record (3 to 5 s)",
-  "rastroStopRecording": "Stop recording",
-  "rastroPublish": "Publish",
-  "rastroSelectGroupTitle": "Choose group",
-  "rastroRetake": "Retake",
-  "rastroCompressing": "Optimizing video...",
-  "rastroCompressionFailed": "Could not compress the video. Please try again.",
-  "rastroUploading": "Uploading rastro...",
-  "rastroPublished": "Rastro live for 24h",
-  "rastroDeleted": "Rastro deleted",
-  "rastroDeleteConfirmTitle": "Delete rastro?",
-  "rastroDeleteConfirmBody": "It will be removed immediately for the whole group.",
-  "rastroExpiresBadge": "24h · Muted",
-  "rastroCameraUnavailable": "Camera unavailable on this device.",
-  "rastroSwipeHint": "Swipe up or down",
-  "rastroVideoUnavailable": "Video unavailable right now.",
-  "rastroOptions": "Options",
   "groupsEmptyTitle": "You are not in any group yet",
   "groupsEmptyBody": "Create a group. Then you can add members from your connections.",
   "groupDetailTitle": "Group",
@@ -722,22 +634,6 @@
   "verifyEmailResent": "Verification email sent again. Check your inbox and spam folder.",
   "verifyEmailNotYet": "Your email is not verified yet. Open the link we sent and try again.",
   "verifyEmailUseAnother": "Use another account",
-  "checkInSheetTitle": "Check in",
-  "checkInSearchHint": "Search places or addresses",
-  "checkInNearbyPlaces": "Nearby places",
-  "checkInCurrentLocation": "Current location",
-  "checkInCustomPlaceAction": "Use custom name",
-  "checkInCustomPlaceHint": "Place name (e.g. Corner Cafe)",
-  "checkInLocationError": "Couldn't get your current location.",
-  "checkInNoPlacesFound": "No places found. You can use a custom name.",
-  "checkInCommentHint": "Add a comment (optional)",
-  "checkInAddPhoto": "Photo",
-  "checkInAddRastro": "Rastro",
-  "checkInRastroAttached": "Rastro attached",
-  "checkInShareWith": "Share with",
-  "checkInPublish": "Publish check-in",
-  "checkInPublishing": "Publishing...",
-  "checkInViewOnMap": "View on map",
   "placeCategory": "Category",
   "placeCategoryHome": "Home",
   "placeCategorySchool": "School",
@@ -750,14 +646,5 @@
   "placeScheduleStart": "Start",
   "placeScheduleEnd": "End",
   "placeScheduleAlways": "Every day, all day",
-  "placeMemberNotSharing": "Location paused",
-  "rastroCommentHint": "Add a comment",
-  "notifPublishingCheckInTitle": "Publishing check-in",
-  "notifPublishingRastroTitle": "Publishing rastro",
-  "notifPublishingBody": "Your post is being generated...",
-  "notifCheckInPublishedTitle": "Check-in published",
-  "notifCheckInPublishedBody": "Your check-in is now live on the feed.",
-  "notifRastroPublishedTitle": "Rastro published",
-  "notifRastroPublishedBody": "Your rastro is now live on the feed.",
-  "notifPublishFailedTitle": "Publishing failed"
+  "placeMemberNotSharing": "Location paused"
 }

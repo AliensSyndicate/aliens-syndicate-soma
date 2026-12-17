@@ -1,5 +1,4 @@
 import '../app/app_services.dart';
-import '../data/local/hive_rastro_cache_repository.dart';
 import '../data/memory/memory_auth_repository.dart';
 import '../data/memory/memory_circle_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
@@ -7,7 +6,6 @@ import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
 import '../data/memory/memory_local_repositories.dart';
 import '../data/memory/memory_place_repository.dart';
-import '../data/memory/memory_rastro_repository.dart';
 import '../data/memory/memory_user_repository.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/auth_session.dart';
@@ -19,7 +17,6 @@ import '../services/permissions/permission_service.dart';
 import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
-import '../services/rastro/rastro_video_compressor.dart';
 
 class MemoryBackends {
   MemoryBackends({AuthSession? session, AppSettings settings = const AppSettings()})
@@ -36,10 +33,6 @@ class MemoryBackends {
   final MemoryPlaceRepository places = MemoryPlaceRepository();
   final MemoryHistoryRepository history = MemoryHistoryRepository();
   final MemoryEventRepository events = MemoryEventRepository();
-  final MemoryRastroRepository rastros = MemoryRastroRepository();
-  final MemoryRastroCacheRepository rastroCache = MemoryRastroCacheRepository();
-  final MemoryRastroVideoCompressor rastroCompressor =
-      MemoryRastroVideoCompressor();
   final MemorySettingsRepository settingsRepo;
   final MemoryPendingSyncRepository pending = MemoryPendingSyncRepository();
   final MemoryCacheRepository cache = MemoryCacheRepository();
@@ -58,9 +51,6 @@ class MemoryBackends {
         places: places,
         history: history,
         events: events,
-        rastros: rastros,
-        rastroCache: rastroCache,
-        rastroCompressor: rastroCompressor,
         settings: settingsRepo,
         pending: pending,
         cache: cache,

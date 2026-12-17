@@ -33,21 +33,16 @@ void main() {
                   ),
                   const AppNavigationItem(
                     key: ValueKey<String>('nav-1'),
-                    icon: AppIcons.tabFeed,
-                    semanticLabel: 'Feed',
+                    icon: AppIcons.tabConnections,
+                    semanticLabel: 'Connections',
                   ),
                   const AppNavigationItem(
                     key: ValueKey<String>('nav-2'),
                     icon: AppIcons.tabGroups,
                     semanticLabel: 'Groups',
                   ),
-                  const AppNavigationItem(
-                    key: ValueKey<String>('nav-3'),
-                    icon: AppIcons.tabConnections,
-                    semanticLabel: 'Connections',
-                  ),
                   AppNavigationItem(
-                    key: const ValueKey<String>('nav-4'),
+                    key: const ValueKey<String>('nav-3'),
                     semanticLabel: 'Profile',
                     builder: (_) => const AppAvatar(seed: 'u1', initials: 'AS'),
                   ),
@@ -72,7 +67,6 @@ void main() {
       expect(buttonBg('nav-1'), Glass.navSelected);
       expect(buttonBg('nav-2'), Colors.transparent);
       expect(buttonBg('nav-3'), Colors.transparent);
-      expect(buttonBg('nav-4'), Colors.transparent);
 
       await tester.tap(find.byKey(const ValueKey<String>('nav-3')));
       await tester.pumpAndSettle();
@@ -83,7 +77,7 @@ void main() {
     },
   );
 
-  testWidgets('HomeShell switches across Home, Feed, Groups, Connections and Profile', (
+  testWidgets('HomeShell switches across Home, Connections, Groups and Profile', (
     WidgetTester tester,
   ) async {
     final MemoryBackends mem = MemoryBackends(
@@ -117,7 +111,7 @@ void main() {
 
     expect(find.byType(AppNavigation), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('nav-home')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('nav-feed')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('nav-feed')), findsNothing);
     expect(find.byKey(const ValueKey<String>('nav-groups')), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('nav-connections')),
@@ -133,17 +127,13 @@ void main() {
     );
     expect(app.home.tab, HomeTab.home);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-feed')));
+    await tester.tap(find.byKey(const ValueKey<String>('nav-connections')));
     await tester.pumpAndSettle();
-    expect(app.home.tab, HomeTab.feed);
+    expect(app.home.tab, HomeTab.connections);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-groups')));
     await tester.pumpAndSettle();
     expect(app.home.tab, HomeTab.groups);
-
-    await tester.tap(find.byKey(const ValueKey<String>('nav-connections')));
-    await tester.pumpAndSettle();
-    expect(app.home.tab, HomeTab.connections);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-profile')));
     await tester.pumpAndSettle();

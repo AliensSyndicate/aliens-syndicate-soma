@@ -74,7 +74,7 @@
 		<key>NSLocationAlwaysUsageDescription</key>
 		<string>Bruci shares your location with your circles and sends arrival and departure alerts, even when the app is closed.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Bruci uses the camera to take your profile photo, record Rastros, and scan QR Codes to connect with people.</string>
+		<string>Bruci uses the camera to take your profile photo, and scan QR Codes to connect with people.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Bruci uses your photo library to choose your profile photo.</string>
 		<key>UIBackgroundModes</key>

@@ -16,21 +16,6 @@ abstract final class FirestorePaths {
   static String placeAlerts(String circleId) =>
       '$circles/$circleId/placeAlerts';
   static String events(String circleId) => '$circles/$circleId/events';
-  static String comments(String circleId, String eventId) =>
-      '${events(circleId)}/$eventId/comments';
-  static String rastros(String circleId) => '$circles/$circleId/rastros';
-  static String rastro(String circleId, String rastroId) =>
-      '${rastros(circleId)}/$rastroId';
-  static String rastroVideo(
-    String circleId,
-    String authorUid,
-    String rastroId,
-  ) => 'rastros/$circleId/$authorUid/$rastroId.mp4';
-  static String rastroThumbnail(
-    String circleId,
-    String authorUid,
-    String rastroId,
-  ) => 'rastros/$circleId/$authorUid/$rastroId.jpg';
   static String history(String circleId, String uid) =>
       '${member(circleId, uid)}/history';
   static String photo(String uid) => 'avatars/$uid.jpg';

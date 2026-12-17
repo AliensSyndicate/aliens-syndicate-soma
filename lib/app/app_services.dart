@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cache_repository.dart';
 import '../data/repositories/circle_repository.dart';
@@ -8,14 +6,11 @@ import '../data/repositories/event_repository.dart';
 import '../data/repositories/history_repository.dart';
 import '../data/repositories/pending_sync_repository.dart';
 import '../data/repositories/place_repository.dart';
-import '../data/repositories/rastro_cache_repository.dart';
-import '../data/repositories/rastro_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/user_repository.dart';
 import '../features/circles/circle_controller.dart';
 import '../features/circles/sharing_tile_sync.dart';
 import '../features/home/home_controller.dart';
-import '../features/rastro/rastro_controller.dart';
 import '../features/session/session_controller.dart';
 import '../features/settings/settings_controller.dart';
 import '../services/device/battery_source.dart';
@@ -29,11 +24,6 @@ import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
-import '../services/rastro/rastro_media_cache_service.dart';
-import '../services/rastro/rastro_player_pool.dart';
-import '../services/rastro/rastro_preload_coordinator.dart';
-import '../services/rastro/rastro_thumbnailer.dart';
-import '../services/rastro/rastro_video_compressor.dart';
 
 class AppBackends {
   const AppBackends({
@@ -44,10 +34,6 @@ class AppBackends {
     required this.places,
     required this.history,
     required this.events,
-    required this.rastros,
-    required this.rastroCache,
-    required this.rastroCompressor,
-    this.rastroThumbnailer,
     required this.settings,
     required this.pending,
     required this.cache,
@@ -68,12 +54,6 @@ class AppBackends {
   final PlaceRepository places;
   final HistoryRepository history;
   final EventRepository events;
-  final RastroRepository rastros;
-  final RastroCacheRepository rastroCache;
-  final RastroVideoCompressor rastroCompressor;
-
-  /// Fallback de pôster do primeiro frame; nulo onde a plataforma não oferece suporte (testes).
-  final RastroThumbnailer? rastroThumbnailer;
   final SettingsRepository settings;
   final PendingSyncRepository pending;
   final CacheRepository cache;
@@ -129,20 +109,6 @@ class AppServices {
       tracker: tracker,
       alerts: alerts,
     );
-    rastroMediaCache = RastroMediaCacheService(
-      cache: backends.rastroCache,
-      thumbnailer: backends.rastroThumbnailer,
-    );
-    rastroPreload = RastroPreloadCoordinator(cache: rastroMediaCache);
-    rastroPlayers = RastroPlayerPool(cache: rastroMediaCache);
-    rastros = RastroController(
-      circles: circles,
-      repository: backends.rastros,
-      cache: backends.rastroCache,
-      mediaCache: rastroMediaCache,
-      preload: rastroPreload,
-      events: backends.events,
-    );
   }
 
   final AppBackends backends;
@@ -153,27 +119,17 @@ class AppServices {
   late final AlertDispatcher alerts;
   late final SessionController session;
   late final CircleController circles;
-  late final RastroMediaCacheService rastroMediaCache;
-  late final RastroPreloadCoordinator rastroPreload;
-  late final RastroPlayerPool rastroPlayers;
-  late final RastroController rastros;
   final HomeController home = HomeController();
 
   void start() {
     _tileSync ??= SharingTileSync(circles: circles, tile: _sharingTile);
-    unawaited(rastroMediaCache.sweepOrphans());
     session.start();
     circles.start();
-    rastros.start();
   }
 
   void dispose() {
     _tileSync?.dispose();
     home.dispose();
-    rastros.dispose();
-    rastroPlayers.dispose();
-    rastroPreload.dispose();
-    rastroMediaCache.dispose();
     circles.dispose();
     session.dispose();
     tracker.dispose();

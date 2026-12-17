@@ -67,121 +67,6 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
 
-    // Domain validator for circles/{cid}/rastros/{rastroId} (immutable 24h
-    // 3–5 s silent 720p@15fps microvideos). Enforces strict schema, types,
-    // size bounds, duration limits, media metadata bounds, and storage path
-    // scoping.
-    function isValidRastro(cid, rastroId) {
-      let data = request.resource.data;
-      return data.keys().hasOnly([
-          'id',
-          'circleId',
-          'authorUid',
-          'authorName',
-          'authorPhotoUrl',
-          'videoUrl',
-          'storagePath',
-          'durationMs',
-          'createdAt',
-          'expiresAt',
-          'expiresAtTimestamp',
-          'placeName',
-          'address',
-          'coordinate',
-          'width',
-          'height',
-          'fps',
-          'bitrateBps',
-          'sizeBytes',
-          'eventId',
-          'thumbnailUrl',
-          'thumbnailPath',
-          'caption'
-        ])
-        && data.keys().hasAll([
-          'id',
-          'circleId',
-          'authorUid',
-          'authorName',
-          'videoUrl',
-          'storagePath',
-          'durationMs',
-          'createdAt',
-          'expiresAt',
-          'expiresAtTimestamp'
-        ])
-        && data.id is string
-        && data.id == rastroId
-        && data.circleId is string
-        && data.circleId == cid
-        && data.authorUid is string
-        && data.authorUid == request.auth.uid
-        && data.authorName is string
-        && data.authorName.size() <= 120
-        && (!('authorPhotoUrl' in data)
-            || data.authorPhotoUrl == null
-            || (data.authorPhotoUrl is string && data.authorPhotoUrl.size() <= 2048))
-        && data.videoUrl is string
-        && data.videoUrl.size() > 0
-        && data.videoUrl.size() <= 2048
-        && (data.videoUrl.matches('^https://.*') || data.videoUrl.matches('^http://.*'))
-        && data.storagePath is string
-        && data.storagePath == 'rastros/' + cid + '/' + request.auth.uid + '/' + rastroId + '.mp4'
-        && data.durationMs is int
-        && data.durationMs >= 3000
-        && data.durationMs <= 5000
-        && data.createdAt is int
-        && data.expiresAt is int
-        && data.expiresAt > data.createdAt
-        && data.expiresAtTimestamp is timestamp
-        && (!('placeName' in data)
-            || data.placeName == null
-            || (data.placeName is string && data.placeName.size() <= 200))
-        && (!('address' in data)
-            || data.address == null
-            || (data.address is string && data.address.size() <= 300))
-        && (!('coordinate' in data)
-            || data.coordinate == null
-            || (data.coordinate is map
-                && data.coordinate.keys().hasOnly(['lat', 'lng'])
-                && data.coordinate.keys().hasAll(['lat', 'lng'])
-                && data.coordinate.lat is number
-                && data.coordinate.lat >= -90
-                && data.coordinate.lat <= 90
-                && data.coordinate.lng is number
-                && data.coordinate.lng >= -180
-                && data.coordinate.lng <= 180))
-        && (!('width' in data)
-            || data.width == null
-            || (data.width is int && data.width > 0 && data.width <= 720))
-        && (!('height' in data)
-            || data.height == null
-            || (data.height is int && data.height > 0 && data.height <= 1280))
-        && (!('fps' in data)
-            || data.fps == null
-            || (data.fps is int && data.fps > 0 && data.fps <= 15))
-        && (!('bitrateBps' in data)
-            || data.bitrateBps == null
-            || (data.bitrateBps is int && data.bitrateBps > 0 && data.bitrateBps <= 1500000))
-        && (!('sizeBytes' in data)
-            || data.sizeBytes == null
-            || (data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 3145728))
-        && (!('eventId' in data)
-            || data.eventId == null
-            || (data.eventId is string && data.eventId.size() <= 128))
-        && (!('thumbnailUrl' in data)
-            || data.thumbnailUrl == null
-            || (data.thumbnailUrl is string
-                && data.thumbnailUrl.size() <= 2048
-                && data.thumbnailUrl.matches('^https?://.*')))
-        && (!('thumbnailPath' in data)
-            || data.thumbnailPath == null
-            || data.thumbnailPath == 'rastros/' + cid + '/' + request.auth.uid + '/' + rastroId + '.jpg')
-        && (!('caption' in data)
-            || data.caption == null
-            || (data.caption is string && data.caption.size() <= 300));
-    }
-
     // ---- Profiles --------------------------------------------------------
     // `userCode` (the 8-character code others scan or type to find the person)
     // and `searchName` belong to the backend: the app can read them in its own
@@ -303,41 +188,16 @@ service cloud.firestore {
         allow delete: if isMember(cid);
       }
 
+      // Eventos operacionais (chegada, saída, bateria, entrada): sem comentários
+      // nem reações (o app não é rede social).
       match /events/{eventId} {
         allow read: if isMember(cid);
         allow create: if isMember(cid)
           && request.resource.data.actorUid == request.auth.uid
           && request.resource.data.circleId == cid;
-        allow update: if isMember(cid)
-          && changesOnly(['commentCount'])
-          && request.resource.data.commentCount is int
-          && request.resource.data.commentCount >= 0;
+        allow update: if false;
         // only when the last member deletes the whole group
         allow delete: if isLastMember(cid);
-
-        match /comments/{commentId} {
-          allow read: if isMember(cid);
-          allow create: if isMember(cid)
-            && request.resource.data.authorUid == request.auth.uid
-            && request.resource.data.circleId == cid
-            && request.resource.data.eventId == eventId
-            && request.resource.data.text is string
-            && request.resource.data.text.size() > 0
-            && request.resource.data.text.size() <= 1000
-            && request.resource.data.createdAt is int;
-          allow update: if false;
-          allow delete: if (isMember(cid) && resource.data.authorUid == request.auth.uid)
-            || isLastMember(cid);
-        }
-      }
-
-      // Ephemeral 24-hour 3–5 s silent 720p@15fps microvideos (immutable once published).
-      match /rastros/{rastroId} {
-        allow read: if isMember(cid);
-        allow create: if isMember(cid) && isValidRastro(cid, rastroId);
-        allow update: if false;
-        allow delete: if (signedIn() && resource.data.authorUid == request.auth.uid)
-          || isLastMember(cid);
       }
     }
   }

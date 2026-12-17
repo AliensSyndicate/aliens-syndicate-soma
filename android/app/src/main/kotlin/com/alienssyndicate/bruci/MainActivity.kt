@@ -7,11 +7,9 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         SharingTileBridge.attach(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
-        RastroVideoCompressorBridge.attach(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        RastroVideoCompressorBridge.detach(flutterEngine.dartExecutor.binaryMessenger)
         SharingTileBridge.detach(flutterEngine.dartExecutor.binaryMessenger)
         super.cleanUpFlutterEngine(flutterEngine)
     }

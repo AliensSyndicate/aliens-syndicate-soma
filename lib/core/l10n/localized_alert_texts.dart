@@ -28,7 +28,6 @@ class LocalizedAlertTexts implements AlertTexts {
   String joinedTitle(String name, String circle) => l10n.notifJoined(name, circle);
 
   @override
-  String commentReplyTitle(String name) => l10n.notifCommentReply(name);
 
   @override
   String circleBody(String circle) => l10n.notifCircleBody(circle);

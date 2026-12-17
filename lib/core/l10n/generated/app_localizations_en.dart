@@ -193,9 +193,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLocation => 'Location';
 
   @override
-  String get tabFeed => 'Feed';
-
-  @override
   String get tabGroups => 'Groups';
 
   @override
@@ -213,91 +210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'This area is being built and will be available in a future update.';
-
-  @override
-  String get feedEmptyTitle =>
-      'Check-ins from people you follow will appear here';
-
-  @override
-  String get feedReact => 'React';
-
-  @override
-  String get feedLike => 'Like';
-
-  @override
-  String get feedComment => 'Comment';
-
-  @override
-  String get feedOpenRastro => 'Open rastro';
-
-  @override
-  String get feedRoute => 'Directions';
-
-  @override
-  String get feedReactionYou => 'You reacted';
-
-  @override
-  String feedReactionYouAndOthers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You and $count others',
-      one: 'You and 1 other',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String feedReactionOthers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count people reacted',
-      one: '1 person reacted',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String feedCommentsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count comments',
-      one: '1 comment',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String feedDistanceFromYou(String distance) {
-    return '$distance away';
-  }
-
-  @override
-  String get commentsTitle => 'Comments';
-
-  @override
-  String get commentsEmpty => 'Be the first to comment.';
-
-  @override
-  String get commentHint => 'Write a comment...';
-
-  @override
-  String get commentReply => 'Reply';
-
-  @override
-  String commentReplyingTo(String name) {
-    return 'Replying to $name';
-  }
-
-  @override
-  String get commentSend => 'Send';
-
-  @override
-  String notifCommentReply(String name) {
-    return '$name replied to your comment';
-  }
 
   @override
   String get settings => 'Settings';
@@ -881,89 +793,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchEmptyBody => 'Try another name or place.';
 
   @override
-  String get rastroTitle => 'Rastro';
-
-  @override
-  String get rastroFeedHeaderTitle => 'Check-ins';
-
-  @override
-  String get rastroYourSlot => 'Your rastro';
-
-  @override
-  String get rastroAddTooltip => 'Create rastro';
-
-  @override
-  String get rastroViewOwnOption => 'View my rastro';
-
-  @override
-  String get rastroRecordNewOption => 'Record new rastro';
-
-  @override
-  String get rastroRecordTitle => 'New rastro';
-
-  @override
-  String get rastroRecordHint => 'Silent looping video · 3 to 5 seconds';
-
-  @override
-  String get rastroDurationTooShort => 'Record at least 3 seconds.';
-
-  @override
-  String get rastroDurationTooLong => 'Video must be at most 5 seconds.';
-
-  @override
-  String get rastroHoldToRecord => 'Hold to record (3 to 5 s)';
-
-  @override
-  String get rastroStopRecording => 'Stop recording';
-
-  @override
-  String get rastroPublish => 'Publish';
-
-  @override
-  String get rastroSelectGroupTitle => 'Choose group';
-
-  @override
-  String get rastroRetake => 'Retake';
-
-  @override
-  String get rastroCompressing => 'Optimizing video...';
-
-  @override
-  String get rastroCompressionFailed =>
-      'Could not compress the video. Please try again.';
-
-  @override
-  String get rastroUploading => 'Uploading rastro...';
-
-  @override
-  String get rastroPublished => 'Rastro live for 24h';
-
-  @override
-  String get rastroDeleted => 'Rastro deleted';
-
-  @override
-  String get rastroDeleteConfirmTitle => 'Delete rastro?';
-
-  @override
-  String get rastroDeleteConfirmBody =>
-      'It will be removed immediately for the whole group.';
-
-  @override
-  String get rastroExpiresBadge => '24h · Muted';
-
-  @override
-  String get rastroCameraUnavailable => 'Camera unavailable on this device.';
-
-  @override
-  String get rastroSwipeHint => 'Swipe up or down';
-
-  @override
-  String get rastroVideoUnavailable => 'Video unavailable right now.';
-
-  @override
-  String get rastroOptions => 'Options';
-
-  @override
   String get groupsEmptyTitle => 'You are not in any group yet';
 
   @override
@@ -1383,55 +1212,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyEmailUseAnother => 'Use another account';
 
   @override
-  String get checkInSheetTitle => 'Check in';
-
-  @override
-  String get checkInSearchHint => 'Search places or addresses';
-
-  @override
-  String get checkInNearbyPlaces => 'Nearby places';
-
-  @override
-  String get checkInCurrentLocation => 'Current location';
-
-  @override
-  String get checkInCustomPlaceAction => 'Use custom name';
-
-  @override
-  String get checkInCustomPlaceHint => 'Place name (e.g. Corner Cafe)';
-
-  @override
-  String get checkInLocationError => 'Couldn\'t get your current location.';
-
-  @override
-  String get checkInNoPlacesFound =>
-      'No places found. You can use a custom name.';
-
-  @override
-  String get checkInCommentHint => 'Add a comment (optional)';
-
-  @override
-  String get checkInAddPhoto => 'Photo';
-
-  @override
-  String get checkInAddRastro => 'Rastro';
-
-  @override
-  String get checkInRastroAttached => 'Rastro attached';
-
-  @override
-  String get checkInShareWith => 'Share with';
-
-  @override
-  String get checkInPublish => 'Publish check-in';
-
-  @override
-  String get checkInPublishing => 'Publishing...';
-
-  @override
-  String get checkInViewOnMap => 'View on map';
-
-  @override
   String get placeCategory => 'Category';
 
   @override
@@ -1469,32 +1249,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeMemberNotSharing => 'Location paused';
-
-  @override
-  String get rastroCommentHint => 'Add a comment';
-
-  @override
-  String get notifPublishingCheckInTitle => 'Publishing check-in';
-
-  @override
-  String get notifPublishingRastroTitle => 'Publishing rastro';
-
-  @override
-  String get notifPublishingBody => 'Your post is being generated...';
-
-  @override
-  String get notifCheckInPublishedTitle => 'Check-in published';
-
-  @override
-  String get notifCheckInPublishedBody =>
-      'Your check-in is now live on the feed.';
-
-  @override
-  String get notifRastroPublishedTitle => 'Rastro published';
-
-  @override
-  String get notifRastroPublishedBody => 'Your rastro is now live on the feed.';
-
-  @override
-  String get notifPublishFailedTitle => 'Publishing failed';
 }

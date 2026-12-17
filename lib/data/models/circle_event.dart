@@ -10,7 +10,6 @@ enum CircleEventType {
   memberLeft,
   driveStarted,
   driveEnded,
-  commentReply,
 
   /// Fallback para eventos de versões desconhecidas por esta versão do app.
   unknown;
@@ -32,16 +31,9 @@ class CircleEvent {
     required this.createdAt,
     this.actorPhotoUrl,
     this.targetUid,
-    this.targetEventId,
     this.groupName,
     this.groupNames = const <String>[],
-    this.reactions = const <String, String>{},
-    this.commentCount = 0,
     this.message,
-    this.photoUrl,
-    this.rastroId,
-    this.rastroVideoUrl,
-    this.rastroThumbnailUrl,
     this.placeId,
     this.placeName,
     this.coordinate,
@@ -57,16 +49,9 @@ class CircleEvent {
   final DateTime createdAt;
   final String? actorPhotoUrl;
   final String? targetUid;
-  final String? targetEventId;
   final String? groupName;
   final List<String> groupNames;
-  final Map<String, String> reactions;
-  final int commentCount;
   final String? message;
-  final String? photoUrl;
-  final String? rastroId;
-  final String? rastroVideoUrl;
-  final String? rastroThumbnailUrl;
   final String? placeId;
   final String? placeName;
   final GeoCoordinate? coordinate;
@@ -90,16 +75,9 @@ class CircleEvent {
     'createdAt': createdAt.millisecondsSinceEpoch,
     'actorPhotoUrl': actorPhotoUrl,
     'targetUid': targetUid,
-    if (targetEventId != null) 'targetEventId': targetEventId,
     'groupName': groupName,
     'groupNames': groupNames,
-    'reactions': reactions,
-    'commentCount': commentCount,
     'message': message,
-    'photoUrl': photoUrl,
-    if (rastroId != null) 'rastroId': rastroId,
-    if (rastroVideoUrl != null) 'rastroVideoUrl': rastroVideoUrl,
-    if (rastroThumbnailUrl != null) 'rastroThumbnailUrl': rastroThumbnailUrl,
     'placeId': placeId,
     'placeName': placeName,
     'coordinate': coordinate?.toMap(),
@@ -110,13 +88,6 @@ class CircleEvent {
   static CircleEvent fromMap(Map<String, dynamic> map) {
     final Map<String, dynamic>? coord = map.mapOrNull('coordinate');
     final List<String> groups = map.strings('groupNames');
-    final Map<String, dynamic>? rawReactions = map.mapOrNull('reactions');
-    final Map<String, String> reactions = rawReactions == null
-        ? const <String, String>{}
-        : <String, String>{
-            for (final MapEntry<String, dynamic> entry in rawReactions.entries)
-              if (entry.value is String) entry.key: entry.value as String,
-          };
     return CircleEvent(
       id: map.str('id'),
       circleId: map.str('circleId'),
@@ -126,16 +97,9 @@ class CircleEvent {
       createdAt: map.time('createdAt'),
       actorPhotoUrl: map.strOrNull('actorPhotoUrl'),
       targetUid: map.strOrNull('targetUid'),
-      targetEventId: map.strOrNull('targetEventId'),
       groupName: map.strOrNull('groupName'),
       groupNames: groups,
-      reactions: reactions,
-      commentCount: map.integer('commentCount'),
       message: map.strOrNull('message'),
-      photoUrl: map.strOrNull('photoUrl'),
-      rastroId: map.strOrNull('rastroId'),
-      rastroVideoUrl: map.strOrNull('rastroVideoUrl'),
-      rastroThumbnailUrl: map.strOrNull('rastroThumbnailUrl'),
       placeId: map.strOrNull('placeId'),
       placeName: map.strOrNull('placeName'),
       coordinate: coord == null ? null : GeoCoordinate.fromMap(coord),

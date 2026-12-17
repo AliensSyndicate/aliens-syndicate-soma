@@ -47,7 +47,7 @@ sem elas (backend em memória), como o app já faz hoje.
 
 | Tema | Hoje | Spec | Ação |
 |---|---|---|---|
-| Social | Feed, check-in com comentário/reação, Rastro (vídeo), ~8 mil linhas + pacotes `video_player`, `camera` | Remover | Etapa 1 |
+| Social | Feed, check-in com comentário/reação, Rastro (vídeo), ~8 mil linhas + pacotes `video_player`, `camera` | Remover | Etapa 1 (feita) |
 | Abas | Home, Feed, Grupos, Conexões, Perfil | Home, Conexões, Grupos, Perfil; sino de notificações; busca contextual | Etapa 2 |
 | Busca Home | Sheet busca membros/lugares do grupo ativo | Conexões, lugares salvos, endereços externos; pin temporário | Etapa 2/3 |
 | Mapa | `flutter_map` + tiles Mapbox (não o SDK Mapbox) | Overlays somem em gesto manual, camadas Rua/Satélite/Automático com histerese | Etapa 3, sem trocar de biblioteca |
@@ -71,8 +71,11 @@ conexão por código/QR, limite de 51 em grupos comuns.
    `services/rastro`, `domain/rastro`, `data/*rastro*`, `circle_event`,
    `event_comment`, bootstrap fake de rastros, rotas, l10n e testes
    correspondentes; remover `video_player`, `camera` (e `webview_flutter` se
-   sem outro uso). Regras: remover `events`, `comments`, `rastros`. Função de
-   migração para limpar documentos antigos.
+   sem outro uso). Regras: remover `comments` e `rastros`; `events` permanece como evento
+   operacional (chegada, saída, bateria, entrada) que alimenta as notificações.
+   Script `functions/migrations/cleanup_social.js` limpa dados antigos.
+   **Concluída** (Feed, Rastro, comentários, reações e pacotes `video_player`,
+   `camera`, `path_provider` removidos; pontes nativas de vídeo apagadas).
 2. **Navegação e busca.** `HomeTab` vira home, connections, groups, profile;
    sino de notificações na Home; busca Home limitada a conexões, lugares e
    endereços (geocoding com fallback); busca em Conexões (qualquer pessoa) e

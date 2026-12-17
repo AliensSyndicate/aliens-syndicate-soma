@@ -227,14 +227,7 @@ class FirestoreCircleRepository implements CircleRepository {
 
     await collect(FirestorePaths.places(id));
     await collect(FirestorePaths.placeAlerts(id));
-    await collect(FirestorePaths.rastros(id));
-    final QuerySnapshot<Map<String, dynamic>> events = await _db
-        .collection(FirestorePaths.events(id))
-        .get();
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> e in events.docs) {
-      await collect(FirestorePaths.comments(id, e.id));
-      inside.add(e.reference);
-    }
+    await collect(FirestorePaths.events(id));
     final QuerySnapshot<Map<String, dynamic>> people = await _db
         .collection(FirestorePaths.members(id))
         .get();

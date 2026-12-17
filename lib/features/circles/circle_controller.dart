@@ -9,7 +9,6 @@ import '../../data/models/circle.dart';
 import '../../data/models/circle_event.dart';
 import '../../data/models/circle_member.dart';
 import '../../data/models/connection_profile.dart';
-import '../../data/models/event_comment.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_alert.dart';
@@ -508,62 +507,6 @@ class CircleController extends ChangeNotifier {
     final Circle? c = activeCircle;
     if (c == null) return const Stream<List<CircleEvent>>.empty();
     return _events.watchEvents(c.id, DateTime.now().subtract(window));
-  }
-
-  Stream<List<EventComment>> watchComments(String eventId) {
-    final Circle? c = activeCircle;
-    if (c == null) return const Stream<List<EventComment>>.empty();
-    return _events.watchComments(c.id, eventId);
-  }
-
-  /// Ao responder outro membro, grava também [CircleEventType.commentReply]
-  /// para o [AlertDispatcher] notificá-lo.
-  Future<EventComment> addComment({
-    required String eventId,
-    required String text,
-    String? parentCommentId,
-    String? replyToUid,
-  }) async {
-    final Circle c = _requireCircle();
-    final AppUser u = _requireUser();
-    final String trimmed = text.trim();
-    final EventComment comment = EventComment(
-      id: _events.newCommentId(c.id, eventId),
-      circleId: c.id,
-      eventId: eventId,
-      authorUid: u.uid,
-      authorName: u.fullName,
-      authorPhotoUrl: u.photoUrl,
-      text: trimmed,
-      createdAt: DateTime.now(),
-      parentCommentId: parentCommentId,
-    );
-    await _events.addComment(comment);
-
-    if (parentCommentId != null &&
-        replyToUid != null &&
-        replyToUid.isNotEmpty &&
-        replyToUid != u.uid) {
-      try {
-        await _events.addEvent(
-          CircleEvent(
-            id: _events.newEventId(c.id),
-            circleId: c.id,
-            type: CircleEventType.commentReply,
-            actorUid: u.uid,
-            actorName: u.fullName,
-            actorPhotoUrl: u.photoUrl,
-            targetUid: replyToUid,
-            targetEventId: eventId,
-            message: trimmed,
-            createdAt: DateTime.now(),
-          ),
-        );
-      } on Object catch (e) {
-        debugPrint('Reply notification event failed: $e');
-      }
-    }
-    return comment;
   }
 
   AppUser _requireUser() {

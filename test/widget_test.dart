@@ -107,7 +107,7 @@ void main() {
       );
       expect(
         find.byKey(const ValueKey<String>('notification-mock-comment-reply')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(app.home.isNotificationRead('mock-checkin'), isFalse);
       await tester.tap(
@@ -116,8 +116,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(app.home.isNotificationRead('mock-checkin'), isTrue);
-      expect(app.home.tab, HomeTab.feed);
-      app.home.selectTab(HomeTab.home);
+      expect(app.home.tab, HomeTab.home);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(

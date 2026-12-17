@@ -16,7 +16,6 @@ abstract interface class AlertTexts {
   String lowBatteryTitle(String name);
   String lowBatteryBody(int level);
   String joinedTitle(String name, String circle);
-  String commentReplyTitle(String name);
   String circleBody(String circle);
 }
 
@@ -112,8 +111,6 @@ class AlertDispatcher {
         (NotificationChannel.battery, t.lowBatteryTitle(e.actorName), t.lowBatteryBody(e.batteryLevel ?? 0)),
       CircleEventType.memberJoined =>
         (NotificationChannel.checkIns, t.joinedTitle(e.actorName, circle), t.circleBody(circle)),
-      CircleEventType.commentReply when e.targetUid == _uid =>
-        (NotificationChannel.checkIns, t.commentReplyTitle(e.actorName), e.message ?? ''),
       _ => null,
     };
     if (n == null) return;

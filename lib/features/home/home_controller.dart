@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-enum HomeTab { home, feed, groups, connections, profile }
+/// Abas da barra principal, na ordem exibida.
+enum HomeTab { home, connections, groups, profile }
 
 enum SheetTab { people, places }
 
@@ -12,9 +13,6 @@ class HomeController extends ChangeNotifier {
   int _expandSheetRequest = 0;
   bool _hasUnreadNotifications = false;
   final Set<String> _readNotificationIds = <String>{};
-  String? _pendingFeedEventId;
-  bool _pendingFeedOpenComments = false;
-  int _feedFocusRequest = 0;
   final List<String> _recentMemberUids = <String>[];
   final List<String> _recentPlaceIds = <String>[];
 
@@ -24,9 +22,6 @@ class HomeController extends ChangeNotifier {
   SheetTab get sheetTab => _sheetTab;
   String? get selectedMemberUid => _selectedMemberUid;
   bool get hasUnreadNotifications => _hasUnreadNotifications;
-  String? get pendingFeedEventId => _pendingFeedEventId;
-  bool get pendingFeedOpenComments => _pendingFeedOpenComments;
-  int get feedFocusRequest => _feedFocusRequest;
   List<String> get recentMemberUids => List<String>.unmodifiable(_recentMemberUids);
   List<String> get recentPlaceIds => List<String>.unmodifiable(_recentPlaceIds);
 
@@ -62,19 +57,6 @@ class HomeController extends ChangeNotifier {
   void markNotificationRead(String eventId) {
     if (!_readNotificationIds.add(eventId)) return;
     notifyListeners();
-  }
-
-  void openFeedEvent(String eventId, {bool openComments = false}) {
-    _pendingFeedEventId = eventId;
-    _pendingFeedOpenComments = openComments;
-    _feedFocusRequest++;
-    _tab = HomeTab.feed;
-    notifyListeners();
-  }
-
-  void clearPendingFeedEvent() {
-    _pendingFeedEventId = null;
-    _pendingFeedOpenComments = false;
   }
 
   /// Limpar a seleção (uid nulo) fecha o painel sem mover o mapa.

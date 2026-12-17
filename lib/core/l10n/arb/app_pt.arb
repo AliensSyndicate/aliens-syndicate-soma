@@ -56,73 +56,12 @@
   "permissionPhotosDenied": "O acesso às fotos está desativado. Ative-o nos Ajustes do dispositivo para continuar.",
   "tabHome": "Home",
   "tabLocation": "Localização",
-  "tabFeed": "Feed",
   "tabGroups": "Grupos",
   "tabSearch": "Busca",
   "tabConnections": "Conexões",
   "tabProfile": "Perfil",
   "comingSoonTitle": "Em breve",
   "comingSoonBody": "Esta área está em construção e chegará em uma próxima atualização.",
-  "feedEmptyTitle": "Aqui aparecerão os check-ins dos seus seguidos",
-  "feedReact": "Reagir",
-  "feedLike": "Curtir",
-  "feedComment": "Comentar",
-  "feedOpenRastro": "Abrir rastro",
-  "feedRoute": "Traçar rota",
-  "feedReactionYou": "Você reagiu",
-  "feedReactionYouAndOthers": "{count, plural, =1{Você e mais 1 pessoa} other{Você e mais {count} pessoas}}",
-  "@feedReactionYouAndOthers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "feedReactionOthers": "{count, plural, =1{1 pessoa reagiu} other{{count} pessoas reagiram}}",
-  "@feedReactionOthers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "feedCommentsCount": "{count, plural, =1{1 comentário} other{{count} comentários}}",
-  "@feedCommentsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "feedDistanceFromYou": "{distance} de você",
-  "@feedDistanceFromYou": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
-  "commentsTitle": "Comentários",
-  "commentsEmpty": "Seja o primeiro a comentar.",
-  "commentHint": "Escreva um comentário...",
-  "commentReply": "Responder",
-  "commentReplyingTo": "Respondendo a {name}",
-  "@commentReplyingTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "commentSend": "Enviar",
-  "notifCommentReply": "{name} respondeu seu comentário",
-  "@notifCommentReply": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "settings": "Configurações",
   "mapType": "Tipo de mapa",
   "mapTypeStandard": "Padrão",
@@ -516,33 +455,6 @@
   "searchRecents": "Recentes",
   "searchEmptyTitle": "Nenhum resultado",
   "searchEmptyBody": "Tente outro nome ou lugar.",
-  "rastroTitle": "Rastro",
-  "rastroFeedHeaderTitle": "Check-ins",
-  "rastroYourSlot": "Seu rastro",
-  "rastroAddTooltip": "Criar rastro",
-  "rastroViewOwnOption": "Ver meu rastro",
-  "rastroRecordNewOption": "Gravar novo rastro",
-  "rastroRecordTitle": "Novo rastro",
-  "rastroRecordHint": "Vídeo sem áudio em loop · 3 a 5 segundos",
-  "rastroDurationTooShort": "Grave pelo menos 3 segundos.",
-  "rastroDurationTooLong": "O vídeo deve ter no máximo 5 segundos.",
-  "rastroHoldToRecord": "Segure para gravar (3 a 5 s)",
-  "rastroStopRecording": "Parar gravação",
-  "rastroPublish": "Publicar",
-  "rastroSelectGroupTitle": "Escolher grupo",
-  "rastroRetake": "Gravar de novo",
-  "rastroCompressing": "Otimizando vídeo...",
-  "rastroCompressionFailed": "Não foi possível comprimir o vídeo. Tente novamente.",
-  "rastroUploading": "Enviando rastro...",
-  "rastroPublished": "Rastro publicado por 24h",
-  "rastroDeleted": "Rastro excluído",
-  "rastroDeleteConfirmTitle": "Excluir rastro?",
-  "rastroDeleteConfirmBody": "Ele será removido imediatamente para todo o grupo.",
-  "rastroExpiresBadge": "24h · Sem áudio",
-  "rastroCameraUnavailable": "Câmera indisponível neste dispositivo.",
-  "rastroSwipeHint": "Deslize para cima ou para baixo",
-  "rastroVideoUnavailable": "Vídeo indisponível no momento.",
-  "rastroOptions": "Opções",
   "groupsEmptyTitle": "Você ainda não está em nenhum grupo",
   "groupsEmptyBody": "Crie um grupo. Depois você pode adicionar membros entre as suas conexões.",
   "groupDetailTitle": "Grupo",
@@ -722,22 +634,6 @@
   "verifyEmailResent": "E-mail de verificação reenviado. Confira sua caixa de entrada e spam.",
   "verifyEmailNotYet": "Seu e-mail ainda não foi verificado. Abra o link enviado e tente novamente.",
   "verifyEmailUseAnother": "Usar outra conta",
-  "checkInSheetTitle": "Fazer check-in",
-  "checkInSearchHint": "Buscar lugares ou endereços",
-  "checkInNearbyPlaces": "Lugares próximos",
-  "checkInCurrentLocation": "Localização atual",
-  "checkInCustomPlaceAction": "Usar nome personalizado",
-  "checkInCustomPlaceHint": "Nome do lugar (ex.: Café da esquina)",
-  "checkInLocationError": "Não foi possível obter sua localização atual.",
-  "checkInNoPlacesFound": "Nenhum lugar encontrado. Você pode usar um nome personalizado.",
-  "checkInCommentHint": "Adicione um comentário (opcional)",
-  "checkInAddPhoto": "Foto",
-  "checkInAddRastro": "Rastro",
-  "checkInRastroAttached": "Rastro anexado",
-  "checkInShareWith": "Compartilhar com",
-  "checkInPublish": "Publicar check-in",
-  "checkInPublishing": "Publicando...",
-  "checkInViewOnMap": "Ver no mapa",
   "placeCategory": "Categoria",
   "placeCategoryHome": "Casa",
   "placeCategorySchool": "Escola",
@@ -750,14 +646,5 @@
   "placeScheduleStart": "Início",
   "placeScheduleEnd": "Fim",
   "placeScheduleAlways": "Todos os dias, o dia todo",
-  "placeMemberNotSharing": "Localização pausada",
-  "rastroCommentHint": "Adicione um comentário",
-  "notifPublishingCheckInTitle": "Publicando check-in",
-  "notifPublishingRastroTitle": "Publicando rastro",
-  "notifPublishingBody": "Sua publicação está sendo gerada...",
-  "notifCheckInPublishedTitle": "Check-in publicado",
-  "notifCheckInPublishedBody": "Seu check-in já está no feed.",
-  "notifRastroPublishedTitle": "Rastro publicado",
-  "notifRastroPublishedBody": "Seu rastro já está no feed.",
-  "notifPublishFailedTitle": "Falha na publicação"
+  "placeMemberNotSharing": "Localização pausada"
 }
