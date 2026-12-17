@@ -1,0 +1,121 @@
+# Bruci — auditoria (Fase 1) e plano (Fase 2)
+
+Base: `Bruci_Prompt_Completo.docx` (17/12/2026). Estado do repositório em 17/12/2026,
+commit `145a861`. Linha de base: `flutter analyze` sem problemas; `flutter test`
+com 134 testes passando e 1 falhando (`FeedScreen shows Stories avatars…`, no
+código do Feed que será removido).
+
+## Decisões do dono (registradas nesta rodada)
+
+| # | Decisão | Consequência |
+|---|---|---|
+| D1 | Executar todas as fases em sequência | Entrega incremental, um commit por etapa, direto na `main` |
+| D2 | Apagar código e dependências sociais | Feed, check-ins com comentários/reações, Rastro e vídeo saem do código e do Firestore |
+| D3 | RevenueCat + FCM + domínio próprio | Compras via RevenueCat; push via `firebase_messaging`; convites por App Links/Universal Links |
+| D4 | Renomear `circles` para `groups` | Migração de dados, regras e Functions; ver seção de migração |
+
+Pendências que só o dono resolve (bloqueiam a publicação, não o código):
+domínio dos links de convite, conta/chaves do RevenueCat, produtos nas lojas,
+chave APNs para o FCM. O código é escrito atrás de interfaces para funcionar
+sem elas (backend em memória), como o app já faz hoje.
+
+## 1. Inventário
+
+- Flutter 3.x / Dart ^3.13, ~38 mil linhas em `lib/`, 27 arquivos de teste.
+- Camadas: `app/` (injeção `AppServices`), `bootstrap/`, `core/` (tokens,
+  l10n pt/en/es, navegação por `AppRouter`), `data/` (models, repositórios
+  abstratos, implementações `firebase/`, `memory/`, `local/` Hive),
+  `domain/` (regras puras), `features/`, `services/`, `shared/widgets/`.
+- Dependências relevantes: Firebase Auth/Firestore/Storage/Functions,
+  Google e Apple Sign-In, Hive, `flutter_map` + tiles raster Mapbox
+  (`light-v11`, `satellite-streets-v12`), `geolocator`, `battery_plus`,
+  `flutter_local_notifications`, `mobile_scanner`, `qr_flutter`, `share_plus`,
+  `hugeicons`, `video_player`, `camera`, `webview_flutter`.
+- Backend: `functions/` com `connections` (callable: seguir, aceitar, criar
+  `connections/{par}`) e `onUserWritten` (gera `userCode` e `searchName`).
+  Regras em `firebase/firestore.rules` (344 linhas) e `storage.rules`.
+- Navegação atual (`HomeTab`): Home, Feed, Grupos, Conexões, Perfil (5 abas).
+  Busca (`SearchScreen`) é placeholder; existe `map_search_sheet.dart` na Home
+  que busca membros e lugares.
+- Modelo de dados atual (Firestore): `users`, `follow_requests`,
+  `follow_relations`, `connections`, `circles/{cid}` (campo `memberIds`) com
+  subcoleções `members/{uid}` (perfil + `location` + `sharingLocation` +
+  `liveWatchUntil`), `members/{uid}/history`, `places`, `placeAlerts`,
+  `events` (+`comments`), `rastros`.
+
+## 2. Divergências com a especificação
+
+| Tema | Hoje | Spec | Ação |
+|---|---|---|---|
+| Social | Feed, check-in com comentário/reação, Rastro (vídeo), ~8 mil linhas + pacotes `video_player`, `camera` | Remover | Etapa 1 |
+| Abas | Home, Feed, Grupos, Conexões, Perfil | Home, Conexões, Grupos, Perfil; sino de notificações; busca contextual | Etapa 2 |
+| Busca Home | Sheet busca membros/lugares do grupo ativo | Conexões, lugares salvos, endereços externos; pin temporário | Etapa 2/3 |
+| Mapa | `flutter_map` + tiles Mapbox (não o SDK Mapbox) | Overlays somem em gesto manual, camadas Rua/Satélite/Automático com histerese | Etapa 3, sem trocar de biblioteca |
+| Pins | Sem distinção de dado desatualizado vs. não compartilhado | Branco recente, vermelho desatualizado, nenhum se não compartilha | Etapa 3 |
+| Lugares | Subcoleção do grupo; qualquer membro edita e exclui; raio no mesmo cadastro | Do criador, "Somente eu" por padrão, `placeShares` por grupo, só criador edita | Etapa 3/4 |
+| Privacidade | `sharingLocation` booleano por grupo | Exata / aproximada / não compartilhar por conexão; pausar; temporário; agenda (Plus) | Etapa 4 |
+| Grupos | `circles`, add só de conexões, sem convite | `groups`, convite com aceite, link, solicitação aprovada por qualquer membro | Etapa 4 |
+| Push | Só notificação local | FCM, com ações Aprovar/Recusar | Etapa 4 |
+| Plus | Inexistente (README cita Silver/Gold/Platinum, obsoleto) | Grupo Plus por faixa, titular admin, tolerância 7+7 dias, limpeza | Etapa 5 |
+| Segurança | Regras por `memberIds`; histórico legível por qualquer membro | Leitura só por autorizado, status inativo/deletado revoga | Etapa 6 |
+| Functions | `connections`, `onUserWritten` | + convites, assinaturas, push, varredura agendada | Etapas 4–5 |
+| "Cheguei bem" | Acoplado ao Feed (check-in) | Push para grupos/pessoas, sem chat | Etapa 4 |
+
+Itens do spec já atendidos: Hive offline-first, Google/Apple, 3 idiomas, tokens
+e bottom sheets, geofence com histerese, histórico por ponto, bateria,
+conexão por código/QR, limite de 51 em grupos comuns.
+
+## 3. Plano por etapas
+
+1. **Remoção social.** Apagar `features/feed`, `features/rastro`,
+   `services/rastro`, `domain/rastro`, `data/*rastro*`, `circle_event`,
+   `event_comment`, bootstrap fake de rastros, rotas, l10n e testes
+   correspondentes; remover `video_player`, `camera` (e `webview_flutter` se
+   sem outro uso). Regras: remover `events`, `comments`, `rastros`. Função de
+   migração para limpar documentos antigos.
+2. **Navegação e busca.** `HomeTab` vira home, connections, groups, profile;
+   sino de notificações na Home; busca Home limitada a conexões, lugares e
+   endereços (geocoding com fallback); busca em Conexões (qualquer pessoa) e
+   em Grupos; "Localização não compartilhada" sem posição antiga.
+3. **Mapa e locais.** Fade de overlays por gesto (200 ms/1 s/300 ms),
+   camadas Rua/Satélite/Automático com histerese e persistência, pins
+   branco/vermelho, pressão longa com pin temporário, pin de local salvo,
+   tela "Lugares" em Configurações.
+4. **Conexões, grupos, privacidade.** Renomear `circles` para `groups`
+   (migração), convites e solicitações, privacidade por conexão, temporário,
+   "Cheguei bem", FCM.
+5. **Plus e cobrança.** `groupSubscriptions`, faixas configuráveis,
+   RevenueCat atrás de interface, estados ATIVO/INATIVO/DELETADO por
+   timestamps, link de convite com token, upsell de capacidade, Function
+   agendada de limpeza com revalidação transacional.
+6. **Histórico, alertas e regras.** Histórico Plus de 30 dias com relatórios,
+   alertas inteligentes, Acompanhar, Modo Destino; reescrita das regras;
+   testes no Emulator Suite.
+7. **Testes e entrega.** Unitários, widget, integração, regras; resumo,
+   custos e checklist de publicação.
+
+## 4. Migração `circles` → `groups`
+
+- Código Dart: renomear `Circle` para `Group`, `CircleController` para
+  `GroupController`, repositórios e testes.
+- Firestore: coleção `circles` para `groups` com subcoleções preservadas
+  (`members` vira `memberships` no modelo novo). Script idempotente em
+  `functions/migrations/` que copia por lotes, marca `migratedAt` e só
+  apaga a origem após conferência de contagem. Regras e índices atualizados
+  no mesmo deploy; app antigo deixa de funcionar (exige versão mínima).
+- Premissa a confirmar: não há usuários reais em produção. Se houver, o
+  deploy precisa de janela de manutenção.
+
+## 5. Riscos
+
+- Localização em segundo plano e geofence nunca serão infalíveis em ambiente
+  interno; a UI não promete precisão nem alerta garantido.
+- Mapa em `flutter_map`: sem inclinação/rotação 3D do SDK Mapbox. O spec
+  menciona inclinar; só rotação será tratada, e isso fica registrado.
+- Entrada pelo link sem o app (deferred deep link) exige serviço de terceiros
+  ou fluxo próprio via loja; implementação inicial recupera o contexto por
+  código de convite colado/área de transferência, e isso é uma limitação.
+- Preços, raios e limiares são parâmetros configuráveis (Remote Config ou
+  constantes isoladas), não decisões fechadas.
+- Compras só são verificáveis com contas de teste das lojas; sem elas, o
+  fluxo é coberto por testes com backend em memória.
