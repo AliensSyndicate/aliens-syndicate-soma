@@ -646,5 +646,13 @@
   "placeScheduleStart": "Inicio",
   "placeScheduleEnd": "Fin",
   "placeScheduleAlways": "Todos los días, todo el día",
-  "placeMemberNotSharing": "Ubicación en pausa"
+  "placeMemberNotSharing": "Ubicación en pausa",
+  "mapTypeAutomatic": "Automático",
+  "tempPinTitle": "Ubicación seleccionada",
+  "tempPinSavePlace": "Guardar lugar",
+  "tempPinRoute": "Ruta",
+  "routeStaleWarning": "Esta posición está desactualizada (actualizada {time}). La ruta va a la última ubicación conocida.",
+  "searchAddressesSection": "Direcciones y lugares",
+  "locationNotShared": "Ubicación no compartida",
+  "lastUpdateAt": "Última actualización {time}"
 }

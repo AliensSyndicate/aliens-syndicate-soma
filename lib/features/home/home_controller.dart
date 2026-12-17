@@ -22,7 +22,8 @@ class HomeController extends ChangeNotifier {
   SheetTab get sheetTab => _sheetTab;
   String? get selectedMemberUid => _selectedMemberUid;
   bool get hasUnreadNotifications => _hasUnreadNotifications;
-  List<String> get recentMemberUids => List<String>.unmodifiable(_recentMemberUids);
+  List<String> get recentMemberUids =>
+      List<String>.unmodifiable(_recentMemberUids);
   List<String> get recentPlaceIds => List<String>.unmodifiable(_recentPlaceIds);
 
   int get focusRequest => _focusRequest;

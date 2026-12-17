@@ -1,3 +1,5 @@
+import '../utils/geo.dart';
+
 /// Rotas para telas empilhadas. A raiz (login, onboarding, home) é escolhida
 /// pelo estágio da sessão, não por rota.
 abstract final class AppRoutes {
@@ -22,9 +24,19 @@ abstract final class AppRoutes {
 }
 
 class PlaceEditorArgs {
-  const PlaceEditorArgs({this.placeId});
+  const PlaceEditorArgs({
+    this.placeId,
+    this.initialCenter,
+    this.initialAddress,
+    this.initialName,
+  });
 
   final String? placeId;
+
+  /// Pré-preenchimento ao salvar a partir de um pin temporário ou de uma busca.
+  final GeoCoordinate? initialCenter;
+  final String? initialAddress;
+  final String? initialName;
 }
 
 class MemberHistoryArgs {

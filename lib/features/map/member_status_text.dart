@@ -20,7 +20,8 @@ class MemberStatusText {
     final MemberLocation? loc = member.location;
     switch (presence) {
       case MemberPresence.sharingPaused:
-        return MemberStatusText(l10n.locationSharingPaused, null);
+        // Ausência de consentimento: nunca mostra posição antiga.
+        return MemberStatusText(l10n.locationNotShared, null);
       case MemberPresence.noLocation:
         return MemberStatusText(
           l10n.locationUnavailable,

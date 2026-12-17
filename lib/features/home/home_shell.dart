@@ -46,8 +46,7 @@ class _HomeShellState extends State<HomeShell> {
           _mountedTabs.add(stackIndex);
           return PopScope(
             // Botão voltar: volta à Home ou limpa a seleção antes de fechar o app.
-            canPop:
-                home.tab == HomeTab.home && home.selectedMemberUid == null,
+            canPop: home.tab == HomeTab.home && home.selectedMemberUid == null,
             onPopInvokedWithResult: (bool didPop, Object? result) {
               if (didPop) return;
               if (home.tab != HomeTab.home) {

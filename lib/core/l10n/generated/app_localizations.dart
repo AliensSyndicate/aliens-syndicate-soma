@@ -2211,6 +2211,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location paused'**
   String get placeMemberNotSharing;
+
+  /// No description provided for @mapTypeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get mapTypeAutomatic;
+
+  /// No description provided for @tempPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected location'**
+  String get tempPinTitle;
+
+  /// No description provided for @tempPinSavePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Save place'**
+  String get tempPinSavePlace;
+
+  /// No description provided for @tempPinRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get tempPinRoute;
+
+  /// No description provided for @routeStaleWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This position is out of date (updated {time}). The route goes to the last known location.'**
+  String routeStaleWarning(String time);
+
+  /// No description provided for @searchAddressesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses and places'**
+  String get searchAddressesSection;
+
+  /// No description provided for @locationNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not shared'**
+  String get locationNotShared;
+
+  /// No description provided for @lastUpdateAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update {time}'**
+  String lastUpdateAt(String time);
 }
 
 class _AppLocalizationsDelegate

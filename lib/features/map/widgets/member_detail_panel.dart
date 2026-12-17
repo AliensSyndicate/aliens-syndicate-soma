@@ -6,6 +6,9 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_routes.dart';
 import '../../../data/models/circle_member.dart';
+import '../../../data/models/member_location.dart';
+import '../../../domain/presence/member_status.dart';
+import '../../../shared/widgets/feedback_views.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_icon.dart';
@@ -25,6 +28,20 @@ class MemberDetailPanel extends StatelessWidget {
   final bool isMe;
   final Formatters fmt;
   final VoidCallback onClose;
+
+  /// Abre o app de mapas externo na última posição válida; avisa se estiver
+  /// desatualizada (falha de GPS/rede) para ninguém tratá-la como atual.
+  void _openRoute(BuildContext context, AppLocalizations l10n) {
+    final MemberLocation location = member.location!;
+    final DateTime now = DateTime.now();
+    if (MemberStatusRules.presenceOf(member, now) == MemberPresence.stale) {
+      showAppSnack(
+        context,
+        l10n.routeStaleWarning(fmt.time(location.timestamp)),
+      );
+    }
+    context.services.backends.actions.openDirections(location.coordinate);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,8 +125,7 @@ class MemberDetailPanel extends StatelessWidget {
                     variant: AppButtonVariant.secondary,
                     small: true,
                     onPressed: hasLocation
-                        ? () => context.services.backends.actions
-                              .openDirections(member.location!.coordinate)
+                        ? () => _openRoute(context, l10n)
                         : null,
                   ),
                 ),

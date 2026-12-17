@@ -12,6 +12,7 @@ import 'package:bruci/data/models/member_location.dart';
 import 'package:bruci/data/models/circle_member.dart';
 import 'package:bruci/shared/widgets/edge_pin_layer.dart';
 import 'package:bruci/shared/widgets/map_markers.dart';
+import 'package:bruci/shared/widgets/auto_hide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -123,9 +124,8 @@ void main() {
     final int overlay = indexOf(
       (Widget w) => w is Positioned && w.child is EdgePinOverlay,
     );
-    final int sheet = indexOf(
-      (Widget w) => w is NotificationListener<DraggableScrollableNotification>,
-    );
+    // O sheet agora vem dentro de um AutoHideOverlay (o último da pilha).
+    final int sheet = layers.lastIndexWhere((Widget w) => w is AutoHideOverlay);
     expect(overlay, isNonNegative);
     expect(overlay, lessThan(sheet));
     app.dispose();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/design/tokens.dart';
@@ -5,6 +7,7 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/circle_member.dart';
 import '../../../data/models/place.dart';
+import '../../../services/geocoding/geocoding_service.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_list_tile.dart';
@@ -28,6 +31,11 @@ final class MapSearchMemberSelection extends MapSearchSelection {
   final CircleMember member;
 }
 
+final class MapSearchAddressSelection extends MapSearchSelection {
+  const MapSearchAddressSelection(this.match);
+  final AddressMatch match;
+}
+
 final class MapSearchPlaceSelection extends MapSearchSelection {
   const MapSearchPlaceSelection(this.place);
   final Place place;
@@ -38,6 +46,7 @@ Future<MapSearchSelection?> showMapSearchSheet(
   required CircleController circles,
   required HomeController home,
   required Formatters fmt,
+  required GeocodingService geocoding,
 }) => showModalBottomSheet<MapSearchSelection>(
   context: context,
   isScrollControlled: true,
@@ -51,6 +60,7 @@ Future<MapSearchSelection?> showMapSearchSheet(
     circles: circles,
     home: home,
     fmt: fmt,
+    geocoding: geocoding,
   ),
 );
 
@@ -59,11 +69,13 @@ class _MapSearchSheet extends StatefulWidget {
     required this.circles,
     required this.home,
     required this.fmt,
+    required this.geocoding,
   });
 
   final CircleController circles;
   final HomeController home;
   final Formatters fmt;
+  final GeocodingService geocoding;
 
   @override
   State<_MapSearchSheet> createState() => _MapSearchSheetState();
@@ -72,6 +84,8 @@ class _MapSearchSheet extends StatefulWidget {
 class _MapSearchSheetState extends State<_MapSearchSheet> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  Timer? _debounce;
+  List<AddressMatch> _addresses = const <AddressMatch>[];
 
   @override
   void initState() {
@@ -81,19 +95,36 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
 
   void _onChanged() {
     final String next = _controller.text.trim();
-    if (next != _query) setState(() => _query = next);
+    if (next == _query) return;
+    setState(() => _query = next);
+    // Endereços externos: consulta com debounce e só a partir de 3 caracteres.
+    _debounce?.cancel();
+    if (next.length < 3) {
+      if (_addresses.isNotEmpty) {
+        setState(() => _addresses = const <AddressMatch>[]);
+      }
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 450), () async {
+      final List<AddressMatch> found = await widget.geocoding.search(next);
+      if (mounted && next == _query) setState(() => _addresses = found);
+    });
   }
+
+  void _pickAddress(AddressMatch match) =>
+      Navigator.of(context).pop(MapSearchAddressSelection(match));
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.removeListener(_onChanged);
     _controller.dispose();
     super.dispose();
   }
 
-  List<CircleMember> _visibleMembers() => widget.circles.members
-      .where((CircleMember m) => m.uid == widget.circles.uid || m.sharingLocation)
-      .toList();
+  /// Pessoas já conectadas (do grupo ativo), compartilhando ou não: quem não
+  /// compartilha abre o perfil com "Localização não compartilhada".
+  List<CircleMember> _visibleMembers() => widget.circles.members.toList();
 
   bool _matchesMember(CircleMember m, String q) {
     final String lower = q.toLowerCase();
@@ -122,7 +153,9 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final DateTime now = DateTime.now();
-    final double bottomInset = MediaQueryData.fromView(View.of(context)).padding.bottom;
+    final double bottomInset = MediaQueryData.fromView(View.of(context))
+        .padding
+        .bottom;
     final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final List<CircleMember> allMembers = _visibleMembers();
     final List<Place> allPlaces = widget.circles.places;
@@ -143,13 +176,19 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
 
     final bool searching = _query.isNotEmpty;
     final List<CircleMember> matchedMembers = searching
-        ? allMembers.where((CircleMember m) => _matchesMember(m, _query)).toList()
+        ? allMembers
+              .where((CircleMember m) => _matchesMember(m, _query))
+              .toList()
         : allMembers;
     final List<Place> matchedPlaces = searching
         ? allPlaces.where((Place p) => _matchesPlace(p, _query)).toList()
         : allPlaces;
 
-    final bool noResults = searching && matchedMembers.isEmpty && matchedPlaces.isEmpty;
+    final bool noResults =
+        searching &&
+        matchedMembers.isEmpty &&
+        matchedPlaces.isEmpty &&
+        _addresses.isEmpty;
 
     Widget placeTile(Place p) => AppListTile(
       leading: const AddRowIcon(icon: AppIcons.place),
@@ -174,7 +213,9 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
       onTap: () => _pickMember(m),
     );
 
-    final double topInset = MediaQueryData.fromView(View.of(context)).padding.top;
+    final double topInset = MediaQueryData.fromView(View.of(context))
+        .padding
+        .top;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Spacings.lg,
@@ -203,10 +244,7 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
                       Spacings.lg,
                       Spacings.sm,
                     ),
-                    child: Text(
-                      l10n.searchTitle,
-                      style: TextStyles.headline,
-                    ),
+                    child: Text(l10n.searchTitle, style: TextStyles.headline),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -264,6 +302,21 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
                                 SectionHeader(l10n.sheetPlaces),
                                 for (final Place p in matchedPlaces)
                                   placeTile(p),
+                              ],
+                              if (_addresses.isNotEmpty) ...<Widget>[
+                                SectionHeader(l10n.searchAddressesSection),
+                                for (final AddressMatch a in _addresses)
+                                  AppListTile(
+                                    key: ValueKey<String>(
+                                      'search-address-${a.label}',
+                                    ),
+                                    leading: const AddRowIcon(
+                                      icon: AppIcons.place,
+                                    ),
+                                    title: a.label,
+                                    showChevron: true,
+                                    onTap: () => _pickAddress(a),
+                                  ),
                               ],
                             ],
                           ),

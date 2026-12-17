@@ -1,6 +1,7 @@
 enum DistanceUnit { automatic, imperial, metric }
 
-enum MapStyle { standard, satellite }
+/// Ordem estável (o índice é persistido no Hive): novos valores vão ao final.
+enum MapStyle { standard, satellite, automatic }
 
 class AppSettings {
   const AppSettings({

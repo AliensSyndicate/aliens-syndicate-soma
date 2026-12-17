@@ -28,9 +28,18 @@ import '../../shared/widgets/section_header.dart';
 import '../circles/circle_controller.dart';
 
 class PlaceEditorScreen extends StatefulWidget {
-  const PlaceEditorScreen({super.key, this.placeId});
+  const PlaceEditorScreen({
+    super.key,
+    this.placeId,
+    this.initialCenter,
+    this.initialAddress,
+    this.initialName,
+  });
 
   final String? placeId;
+  final GeoCoordinate? initialCenter;
+  final String? initialAddress;
+  final String? initialName;
 
   /// Limites do raio em metros (valores estimados conforme MECHANICS.md).
   static const double minRadius = 75;
@@ -89,9 +98,13 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       }
     } else {
       _center =
+          widget.initialCenter ??
           context.services.tracker.lastFix?.coordinate ??
           context.services.circles.me?.location?.coordinate;
-      _address = context.services.tracker.lastAddress;
+      _address = widget.initialCenter != null
+          ? widget.initialAddress
+          : context.services.tracker.lastAddress;
+      if (widget.initialName != null) _name.text = widget.initialName!;
       for (final CircleMember m in context.services.circles.members) {
         if (m.uid != context.services.circles.uid && m.sharingLocation) {
           _draftAlerts[m.uid] = (onArrive: true, onLeave: true);

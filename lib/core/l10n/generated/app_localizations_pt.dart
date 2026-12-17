@@ -1251,4 +1251,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get placeMemberNotSharing => 'Localização pausada';
+
+  @override
+  String get mapTypeAutomatic => 'Automático';
+
+  @override
+  String get tempPinTitle => 'Local selecionado';
+
+  @override
+  String get tempPinSavePlace => 'Salvar local';
+
+  @override
+  String get tempPinRoute => 'Rota';
+
+  @override
+  String routeStaleWarning(String time) {
+    return 'Esta posição está desatualizada (atualizada $time). A rota vai até a última localização conhecida.';
+  }
+
+  @override
+  String get searchAddressesSection => 'Endereços e lugares';
+
+  @override
+  String get locationNotShared => 'Localização não compartilhada';
+
+  @override
+  String lastUpdateAt(String time) {
+    return 'Última atualização $time';
+  }
 }

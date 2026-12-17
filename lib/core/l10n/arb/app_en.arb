@@ -646,5 +646,27 @@
   "placeScheduleStart": "Start",
   "placeScheduleEnd": "End",
   "placeScheduleAlways": "Every day, all day",
-  "placeMemberNotSharing": "Location paused"
+  "placeMemberNotSharing": "Location paused",
+  "mapTypeAutomatic": "Automatic",
+  "tempPinTitle": "Selected location",
+  "tempPinSavePlace": "Save place",
+  "tempPinRoute": "Route",
+  "routeStaleWarning": "This position is out of date (updated {time}). The route goes to the last known location.",
+  "@routeStaleWarning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAddressesSection": "Addresses and places",
+  "locationNotShared": "Location not shared",
+  "lastUpdateAt": "Last update {time}",
+  "@lastUpdateAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

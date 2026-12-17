@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -15,6 +17,8 @@ import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
 import '../../core/utils/geo.dart';
 import '../../domain/map/pin_clustering.dart';
+import '../../domain/presence/member_status.dart';
+import '../../services/geocoding/geocoding_service.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../shared/widgets/app_bottom_sheet.dart';
 import '../../shared/widgets/app_icon.dart';
@@ -35,7 +39,9 @@ import '../circles/circle_switcher_sheet.dart';
 import '../home/home_controller.dart';
 import '../home/home_map_stage.dart';
 import 'widgets/map_search_sheet.dart';
+import '../../shared/widgets/auto_hide_overlay.dart';
 import 'widgets/member_detail_panel.dart';
+import 'widgets/temporary_pin_sheet.dart';
 import 'widgets/sheet_lists.dart';
 
 class LocationTab extends StatefulWidget {
@@ -71,6 +77,9 @@ class _LocationTabState extends State<LocationTab>
   bool get _isMapActive => widget.sharedMap?.isActiveTab(HomeTab.home) ?? true;
 
   static const double _deselectZoomOut = 2;
+
+  /// Pin provisório (pressão longa ou busca de endereço); some ao fechar o sheet.
+  GeoCoordinate? _tempPin;
   final DraggableScrollableController _sheet = DraggableScrollableController();
   double _sheetExtent = MapTokens.sheetMinSize;
   double _closedExtent = MapTokens.sheetMinSize;
@@ -465,6 +474,10 @@ class _LocationTabState extends State<LocationTab>
         ? location.headingDegrees
         : null;
     final bool isSelf = m.uid == circles.uid;
+    // Compartilhamento ativo com posição velha = falha técnica (pin vermelho com horário).
+    final bool stale =
+        m.sharingLocation &&
+        MemberStatusRules.presenceOf(m, now) == MemberPresence.stale;
     final Widget marker = MemberMarker(
       seed: m.uid,
       initials: m.initials,
@@ -472,6 +485,13 @@ class _LocationTabState extends State<LocationTab>
       isSelf: isSelf,
       sharing: m.sharingLocation,
       headingDegrees: heading,
+      staleLabel: stale
+          ? Formatters(
+              Localizations.localeOf(context),
+              context.l10n,
+              context.services.settings.value.distanceUnit,
+            ).time(location.timestamp)
+          : null,
     );
     return MapPin(
       id: m.uid,
@@ -539,11 +559,14 @@ class _LocationTabState extends State<LocationTab>
       circles: circles,
       home: home,
       fmt: fmt,
+      geocoding: context.services.backends.geocoding,
     );
     if (!mounted || result == null) return;
     switch (result) {
       case MapSearchMemberSelection(:final CircleMember member):
         home.selectMember(member.uid);
+      case MapSearchAddressSelection(:final AddressMatch match):
+        unawaited(_showTempPin(match.coordinate, address: match.label));
       case MapSearchPlaceSelection(:final Place place):
         home.selectMember(null);
         _fit(
@@ -554,6 +577,46 @@ class _LocationTabState extends State<LocationTab>
     }
   }
 
+  /// Cria o pin temporário, centraliza o mapa e abre o sheet com Salvar local
+  /// e Rota. Fechar o sheet remove o pin (nada é persistido).
+  Future<void> _showTempPin(
+    GeoCoordinate coordinate, {
+    String? address,
+    String? name,
+  }) async {
+    final HomeController home = context.services.home;
+    home.selectMember(null);
+    setState(() => _tempPin = coordinate);
+    _fit(
+      <GeoCoordinate>[coordinate],
+      maxZoom: MapTokens.memberFocusZoom,
+      animate: true,
+    );
+    await showAppBottomSheet<void>(
+      context,
+      builder: (BuildContext ctx) => TemporaryPinSheet(
+        coordinate: coordinate,
+        geocoding: context.services.backends.geocoding,
+        knownAddress: address,
+        knownName: name,
+        onRoute: () =>
+            context.services.backends.actions.openDirections(coordinate),
+        onSave: (String? resolvedAddress) {
+          Navigator.of(ctx).pop();
+          Navigator.of(context).pushNamed(
+            AppRoutes.placeEditor,
+            arguments: PlaceEditorArgs(
+              initialCenter: coordinate,
+              initialAddress: resolvedAddress,
+              initialName: name,
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() => _tempPin = null);
+  }
+
   Future<void> _pickMapStyle() async {
     final AppLocalizations l10n = context.l10n;
     final MapStyle? style = await showAppBottomSheet<MapStyle>(
@@ -562,9 +625,11 @@ class _LocationTabState extends State<LocationTab>
       builder: (BuildContext ctx) => OptionSelector<MapStyle>(
         options: MapStyle.values,
         selected: context.services.settings.value.mapStyle,
-        labelOf: (MapStyle s) => s == MapStyle.standard
-            ? l10n.mapTypeStandard
-            : l10n.mapTypeSatellite,
+        labelOf: (MapStyle s) => switch (s) {
+          MapStyle.standard => l10n.mapTypeStandard,
+          MapStyle.satellite => l10n.mapTypeSatellite,
+          MapStyle.automatic => l10n.mapTypeAutomatic,
+        },
         onChanged: (MapStyle s) => Navigator.of(ctx).pop(s),
       ),
     );
@@ -673,11 +738,23 @@ class _LocationTabState extends State<LocationTab>
                   ? null
                   : _locationOf(located.first, circles)!.coordinate),
           onTap: (_) => home.selectMember(null),
+          onLongPress: (GeoCoordinate c) => unawaited(_showTempPin(c)),
+          // Atribuição obrigatória fica logo acima do sheet recolhido.
+          attributionBottom: sheetTop + Spacings.lg + Sizes.floatingButton + 4,
           circles: <AppMapCircle>[
             for (final Place p in circles.places)
               AppMapCircle(center: p.center, radiusMeters: p.radiusMeters),
           ],
           markers: <AppMapMarker>[
+            if (_tempPin != null)
+              AppMapMarker(
+                id: 'temp-pin',
+                coordinate: _tempPin!,
+                width: Sizes.placeMarker,
+                height: Sizes.placeMarker,
+                anchorBottom: false,
+                child: const TemporaryPinMarker(),
+              ),
             for (final Place p in circles.places)
               AppMapMarker(
                 id: 'place-${p.id}',
@@ -773,51 +850,54 @@ class _LocationTabState extends State<LocationTab>
                   return const SizedBox.shrink();
                 },
               ),
-            SafeArea(
-              child: Padding(
-                padding: Paddings.mapEdge,
-                child: Column(
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        const _BrandLogo(),
-                        const Spacer(),
-                        FloatingMapButton(
-                          key: const ValueKey<String>('home-search'),
-                          icon: AppIcons.search,
-                          tooltip: l10n.tabSearch,
-                          onPressed: () => _openSearch(circles, home, fmt),
-                        ),
-                        const SizedBox(width: Sizes.navGap),
-                        FloatingMapButton(
-                          key: const ValueKey<String>('home-notifications'),
-                          icon: AppIcons.notifications,
-                          tooltip: l10n.notificationsTitle,
-                          showBadge: home.hasUnreadNotifications,
-                          onPressed: () {
-                            home.setHasUnreadNotifications(false);
-                            Navigator.of(context)
-                                .pushNamed(AppRoutes.notifications);
-                          },
-                        ),
-                        const SizedBox(width: Sizes.navGap),
-                        FloatingMapButton(
-                          key: const ValueKey<String>('sharing-toggle'),
-                          icon: AppIcons.mapLocation,
-                          tooltip: sharing
-                              ? l10n.sharingPauseTooltip
-                              : l10n.sharingResumeTooltip,
-                          background: sharing
-                              ? BackgroundColors.brand
-                              : AppColors.danger,
-                          foreground: sharing
-                              ? TextColors.onBrand
-                              : TextColors.inverse,
-                          onPressed: () => _toggleSharing(!sharing),
-                        ),
-                      ],
-                    ),
-                  ],
+            AutoHideOverlay(
+              visibility: widget.sharedMap?.overlays,
+              child: SafeArea(
+                child: Padding(
+                  padding: Paddings.mapEdge,
+                  child: Column(
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          const _BrandLogo(),
+                          const Spacer(),
+                          FloatingMapButton(
+                            key: const ValueKey<String>('home-search'),
+                            icon: AppIcons.search,
+                            tooltip: l10n.tabSearch,
+                            onPressed: () => _openSearch(circles, home, fmt),
+                          ),
+                          const SizedBox(width: Sizes.navGap),
+                          FloatingMapButton(
+                            key: const ValueKey<String>('home-notifications'),
+                            icon: AppIcons.notifications,
+                            tooltip: l10n.notificationsTitle,
+                            showBadge: home.hasUnreadNotifications,
+                            onPressed: () {
+                              home.setHasUnreadNotifications(false);
+                              Navigator.of(context)
+                                  .pushNamed(AppRoutes.notifications);
+                            },
+                          ),
+                          const SizedBox(width: Sizes.navGap),
+                          FloatingMapButton(
+                            key: const ValueKey<String>('sharing-toggle'),
+                            icon: AppIcons.mapLocation,
+                            tooltip: sharing
+                                ? l10n.sharingPauseTooltip
+                                : l10n.sharingResumeTooltip,
+                            background: sharing
+                                ? BackgroundColors.brand
+                                : AppColors.danger,
+                            foreground: sharing
+                                ? TextColors.onBrand
+                                : TextColors.inverse,
+                            onPressed: () => _toggleSharing(!sharing),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -825,154 +905,165 @@ class _LocationTabState extends State<LocationTab>
               left: Spacings.lg,
               right: Spacings.lg,
               bottom: sheetTop + Spacings.lg,
-              child: AnimatedOpacity(
-                opacity: _sheetExpanded ? 0 : 1,
-                duration: MotionDurations.fast,
-                child: IgnorePointer(
-                  ignoring: _sheetExpanded,
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: _CircleSwitcherPill(
-                            name: circles.activeCircle?.name ?? '',
-                            onTap: () => showCircleSwitcher(context),
+              child: AutoHideOverlay(
+                visibility: widget.sharedMap?.overlays,
+                child: AnimatedOpacity(
+                  opacity: _sheetExpanded ? 0 : 1,
+                  duration: MotionDurations.fast,
+                  child: IgnorePointer(
+                    ignoring: _sheetExpanded,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: _CircleSwitcherPill(
+                              name: circles.activeCircle?.name ?? '',
+                              onTap: () => showCircleSwitcher(context),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: Spacings.md),
-                      FloatingMapButton(
-                        key: const ValueKey<String>('map-style'),
-                        icon: AppIcons.layers,
-                        tooltip: l10n.mapType,
-                        onPressed: _pickMapStyle,
-                      ),
-                      const SizedBox(width: Sizes.navGap),
-                      FloatingMapButton(
-                        key: const ValueKey<String>('recenter'),
-                        icon: AppIcons.recenter,
-                        tooltip: l10n.recenter,
-                        onPressed: () => _onRecenterTapped(circles),
-                      ),
-                    ],
+                        const SizedBox(width: Spacings.md),
+                        FloatingMapButton(
+                          key: const ValueKey<String>('map-style'),
+                          icon: AppIcons.layers,
+                          tooltip: l10n.mapType,
+                          onPressed: _pickMapStyle,
+                        ),
+                        const SizedBox(width: Sizes.navGap),
+                        FloatingMapButton(
+                          key: const ValueKey<String>('recenter'),
+                          icon: AppIcons.recenter,
+                          tooltip: l10n.recenter,
+                          onPressed: () => _onRecenterTapped(circles),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-            NotificationListener<DraggableScrollableNotification>(
-              onNotification: (DraggableScrollableNotification n) {
-                setState(() => _sheetExtent = n.extent);
-                return false;
-              },
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Spacings.lg,
-                  0,
-                  Spacings.lg,
-                  _sheetBottomInset(),
-                ),
-                child: DraggableScrollableSheet(
-                  controller: _sheet,
-                  initialChildSize: _closedExtentReady
-                      ? _closedExtent
-                      : MapTokens.sheetMinSize,
-                  minChildSize: _closedExtentReady
-                      ? _closedExtent
-                      : MapTokens.sheetMinSize,
-                  maxChildSize: MapTokens.sheetMaxSize,
-                  snap: true,
-                  snapSizes: <double>[
-                    _closedExtentReady ? _closedExtent : MapTokens.sheetMinSize,
-                    MapTokens.sheetMaxSize,
-                  ],
-                  builder: (BuildContext context, ScrollController scroll) =>
-                      GlassSurface(
-                        borderRadius: Radii.sheet,
-                        color: Glass.sheetTint,
-                        // Alça e abas ficam fora do ListView para arrastar o sheet sempre funcionar e manter abas fixas.
-                        child: Column(
-                          children: <Widget>[
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onVerticalDragStart: _onHandleDragStart,
-                              onVerticalDragUpdate: _onHandleDragUpdate,
-                              onVerticalDragEnd: _onHandleDragEnd,
-                              child: const SheetHandle(),
-                            ),
-                            if (selected == null && _sheetExpanded) ...<Widget>[
-                              Padding(
-                                padding: Paddings.screen,
-                                child: SegmentedTabs(
-                                  labels: <String>[
-                                    l10n.sheetPeople,
-                                    l10n.sheetPlaces,
-                                  ],
-                                  keys: const <Key>[
-                                    ValueKey<String>('sheet-people'),
-                                    ValueKey<String>('sheet-places'),
-                                  ],
-                                  selected: home.sheetTab.index,
-                                  onChanged: (int i) =>
-                                      home.selectSheetTab(SheetTab.values[i]),
-                                ),
+            AutoHideOverlay(
+              visibility: widget.sharedMap?.overlays,
+              child: NotificationListener<DraggableScrollableNotification>(
+                onNotification: (DraggableScrollableNotification n) {
+                  setState(() => _sheetExtent = n.extent);
+                  return false;
+                },
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Spacings.lg,
+                    0,
+                    Spacings.lg,
+                    _sheetBottomInset(),
+                  ),
+                  child: DraggableScrollableSheet(
+                    controller: _sheet,
+                    initialChildSize: _closedExtentReady
+                        ? _closedExtent
+                        : MapTokens.sheetMinSize,
+                    minChildSize: _closedExtentReady
+                        ? _closedExtent
+                        : MapTokens.sheetMinSize,
+                    maxChildSize: MapTokens.sheetMaxSize,
+                    snap: true,
+                    snapSizes: <double>[
+                      _closedExtentReady
+                          ? _closedExtent
+                          : MapTokens.sheetMinSize,
+                      MapTokens.sheetMaxSize,
+                    ],
+                    builder: (BuildContext context, ScrollController scroll) =>
+                        GlassSurface(
+                          borderRadius: Radii.sheet,
+                          color: Glass.sheetTint,
+                          // Alça e abas ficam fora do ListView para arrastar o sheet sempre funcionar e manter abas fixas.
+                          child: Column(
+                            children: <Widget>[
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onVerticalDragStart: _onHandleDragStart,
+                                onVerticalDragUpdate: _onHandleDragUpdate,
+                                onVerticalDragEnd: _onHandleDragEnd,
+                                child: const SheetHandle(),
                               ),
-                              const SizedBox(height: Spacings.sm),
-                            ],
-                            Expanded(
-                              child: ListView(
-                                key: const ValueKey<String>('map-sheet'),
-                                controller: scroll,
-                                padding: Paddings.none,
-                                children: <Widget>[
-                                  if (selected != null)
-                                    KeyedSubtree(
-                                      key: _detailPanelKey,
-                                      child: MemberDetailPanel(
-                                        member: selected,
-                                        isMe: selected.uid == circles.uid,
-                                        fmt: fmt,
-                                        onClose: () => home.selectMember(null),
-                                      ),
-                                    )
-                                  else if (!_sheetExpanded)
-                                    KeyedSubtree(
-                                      key: _closedPreviewKey,
-                                      child: GestureDetector(
-                                        behavior: HitTestBehavior.translucent,
-                                        onVerticalDragStart: _onHandleDragStart,
-                                        onVerticalDragUpdate:
-                                            _onHandleDragUpdate,
-                                        onVerticalDragEnd: _onHandleDragEnd,
-                                        child: ClosedMembersStrip(
+                              if (selected == null &&
+                                  _sheetExpanded) ...<Widget>[
+                                Padding(
+                                  padding: Paddings.screen,
+                                  child: SegmentedTabs(
+                                    labels: <String>[
+                                      l10n.sheetPeople,
+                                      l10n.sheetPlaces,
+                                    ],
+                                    keys: const <Key>[
+                                      ValueKey<String>('sheet-people'),
+                                      ValueKey<String>('sheet-places'),
+                                    ],
+                                    selected: home.sheetTab.index,
+                                    onChanged: (int i) =>
+                                        home.selectSheetTab(SheetTab.values[i]),
+                                  ),
+                                ),
+                                const SizedBox(height: Spacings.sm),
+                              ],
+                              Expanded(
+                                child: ListView(
+                                  key: const ValueKey<String>('map-sheet'),
+                                  controller: scroll,
+                                  padding: Paddings.none,
+                                  children: <Widget>[
+                                    if (selected != null)
+                                      KeyedSubtree(
+                                        key: _detailPanelKey,
+                                        child: MemberDetailPanel(
+                                          member: selected,
+                                          isMe: selected.uid == circles.uid,
+                                          fmt: fmt,
+                                          onClose: () =>
+                                              home.selectMember(null),
+                                        ),
+                                      )
+                                    else if (!_sheetExpanded)
+                                      KeyedSubtree(
+                                        key: _closedPreviewKey,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.translucent,
+                                          onVerticalDragStart:
+                                              _onHandleDragStart,
+                                          onVerticalDragUpdate:
+                                              _onHandleDragUpdate,
+                                          onVerticalDragEnd: _onHandleDragEnd,
+                                          child: ClosedMembersStrip(
+                                            circles: circles,
+                                            onSelect: (CircleMember m) =>
+                                                home.selectMember(m.uid),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      ...switch (home.sheetTab) {
+                                        SheetTab.people => peopleRows(
+                                          context,
                                           circles: circles,
+                                          fmt: fmt,
                                           onSelect: (CircleMember m) =>
                                               home.selectMember(m.uid),
                                         ),
-                                      ),
-                                    )
-                                  else
-                                    ...switch (home.sheetTab) {
-                                      SheetTab.people => peopleRows(
-                                        context,
-                                        circles: circles,
-                                        fmt: fmt,
-                                        onSelect: (CircleMember m) =>
-                                            home.selectMember(m.uid),
-                                      ),
-                                      SheetTab.places => placeRows(
-                                        context,
-                                        circles: circles,
-                                        onSelect: (Place p) =>
-                                            openPlace(context, p),
-                                      ),
-                                    },
-                                ],
+                                        SheetTab.places => placeRows(
+                                          context,
+                                          circles: circles,
+                                          onSelect: (Place p) =>
+                                              openPlace(context, p),
+                                        ),
+                                      },
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                  ),
                 ),
               ),
             ),

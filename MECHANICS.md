@@ -18,6 +18,9 @@ is defined in exactly one place so the owner can change it.
 | History | Stay cluster radius (timeline) | 150 m | estimated — `HistoryTimelineBuilder.stayRadiusMeters` |
 | History | Minimum stay to show as a place visit | 5 min | estimated — `HistoryTimelineBuilder.minStay` |
 | History | Offline queue size | 2000 points | estimated — `HivePendingSyncRepository.maxPending` |
+| Map | Automatic layer: switch to Satellite at or above | zoom 17.5 | configurable, not validated — `MapLayerResolver.enterSatelliteZoom` |
+| Map | Automatic layer: back to Street at or below | zoom 16.5 | configurable, not validated — `MapLayerResolver.exitSatelliteZoom` |
+| Map | Overlays fade out on manual gesture / back after the last one | 200 ms out, 1 s pause, 300 ms in | owner's spec — `AutoHideOverlay`, `OverlayVisibility.restoreDelay` |
 | Presence | "Since" resets after moving | 100 m | estimated — `MemberStatusRules.sameSpotMeters` |
 | Presence | Location shown as outdated after | 1 h | estimated — `MemberStatusRules.staleAfter` |
 | Battery | Low-battery alert threshold | 10 % | estimated — `MemberStatusRules.lowBatteryThreshold` |

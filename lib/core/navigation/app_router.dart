@@ -47,6 +47,9 @@ abstract final class AppRouter {
       AppRoutes.createCircle => const GroupCreateScreen(),
       AppRoutes.placeEditor => PlaceEditorScreen(
         placeId: args is PlaceEditorArgs ? args.placeId : null,
+        initialCenter: args is PlaceEditorArgs ? args.initialCenter : null,
+        initialAddress: args is PlaceEditorArgs ? args.initialAddress : null,
+        initialName: args is PlaceEditorArgs ? args.initialName : null,
       ),
       AppRoutes.memberHistory when args is MemberHistoryArgs =>
         MemberHistoryScreen(memberUid: args.memberUid),

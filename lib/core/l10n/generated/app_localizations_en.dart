@@ -1249,4 +1249,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeMemberNotSharing => 'Location paused';
+
+  @override
+  String get mapTypeAutomatic => 'Automatic';
+
+  @override
+  String get tempPinTitle => 'Selected location';
+
+  @override
+  String get tempPinSavePlace => 'Save place';
+
+  @override
+  String get tempPinRoute => 'Route';
+
+  @override
+  String routeStaleWarning(String time) {
+    return 'This position is out of date (updated $time). The route goes to the last known location.';
+  }
+
+  @override
+  String get searchAddressesSection => 'Addresses and places';
+
+  @override
+  String get locationNotShared => 'Location not shared';
+
+  @override
+  String lastUpdateAt(String time) {
+    return 'Last update $time';
+  }
 }

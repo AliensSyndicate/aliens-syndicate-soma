@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/utils/geo.dart';
+import '../../domain/map/overlay_visibility.dart';
 import '../../shared/widgets/app_map.dart';
 import '../../shared/widgets/map_camera_animator.dart';
 import '../../shared/widgets/map_pin_layer.dart';
@@ -30,6 +31,8 @@ class MapLayerSpec {
     this.onSelectedPinTick,
     this.initialCenter,
     this.initialZoom = MapTokens.defaultZoom,
+    this.onLongPress,
+    this.attributionBottom = 2,
   });
 
   final List<AppMapMarker> markers;
@@ -42,6 +45,8 @@ class MapLayerSpec {
   final ValueChanged<GeoCoordinate>? onSelectedPinTick;
   final GeoCoordinate? initialCenter;
   final double initialZoom;
+  final ValueChanged<GeoCoordinate>? onLongPress;
+  final double attributionBottom;
 }
 
 class SharedMapHandle {
@@ -49,6 +54,7 @@ class SharedMapHandle {
     required this.controller,
     required this.camera,
     required this.cameraTick,
+    required this.overlays,
     required bool Function() isReady,
     required HomeTab Function() activeTab,
     required void Function(HomeTab tab, MapLayerSpec spec) onLayerUpdated,
@@ -59,6 +65,9 @@ class SharedMapHandle {
   final MapController controller;
   final MapCameraAnimator camera;
   final ValueNotifier<int> cameraTick;
+
+  /// Visibilidade dos overlays (somem durante gestos manuais no mapa).
+  final OverlayVisibility overlays;
   final bool Function() _isReady;
   final HomeTab Function() _activeTab;
   final void Function(HomeTab tab, MapLayerSpec spec) _onLayerUpdated;
@@ -88,6 +97,7 @@ class _HomeMapStageState extends State<HomeMapStage>
     vsync: this,
   );
   final ValueNotifier<int> _cameraTick = ValueNotifier<int>(0);
+  final OverlayVisibility _overlays = OverlayVisibility();
   final ValueNotifier<int> _layerVersion = ValueNotifier<int>(0);
   final ValueNotifier<MapFocusRequest?> _homeFocusSignal =
       ValueNotifier<MapFocusRequest?>(null);
@@ -96,6 +106,7 @@ class _HomeMapStageState extends State<HomeMapStage>
     controller: _map,
     camera: _camera,
     cameraTick: _cameraTick,
+    overlays: _overlays,
     isReady: () => _mapReady,
     activeTab: () => HomeTab.home,
     onLayerUpdated: _onLayerUpdated,
@@ -109,6 +120,7 @@ class _HomeMapStageState extends State<HomeMapStage>
   void dispose() {
     _camera.dispose();
     _cameraTick.dispose();
+    _overlays.dispose();
     _layerVersion.dispose();
     _homeFocusSignal.dispose();
     super.dispose();
@@ -162,6 +174,9 @@ class _HomeMapStageState extends State<HomeMapStage>
                 edgeInsets: layer.edgeInsets,
                 cameraTick: _cameraTick,
                 onSelectedPinTick: layer.onSelectedPinTick,
+                onLongPress: layer.onLongPress,
+                attributionBottom: layer.attributionBottom,
+                onManualGesture: _overlays.gesture,
               );
             },
           ),

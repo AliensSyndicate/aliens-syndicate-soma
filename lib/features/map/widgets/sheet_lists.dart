@@ -64,8 +64,7 @@ class ClosedMembersStrip extends StatelessWidget {
   final ValueChanged<CircleMember> onSelect;
 
   static const double _slotWidth = 56;
-  static const double height =
-      Sizes.avatarMd + Spacings.xs + 18 + Spacings.md;
+  static const double height = Sizes.avatarMd + Spacings.xs + 18 + Spacings.md;
 
   @override
   Widget build(BuildContext context) {
@@ -162,11 +161,7 @@ List<Widget> placeRows(
   final Set<String> withAlerts = circles.placesWithAlerts;
   return <Widget>[
     for (final Place p in circles.places)
-      _placeTile(
-        p,
-        hasAlerts: withAlerts.contains(p.id),
-        onSelect: onSelect,
-      ),
+      _placeTile(p, hasAlerts: withAlerts.contains(p.id), onSelect: onSelect),
     if (circles.places.isEmpty)
       Padding(
         padding: Paddings.listTile,

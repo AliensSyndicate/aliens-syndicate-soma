@@ -149,6 +149,7 @@ class MemberMarker extends StatelessWidget {
     this.isSelf = false,
     this.sharing = true,
     this.headingDegrees,
+    this.staleLabel,
   });
 
   final String seed;
@@ -160,11 +161,19 @@ class MemberMarker extends StatelessWidget {
   /// Direção de deslocamento (0° = norte, sentido horário).
   final double? headingDegrees;
 
+  /// Horário da última atualização quando o compartilhamento está ativo mas a
+  /// posição ficou desatualizada (falha de GPS/rede): pin vermelho com horário.
+  /// Nulo = posição recente (pin branco).
+  final String? staleLabel;
+
   @override
   Widget build(BuildContext context) {
-    final Color frame = isSelf
-        ? (sharing ? BorderColors.markerSharing : BorderColors.markerPaused)
-        : BorderColors.markerOutline;
+    final bool stale = staleLabel != null;
+    final Color frame = stale
+        ? BorderColors.markerPaused
+        : (isSelf
+              ? (sharing ? BorderColors.markerSharing : BorderColors.markerPaused)
+              : BorderColors.markerOutline);
     const double ring = (Sizes.markerBody - Sizes.markerAvatar) / 2;
     return PinEntry(
       child: _PinFrame(
@@ -179,6 +188,30 @@ class MemberMarker extends StatelessWidget {
           ),
         ),
         front: <Widget>[
+          if (stale)
+            Positioned(
+              top: -14,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  key: const ValueKey<String>('stale-pin-label'),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: BorderColors.markerPaused,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    staleLabel!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (headingDegrees != null)
             Positioned.fill(
               child: IgnorePointer(
