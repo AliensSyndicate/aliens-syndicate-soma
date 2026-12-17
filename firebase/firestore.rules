@@ -43,6 +43,16 @@ service cloud.firestore {
       return exists(subPath(cid)) ? get(subPath(cid)).data.maxMembers : 51;
     }
 
+    // A Plus group has a payer (`ownerUid` of the subscription) who is its only
+    // administrator: they add and remove members. A common group has no admin.
+    function isPlus(cid) {
+      return exists(subPath(cid));
+    }
+
+    function canManageMembers(cid) {
+      return !isPlus(cid) || get(subPath(cid)).data.ownerUid == request.auth.uid;
+    }
+
     function isMember(cid) {
       return signedIn()
         && request.auth.uid in get(groupPath(cid)).data.memberIds
@@ -199,7 +209,7 @@ service cloud.firestore {
     // (to show capacity and billing state in the app).
     match /groupSubscriptions/{cid} {
       allow read: if signedIn()
-        && (resource.data.createdBy == request.auth.uid
+        && (resource.data.ownerUid == request.auth.uid
             || request.auth.uid in get(groupPath(cid)).data.memberIds);
       allow write: if false;
     }
@@ -223,13 +233,15 @@ service cloud.firestore {
           && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
           && request.resource.data.memberIds.size() <= capacity(cid)
           && groupUsable(cid)
+          && canManageMembers(cid)
           && connected(request.auth.uid, addedUid()))
         // leaving
         || (request.auth.uid in resource.data.memberIds
           && changesOnly(['memberIds'])
           && resource.data.memberIds.removeAll([request.auth.uid]) == request.resource.data.memberIds)
-        // removing someone: any member, no approval
+        // removing someone: any member in a common group, only the payer in Plus
         || (request.auth.uid in resource.data.memberIds
+          && canManageMembers(cid)
           && changesOnly(['memberIds'])
           && request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1
           && resource.data.memberIds.hasAll(request.resource.data.memberIds))
@@ -261,6 +273,7 @@ service cloud.firestore {
           && (isSelf(uid)
               // a member adds a connection, who shares nothing until they choose to
               || (isMember(cid)
+                  && canManageMembers(cid)
                   && connected(request.auth.uid, uid)
                   && request.resource.data.sharingLocation == false));
         allow update: if

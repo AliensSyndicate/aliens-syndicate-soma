@@ -125,24 +125,20 @@ test('guessing tokens finds nothing', async () => {
   assert.equal(await code(inv.preview({db, uid: 'i-eve', now: NOW, token: {$ne: 1}})), 'invite-invalid');
 });
 
-test('capacity is enforced at request and again at approval (Plus upgrade included)', async () => {
-  const sub = {maxMembers: 3, activeUntil: NOW + 5 * DAY, deleteAfter: NOW + 12 * DAY};
+test('capacity is enforced on a Plus group until an upgrade is confirmed by billing', async () => {
+  const sub = {ownerUid: 'i-ana', maxMembers: 3, activeUntil: NOW + 5 * DAY, deleteAfter: NOW + 12 * DAY};
   const gid = await seedGroup({members: ['i-ana', 'i-bia'], sub});
   const {token} = await inv.create({db, uid: 'i-ana', now: NOW, groupId: gid});
   await inv.request({db, uid: 'i-eve', now: NOW, token});
-  await inv.request({db, uid: 'i-fox', now: NOW, token});
-  await inv.decide({db, uid: 'i-ana', now: NOW, groupId: gid, requesterUid: 'i-eve', approve: true});
-  // cheio: a segunda aprovação é recusada pelo servidor
-  assert.equal(await code(inv.decide({db, uid: 'i-ana', now: NOW, groupId: gid, requesterUid: 'i-fox', approve: true})), 'group-full');
+  assert.equal(await code(inv.request({db, uid: 'i-fox', now: NOW, token})), 'group-full');
   assert.equal((await inv.preview({db, uid: 'i-fox', now: NOW, token})).full, true);
-  // upgrade confirmado pela cobrança libera a vaga
   await db.doc(`groupSubscriptions/${gid}`).update({maxMembers: 5});
-  await inv.decide({db, uid: 'i-ana', now: NOW, groupId: gid, requesterUid: 'i-fox', approve: true});
+  await inv.request({db, uid: 'i-fox', now: NOW, token});
   assert.equal((await db.doc(`groups/${gid}`).get()).data().memberIds.length, 4);
 });
 
 test('an inactive Plus group takes no invites, requests or approvals', async () => {
-  const gid = await seedGroup({sub: {maxMembers: 5, activeUntil: NOW - 1, deleteAfter: NOW + DAY}});
+  const gid = await seedGroup({sub: {ownerUid: 'i-ana', maxMembers: 5, activeUntil: NOW - 1, deleteAfter: NOW + DAY}});
   assert.equal(await code(inv.create({db, uid: 'i-ana', now: NOW, groupId: gid})), 'group-inactive');
 });
 
@@ -156,4 +152,44 @@ test('cancel removes only the own pending request; deleting the group purges inv
   await inv.purgeGroup(db, gid);
   assert.equal((await db.collection('groupInvites').where('groupId', '==', gid).get()).size, 0);
   assert.equal((await db.collection('groupJoinRequests').where('groupId', '==', gid).get()).size, 0);
+});
+
+test('Plus group: only the payer manages links; a valid link joins automatically', async () => {
+  const gid = await seedGroup({
+    members: ['i-ana', 'i-bia'],
+    sub: {ownerUid: 'i-ana', maxMembers: 5, activeUntil: NOW + 10 * DAY, deleteAfter: NOW + 20 * DAY},
+  });
+  assert.equal(await code(inv.create({db, uid: 'i-bia', now: NOW, groupId: gid})), 'not-admin');
+  const {token, inviteId} = await inv.create({db, uid: 'i-ana', now: NOW, groupId: gid});
+  assert.equal((await inv.preview({db, uid: 'i-eve', now: NOW, token})).autoJoin, true);
+
+  const r = await inv.request({db, uid: 'i-eve', now: NOW, token});
+  assert.equal(r.status, 'approved');
+  const g = (await db.doc(`groups/${gid}`).get()).data();
+  assert.ok(g.memberIds.includes('i-eve'));
+  const m = (await db.doc(`groups/${gid}/members/i-eve`).get()).data();
+  assert.equal(m.sharingLocation, false, 'the joiner shares nothing until they choose to');
+  assert.equal((await db.doc(`groupJoinRequests/${gid}_i-eve`).get()).data().status, 'approved');
+
+  assert.equal(await code(inv.revoke({db, uid: 'i-bia', now: NOW, groupId: gid, inviteId})), 'not-admin');
+  await inv.revoke({db, uid: 'i-ana', now: NOW, groupId: gid, inviteId});
+  assert.equal(await code(inv.request({db, uid: 'i-fox', now: NOW, token})), 'invite-revoked');
+});
+
+test('Plus group: the link stops at the contracted capacity', async () => {
+  const gid = await seedGroup({
+    members: ['i-ana', 'i-bia'],
+    sub: {ownerUid: 'i-ana', maxMembers: 2, activeUntil: NOW + 10 * DAY, deleteAfter: NOW + 20 * DAY},
+  });
+  const {token} = await inv.create({db, uid: 'i-ana', now: NOW, groupId: gid});
+  assert.equal(await code(inv.request({db, uid: 'i-eve', now: NOW, token})), 'group-full');
+});
+
+test('Plus group: a request left pending can only be decided by the payer', async () => {
+  const gid = await seedGroup({members: ['i-ana', 'i-bia']});
+  const {token} = await inv.create({db, uid: 'i-bia', now: NOW, groupId: gid});
+  await inv.request({db, uid: 'i-eve', now: NOW, token}); // still a common group: pending
+  await db.doc(`groupSubscriptions/${gid}`).set({ownerUid: 'i-ana', maxMembers: 10, activeUntil: NOW + 10 * DAY, deleteAfter: NOW + 20 * DAY});
+  assert.equal(await code(inv.decide({db, uid: 'i-bia', now: NOW, groupId: gid, requesterUid: 'i-eve', approve: true})), 'not-admin');
+  assert.deepEqual(await inv.decide({db, uid: 'i-ana', now: NOW, groupId: gid, requesterUid: 'i-eve', approve: true}), {status: 'approved'});
 });

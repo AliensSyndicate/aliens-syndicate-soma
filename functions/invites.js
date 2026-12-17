@@ -3,9 +3,11 @@
 // - O token tem 256 bits aleatórios e só é devolvido uma vez, na criação. O
 //   banco guarda apenas o SHA-256 (id do documento): quem lê o banco não
 //   reconstrói links.
-// - Entrar por link NUNCA adiciona sozinho: gera uma solicitação que qualquer
-//   membro aprova ou recusa (o grupo não tem administrador). Quem entra começa
-//   sem compartilhar nada.
+// - Grupo comum (sem administrador): entrar por link NUNCA adiciona sozinho;
+//   gera uma solicitação que qualquer membro aprova ou recusa.
+// - Grupo Plus: só o titular (pagante) cria/revoga links e decide solicitações;
+//   link válido + vaga = entrada automática, sem aprovação adicional (spec, seção 6).
+// - Quem entra começa sem compartilhar nada.
 // - Capacidade e situação de cobrança (grupo Plus inativo) são revalidadas
 //   sempre no servidor, dentro de transação.
 const crypto = require('node:crypto');
@@ -55,7 +57,29 @@ async function loadGroup(tx, db, groupId, now) {
     if (!(sub.activeUntil > now)) throw fail('failed-precondition', 'group-inactive');
     capacity = Number(sub.maxMembers) || LIMITS.freeCapacity;
   }
-  return {group, capacity, ref: groupSnap.ref};
+  return {group, capacity, ref: groupSnap.ref, plus: subSnap.exists ? subSnap.data() : null};
+}
+
+/** Em grupo Plus só o titular administra; em grupo comum, qualquer membro. */
+function assertCanManage(group, plus, uid) {
+  if (!group.memberIds.includes(uid)) throw fail('permission-denied', 'not-member');
+  if (plus && plus.ownerUid !== uid) throw fail('permission-denied', 'not-admin');
+}
+
+/** Cria o integrante (sem compartilhar nada) e o inclui no grupo. */
+function addMember(tx, db, groupRef, groupId, person, now) {
+  tx.update(groupRef, {memberIds: FieldValue.arrayUnion(person.uid)});
+  tx.set(db.doc(`groups/${groupId}/members/${person.uid}`), {
+    uid: person.uid,
+    groupId,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    photoUrl: person.photoUrl ?? null,
+    sharingLocation: false,
+    location: null,
+    liveWatchUntil: null,
+    joinedAt: now,
+  });
 }
 
 async function loadInvite(tx, db, token, now) {
@@ -73,8 +97,8 @@ async function create({db, uid, now, groupId, ttlMs}) {
   if (!str(groupId)) throw fail('invalid-argument', 'invalid');
   const ttl = Math.min(Math.max(Number(ttlMs) || LIMITS.defaultTtlMs, HOUR), LIMITS.maxTtlMs);
   return db.runTransaction(async (tx) => {
-    const {group} = await loadGroup(tx, db, groupId, now);
-    if (!group.memberIds.includes(uid)) throw fail('permission-denied', 'not-member');
+    const {group, plus} = await loadGroup(tx, db, groupId, now);
+    assertCanManage(group, plus, uid);
     const active = await tx.get(
       db.collection('groupInvites').where('groupId', '==', groupId).where('expiresAt', '>', now),
     );
@@ -92,10 +116,8 @@ async function create({db, uid, now, groupId, ttlMs}) {
 async function revoke({db, uid, now, groupId, inviteId}) {
   if (!str(groupId) || !str(inviteId)) throw fail('invalid-argument', 'invalid');
   return db.runTransaction(async (tx) => {
-    const groupSnap = await tx.get(db.doc(`groups/${groupId}`));
-    if (!groupSnap.exists || !groupSnap.data().memberIds.includes(uid)) {
-      throw fail('permission-denied', 'not-member');
-    }
+    const {group, plus} = await loadGroup(tx, db, groupId, now);
+    assertCanManage(group, plus, uid);
     const ref = db.doc(`groupInvites/${inviteId}`);
     const snap = await tx.get(ref);
     if (!snap.exists || snap.data().groupId !== groupId) throw fail('not-found', 'invite-invalid');
@@ -108,7 +130,7 @@ async function revoke({db, uid, now, groupId, inviteId}) {
 async function preview({db, uid, now, token}) {
   return db.runTransaction(async (tx) => {
     const {invite} = await loadInvite(tx, db, token, now);
-    const {group, capacity} = await loadGroup(tx, db, invite.groupId, now);
+    const {group, capacity, plus} = await loadGroup(tx, db, invite.groupId, now);
     const inviter = await tx.get(db.doc(`users/${invite.createdBy}`));
     const mine = await tx.get(db.doc(`groupJoinRequests/${requestId(invite.groupId, uid)}`));
     return {
@@ -119,6 +141,7 @@ async function preview({db, uid, now, token}) {
       inviterName: inviter.exists ? str(inviter.data().firstName) : '',
       expiresAt: invite.expiresAt,
       alreadyMember: group.memberIds.includes(uid),
+      autoJoin: Boolean(plus),
       pending: mine.exists && mine.data().status === 'pending',
     };
   });
@@ -128,7 +151,7 @@ async function request({db, uid, now, token}) {
   return db.runTransaction(async (tx) => {
     const {invite, id: inviteId} = await loadInvite(tx, db, token, now);
     const groupId = invite.groupId;
-    const {group, capacity} = await loadGroup(tx, db, groupId, now);
+    const {group, capacity, plus, ref: groupRef} = await loadGroup(tx, db, groupId, now);
     if (group.memberIds.includes(uid)) throw fail('already-exists', 'already-member');
     if (group.memberIds.length >= capacity) throw fail('resource-exhausted', 'group-full');
 
@@ -141,13 +164,26 @@ async function request({db, uid, now, token}) {
         throw fail('permission-denied', 'request-rejected');
       }
     }
-    const pending = await tx.get(
+    const pending = plus ? null : await tx.get(
       db.collection('groupJoinRequests').where('groupId', '==', groupId).where('status', '==', 'pending'),
     );
-    if (pending.size >= LIMITS.maxPendingRequestsPerGroup) throw fail('resource-exhausted', 'too-many-requests');
+    if (pending && pending.size >= LIMITS.maxPendingRequestsPerGroup) throw fail('resource-exhausted', 'too-many-requests');
 
     const profile = await tx.get(db.doc(`users/${uid}`));
     const data = profile.exists ? profile.data() : {};
+    if (plus) {
+      // Grupo Plus: o link já é a autorização do titular.
+      const person = {
+        uid, firstName: str(data.firstName), lastName: str(data.lastName),
+        photoUrl: typeof data.photoUrl === 'string' ? data.photoUrl : null,
+      };
+      addMember(tx, db, groupRef, groupId, person, now);
+      tx.set(ref, {
+        groupId, uid, inviteId, status: 'approved', firstName: person.firstName, lastName: person.lastName,
+        photoUrl: person.photoUrl, createdAt: now, decidedAt: now, decidedBy: invite.createdBy,
+      });
+      return {status: 'approved'};
+    }
     tx.set(ref, {
       groupId,
       uid,
@@ -164,14 +200,14 @@ async function request({db, uid, now, token}) {
   });
 }
 
-/** Qualquer membro aprova ou recusa. Aprovar revalida capacidade e cobrança. */
+/** Em grupo comum qualquer membro aprova ou recusa; no Plus, só o titular. Aprovar revalida capacidade e cobrança. */
 async function decide({db, uid, now, groupId, requesterUid, approve}) {
   if (!str(groupId) || !str(requesterUid)) throw fail('invalid-argument', 'invalid');
   return db.runTransaction(async (tx) => {
     const ref = db.doc(`groupJoinRequests/${requestId(groupId, requesterUid)}`);
     const reqSnap = await tx.get(ref);
-    const {group, capacity, ref: groupRef} = await loadGroup(tx, db, groupId, now);
-    if (!group.memberIds.includes(uid)) throw fail('permission-denied', 'not-member');
+    const {group, capacity, plus, ref: groupRef} = await loadGroup(tx, db, groupId, now);
+    assertCanManage(group, plus, uid);
     if (!reqSnap.exists || reqSnap.data().status !== 'pending') throw fail('not-found', 'request-not-found');
     const req = reqSnap.data();
 
@@ -184,19 +220,7 @@ async function decide({db, uid, now, groupId, requesterUid, approve}) {
       return {status: 'approved'};
     }
     if (group.memberIds.length >= capacity) throw fail('resource-exhausted', 'group-full');
-    tx.update(groupRef, {memberIds: FieldValue.arrayUnion(requesterUid)});
-    tx.set(db.doc(`groups/${groupId}/members/${requesterUid}`), {
-      uid: requesterUid,
-      groupId,
-      firstName: req.firstName,
-      lastName: req.lastName,
-      photoUrl: req.photoUrl ?? null,
-      // Quem entra por link não compartilha nada até escolher.
-      sharingLocation: false,
-      location: null,
-      liveWatchUntil: null,
-      joinedAt: now,
-    });
+    addMember(tx, db, groupRef, groupId, {uid: requesterUid, firstName: req.firstName, lastName: req.lastName, photoUrl: req.photoUrl}, now);
     tx.update(ref, {status: 'approved', decidedAt: now, decidedBy: uid});
     return {status: 'approved'};
   });

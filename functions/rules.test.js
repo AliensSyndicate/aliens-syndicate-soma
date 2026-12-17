@@ -104,7 +104,7 @@ test('copies of someone who left the group stop showing there', async () => {
 test('inactive Plus group is hidden and blocked; active one works', async () => {
   await seed(async (db) => {
     await twoMemberGroup(db);
-    await db.doc('groupSubscriptions/g1').set({createdBy: 'ana', maxMembers: 5, activeUntil: NOW - 1000, deleteAfter: NOW + 1000});
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'ana', maxMembers: 5, activeUntil: NOW - 1000, deleteAfter: NOW + 1000});
   });
   await assertFails(as('bia').doc('groups/g1').get());
   await assertFails(as('bia').doc('groups/g1/members/ana').get());
@@ -117,7 +117,7 @@ test('inactive Plus group is hidden and blocked; active one works', async () => 
 test('no extra seat without upgrade: capacity is enforced server-side', async () => {
   await seed(async (db) => {
     await twoMemberGroup(db, 'g5', ['c', 'd', 'e']); // 5 membros
-    await db.doc('groupSubscriptions/g5').set({createdBy: 'ana', maxMembers: 5, activeUntil: NOW + 86400000});
+    await db.doc('groupSubscriptions/g5').set({ownerUid: 'ana', maxMembers: 5, activeUntil: NOW + 86400000});
     await db.doc('connections/ana_zed').set({uids: ['ana', 'zed']});
   });
   await assertFails(as('ana').doc('groups/g5').update({memberIds: ['ana', 'bia', 'c', 'd', 'e', 'zed']}));
@@ -129,10 +129,10 @@ test('no extra seat without upgrade: capacity is enforced server-side', async ()
 test('clients can never write subscriptions; members can read them', async () => {
   await seed(async (db) => {
     await twoMemberGroup(db);
-    await db.doc('groupSubscriptions/g1').set({createdBy: 'ana', maxMembers: 5, activeUntil: NOW + 86400000});
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'ana', maxMembers: 5, activeUntil: NOW + 86400000});
   });
   await assertFails(as('ana').doc('groupSubscriptions/g1').update({maxMembers: 100}));
-  await assertFails(as('ana').doc('groupSubscriptions/g2').set({createdBy: 'ana', maxMembers: 100, activeUntil: NOW * 2}));
+  await assertFails(as('ana').doc('groupSubscriptions/g2').set({ownerUid: 'ana', maxMembers: 100, activeUntil: NOW * 2}));
   await assertSucceeds(as('bia').doc('groupSubscriptions/g1').get());
   await assertFails(as('eve').doc('groupSubscriptions/g1').get());
 });
@@ -250,4 +250,36 @@ test('device tokens belong to their owner', async () => {
   await assertFails(as('ana').doc('users/ana/devices/d3').set({...dev, token: ''}));
   await assertFails(as('ana').doc('users/ana/devices/d3').set({...dev, platform: 'web'}));
   await assertSucceeds(as('ana').doc('users/ana/devices/d1').delete());
+});
+
+test('Plus group: only the payer adds or removes members; anyone can still leave', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db, 'g1', ['caio']); // ana, bia, caio
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'ana', maxMembers: 10, activeUntil: NOW + 86400000});
+    await db.doc('connections/ana_zed').set({uids: ['ana', 'zed']});
+    await db.doc('connections/bia_zed').set({uids: ['bia', 'zed']});
+  });
+  // a regular member can neither remove nor add
+  await assertFails(as('bia').doc('groups/g1').update({memberIds: ['ana', 'bia']}));
+  await assertFails(as('bia').doc('groups/g1').update({memberIds: ['ana', 'bia', 'caio', 'zed']}));
+  // the payer can
+  await assertSucceeds(as('ana').doc('groups/g1').update({memberIds: ['ana', 'bia', 'caio', 'zed']}));
+  await assertSucceeds(as('ana').doc('groups/g1').update({memberIds: ['ana', 'bia', 'caio']}));
+  // leaving is always allowed
+  await assertSucceeds(as('caio').doc('groups/g1').update({memberIds: ['ana', 'bia']}));
+});
+
+test('common group (no subscription): any member still removes another', async () => {
+  await seed(async (db) => { await twoMemberGroup(db, 'g1', ['caio']); });
+  await assertSucceeds(as('bia').doc('groups/g1').update({memberIds: ['ana', 'bia']}));
+});
+
+test('the payer lists their own subscriptions, nobody else\'s', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db);
+    await db.doc('groupSubscriptions/g1').set({ownerUid: 'ana', maxMembers: 5, activeUntil: NOW - 1000, deleteAfter: NOW + 1000});
+  });
+  // even inactive (the group itself is hidden) the payer can see and recover it
+  await assertSucceeds(as('ana').collection('groupSubscriptions').where('ownerUid', '==', 'ana').get());
+  await assertFails(as('bia').collection('groupSubscriptions').where('ownerUid', '==', 'ana').get());
 });
