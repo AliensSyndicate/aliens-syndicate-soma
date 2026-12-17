@@ -49,6 +49,29 @@ service cloud.firestore {
         && groupUsable(cid);
     }
 
+    // Privacy: `sharingPrefs/{uid}` holds, per viewer, what that person lets them
+    // see ('exact' | 'approximate' | 'none'). An explicit restriction wins over
+    // group membership: a group member sees a location only if the owner allows.
+    function prefsPath(owner) {
+      return /databases/$(database)/documents/sharingPrefs/$(owner);
+    }
+
+    function levelOf(owner) {
+      return exists(prefsPath(owner))
+        ? get(prefsPath(owner)).data.get('levels', {}).get(
+            request.auth.uid,
+            get(prefsPath(owner)).data.get('defaultLevel', 'exact'))
+        : 'exact';
+    }
+
+    // `exact` doc: only viewers allowed the exact level. `approx` doc: exact or
+    // approximate. Level 'none' (or anything unknown) reads neither.
+    function canSeeLocation(owner, level) {
+      return level == 'exact'
+        ? levelOf(owner) == 'exact'
+        : levelOf(owner) in ['exact', 'approximate'];
+    }
+
     // True when the signed-in person is the only member left: the one who
     // leaves last may delete everything inside the group.
     function isLastMember(cid) {
@@ -133,6 +156,11 @@ service cloud.firestore {
     }
 
     // ---- Plus subscriptions ------------------------------------------------
+    // Each person reads and writes only their own privacy preferences.
+    match /sharingPrefs/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
     // Server-only writes. The payer and the members of the group may read it
     // (to show capacity and billing state in the app).
     match /groupSubscriptions/{cid} {
@@ -175,7 +203,23 @@ service cloud.firestore {
       // The last member leaving deletes the group.
       allow delete: if signedIn() && resource.data.memberIds == [request.auth.uid];
 
+      // Positions live apart from the profile so the rules can decide, per
+      // viewer, which of the two the viewer may read. The profile document never
+      // carries a position.
       match /members/{uid} {
+        match /locations/{level} {
+          allow read: if isMember(cid)
+            && (isSelf(uid) || (level in ['exact', 'approx'] && canSeeLocation(uid, level)));
+          // Only while sharing is on for this group.
+          allow create, update: if isSelf(uid) && isMember(cid)
+            && level in ['exact', 'approx']
+            && request.resource.data.groupId == cid
+            && get(/databases/$(database)/documents/groups/$(cid)/members/$(uid)).data.sharingLocation == true
+            && (resource == null || request.resource.data.timestamp >= resource.data.timestamp);
+          // Pausing, leaving and removal delete the stored positions.
+          allow delete: if isSelf(uid) || isMember(cid);
+        }
+
         allow read: if isMember(cid);
         allow create: if isMemberAfter(cid)
           && request.resource.data.uid == uid
@@ -189,9 +233,9 @@ service cloud.firestore {
           // a member updates their own profile, sharing and location; fixes
           // older than the stored one are rejected (last writer by fix time)
           (isSelf(uid) && isMember(cid)
-            && (request.resource.data.location == null
-                || resource.data.location == null
-                || request.resource.data.location.timestamp >= resource.data.location.timestamp))
+            // legacy `location` on the profile may only be cleared, never written
+            && (request.resource.data.get('location', null) == null
+                || request.resource.data.location == resource.data.get('location', null)))
           // any group member can request/clear high-frequency live watch on a
           // member they select on the map
           || (isMember(cid) && changesOnly(['liveWatchUntil']));

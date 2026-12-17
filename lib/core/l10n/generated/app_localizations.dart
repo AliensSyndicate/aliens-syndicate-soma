@@ -2259,6 +2259,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last update {time}'**
   String lastUpdateAt(String time);
+
+  /// No description provided for @locationPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees my location'**
+  String get locationPrivacyTitle;
+
+  /// No description provided for @locationPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose, person by person, what each connection sees. This applies even when you are in the same group.'**
+  String get locationPrivacyBody;
+
+  /// No description provided for @sharingLevelExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get sharingLevelExact;
+
+  /// No description provided for @sharingLevelApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate'**
+  String get sharingLevelApproximate;
+
+  /// No description provided for @sharingLevelNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t share'**
+  String get sharingLevelNone;
+
+  /// No description provided for @sharingLevelApproximateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows only the area (about 1 km), with no address or place.'**
+  String get sharingLevelApproximateHint;
+
+  /// No description provided for @sharingDefaultLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone else'**
+  String get sharingDefaultLevel;
+
+  /// No description provided for @sharingTemporaryHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Share for a while'**
+  String get sharingTemporaryHeader;
+
+  /// No description provided for @sharingTemporaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns sharing on in all your groups and returns to what it was when time is up.'**
+  String get sharingTemporaryBody;
+
+  /// No description provided for @sharingFor1h.
+  ///
+  /// In en, this message translates to:
+  /// **'Share for 1 hour'**
+  String get sharingFor1h;
+
+  /// No description provided for @sharingFor8h.
+  ///
+  /// In en, this message translates to:
+  /// **'Share for 8 hours'**
+  String get sharingFor8h;
+
+  /// No description provided for @sharingStopNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop now'**
+  String get sharingStopNow;
+
+  /// No description provided for @sharingTemporaryUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing until {time}'**
+  String sharingTemporaryUntil(String time);
+
+  /// No description provided for @sharingConnectionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get sharingConnectionsHeader;
+
+  /// No description provided for @locationPrivacyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no connections yet.'**
+  String get locationPrivacyEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,9 @@ abstract final class FirestorePaths {
   static const String followRequests = 'follow_requests';
   static const String followRelations = 'follow_relations';
 
+  static String sharingPrefs(String uid) => 'sharingPrefs/$uid';
+  static String locationDoc(String groupId, String uid, String level) =>
+      '${member(groupId, uid)}/locations/$level';
   static String user(String uid) => '$users/$uid';
   static String group(String groupId) => '$groups/$groupId';
   static String members(String groupId) => '$groups/$groupId/members';
@@ -13,8 +16,7 @@ abstract final class FirestorePaths {
       '${members(groupId)}/$uid';
   static String groupPhoto(String groupId) => 'groups/$groupId.jpg';
   static String places(String groupId) => '$groups/$groupId/places';
-  static String placeAlerts(String groupId) =>
-      '$groups/$groupId/placeAlerts';
+  static String placeAlerts(String groupId) => '$groups/$groupId/placeAlerts';
   static String events(String groupId) => '$groups/$groupId/events';
   static String history(String groupId, String uid) =>
       '${member(groupId, uid)}/history';

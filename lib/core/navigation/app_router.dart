@@ -16,6 +16,7 @@ import '../../features/places/place_editor_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/settings/account_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/settings/location_privacy_screen.dart';
 import '../../features/settings/preference_screens.dart';
 import 'app_routes.dart';
 
@@ -43,6 +44,7 @@ abstract final class AppRouter {
       AppRoutes.locationSharing => const LocationSharingScreen(),
       AppRoutes.smartNotifications => const SmartNotificationsScreen(),
       AppRoutes.privacy => const PrivacyScreen(),
+      AppRoutes.locationPrivacy => const LocationPrivacyScreen(),
       AppRoutes.about => const AboutScreen(),
       AppRoutes.createGroup => const GroupCreateScreen(),
       AppRoutes.placeEditor => PlaceEditorScreen(
@@ -106,6 +108,7 @@ abstract final class AppRouter {
     AppRoutes.locationSharing ||
     AppRoutes.smartNotifications ||
     AppRoutes.privacy ||
+    AppRoutes.locationPrivacy ||
     AppRoutes.about => BackgroundColors.grouped,
     _ => BackgroundColors.screen,
   };

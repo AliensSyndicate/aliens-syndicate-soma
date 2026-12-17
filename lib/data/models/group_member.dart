@@ -46,6 +46,7 @@ class GroupMember {
     MemberLocation? location,
     DateTime? liveWatchUntil,
     bool clearLiveWatch = false,
+    bool clearLocation = false,
   }) => GroupMember(
     uid: uid,
     groupId: groupId,
@@ -53,7 +54,7 @@ class GroupMember {
     lastName: lastName ?? this.lastName,
     photoUrl: photoUrl ?? this.photoUrl,
     sharingLocation: sharingLocation ?? this.sharingLocation,
-    location: location ?? this.location,
+    location: clearLocation ? null : (location ?? this.location),
     liveWatchUntil: clearLiveWatch
         ? null
         : (liveWatchUntil ?? this.liveWatchUntil),

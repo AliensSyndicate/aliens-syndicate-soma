@@ -654,5 +654,20 @@
   "routeStaleWarning": "Esta posição está desatualizada (atualizada {time}). A rota vai até a última localização conhecida.",
   "searchAddressesSection": "Endereços e lugares",
   "locationNotShared": "Localização não compartilhada",
-  "lastUpdateAt": "Última atualização {time}"
+  "lastUpdateAt": "Última atualização {time}",
+  "locationPrivacyTitle": "Quem vê minha localização",
+  "locationPrivacyBody": "Escolha, pessoa a pessoa, o que cada conexão enxerga. Vale mesmo quando vocês estão no mesmo grupo.",
+  "sharingLevelExact": "Exata",
+  "sharingLevelApproximate": "Aproximada",
+  "sharingLevelNone": "Não compartilhar",
+  "sharingLevelApproximateHint": "Mostra só a região (cerca de 1 km), sem endereço nem lugar.",
+  "sharingDefaultLevel": "Demais pessoas",
+  "sharingTemporaryHeader": "Compartilhar por um tempo",
+  "sharingTemporaryBody": "Liga o compartilhamento em todos os grupos e volta ao que estava quando o tempo acabar.",
+  "sharingFor1h": "Compartilhar por 1 hora",
+  "sharingFor8h": "Compartilhar por 8 horas",
+  "sharingStopNow": "Parar agora",
+  "sharingTemporaryUntil": "Compartilhando até {time}",
+  "sharingConnectionsHeader": "Conexões",
+  "locationPrivacyEmpty": "Você ainda não tem conexões."
 }

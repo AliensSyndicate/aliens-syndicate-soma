@@ -668,5 +668,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "locationPrivacyTitle": "Who sees my location",
+  "locationPrivacyBody": "Choose, person by person, what each connection sees. This applies even when you are in the same group.",
+  "sharingLevelExact": "Exact",
+  "sharingLevelApproximate": "Approximate",
+  "sharingLevelNone": "Don't share",
+  "sharingLevelApproximateHint": "Shows only the area (about 1 km), with no address or place.",
+  "sharingDefaultLevel": "Everyone else",
+  "sharingTemporaryHeader": "Share for a while",
+  "sharingTemporaryBody": "Turns sharing on in all your groups and returns to what it was when time is up.",
+  "sharingFor1h": "Share for 1 hour",
+  "sharingFor8h": "Share for 8 hours",
+  "sharingStopNow": "Stop now",
+  "sharingTemporaryUntil": "Sharing until {time}",
+  "@sharingTemporaryUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingConnectionsHeader": "Connections",
+  "locationPrivacyEmpty": "You have no connections yet."
 }

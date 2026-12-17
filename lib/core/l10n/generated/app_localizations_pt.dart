@@ -1279,4 +1279,54 @@ class AppLocalizationsPt extends AppLocalizations {
   String lastUpdateAt(String time) {
     return 'Última atualização $time';
   }
+
+  @override
+  String get locationPrivacyTitle => 'Quem vê minha localização';
+
+  @override
+  String get locationPrivacyBody =>
+      'Escolha, pessoa a pessoa, o que cada conexão enxerga. Vale mesmo quando vocês estão no mesmo grupo.';
+
+  @override
+  String get sharingLevelExact => 'Exata';
+
+  @override
+  String get sharingLevelApproximate => 'Aproximada';
+
+  @override
+  String get sharingLevelNone => 'Não compartilhar';
+
+  @override
+  String get sharingLevelApproximateHint =>
+      'Mostra só a região (cerca de 1 km), sem endereço nem lugar.';
+
+  @override
+  String get sharingDefaultLevel => 'Demais pessoas';
+
+  @override
+  String get sharingTemporaryHeader => 'Compartilhar por um tempo';
+
+  @override
+  String get sharingTemporaryBody =>
+      'Liga o compartilhamento em todos os grupos e volta ao que estava quando o tempo acabar.';
+
+  @override
+  String get sharingFor1h => 'Compartilhar por 1 hora';
+
+  @override
+  String get sharingFor8h => 'Compartilhar por 8 horas';
+
+  @override
+  String get sharingStopNow => 'Parar agora';
+
+  @override
+  String sharingTemporaryUntil(String time) {
+    return 'Compartilhando até $time';
+  }
+
+  @override
+  String get sharingConnectionsHeader => 'Conexões';
+
+  @override
+  String get locationPrivacyEmpty => 'Você ainda não tem conexões.';
 }

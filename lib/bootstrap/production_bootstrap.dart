@@ -12,6 +12,7 @@ import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_place_repository.dart';
+import '../data/firebase/firestore_privacy_repository.dart';
 import '../data/firebase/firestore_user_repository.dart';
 import '../data/firebase/unavailable_auth_repository.dart';
 import '../data/local/hive_bootstrap.dart';
@@ -19,6 +20,7 @@ import '../data/local/hive_cache_repository.dart';
 import '../data/local/hive_pending_sync_repository.dart';
 import '../data/local/hive_settings_repository.dart';
 import '../data/memory/memory_group_repository.dart';
+import '../data/memory/memory_privacy_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
@@ -72,6 +74,7 @@ abstract final class ProductionBootstrap {
       connections: firebaseReady
           ? FirestoreConnectionRepository()
           : MemoryConnectionRepository(),
+      privacy: firebaseReady ? FirestorePrivacyRepository() : MemoryPrivacyRepository(),
       places: firebaseReady ? FirestorePlaceRepository() : MemoryPlaceRepository(),
       history: firebaseReady ? FirestoreHistoryRepository() : MemoryHistoryRepository(),
       events: firebaseReady ? FirestoreEventRepository() : MemoryEventRepository(),

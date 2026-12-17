@@ -218,6 +218,14 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 }
               },
             ),
+            AppListTile(
+              key: const ValueKey<String>('open-location-privacy'),
+              leadingIcon: AppIcons.tabConnections,
+              title: l10n.locationPrivacyTitle,
+              showChevron: true,
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.locationPrivacy),
+            ),
             SectionHeader(l10n.dataHeader),
             Padding(padding: Paddings.screenAll, child: Text(l10n.privacyBody, style: TextStyles.bodySecondary)),
           ],

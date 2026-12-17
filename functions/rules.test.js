@@ -98,3 +98,81 @@ test('clients can never write subscriptions; members can read them', async () =>
   await assertSucceeds(as('bia').doc('groupSubscriptions/g1').get());
   await assertFails(as('eve').doc('groupSubscriptions/g1').get());
 });
+
+// ---- Privacidade por conexão -------------------------------------------------
+
+async function sharingGroup(db, prefs) {
+  await db.doc('groups/g1').set({ownerId: 'ana', memberIds: ['ana', 'bia', 'caio', 'dani'], name: 'Família'});
+  for (const u of ['ana', 'bia', 'caio', 'dani']) {
+    await db.doc(`groups/g1/members/${u}`).set({uid: u, groupId: 'g1', sharingLocation: true});
+  }
+  await db.doc('groups/g1/members/ana/locations/exact').set({groupId: 'g1', lat: -23.5505, lng: -46.6333, timestamp: NOW});
+  await db.doc('groups/g1/members/ana/locations/approx').set({groupId: 'g1', lat: -23.55, lng: -46.63, timestamp: NOW});
+  if (prefs) await db.doc('sharingPrefs/ana').set(prefs);
+}
+
+const PREFS = {defaultLevel: 'exact', levels: {bia: 'approximate', caio: 'none'}};
+
+test('a restriction by connection wins over group membership', async () => {
+  await seed((db) => sharingGroup(db, PREFS));
+  // dani: sem regra própria => nível padrão (exato)
+  await assertSucceeds(as('dani').doc('groups/g1/members/ana/locations/exact').get());
+  // bia: só aproximada
+  await assertFails(as('bia').doc('groups/g1/members/ana/locations/exact').get());
+  await assertSucceeds(as('bia').doc('groups/g1/members/ana/locations/approx').get());
+  // caio: nada, mesmo estando no mesmo grupo
+  await assertFails(as('caio').doc('groups/g1/members/ana/locations/exact').get());
+  await assertFails(as('caio').doc('groups/g1/members/ana/locations/approx').get());
+  // o perfil continua visível a todos os membros, mas sem posição
+  await assertSucceeds(as('caio').doc('groups/g1/members/ana').get());
+  // quem não é do grupo nunca vê
+  await assertFails(as('eve').doc('groups/g1/members/ana/locations/approx').get());
+  // a própria pessoa sempre vê as suas
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/locations/exact').get());
+});
+
+test('a default level of none hides the person from everyone without a rule', async () => {
+  await seed((db) => sharingGroup(db, {defaultLevel: 'none', levels: {bia: 'exact'}}));
+  await assertSucceeds(as('bia').doc('groups/g1/members/ana/locations/exact').get());
+  await assertFails(as('dani').doc('groups/g1/members/ana/locations/approx').get());
+});
+
+test('only the owner writes positions, and only while sharing is on', async () => {
+  await seed((db) => sharingGroup(db, PREFS));
+  const pos = {groupId: 'g1', lat: 1, lng: 2, timestamp: NOW + 1000};
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/locations/exact').set(pos));
+  await assertFails(as('bia').doc('groups/g1/members/ana/locations/exact').set(pos));
+  // primeira gravação (documento ainda não existe) também passa
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/locations/exact').delete());
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/locations/exact').set({...pos, timestamp: NOW + 500}));
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/locations/exact').set(pos));
+  // um fix mais antigo que o guardado é recusado
+  await assertFails(as('ana').doc('groups/g1/members/ana/locations/exact').set({...pos, timestamp: NOW - 5000}));
+  // nível desconhecido não existe
+  await assertFails(as('ana').doc('groups/g1/members/ana/locations/other').set(pos));
+  // pausado: não grava
+  await env.withSecurityRulesDisabled(async (ctx) => ctx.firestore().doc('groups/g1/members/ana').update({sharingLocation: false}));
+  await assertFails(as('ana').doc('groups/g1/members/ana/locations/exact').set({...pos, timestamp: NOW + 2000}));
+});
+
+test('preferences are private to their owner', async () => {
+  await seed((db) => sharingGroup(db, PREFS));
+  await assertSucceeds(as('ana').doc('sharingPrefs/ana').get());
+  await assertFails(as('bia').doc('sharingPrefs/ana').get());
+  await assertFails(as('bia').doc('sharingPrefs/ana').set({defaultLevel: 'exact'}));
+  await assertSucceeds(as('ana').doc('sharingPrefs/ana').set({defaultLevel: 'none', levels: {}}));
+});
+
+test('the profile document can no longer carry a position', async () => {
+  await seed((db) => sharingGroup(db, PREFS));
+  await assertFails(as('ana').doc('groups/g1/members/ana').update({location: {lat: 1, lng: 2, timestamp: NOW + 9}}));
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana').update({sharingLocation: false}));
+});
+
+test('pausing, leaving and removal can delete stored positions', async () => {
+  await seed((db) => sharingGroup(db, PREFS));
+  await assertSucceeds(as('ana').doc('groups/g1/members/ana/locations/exact').delete());
+  // outro membro ao remover alguém também apaga a posição dela
+  await assertSucceeds(as('bia').doc('groups/g1/members/ana/locations/approx').delete());
+  await assertFails(as('eve').doc('groups/g1/members/ana/locations/approx').delete());
+});

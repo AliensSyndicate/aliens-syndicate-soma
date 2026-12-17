@@ -43,7 +43,7 @@ class FakeMembersGroupRepository implements GroupRepository {
   Stream<List<Group>> watchGroups(String uid) => _inner.watchGroups(uid);
 
   @override
-  Stream<List<GroupMember>> watchMembers(String groupId) {
+  Stream<List<GroupMember>> watchMembers(String groupId, {String? viewerUid}) {
     late StreamController<List<GroupMember>> controller;
     StreamSubscription<List<GroupMember>>? innerSub;
     Timer? tickTimer;
@@ -78,7 +78,7 @@ class FakeMembersGroupRepository implements GroupRepository {
       onListen: () {
         _refreshers[groupId] = emitNow;
         innerSub = _inner
-            .watchMembers(groupId)
+            .watchMembers(groupId, viewerUid: viewerUid)
             .listen(
               (List<GroupMember> real) {
                 latestReal = real;

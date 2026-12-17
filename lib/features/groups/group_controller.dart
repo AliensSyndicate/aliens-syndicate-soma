@@ -17,6 +17,8 @@ import '../../data/repositories/group_repository.dart';
 import '../../data/repositories/connection_repository.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/place_repository.dart';
+import '../../data/repositories/privacy_repository.dart';
+import '../../domain/privacy/sharing_level.dart';
 import '../../services/location/location_tracker.dart';
 import '../../services/notifications/alert_dispatcher.dart';
 import '../session/session_controller.dart';
@@ -28,6 +30,7 @@ class GroupController extends ChangeNotifier {
     required SettingsController settings,
     required GroupRepository groups,
     required ConnectionRepository connections,
+    required PrivacyRepository privacy,
     required PlaceRepository places,
     required EventRepository events,
     required CacheRepository cache,
@@ -37,6 +40,7 @@ class GroupController extends ChangeNotifier {
        _settings = settings,
        _groups = groups,
        _connections = connections,
+       _privacy = privacy,
        _places = places,
        _events = events,
        _cache = cache,
@@ -51,6 +55,7 @@ class GroupController extends ChangeNotifier {
   final SettingsController _settings;
   final GroupRepository _groups;
   final ConnectionRepository _connections;
+  final PrivacyRepository _privacy;
   final PlaceRepository _places;
   final EventRepository _events;
   final CacheRepository _cache;
@@ -192,6 +197,113 @@ class GroupController extends ChangeNotifier {
     }
   }
 
+  // ---- Privacidade -------------------------------------------------------
+
+  SharingPrefs _prefs = const SharingPrefs();
+  StreamSubscription<SharingPrefs>? _prefsSub;
+  Timer? _temporaryTimer;
+  String? _prefsUid;
+
+  /// Preferências da própria pessoa: nível por conexão e pausa temporária.
+  SharingPrefs get prefs => _prefs;
+
+  /// O que [viewerUid] enxerga de mim. Restrição explícita vence o grupo.
+  SharingLevel levelFor(String viewerUid) => _prefs.levelFor(viewerUid);
+
+  Future<void> setDefaultLevel(SharingLevel level) => _savePrefs(
+    SharingPrefs(
+      defaultLevel: level,
+      levels: _prefs.levels,
+      temporary: _prefs.temporary,
+    ),
+  );
+
+  Future<void> setLevel(String viewerUid, SharingLevel level) =>
+      _savePrefs(_prefs.withLevel(viewerUid, level));
+
+  Future<void> _savePrefs(SharingPrefs next) async {
+    final String id = _requireUser().uid;
+    final SharingPrefs before = _prefs;
+    _prefs = next;
+    notifyListeners();
+    try {
+      await _privacy.save(id, next);
+    } on Object {
+      _prefs = before;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  void _watchPrefs(String? currentUid) {
+    if (_prefsUid == currentUid && _prefsSub != null) return;
+    _prefsSub?.cancel();
+    _prefsSub = null;
+    _temporaryTimer?.cancel();
+    _prefsUid = currentUid;
+    _prefs = const SharingPrefs();
+    if (currentUid == null) return;
+    _prefsSub = _privacy
+        .watch(currentUid)
+        .listen((SharingPrefs p) {
+          _prefs = p;
+          _armTemporary();
+          notifyListeners();
+        }, onError: (Object e) => debugPrint('Privacy stream: $e'));
+  }
+
+  /// Compartilhar por um tempo: liga o compartilhamento em todos os grupos até
+  /// [duration] e depois volta cada grupo ao estado em que estava.
+  Future<void> startTemporarySharing(Duration duration) async {
+    final String id = _requireUser().uid;
+    // Mantém o estado original se já houver uma janela em andamento.
+    final Map<String, bool> previous =
+        _prefs.temporary?.previous ??
+        <String, bool>{for (final Group g in groups) g.id: sharingIn(g.id)};
+    final TemporarySharing window = TemporarySharing(
+      groupIds: <String>[for (final Group g in groups) g.id],
+      until: DateTime.now().add(duration),
+      previous: previous,
+    );
+    await _savePrefs(_prefs.withTemporary(window));
+    for (final Group g in groups) {
+      if (sharingIn(g.id)) continue;
+      await _groups.setLocationSharing(g.id, id, enabled: true);
+    }
+    _armTemporary();
+  }
+
+  /// Encerra a janela temporária agora e restaura o estado anterior.
+  Future<void> stopTemporarySharing() async {
+    final TemporarySharing? t = _prefs.temporary;
+    if (t == null) return;
+    final String id = _requireUser().uid;
+    _temporaryTimer?.cancel();
+    await _savePrefs(_prefs.withTemporary(null));
+    for (final String gid in t.groupIds) {
+      // Só restaura grupos que ainda existem; os criados depois ficam como estão.
+      if (groupById(gid) == null) continue;
+      final bool was = t.previous[gid] ?? false;
+      if (sharingIn(gid) == was) continue;
+      _rememberOwnLocation(gid, enabled: was);
+      await _groups.setLocationSharing(gid, id, enabled: was);
+    }
+  }
+
+  void _armTemporary() {
+    _temporaryTimer?.cancel();
+    final TemporarySharing? t = _prefs.temporary;
+    if (t == null) return;
+    final DateTime now = DateTime.now();
+    if (t.isExpiredAt(now)) {
+      unawaited(stopTemporarySharing());
+      return;
+    }
+    _temporaryTimer = Timer(t.until.difference(now), () {
+      unawaited(stopTemporarySharing());
+    });
+  }
+
   void _sync() {
     if (!_started) {
       _hydrateCache();
@@ -204,6 +316,7 @@ class GroupController extends ChangeNotifier {
       _cancelAll();
       _trackedUid = currentUid;
     }
+    _watchPrefs(currentUid);
     for (final String id in _memberSubs.keys.toList()) {
       if (!ids.contains(id)) _cancelGroup(id);
     }
@@ -211,7 +324,7 @@ class GroupController extends ChangeNotifier {
       if (_memberSubs.containsKey(c.id)) continue;
       final List<GroupMember> cached = _cache.members(c.id);
       if (cached.isNotEmpty) _members[c.id] = cached;
-      _memberSubs[c.id] = _groups.watchMembers(c.id).listen((
+      _memberSubs[c.id] = _groups.watchMembers(c.id, viewerUid: uid).listen((
         List<GroupMember> list,
       ) {
         _members[c.id] = list;
@@ -555,6 +668,8 @@ class GroupController extends ChangeNotifier {
     if (prevGroup != null && prevUid != null) {
       unawaited(_writeLiveWatch(prevGroup, prevUid, null));
     }
+    _prefsSub?.cancel();
+    _temporaryTimer?.cancel();
     _session.removeListener(_sync);
     _settings.removeListener(_pushTrackingContext);
     _cancelAll();

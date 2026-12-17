@@ -7,6 +7,9 @@ class MemoryCollection<T> {
 
   String newId(String prefix) => '$prefix${++_sequence}';
 
+  /// Emite a cada mudança (para repositórios que combinam coleções).
+  Stream<void> get changes => _changes.stream;
+
   Iterable<T> get values => _items.values;
 
   T? operator [](String id) => _items[id];

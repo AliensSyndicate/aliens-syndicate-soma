@@ -1,6 +1,7 @@
 import '../app/app_services.dart';
 import '../data/memory/memory_auth_repository.dart';
 import '../data/memory/memory_group_repository.dart';
+import '../data/memory/memory_privacy_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
@@ -27,8 +28,10 @@ class MemoryBackends {
   final MemoryUserRepository users = MemoryUserRepository();
   late final MemoryConnectionRepository connections =
       MemoryConnectionRepository(users: users);
+  final MemoryPrivacyRepository privacy = MemoryPrivacyRepository();
   late final MemoryGroupRepository groups = MemoryGroupRepository(
     connections: connections,
+    privacy: privacy,
   );
   final MemoryPlaceRepository places = MemoryPlaceRepository();
   final MemoryHistoryRepository history = MemoryHistoryRepository();
@@ -48,6 +51,7 @@ class MemoryBackends {
         users: users,
         groups: groups,
         connections: connections,
+        privacy: privacy,
         places: places,
         history: history,
         events: events,

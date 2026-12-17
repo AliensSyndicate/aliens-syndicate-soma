@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +9,7 @@ import '../models/app_user.dart';
 import '../models/group.dart';
 import '../models/group_member.dart';
 import '../models/connection_profile.dart';
+import '../../domain/privacy/sharing_level.dart';
 import '../models/member_location.dart';
 import '../repositories/group_repository.dart';
 import 'firebase_error_mapper.dart';
@@ -36,23 +38,118 @@ class FirestoreGroupRepository implements GroupRepository {
                       Group.fromMap(d.data()),
                 )
                 .toList()
-              ..sort(
-                (Group a, Group b) => a.createdAt.compareTo(b.createdAt),
-              ),
+              ..sort((Group a, Group b) => a.createdAt.compareTo(b.createdAt)),
       );
 
+  /// Quanto esperar antes de tentar de novo o nível exato depois de cair no
+  /// aproximado (o observador não pode ler as preferências do dono).
+  static const Duration levelRetry = Duration(seconds: 60);
+
+  /// Perfis vêm de `members/{uid}`; a localização, de documentos separados que as
+  /// regras liberam por nível: `locations/exact` (só a quem o dono permitiu
+  /// exata) e `locations/approx` (exata ou aproximada). Sem acesso a nenhum dos
+  /// dois, o membro aparece sem posição.
   @override
-  Stream<List<GroupMember>> watchMembers(String groupId) => _db
-      .collection(FirestorePaths.members(groupId))
-      .snapshots()
-      .map(
-        (QuerySnapshot<Map<String, dynamic>> q) => q.docs
-            .map(
-              (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
-                  GroupMember.fromMap(d.data()),
-            )
-            .toList(),
-      );
+  Stream<List<GroupMember>> watchMembers(String groupId, {String? viewerUid}) {
+    late final StreamController<List<GroupMember>> out;
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? membersSub;
+    final Map<
+      String,
+      StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>
+    >
+    locSubs =
+        <String, StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>>{};
+    final Map<String, Timer> retries = <String, Timer>{};
+    final Map<String, MemberLocation?> locations = <String, MemberLocation?>{};
+    // Donos que não liberaram nenhum nível para este observador.
+    final Set<String> denied = <String>{};
+    List<GroupMember> base = const <GroupMember>[];
+
+    void emit() {
+      if (out.isClosed) return;
+      out.add(<GroupMember>[
+        for (final GroupMember m in base)
+          // Sem permissão do dono: para quem observa, ele não compartilha.
+          denied.contains(m.uid)
+              ? m.copyWith(sharingLocation: false, clearLocation: true)
+              : locations[m.uid] == null
+              ? m.copyWith(clearLocation: true)
+              : m.copyWith(location: locations[m.uid]),
+      ]);
+    }
+
+    void watchLocation(String uid, {String level = 'exact'}) {
+      locSubs.remove(uid)?.cancel();
+      retries.remove(uid)?.cancel();
+      locSubs[uid] = _db
+          .doc(FirestorePaths.locationDoc(groupId, uid, level))
+          .snapshots()
+          .listen(
+            (DocumentSnapshot<Map<String, dynamic>> s) {
+              denied.remove(uid);
+              locations[uid] = s.exists
+                  ? MemberLocation.fromMap(s.data()!)
+                  : null;
+              emit();
+            },
+            onError: (Object _) {
+              if (level == 'exact') {
+                watchLocation(uid, level: 'approx');
+                // Se o dono liberar o nível exato depois, volta a ele.
+                retries[uid] = Timer(levelRetry, () => watchLocation(uid));
+              } else {
+                locations[uid] = null;
+                denied.add(uid);
+                emit();
+                retries[uid] = Timer(levelRetry, () => watchLocation(uid));
+              }
+            },
+          );
+    }
+
+    out = StreamController<List<GroupMember>>(
+      onListen: () {
+        membersSub = _db
+            .collection(FirestorePaths.members(groupId))
+            .snapshots()
+            .listen((QuerySnapshot<Map<String, dynamic>> q) {
+              base = q.docs
+                  .map(
+                    (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                        GroupMember.fromMap(d.data()),
+                  )
+                  .toList();
+              final Set<String> ids = base
+                  .map((GroupMember m) => m.uid)
+                  .toSet();
+              for (final String gone
+                  in locSubs.keys
+                      .where((String u) => !ids.contains(u))
+                      .toList()) {
+                locSubs.remove(gone)?.cancel();
+                retries.remove(gone)?.cancel();
+                locations.remove(gone);
+                denied.remove(gone);
+              }
+              for (final String uid in ids) {
+                if (!locSubs.containsKey(uid)) watchLocation(uid);
+              }
+              emit();
+            }, onError: out.addError);
+      },
+      onCancel: () async {
+        await membersSub?.cancel();
+        for (final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> s
+            in locSubs.values) {
+          await s.cancel();
+        }
+        for (final Timer t in retries.values) {
+          t.cancel();
+        }
+      },
+    );
+    return out.stream;
+  }
 
   @override
   Future<Group> createGroup({
@@ -177,6 +274,10 @@ class FirestoreGroupRepository implements GroupRepository {
         return;
       }
       await (_db.batch()
+            ..delete(_db.doc(FirestorePaths.locationDoc(groupId, uid, 'exact')))
+            ..delete(
+              _db.doc(FirestorePaths.locationDoc(groupId, uid, 'approx')),
+            )
             ..delete(_db.doc(FirestorePaths.member(groupId, uid)))
             ..update(ref, <String, Object>{
               'memberIds': FieldValue.arrayRemove(<String>[uid]),
@@ -198,6 +299,8 @@ class FirestoreGroupRepository implements GroupRepository {
           ..update(ref, <String, Object>{
             'memberIds': FieldValue.arrayRemove(<String>[uid]),
           })
+          ..delete(_db.doc(FirestorePaths.locationDoc(groupId, uid, 'exact')))
+          ..delete(_db.doc(FirestorePaths.locationDoc(groupId, uid, 'approx')))
           ..delete(_db.doc(FirestorePaths.member(groupId, uid))))
         .commit();
   });
@@ -233,6 +336,7 @@ class FirestoreGroupRepository implements GroupRepository {
         .get();
     for (final QueryDocumentSnapshot<Map<String, dynamic>> m in people.docs) {
       await collect(FirestorePaths.history(id, m.id));
+      await collect('${FirestorePaths.member(id, m.id)}/locations');
       if (m.id != lastUid) inside.add(m.reference);
     }
 
@@ -261,13 +365,19 @@ class FirestoreGroupRepository implements GroupRepository {
     String groupId,
     String uid, {
     required bool enabled,
-  }) => _guard(
-    () =>
-        _db.doc(FirestorePaths.member(groupId, uid)).update(<String, Object?>{
-          'sharingLocation': enabled,
-          if (!enabled) 'location': null,
-        }),
-  );
+  }) => _guard(() async {
+    final WriteBatch batch = _db.batch()
+      ..update(_db.doc(FirestorePaths.member(groupId, uid)), <String, Object?>{
+        'sharingLocation': enabled,
+      });
+    // Pausar remove as posições publicadas: ninguém continua vendo a última.
+    if (!enabled) {
+      batch
+        ..delete(_db.doc(FirestorePaths.locationDoc(groupId, uid, 'exact')))
+        ..delete(_db.doc(FirestorePaths.locationDoc(groupId, uid, 'approx')));
+    }
+    await batch.commit();
+  });
 
   @override
   Future<void> updateMemberProfile(String groupId, AppUser user) => _guard(
@@ -280,6 +390,7 @@ class FirestoreGroupRepository implements GroupRepository {
     ),
   );
 
+  /// Grava a posição exata e a aproximada. As regras decidem quem lê cada uma.
   @override
   Future<void> publishLocation(
     String groupId,
@@ -287,18 +398,27 @@ class FirestoreGroupRepository implements GroupRepository {
     MemberLocation location,
   ) => _guard(
     () => _db.runTransaction((Transaction tx) async {
-      final DocumentReference<Map<String, dynamic>> ref = _db.doc(
-        FirestorePaths.member(groupId, uid),
+      final DocumentSnapshot<Map<String, dynamic>> member = await tx.get(
+        _db.doc(FirestorePaths.member(groupId, uid)),
       );
-      final DocumentSnapshot<Map<String, dynamic>> snap = await tx.get(ref);
-      if (!snap.exists) return;
-      final GroupMember member = GroupMember.fromMap(snap.data()!);
-      if (!member.sharingLocation) return;
-      final MemberLocation? stored = member.location;
-      if (stored != null && stored.timestamp.isAfter(location.timestamp)) {
-        return;
+      if (!member.exists || member.data()!['sharingLocation'] != true) return;
+      final DocumentReference<Map<String, dynamic>> exact = _db.doc(
+        FirestorePaths.locationDoc(groupId, uid, 'exact'),
+      );
+      final DocumentSnapshot<Map<String, dynamic>> stored = await tx.get(exact);
+      if (stored.exists) {
+        final MemberLocation old = MemberLocation.fromMap(stored.data()!);
+        if (old.timestamp.isAfter(location.timestamp)) return;
       }
-      tx.update(ref, <String, Object>{'location': location.toMap()});
+      tx
+        ..set(exact, <String, dynamic>{...location.toMap(), 'groupId': groupId})
+        ..set(
+          _db.doc(FirestorePaths.locationDoc(groupId, uid, 'approx')),
+          <String, dynamic>{
+            ...LocationObfuscator.approximate(location).toMap(),
+            'groupId': groupId,
+          },
+        );
     }),
   );
 
@@ -310,15 +430,14 @@ class FirestoreGroupRepository implements GroupRepository {
         ),
       );
 
-  GroupMember _memberFor(String groupId, AppUser user) =>
-      GroupMember(
-        uid: user.uid,
-        groupId: groupId,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        photoUrl: user.photoUrl,
-        joinedAt: DateTime.now(),
-      );
+  GroupMember _memberFor(String groupId, AppUser user) => GroupMember(
+    uid: user.uid,
+    groupId: groupId,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    photoUrl: user.photoUrl,
+    joinedAt: DateTime.now(),
+  );
 
   Future<void> _guard(Future<void> Function() action) async {
     try {

@@ -9,12 +9,11 @@ import '../models/member_location.dart';
 abstract interface class GroupRepository {
   Stream<List<Group>> watchGroups(String uid);
 
-  Stream<List<GroupMember>> watchMembers(String groupId);
+  /// [viewerUid] é quem observa: a localização de cada membro já chega no nível
+  /// que ele permitiu a esse observador (exata, aproximada ou ausente).
+  Stream<List<GroupMember>> watchMembers(String groupId, {String? viewerUid});
 
-  Future<Group> createGroup({
-    required String name,
-    required AppUser owner,
-  });
+  Future<Group> createGroup({required String name, required AppUser owner});
 
   /// Adiciona [person] (precisa ser conexão mútua de [adder]). O membro inicia com o compartilhamento de localização desligado.
   /// Lança `AppErrorCode.notConnected` ou `AppErrorCode.alreadyMember`.
@@ -24,11 +23,7 @@ abstract interface class GroupRepository {
     required ConnectionProfile person,
   });
 
-  Future<void> updateGroup(
-    String groupId, {
-    String? name,
-    String? description,
-  });
+  Future<void> updateGroup(String groupId, {String? name, String? description});
 
   Future<String> uploadGroupPhoto(String groupId, Uint8List bytes);
 
