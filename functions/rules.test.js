@@ -31,7 +31,7 @@ const as = (uid) => env.authenticatedContext(uid).firestore();
 async function twoMemberGroup(db, gid = 'g1', extra = []) {
   await db.doc(`groups/${gid}`).set({ownerId: 'ana', memberIds: ['ana', 'bia', ...extra], name: 'Família'});
   await db.doc(`groups/${gid}/members/ana`).set({uid: 'ana', groupId: gid, location: {timestamp: NOW}});
-  await db.doc(`groups/${gid}/places/p-ana`).set({groupId: gid, createdBy: 'ana', name: 'Casa'});
+  
 }
 
 test('only members read a group and its members\' locations', async () => {
@@ -43,24 +43,62 @@ test('only members read a group and its members\' locations', async () => {
   await assertFails(env.unauthenticatedContext().firestore().doc('groups/g1').get());
 });
 
-test('only the place creator edits or deletes; any member can create their own', async () => {
-  await seed((db) => twoMemberGroup(db));
-  await assertFails(as('bia').doc('groups/g1/places/p-ana').update({name: 'Roubada'}));
-  await assertFails(as('bia').doc('groups/g1/places/p-ana').delete());
-  await assertSucceeds(as('ana').doc('groups/g1/places/p-ana').update({name: 'Casa nova', groupId: 'g1', createdBy: 'ana'}));
-  await assertSucceeds(as('bia').doc('groups/g1/places/p-bia').set({groupId: 'g1', createdBy: 'bia', name: 'Escola'}));
-  // Não dá para criar local em nome de outra pessoa.
-  await assertFails(as('bia').doc('groups/g1/places/p-fake').set({groupId: 'g1', createdBy: 'ana', name: 'X'}));
-  await assertSucceeds(as('ana').doc('groups/g1/places/p-ana').delete());
-});
+// Um local é do dono (`users/{uid}/places`); cada grupo guarda uma cópia
+// (`groups/{gid}/placeShares`) que só o dono mantém.
+const master = (uid, id, shared) => ({id, groupId: '', createdBy: uid, name: 'Casa', sharedGroupIds: shared});
+const share = (uid, id, gid) => ({id, groupId: gid, createdBy: uid, name: 'Casa', sharedGroupIds: []});
 
-test('places of someone who left the group stop showing there', async () => {
+test('places are private by default; only the owner reads or writes them', async () => {
   await seed(async (db) => {
     await twoMemberGroup(db);
-    await db.doc('groups/g1/places/p-carl').set({groupId: 'g1', createdBy: 'carl', name: 'Do Carl'});
+    await db.doc('users/ana/places/p-ana').set(master('ana', 'p-ana', []));
   });
-  await assertFails(as('bia').doc('groups/g1/places/p-carl').get());
-  await assertSucceeds(as('bia').doc('groups/g1/places/p-ana').get());
+  await assertSucceeds(as('ana').doc('users/ana/places/p-ana').get());
+  await assertFails(as('bia').doc('users/ana/places/p-ana').get());
+  await assertFails(as('bia').doc('users/ana/places/p-x').set(master('ana', 'p-x', [])));
+  await assertFails(as('ana').doc('users/ana/places/p-y').set({...master('ana', 'p-y', []), createdBy: 'bia'}));
+  await assertSucceeds(as('ana').doc('users/ana/places/p-ana').update({name: 'Casa nova'}));
+});
+
+test('sharing a place with a group: the owner lists it, then the copy is accepted', async () => {
+  await seed((db) => twoMemberGroup(db));
+  const db = as('ana');
+  // sem listar o grupo no local do dono, a cópia é recusada
+  await assertFails(db.doc('groups/g1/placeShares/p1').set(share('ana', 'p1', 'g1')));
+  // dono grava local + cópia no mesmo lote
+  const batch = db.batch();
+  batch.set(db.doc('users/ana/places/p1'), master('ana', 'p1', ['g1']));
+  batch.set(db.doc('groups/g1/placeShares/p1'), share('ana', 'p1', 'g1'));
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(as('bia').doc('groups/g1/placeShares/p1').get());
+  await assertFails(as('eve').doc('groups/g1/placeShares/p1').get());
+});
+
+test('only the owner edits or removes a shared copy; members cannot forge one', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db);
+    await db.doc('users/ana/places/p1').set(master('ana', 'p1', ['g1']));
+    await db.doc('groups/g1/placeShares/p1').set(share('ana', 'p1', 'g1'));
+  });
+  await assertFails(as('bia').doc('groups/g1/placeShares/p1').update({name: 'Roubada'}));
+  await assertFails(as('bia').doc('groups/g1/placeShares/p1').delete());
+  // bia não consegue publicar "em nome" da ana nem um local próprio sem listar o grupo
+  await assertFails(as('bia').doc('groups/g1/placeShares/p-fake').set(share('ana', 'p-fake', 'g1')));
+  await assertFails(as('bia').doc('groups/g1/placeShares/p-bia').set(share('bia', 'p-bia', 'g1')));
+  await assertSucceeds(as('ana').doc('groups/g1/placeShares/p1').update({name: 'Casa nova', groupId: 'g1', createdBy: 'ana'}));
+  await assertSucceeds(as('ana').doc('groups/g1/placeShares/p1').delete());
+});
+
+test('copies of someone who left the group stop showing there', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db);
+    await db.doc('groups/g1/placeShares/p-carl').set(share('carl', 'p-carl', 'g1'));
+    await db.doc('groups/g1/placeShares/p-ana').set(share('ana', 'p-ana', 'g1'));
+  });
+  await assertFails(as('bia').doc('groups/g1/placeShares/p-carl').get());
+  await assertSucceeds(as('bia').doc('groups/g1/placeShares/p-ana').get());
+  // quem saiu ainda pode retirar a própria cópia
+  await assertSucceeds(as('carl').doc('groups/g1/placeShares/p-carl').delete());
 });
 
 test('inactive Plus group is hidden and blocked; active one works', async () => {
@@ -70,7 +108,7 @@ test('inactive Plus group is hidden and blocked; active one works', async () => 
   });
   await assertFails(as('bia').doc('groups/g1').get());
   await assertFails(as('bia').doc('groups/g1/members/ana').get());
-  await assertFails(as('bia').doc('groups/g1/places/p-ana').get());
+  await assertFails(as('bia').doc('groups/g1/members/ana').get());
   // Renovou: o servidor estende `activeUntil` e o acesso volta sozinho.
   await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('groupSubscriptions/g1').update({activeUntil: NOW + 86400000}));
   await assertSucceeds(as('bia').doc('groups/g1').get());

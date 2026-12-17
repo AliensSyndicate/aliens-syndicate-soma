@@ -703,5 +703,13 @@
   "joinCancelRequest": "Cancelar solicitud",
   "joinAlreadyMember": "Ya estás en este grupo.",
   "joinGroupFull": "Este grupo está lleno por ahora.",
-  "joinNoSharingNote": "No compartes nada hasta que lo decidas."
+  "joinNoSharingNote": "No compartes nada hasta que lo decidas.",
+  "placeVisibilityHeader": "Visible para",
+  "placeVisibilityOnlyMe": "Solo yo",
+  "placeVisibilityShared": "Compartido con {count} grupo(s)",
+  "placeSharedWith": "Compartido con {groups}",
+  "myPlaces": "Mis lugares",
+  "myPlacesHeader": "Tus lugares",
+  "myPlacesEmpty": "No tienes lugares guardados. Son privados hasta que los compartas.",
+  "placesSharedWithMeHeader": "Compartidos en {group}"
 }

@@ -15,7 +15,11 @@ abstract final class FirestorePaths {
   static String member(String groupId, String uid) =>
       '${members(groupId)}/$uid';
   static String groupPhoto(String groupId) => 'groups/$groupId.jpg';
-  static String places(String groupId) => '$groups/$groupId/places';
+  /// Cópias de locais que o dono compartilhou com o grupo.
+  static String places(String groupId) => '$groups/$groupId/placeShares';
+
+  /// Locais do dono (privados por padrão).
+  static String userPlaces(String uid) => 'users/$uid/places';
   static String placeAlerts(String groupId) => '$groups/$groupId/placeAlerts';
   static String events(String groupId) => '$groups/$groupId/events';
   static String history(String groupId, String uid) =>

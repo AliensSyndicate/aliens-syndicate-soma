@@ -755,5 +755,34 @@
   "joinCancelRequest": "Cancel request",
   "joinAlreadyMember": "You are already in this group.",
   "joinGroupFull": "This group is full right now.",
-  "joinNoSharingNote": "You will share nothing until you choose to."
+  "joinNoSharingNote": "You will share nothing until you choose to.",
+  "placeVisibilityHeader": "Visible to",
+  "placeVisibilityOnlyMe": "Only me",
+  "placeVisibilityShared": "Shared with {count} group(s)",
+  "@placeVisibilityShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeSharedWith": "Shared with {groups}",
+  "@placeSharedWith": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "myPlaces": "My places",
+  "myPlacesHeader": "Your places",
+  "myPlacesEmpty": "You have no saved places. They stay private until you share them.",
+  "placesSharedWithMeHeader": "Shared in {group}",
+  "@placesSharedWithMeHeader": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

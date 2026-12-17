@@ -4,29 +4,58 @@ import '../repositories/place_repository.dart';
 import 'memory_store.dart';
 
 class MemoryPlaceRepository implements PlaceRepository {
-  final MemoryCollection<Place> places = MemoryCollection<Place>();
+  /// Locais dos donos (`groupId` vazio).
+  final MemoryCollection<Place> owned = MemoryCollection<Place>();
+
+  /// Cópias por grupo, com chave `groupId/placeId`.
+  final MemoryCollection<Place> shares = MemoryCollection<Place>();
   final MemoryCollection<PlaceAlert> alerts = MemoryCollection<PlaceAlert>();
 
   @override
-  Stream<List<Place>> watchPlaces(String groupId) => places.watch(
+  Stream<List<Place>> watchPlaces(String groupId) => shares.watch(
     (Iterable<Place> all) =>
         all.where((Place p) => p.groupId == groupId).toList()
           ..sort((Place a, Place b) => a.createdAt.compareTo(b.createdAt)),
   );
 
   @override
-  String newPlaceId(String groupId) => places.newId('place');
+  Stream<List<Place>> watchOwnPlaces(String uid) => owned.watch(
+    (Iterable<Place> all) =>
+        all.where((Place p) => p.createdBy == uid).toList()
+          ..sort((Place a, Place b) => a.createdAt.compareTo(b.createdAt)),
+  );
 
   @override
-  Future<Place> savePlace(Place place) async {
-    places.put(place.id, place);
-    return place;
+  String newPlaceId(String uid) => owned.newId('place');
+
+  @override
+  Future<Place> saveOwnPlace(
+    Place place, {
+    List<String> previousShared = const <String>[],
+  }) async {
+    final Place master = place.copyWith(groupId: '');
+    owned.put(master.id, master);
+    for (final String g in master.sharedGroupIds) {
+      shares.put(
+        '$g/${master.id}',
+        master.copyWith(groupId: g, sharedGroupIds: const <String>[]),
+      );
+    }
+    for (final String g in previousShared) {
+      if (master.sharedGroupIds.contains(g)) continue;
+      shares.remove('$g/${master.id}');
+      alerts.removeWhere(
+        (String _, PlaceAlert a) => a.placeId == master.id && a.groupId == g,
+      );
+    }
+    return master;
   }
 
   @override
-  Future<void> deletePlace(String groupId, String placeId) async {
-    places.remove(placeId);
-    alerts.removeWhere((String _, PlaceAlert a) => a.placeId == placeId);
+  Future<void> deleteOwnPlace(Place place) async {
+    owned.remove(place.id);
+    shares.removeWhere((String _, Place p) => p.id == place.id);
+    alerts.removeWhere((String _, PlaceAlert a) => a.placeId == place.id);
   }
 
   @override

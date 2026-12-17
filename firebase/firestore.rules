@@ -127,6 +127,15 @@ service cloud.firestore {
         && request.resource.data.get('userCode', null) == resource.data.get('userCode', null)
         && request.resource.data.get('searchName', null) == resource.data.get('searchName', null);
       allow delete: if isSelf(uid);
+
+      // The person's own places: private to them until they share a copy with a
+      // group (see `placeShares`).
+      match /places/{placeId} {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && request.resource.data.createdBy == uid
+          && request.resource.data.sharedGroupIds is list;
+      }
     }
 
     // ---- Follow requests and relations -------------------------------------
@@ -266,23 +275,22 @@ service cloud.firestore {
         }
       }
 
-      // Places belong to whoever created them: any member may create and share
-      // their own, only the creator edits or deletes. If the creator leaves the
-      // group, their places stop showing there (they stay on their account).
-      // Documents from before `createdBy` existed (legacy) keep the old rule.
-      match /places/{placeId} {
+      // A place belongs to the person who created it (`users/{uid}/places`) and
+      // is private ("only me") by default. The owner shares it with a group by
+      // keeping a copy here; the copy is accepted only while the owner's own
+      // document lists this group. Only the owner writes or removes copies. If
+      // the owner leaves the group, their copies stop showing there.
+      match /placeShares/{placeId} {
         allow read: if isMember(cid)
-          && (!('createdBy' in resource.data)
-              || resource.data.createdBy in get(groupPath(cid)).data.memberIds);
-        allow create: if isMember(cid)
+          && resource.data.createdBy in get(groupPath(cid)).data.memberIds;
+        allow create, update: if isMember(cid)
           && request.resource.data.groupId == cid
-          && request.resource.data.createdBy == request.auth.uid;
-        allow update: if isMember(cid)
-          && request.resource.data.groupId == cid
-          && (!('createdBy' in resource.data) || resource.data.createdBy == request.auth.uid)
-          && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null);
-        allow delete: if isMember(cid)
-          && (!('createdBy' in resource.data) || resource.data.createdBy == request.auth.uid);
+          && request.resource.data.createdBy == request.auth.uid
+          && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/places/$(placeId)).data.sharedGroupIds.hasAny([cid]);
+        // The owner may remove a copy even after leaving; the last member
+        // leaving deletes the whole group.
+        allow delete: if signedIn()
+          && (resource.data.createdBy == request.auth.uid || isLastMember(cid));
       }
 
       match /placeAlerts/{alertId} {

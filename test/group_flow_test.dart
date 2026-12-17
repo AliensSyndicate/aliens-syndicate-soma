@@ -119,7 +119,12 @@ void main() {
     );
     final AppServices app = await _readyApp(mem);
     const GeoCoordinate start = GeoCoordinate(40.0, -3.7);
-    final Place place = await app.groups.savePlace(name: 'Work', center: start.offset(1000, 0), radiusMeters: 150);
+    final Place place = await app.groups.savePlace(
+      name: 'Work',
+      center: start.offset(1000, 0),
+      radiusMeters: 150,
+      shareWith: <String>{app.groups.activeGroup!.id},
+    );
     await _settle();
 
     final DateTime t = DateTime.now();

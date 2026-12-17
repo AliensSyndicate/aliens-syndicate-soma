@@ -178,6 +178,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     name: 'Test Place',
     center: destination,
     radiusMeters: 120,
+    shareWith: <String>{services.groups.activeGroup!.id},
   );
   await _frames(5);
   for (int i = 0; i < 6; i++) {

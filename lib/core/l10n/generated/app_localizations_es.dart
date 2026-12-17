@@ -1448,4 +1448,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get joinNoSharingNote => 'No compartes nada hasta que lo decidas.';
+
+  @override
+  String get placeVisibilityHeader => 'Visible para';
+
+  @override
+  String get placeVisibilityOnlyMe => 'Solo yo';
+
+  @override
+  String placeVisibilityShared(int count) {
+    return 'Compartido con $count grupo(s)';
+  }
+
+  @override
+  String placeSharedWith(String groups) {
+    return 'Compartido con $groups';
+  }
+
+  @override
+  String get myPlaces => 'Mis lugares';
+
+  @override
+  String get myPlacesHeader => 'Tus lugares';
+
+  @override
+  String get myPlacesEmpty =>
+      'No tienes lugares guardados. Son privados hasta que los compartas.';
+
+  @override
+  String placesSharedWithMeHeader(String group) {
+    return 'Compartidos en $group';
+  }
 }

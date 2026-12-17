@@ -7,6 +7,7 @@ import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/geo.dart';
+import '../../data/models/group.dart';
 import '../../data/models/group_member.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_alert.dart';
@@ -64,6 +65,8 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   TimeOfDay _endTime = const TimeOfDay(hour: 18, minute: 0);
   final Map<String, ({bool onArrive, bool onLeave})> _draftAlerts =
       <String, ({bool onArrive, bool onLeave})>{};
+  /// Grupos que enxergam o local. Vazio = "Somente eu" (padrão).
+  Set<String> _shareWith = <String>{};
   bool _saving = false;
   bool _submitted = false;
   List<AddressMatch> _matches = const <AddressMatch>[];
@@ -80,6 +83,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
     final Place? p = _existing;
     if (p != null) {
       _name.text = p.name;
+      _shareWith = (context.services.groups.ownPlaceById(p.id)?.sharedGroupIds ?? const <String>[]).toSet();
       _center = p.center;
       _radius = p.radiusMeters;
       _category = p.category;
@@ -195,6 +199,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
         schedule: schedule,
         clearSchedule: !_scheduleEnabled,
         address: address,
+        shareWith: _shareWith,
         initialAlerts: widget.placeId == null ? _draftAlerts : null,
       );
       if (mounted) Navigator.of(context).pop();
@@ -285,6 +290,16 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       context.services.settings.value.distanceUnit,
     );
     final bool editing = widget.placeId != null;
+    // Alertas só fazem sentido onde o local é visível ao grupo ativo: um local de
+    // outra pessoa compartilhado com o grupo, ou o meu já compartilhado com ele.
+    final String? activeId = groups.activeGroup?.id;
+    final Place? master = editing ? groups.ownPlaceById(widget.placeId!) : null;
+    final bool alertsApply = activeId != null &&
+        (editing
+            ? (master == null
+                  ? true
+                  : master.sharedGroupIds.contains(activeId))
+            : _shareWith.contains(activeId));
     final List<GroupMember> otherMembers = groups.members
         .where((GroupMember m) => m.uid != groups.uid)
         .toList();
@@ -490,7 +505,38 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
               ),
               const SizedBox(height: Spacings.md),
             ],
-            SectionHeader(l10n.placeAlertsHeader),
+            if (_canEdit && groups.groups.isNotEmpty) ...<Widget>[
+              SectionHeader(l10n.placeVisibilityHeader),
+              Padding(
+                padding: Paddings.listTile,
+                child: Text(
+                  _shareWith.isEmpty
+                      ? l10n.placeVisibilityOnlyMe
+                      : l10n.placeVisibilityShared(_shareWith.length),
+                  key: const ValueKey<String>('place-visibility'),
+                  style: TextStyles.footnote,
+                ),
+              ),
+              for (final Group g in groups.groups)
+                AppListTile(
+                  key: ValueKey<String>('place-share-row-${g.id}'),
+                  title: g.name,
+                  showDivider: false,
+                  trailing: AppSwitch(
+                    key: ValueKey<String>('place-share-${g.id}'),
+                    value: _shareWith.contains(g.id),
+                    onChanged: (bool v) => setState(() {
+                      if (v) {
+                        _shareWith.add(g.id);
+                      } else {
+                        _shareWith.remove(g.id);
+                      }
+                    }),
+                  ),
+                ),
+            ],
+            if (alertsApply) SectionHeader(l10n.placeAlertsHeader),
+            if (alertsApply)
             for (final GroupMember m in otherMembers)
               _AlertRow(
                 member: m,
@@ -511,7 +557,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                     ? (bool v) => _toggle(m.uid, leave: v)
                     : null,
               ),
-            if (otherMembers.isEmpty)
+            if (alertsApply && otherMembers.isEmpty)
               Padding(
                 padding: Paddings.listTile,
                 child: Text(

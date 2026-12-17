@@ -98,6 +98,14 @@ class SettingsScreen extends StatelessWidget {
                     Navigator.of(context).pushNamed(AppRoutes.groupManagement),
               ),
               AppListTile(
+                key: const ValueKey<String>('open-my-places'),
+                leadingIcon: AppIcons.place,
+                title: l10n.myPlaces,
+                showChevron: true,
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.myPlaces),
+              ),
+              AppListTile(
                 leadingIcon: AppIcons.notifications,
                 title: l10n.smartNotifications,
                 showChevron: true,

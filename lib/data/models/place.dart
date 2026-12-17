@@ -74,6 +74,7 @@ class Place {
     this.address,
     required this.createdBy,
     required this.createdAt,
+    this.sharedGroupIds = const <String>[],
   });
 
   final String id;
@@ -86,6 +87,12 @@ class Place {
   final String? address;
   final String createdBy;
   final DateTime createdAt;
+
+  /// Grupos com os quais o dono compartilha este local (só no documento do dono;
+  /// vazio = "Somente eu", o padrão). Nas cópias dentro de cada grupo fica vazio.
+  final List<String> sharedGroupIds;
+
+  bool get isPrivate => sharedGroupIds.isEmpty;
 
   /// Só o criador edita ou exclui (locais antigos sem criador seguem a regra legada).
   bool canBeEditedBy(String? uid) => createdBy.isEmpty || createdBy == uid;
@@ -104,9 +111,11 @@ class Place {
     PlaceSchedule? schedule,
     bool clearSchedule = false,
     String? address,
+    List<String>? sharedGroupIds,
+    String? groupId,
   }) => Place(
     id: id,
-    groupId: groupId,
+    groupId: groupId ?? this.groupId,
     name: name ?? this.name,
     center: center ?? this.center,
     radiusMeters: radiusMeters ?? this.radiusMeters,
@@ -115,6 +124,7 @@ class Place {
     address: address ?? this.address,
     createdBy: createdBy,
     createdAt: createdAt,
+    sharedGroupIds: sharedGroupIds ?? this.sharedGroupIds,
   );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -128,6 +138,7 @@ class Place {
     'address': address,
     'createdBy': createdBy,
     'createdAt': createdAt.millisecondsSinceEpoch,
+    'sharedGroupIds': sharedGroupIds,
   };
 
   static Place fromMap(Map<String, dynamic> map) => Place(
@@ -141,5 +152,6 @@ class Place {
     address: map.strOrNull('address'),
     createdBy: map.str('createdBy'),
     createdAt: map.time('createdAt'),
+    sharedGroupIds: map.strings('sharedGroupIds'),
   );
 }

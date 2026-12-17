@@ -90,6 +90,9 @@ class GroupController extends ChangeNotifier {
   static const Duration liveWatchRefresh = Duration(seconds: 30);
 
   final Map<String, List<Place>> _placesByGroup = <String, List<Place>>{};
+  List<Place> _ownPlaces = const <Place>[];
+  StreamSubscription<List<Place>>? _ownPlacesSub;
+  String? _ownPlacesUid;
   final Map<String, List<PlaceAlert>> _alertsByGroup =
       <String, List<PlaceAlert>>{};
   bool _started = false;
@@ -155,8 +158,46 @@ class GroupController extends ChangeNotifier {
   GroupMember? memberById(String memberUid) =>
       members.where((GroupMember m) => m.uid == memberUid).firstOrNull;
 
-  List<Place> get places =>
-      _placesByGroup[activeGroup?.id] ?? const <Place>[];
+  /// Locais que aparecem no mapa: os compartilhados com o grupo ativo mais os
+  /// meus que não estão nele (privados ou de outros grupos), só para mim.
+  List<Place> get places {
+    final List<Place> shared =
+        _placesByGroup[activeGroup?.id] ?? const <Place>[];
+    final Set<String> ids = shared.map((Place p) => p.id).toSet();
+    return <Place>[
+      ...shared,
+      for (final Place p in _ownPlaces)
+        if (!ids.contains(p.id)) p,
+    ];
+  }
+
+  /// Todos os meus locais (privados e compartilhados).
+  List<Place> get myPlaces => List<Place>.unmodifiable(_ownPlaces);
+
+  /// Locais de outras pessoas compartilhados com o grupo ativo (somente leitura).
+  List<Place> get sharedWithMe => <Place>[
+    for (final Place p in _placesByGroup[activeGroup?.id] ?? const <Place>[])
+      if (p.createdBy != uid) p,
+  ];
+
+  /// O local do dono (com os grupos compartilhados). Locais antigos, criados
+  /// antes do modelo por usuário, ainda só existem como cópia no grupo: o dono
+  /// os "adota" aqui.
+  Place? ownPlaceById(String id) => _masterFor(id);
+
+  Place? _masterFor(String id) {
+    final Place? own = _ownPlaces.where((Place p) => p.id == id).firstOrNull;
+    if (own != null) return own;
+    for (final MapEntry<String, List<Place>> e in _placesByGroup.entries) {
+      final Place? legacy = e.value
+          .where((Place p) => p.id == id && p.createdBy == uid)
+          .firstOrNull;
+      if (legacy != null) {
+        return legacy.copyWith(groupId: '', sharedGroupIds: <String>[e.key]);
+      }
+    }
+    return null;
+  }
 
   Place? placeById(String id) =>
       places.where((Place p) => p.id == id).firstOrNull;
@@ -267,6 +308,21 @@ class GroupController extends ChangeNotifier {
     }
   }
 
+  void _watchOwnPlaces(String? currentUid) {
+    if (_ownPlacesUid == currentUid && _ownPlacesSub != null) return;
+    _ownPlacesSub?.cancel();
+    _ownPlacesSub = null;
+    _ownPlacesUid = currentUid;
+    _ownPlaces = const <Place>[];
+    if (currentUid == null) return;
+    _ownPlacesSub = _places.watchOwnPlaces(currentUid).listen((
+      List<Place> list,
+    ) {
+      _ownPlaces = list;
+      notifyListeners();
+    }, onError: (Object e) => debugPrint('Own places stream: $e'));
+  }
+
   void _watchPrefs(String? currentUid) {
     if (_prefsUid == currentUid && _prefsSub != null) return;
     _prefsSub?.cancel();
@@ -349,6 +405,7 @@ class GroupController extends ChangeNotifier {
       _trackedUid = currentUid;
     }
     _watchPrefs(currentUid);
+    _watchOwnPlaces(currentUid);
     for (final String id in _memberSubs.keys.toList()) {
       if (!ids.contains(id)) _cancelGroup(id);
     }
@@ -575,6 +632,9 @@ class GroupController extends ChangeNotifier {
     }
   }
 
+  /// Salva um local do usuário. Locais são privados ("Somente eu") a menos que
+  /// [shareWith] liste grupos dos quais a pessoa participa. Em edição, `null`
+  /// mantém os grupos atuais.
   Future<Place> savePlace({
     String? id,
     required String name,
@@ -584,13 +644,19 @@ class GroupController extends ChangeNotifier {
     PlaceSchedule? schedule,
     bool clearSchedule = false,
     String? address,
+    Set<String>? shareWith,
     Map<String, ({bool onArrive, bool onLeave})>? initialAlerts,
   }) async {
-    final Group c = _requireGroup();
-    final Place? existing = id == null ? null : placeById(id);
-    if (existing != null && !existing.canBeEditedBy(uid)) {
+    final String me = _requireUser().uid;
+    final Place? existing = id == null ? null : _masterFor(id);
+    if (id != null && existing == null) {
       throw const AppException(AppErrorCode.permissionDenied);
     }
+    final Set<String> mine = groups.map((Group g) => g.id).toSet();
+    final List<String> shared = <String>[
+      for (final String g in (shareWith ?? existing?.sharedGroupIds.toSet() ?? <String>{}))
+        if (mine.contains(g) || (existing?.sharedGroupIds.contains(g) ?? false)) g,
+    ]..sort();
     final Place place =
         existing?.copyWith(
           name: name.trim(),
@@ -600,21 +666,27 @@ class GroupController extends ChangeNotifier {
           schedule: schedule,
           clearSchedule: clearSchedule,
           address: address,
+          sharedGroupIds: shared,
         ) ??
         Place(
-          id: _places.newPlaceId(c.id),
-          groupId: c.id,
+          id: _places.newPlaceId(me),
+          groupId: '',
           name: name.trim(),
           center: center,
           radiusMeters: radiusMeters,
           category: category,
           schedule: schedule,
           address: address,
-          createdBy: _requireUser().uid,
+          createdBy: me,
           createdAt: DateTime.now(),
+          sharedGroupIds: shared,
         );
-    final Place saved = await _places.savePlace(place);
-    if (existing == null) {
+    final Place saved = await _places.saveOwnPlace(
+      place,
+      previousShared: existing?.sharedGroupIds ?? const <String>[],
+    );
+    final String? active = activeGroup?.id;
+    if (existing == null && active != null && shared.contains(active)) {
       for (final GroupMember m in members.where(
         (GroupMember m) => m.uid != uid && m.sharingLocation,
       )) {
@@ -635,12 +707,30 @@ class GroupController extends ChangeNotifier {
     return saved;
   }
 
-  Future<void> deletePlace(String placeId) async {
-    final Place? existing = placeById(placeId);
-    if (existing != null && !existing.canBeEditedBy(uid)) {
+  /// Muda só com quem o local é compartilhado.
+  Future<Place> setPlaceSharing(String placeId, Set<String> groupIds) async {
+    final Place? p = _masterFor(placeId);
+    if (p == null) {
       throw const AppException(AppErrorCode.permissionDenied);
     }
-    await _places.deletePlace(_requireGroup().id, placeId);
+    return savePlace(
+      id: placeId,
+      name: p.name,
+      center: p.center,
+      radiusMeters: p.radiusMeters,
+      category: p.category,
+      schedule: p.schedule,
+      address: p.address,
+      shareWith: groupIds,
+    );
+  }
+
+  Future<void> deletePlace(String placeId) async {
+    final Place? existing = _masterFor(placeId);
+    if (existing == null) {
+      throw const AppException(AppErrorCode.permissionDenied);
+    }
+    await _places.deleteOwnPlace(existing);
   }
 
   Future<void> setAlert(
@@ -666,12 +756,6 @@ class GroupController extends ChangeNotifier {
     final AppUser? u = user;
     if (u == null) throw const AppException(AppErrorCode.sessionExpired);
     return u;
-  }
-
-  Group _requireGroup() {
-    final Group? c = activeGroup;
-    if (c == null) throw const AppException(AppErrorCode.notFound);
-    return c;
   }
 
   void _cancelGroup(String id) {
@@ -701,6 +785,7 @@ class GroupController extends ChangeNotifier {
       unawaited(_writeLiveWatch(prevGroup, prevUid, null));
     }
     _prefsSub?.cancel();
+    _ownPlacesSub?.cancel();
     _temporaryTimer?.cancel();
     _session.removeListener(_sync);
     _settings.removeListener(_pushTrackingContext);

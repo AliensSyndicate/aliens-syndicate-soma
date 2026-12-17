@@ -8,6 +8,7 @@ import '../../features/auth/legal_document_screen.dart';
 import '../../features/groups/add_members_screen.dart';
 import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/group_create_screen.dart';
+import '../../features/places/my_places_screen.dart';
 import '../../features/groups/join_with_invite_screen.dart';
 import '../../features/groups/group_edit_screen.dart';
 import '../../features/groups/remove_members_screen.dart';
@@ -46,6 +47,7 @@ abstract final class AppRouter {
       AppRoutes.smartNotifications => const SmartNotificationsScreen(),
       AppRoutes.privacy => const PrivacyScreen(),
       AppRoutes.locationPrivacy => const LocationPrivacyScreen(),
+      AppRoutes.myPlaces => const MyPlacesScreen(),
       AppRoutes.about => const AboutScreen(),
       AppRoutes.createGroup => const GroupCreateScreen(),
       AppRoutes.joinWithInvite => JoinWithInviteScreen(
@@ -113,6 +115,7 @@ abstract final class AppRouter {
     AppRoutes.smartNotifications ||
     AppRoutes.privacy ||
     AppRoutes.locationPrivacy ||
+    AppRoutes.myPlaces ||
     AppRoutes.about => BackgroundColors.grouped,
     _ => BackgroundColors.screen,
   };

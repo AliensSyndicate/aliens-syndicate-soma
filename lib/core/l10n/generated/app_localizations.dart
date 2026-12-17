@@ -2553,6 +2553,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will share nothing until you choose to.'**
   String get joinNoSharingNote;
+
+  /// No description provided for @placeVisibilityHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to'**
+  String get placeVisibilityHeader;
+
+  /// No description provided for @placeVisibilityOnlyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get placeVisibilityOnlyMe;
+
+  /// No description provided for @placeVisibilityShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {count} group(s)'**
+  String placeVisibilityShared(int count);
+
+  /// No description provided for @placeSharedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {groups}'**
+  String placeSharedWith(String groups);
+
+  /// No description provided for @myPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'My places'**
+  String get myPlaces;
+
+  /// No description provided for @myPlacesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Your places'**
+  String get myPlacesHeader;
+
+  /// No description provided for @myPlacesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no saved places. They stay private until you share them.'**
+  String get myPlacesEmpty;
+
+  /// No description provided for @placesSharedWithMeHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared in {group}'**
+  String placesSharedWithMeHeader(String group);
 }
 
 class _AppLocalizationsDelegate
