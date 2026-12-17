@@ -55,10 +55,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/logo.svg
-    - assets/images/brand.svg
-    - assets/images/rastro.svg
-    - assets/images/login_map_bg.png
+    - assets/images/
 
 # Gerar ícones: dart run flutter_launcher_icons
 flutter_launcher_icons:

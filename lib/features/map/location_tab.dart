@@ -229,7 +229,8 @@ class _LocationTabState extends State<LocationTab>
         (start >= MapTokens.sheetMaxSize - 0.01 && delta < -0.015)) {
       target = _closedExtent;
     } else {
-      target = (current - _closedExtent).abs() <=
+      target =
+          (current - _closedExtent).abs() <=
               (current - MapTokens.sheetMaxSize).abs()
           ? _closedExtent
           : MapTokens.sheetMaxSize;
@@ -662,12 +663,12 @@ class _LocationTabState extends State<LocationTab>
         const double edgePinMargin = (Sizes.edgeMarker - Sizes.edgeBody) / 2;
         const EdgeInsets edgeInsets = EdgeInsets.all(edgePinMargin);
         final List<MapPin> pins = <MapPin>[
-          for (final CircleMember m in located)
-            _pinFor(m, circles, home, now),
+          for (final CircleMember m in located) _pinFor(m, circles, home, now),
         ];
         final MemberLocation? ownLocation = _ownLocation(circles);
         final MapLayerSpec mapSpec = MapLayerSpec(
-          initialCenter: ownLocation?.coordinate ??
+          initialCenter:
+              ownLocation?.coordinate ??
               (located.isEmpty
                   ? null
                   : _locationOf(located.first, circles)!.coordinate),
@@ -795,9 +796,8 @@ class _LocationTabState extends State<LocationTab>
                           showBadge: home.hasUnreadNotifications,
                           onPressed: () {
                             home.setHasUnreadNotifications(false);
-                            Navigator.of(
-                              context,
-                            ).pushNamed(AppRoutes.notifications);
+                            Navigator.of(context)
+                                .pushNamed(AppRoutes.notifications);
                           },
                         ),
                         const SizedBox(width: Sizes.navGap),
@@ -913,9 +913,8 @@ class _LocationTabState extends State<LocationTab>
                                     ValueKey<String>('sheet-places'),
                                   ],
                                   selected: home.sheetTab.index,
-                                  onChanged: (int i) => home.selectSheetTab(
-                                    SheetTab.values[i],
-                                  ),
+                                  onChanged: (int i) =>
+                                      home.selectSheetTab(SheetTab.values[i]),
                                 ),
                               ),
                               const SizedBox(height: Spacings.sm),
@@ -987,7 +986,7 @@ class _LocationTabState extends State<LocationTab>
 class _BrandLogo extends StatelessWidget {
   const _BrandLogo();
 
-  static const String asset = 'assets/images/brand.svg';
+  static const String asset = 'assets/images/brand_inverse.svg';
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
