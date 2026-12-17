@@ -68,6 +68,29 @@ class FirestoreUserRepository implements UserRepository {
   @override
   Future<void> deleteUserData(String uid) async {
     await _guard(() async {
+      // Locais (e suas cópias nos grupos), aparelhos de push e preferências de
+      // privacidade não podem sobreviver à conta: ficam em subcoleções/documentos
+      // próprios que a exclusão do perfil não leva junto.
+      final QuerySnapshot<Map<String, dynamic>> places = await _db
+          .collection(FirestorePaths.userPlaces(uid))
+          .get();
+      final QuerySnapshot<Map<String, dynamic>> devices = await _db
+          .collection('${FirestorePaths.user(uid)}/devices')
+          .get();
+      final WriteBatch batch = _db.batch();
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> d in places.docs) {
+        final List<dynamic> shared =
+            (d.data()['sharedGroupIds'] as List<dynamic>?) ?? const <dynamic>[];
+        for (final Object? g in shared) {
+          batch.delete(_db.doc('${FirestorePaths.places(g as String)}/${d.id}'));
+        }
+        batch.delete(d.reference);
+      }
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> d in devices.docs) {
+        batch.delete(d.reference);
+      }
+      batch.delete(_db.doc(FirestorePaths.sharingPrefs(uid)));
+      await batch.commit();
       await _db.doc(FirestorePaths.user(uid)).delete();
     });
     try {

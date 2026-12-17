@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Cada categoria corresponde a um canal de notificação no Android.
-enum NotificationChannel { placeAlerts, battery, checkIns }
+enum NotificationChannel { placeAlerts, battery, checkIns, requests }
 
 abstract interface class NotificationService {
   Future<void> initialize();
@@ -45,6 +45,23 @@ class LocalNotificationService implements NotificationService {
           macOS: darwin,
         ),
       );
+      // Cria os canais já na inicialização: as mensagens push (FCM) apontam
+      // para eles pelo id e, sem isso, cairiam no canal genérico do sistema.
+      final AndroidFlutterLocalNotificationsPlugin? android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        for (final NotificationChannel c in NotificationChannel.values) {
+          await android.createNotificationChannel(
+            AndroidNotificationChannel(
+              c.name,
+              channelNames[c] ?? c.name,
+              importance: Importance.high,
+            ),
+          );
+        }
+      }
       _ready = true;
     } on Object catch (e) {
       debugPrint('Notifications unavailable: $e');

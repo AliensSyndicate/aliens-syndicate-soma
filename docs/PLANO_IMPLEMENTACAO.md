@@ -140,13 +140,13 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 | Rota com aviso de posição desatualizada | FEITO | Sem teste automatizado (usa `url_launcher`) |
 | Atribuição Mapbox/OSM sempre visível | PARCIAL | Texto fixo; falta o logotipo (asset do Mapbox) |
 | Locais: só o criador edita/exclui | FEITO | Regras testadas no Emulator; UI somente leitura para não criadores |
-| Locais compartilhados por grupo (`placeShares`), visibilidade "Somente eu", foto, tela "Lugares" | PENDENTE | Hoje o local pertence a um grupo; falta o modelo por usuário |
+| Locais por usuário (`users/{uid}/places`), "Somente eu" por padrão, cópias por grupo em `placeShares`, tela "Meus lugares" | FEITO | `places_ownership_test`, `rules.test.js`, `places_migration.test.js`. A cópia só é aceita se o local do dono lista o grupo (`getAfter`); quem sai do grupo deixa de ser visto. Migração dos locais antigos em `functions/migrations/places_to_owners.js` (dry-run por padrão, não executada). Falta a foto do local |
 | Renomear `circles` para `groups` | FEITO | Código, regras, Functions; migração em `functions/migrations/rename_circles_to_groups.js` (não executada) |
 | Privacidade por conexão (exata/aproximada/nenhuma), pausa, compartilhar por um tempo | FEITO | `privacy_domain_test`, `privacy_flow_test`, `rules.test.js`. A aproximada é o centro de uma célula de ~1 km, sem endereço/lugar/direção/velocidade. "Compartilhar por 1 h/8 h" termina pelo app: se ele estiver fechado, o encerramento ocorre na próxima abertura |
 | Agenda recorrente de compartilhamento (Plus) | PENDENTE | Exige execução em segundo plano/servidor |
 | Convites por link/QR com token, expiração, revogação e aprovação por qualquer membro | FEITO | `invites.test.js` (Emulator), `rules.test.js`, `invites_test.dart`. Só o hash do token é guardado; o link aparece uma única vez; capacidade e cobrança revalidadas na aprovação. Quem entra por link começa sem compartilhar |
 | Deferred deep link (abrir o app já no convite) | PENDENTE | Precisa do domínio, Universal Links/App Links e `apple-app-site-association`/`assetlinks.json`. Hoje: colar o link ou ler o QR dentro do app |
-| "Cheguei bem" por push, FCM com Aprovar/Recusar | PENDENTE | Sem `firebase_messaging`; hoje só notificação local |
+| Push FCM: aviso de pedido de entrada e "Cheguei bem" | PARCIAL | `functions/push.test.js` (Emulator, FCM simulado), `push_test.dart`, `rules.test.js`. Token em `users/{uid}/devices/{id}` com idioma; texto localizado no servidor; tokens mortos removidos; "Cheguei bem" com limite de 1 a cada 2 min, sem localização; toque abre o grupo. **Falta:** botões Aprovar/Recusar dentro da notificação (hoje o toque abre o grupo, onde estão os botões), push de chegada/saída vindo do servidor (hoje só notificação local), chave APNs, entitlement `aps-environment` e capability Push no Xcode (o `Info.plist` já tem `remote-notification`; não há arquivo `.entitlements`), prova em aparelho real, implantação das Functions |
 | Faixas Plus, capacidade e upsell (regra) | FEITO | `plus_domain_test`, `rules.test.js` (vaga extra recusada no servidor); falta a tela do upsell e a compra |
 | Ciclo 7+7 dias, restauração, limpeza agendada com revalidação | FEITO | `billing.test.js`, `group_cleanup.test.js` (Emulator). Não implantado |
 | Webhook RevenueCat | PARCIAL | `revenuecat.test.js`; falta segredo, produtos `bruci_plus_<n>` e SDK no app |
@@ -180,3 +180,12 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 4. Há usuários reais em produção? Define a janela da migração `circles`→`groups`.
 5. Logotipo do Mapbox: fornecer o asset oficial.
 6. Quem entra por link deve começar com nível de privacidade mais restrito (ex.: aproximada) em vez de exata?
+
+
+## Observações do módulo "Locais e push"
+
+- `groups/{gid}/places` virou `groups/{gid}/placeShares`; o local-mestre mora em `users/{uid}/places/{id}` com `sharedGroupIds`. Se o dono sai de um grupo, o mestre ainda o lista, mas as regras escondem as cópias; alertas de outros membros criados a partir dele podem ficar órfãos.
+- A exclusão de conta agora apaga também os locais do usuário (e suas cópias), os aparelhos de push e as preferências de privacidade.
+- As APIs `getToken`/`onTokenRefresh` do `firebase_messaging` 17 estão marcadas como obsoletas em favor de `register()`/`onRegistered`, que entregam um Firebase Installation ID. Mantive o token clássico porque é o alvo que o Admin SDK (`sendEach`) aceita; migrar exige validar o envio direto por FID.
+- Push de grupo em segundo plano com o app morto no iOS depende da chave APNs no Firebase; sem ela, só o Android recebe.
+- Decisão em aberto #7: o texto do push de pedido de entrada mostra o nome do solicitante e o nome do grupo na tela bloqueada. Se isso for sensível, trocar por um texto genérico.

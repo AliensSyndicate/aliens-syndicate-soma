@@ -12,6 +12,8 @@ import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_invite_repository.dart';
+import '../services/push/fcm_push_service.dart';
+import '../services/push/push_service.dart';
 import '../data/firebase/firestore_place_repository.dart';
 import '../data/firebase/firestore_privacy_repository.dart';
 import '../data/firebase/firestore_user_repository.dart';
@@ -60,6 +62,7 @@ abstract final class ProductionBootstrap {
         NotificationChannel.placeAlerts: l10n.channelPlaceAlerts,
         NotificationChannel.battery: l10n.channelBattery,
         NotificationChannel.checkIns: l10n.channelCheckIns,
+        NotificationChannel.requests: l10n.channelRequests,
       },
     );
 
@@ -97,6 +100,7 @@ abstract final class ProductionBootstrap {
         geocoding: geocodingService,
       ),
       notifications: notificationService,
+      push: firebaseReady ? FcmPushService() : const NoopPushService(),
       permissions: DevicePermissionService(
         location: locationSource,
         notifications: notificationService,

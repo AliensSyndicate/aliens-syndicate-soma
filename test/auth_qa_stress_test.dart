@@ -214,6 +214,7 @@ AppServices _buildServices(_FaultyAuthRepository auth) {
     battery: base.battery,
     geocoding: base.geocoding,
     notifications: base.notifications,
+    push: base.push,
     permissions: base.permissions,
     actions: base.actions,
     photos: base.photos,

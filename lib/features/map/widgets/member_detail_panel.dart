@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_scope.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/l10n/error_messages.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_routes.dart';
@@ -41,6 +42,16 @@ class MemberDetailPanel extends StatelessWidget {
       );
     }
     context.services.backends.actions.openDirections(location.coordinate);
+  }
+
+  /// "Cheguei bem": avisa os outros membros dos grupos (sem enviar localização).
+  Future<void> _arrivedSafe(BuildContext context, AppLocalizations l10n) async {
+    try {
+      await context.services.backends.push.sendArrivedSafe();
+      if (context.mounted) showAppSnack(context, l10n.arrivedSafeSent);
+    } on Object catch (e) {
+      if (context.mounted) showAppSnack(context, l10n.errorMessage(e));
+    }
   }
 
   @override
@@ -116,6 +127,19 @@ class MemberDetailPanel extends StatelessWidget {
                   ),
                 ),
               ),
+              if (isMe) ...<Widget>[
+                const SizedBox(width: Spacings.sm),
+                Expanded(
+                  child: AppButton(
+                    key: const ValueKey<String>('arrived-safe'),
+                    label: l10n.arrivedSafe,
+                    icon: AppIcons.check,
+                    variant: AppButtonVariant.secondary,
+                    small: true,
+                    onPressed: () => _arrivedSafe(context, l10n),
+                  ),
+                ),
+              ],
               if (!isMe) ...<Widget>[
                 const SizedBox(width: Spacings.sm),
                 Expanded(

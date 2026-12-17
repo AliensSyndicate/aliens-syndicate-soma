@@ -711,5 +711,8 @@
   "myPlaces": "Mis lugares",
   "myPlacesHeader": "Tus lugares",
   "myPlacesEmpty": "No tienes lugares guardados. Son privados hasta que los compartas.",
-  "placesSharedWithMeHeader": "Compartidos en {group}"
+  "placesSharedWithMeHeader": "Compartidos en {group}",
+  "channelRequests": "Solicitudes",
+  "arrivedSafe": "Llegué bien",
+  "arrivedSafeSent": "Tus grupos fueron avisados"
 }

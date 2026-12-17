@@ -11,6 +11,10 @@ exports.onUserWritten = require('./user_codes').onUserWritten;
 exports.invites = require('./invites').invites;
 exports.onGroupDeleted = require('./invites').onGroupDeleted;
 
+// Push (FCM): pedido para entrar e "Cheguei bem". Ver push.js.
+exports.arrivedSafe = require('./push').arrivedSafeCall;
+exports.onJoinRequestCreated = require('./push').onJoinRequestCreated;
+
 // Grupos Plus: webhook de cobrança (RevenueCat) e varredura agendada que exclui
 // grupos DELETADOS com revalidação transacional. Ver billing.js e group_cleanup.js.
 exports.billingWebhook = require('./revenuecat').billingWebhook;

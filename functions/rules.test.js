@@ -237,3 +237,17 @@ test('invites and join requests: members read, nobody writes from the client', a
   // e ninguém se auto-adiciona ao grupo por fora
   await assertFails(as('eve').doc('groups/g1').update({memberIds: ['ana', 'bia', 'eve']}));
 });
+
+// ---- Push -------------------------------------------------------------------
+
+test('device tokens belong to their owner', async () => {
+  await seed(async () => {});
+  const dev = {token: 'abc', platform: 'android', locale: 'pt-BR', updatedAt: NOW};
+  await assertSucceeds(as('ana').doc('users/ana/devices/d1').set(dev));
+  await assertSucceeds(as('ana').doc('users/ana/devices/d1').get());
+  await assertFails(as('bia').doc('users/ana/devices/d1').get());
+  await assertFails(as('bia').doc('users/ana/devices/d2').set(dev));
+  await assertFails(as('ana').doc('users/ana/devices/d3').set({...dev, token: ''}));
+  await assertFails(as('ana').doc('users/ana/devices/d3').set({...dev, platform: 'web'}));
+  await assertSucceeds(as('ana').doc('users/ana/devices/d1').delete());
+});

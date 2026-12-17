@@ -2601,6 +2601,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared in {group}'**
   String placesSharedWithMeHeader(String group);
+
+  /// No description provided for @channelRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get channelRequests;
+
+  /// No description provided for @arrivedSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'I arrived safely'**
+  String get arrivedSafe;
+
+  /// No description provided for @arrivedSafeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your groups were notified'**
+  String get arrivedSafeSent;
 }
 
 class _AppLocalizationsDelegate

@@ -1475,4 +1475,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String placesSharedWithMeHeader(String group) {
     return 'Compartilhados em $group';
   }
+
+  @override
+  String get channelRequests => 'Pedidos';
+
+  @override
+  String get arrivedSafe => 'Cheguei bem';
+
+  @override
+  String get arrivedSafeSent => 'Seus grupos foram avisados';
 }

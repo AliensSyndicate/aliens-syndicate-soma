@@ -19,6 +19,7 @@ import '../services/permissions/permission_service.dart';
 import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
+import '../services/push/push_service.dart';
 
 class MemoryBackends {
   MemoryBackends({AuthSession? session, AppSettings settings = const AppSettings()})
@@ -48,6 +49,7 @@ class MemoryBackends {
   final ScriptedLocationSource location = ScriptedLocationSource();
   final FixedBatterySource battery = FixedBatterySource(const BatteryReading(80, false));
   final RecordingNotificationService notifications = RecordingNotificationService();
+  final MemoryPushService push = MemoryPushService();
   final MemoryPermissionService permissions = MemoryPermissionService();
   final RecordingExternalActions actions = RecordingExternalActions();
   final MemoryNearbyPlacesService nearbyPlaces = MemoryNearbyPlacesService();
@@ -70,6 +72,7 @@ class MemoryBackends {
         geocoding: const NoGeocodingService(),
         nearbyPlaces: nearbyPlaces,
         notifications: notifications,
+        push: push,
         permissions: permissions,
         actions: actions,
         photos: _NoPhotoPicker(),

@@ -31,7 +31,7 @@ class BruciApp extends StatelessWidget {
     child: RepaintBoundary(
       key: repaintKey,
       child: MaterialApp(
-        navigatorKey: navigatorKey,
+        navigatorKey: navigatorKey ?? services.navigatorKey,
         debugShowCheckedModeBanner: false,
         // Barras de sistema padrão: cor principal de tela. Telas com outra cor sobrescrevem em AppRouter.
         builder: (BuildContext context, Widget? child) => SystemBars(

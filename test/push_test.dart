@@ -1,0 +1,146 @@
+import 'package:bruci/app/app_scope.dart';
+import 'package:bruci/app/app_services.dart';
+import 'package:bruci/core/l10n/formatters.dart';
+import 'package:bruci/core/l10n/l10n.dart';
+import 'package:bruci/data/models/group_member.dart';
+import 'package:bruci/features/map/widgets/member_detail_panel.dart';
+import 'package:bruci/app/bruci_app.dart';
+import 'package:bruci/bootstrap/memory_backends.dart';
+import 'package:bruci/core/design/app_theme.dart';
+import 'package:bruci/core/l10n/localized_alert_texts.dart';
+import 'package:bruci/data/models/app_settings.dart';
+import 'package:bruci/data/models/app_user.dart';
+import 'package:bruci/data/models/auth_session.dart';
+import 'package:bruci/domain/push/push_payload.dart';
+import 'package:bruci/services/notifications/notification_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+AppUser _user(String uid) {
+  final DateTime now = DateTime.now();
+  return AppUser(uid: uid, firstName: uid, lastName: 'T', email: '$uid@x.com', createdAt: now, updatedAt: now);
+}
+
+void main() {
+  group('PushPayload', () {
+    test('reads the data of each notification type', () {
+      final PushPayload join = PushPayload.fromData(<String, dynamic>{
+        'type': 'joinRequest',
+        'groupId': 'g1',
+        'requesterUid': 'eve',
+      });
+      expect(join.type, PushType.joinRequest);
+      expect(join.groupId, 'g1');
+      expect(join.requesterUid, 'eve');
+      final PushPayload safe = PushPayload.fromData(<String, dynamic>{'type': 'arrivedSafe', 'fromUid': 'ana'});
+      expect(safe.type, PushType.arrivedSafe);
+      expect(safe.fromUid, 'ana');
+    });
+
+    test('anything else is harmless', () {
+      expect(PushPayload.fromData(null).type, PushType.unknown);
+      expect(PushPayload.fromData(<String, dynamic>{'type': 42, 'groupId': 7}).type, PushType.unknown);
+      expect(PushPayload.fromData(<String, dynamic>{'type': 'joinRequest', 'groupId': ''}).groupId, isNull);
+    });
+  });
+
+  group('app wiring', () {
+    Future<(AppServices, MemoryBackends)> pumpApp(WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1500, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final MemoryBackends mem = MemoryBackends(
+        session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+        settings: const AppSettings(permissionsPrimerSeen: true),
+      );
+      await mem.users.saveUser(_user('owner'));
+      final AppServices app = AppServices(
+        mem.toBackends(),
+        alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+      )..start();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await app.groups.createGroup('Family');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpWidget(BruciApp(services: app));
+      await tester.pump(const Duration(milliseconds: 500));
+      return (app, mem);
+    }
+
+    testWidgets('the device is registered for the signed-in account and removed on sign out', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem) = await pumpApp(tester);
+      expect(mem.push.registered.keys, <String>['owner']);
+      expect(mem.push.registered['owner'], matches(RegExp(r'^[a-z]{2}-[A-Z]{2}$')));
+      await tester.runAsync(() => app.session.signOut());
+      await tester.pump();
+      expect(mem.push.registered, isEmpty, reason: 'unregistered while still authenticated');
+      app.dispose();
+    });
+
+    testWidgets('tapping a join-request notification opens that group', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem) = await pumpApp(tester);
+      final String id = app.groups.activeGroup!.id;
+      mem.push.tap(PushPayload(type: PushType.joinRequest, groupId: id, requesterUid: 'eve'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('group-invite-link')), findsOneWidget, reason: 'group page is open');
+      app.dispose();
+    });
+
+    testWidgets('a tap for a group I am not in does nothing', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem) = await pumpApp(tester);
+      mem.push.tap(const PushPayload(type: PushType.joinRequest, groupId: 'nao-sou-membro'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('group-invite-link')), findsNothing);
+      app.dispose();
+    });
+
+    testWidgets('a message received with the app open is shown as a local notification', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem) = await pumpApp(tester);
+      mem.push.deliver(
+        const PushMessage(
+          title: 'Family',
+          body: 'Eve wants to join',
+          payload: PushPayload(type: PushType.joinRequest, groupId: 'g'),
+        ),
+      );
+      await tester.pump();
+      final entry = mem.notifications.entries.single;
+      expect(entry.channel, NotificationChannel.requests);
+      expect(entry.body, 'Eve wants to join');
+      app.dispose();
+    });
+
+    testWidgets('the "I arrived safely" button on my own panel asks the backend to notify my groups', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem) = await pumpApp(tester);
+      final GroupMember me = app.groups.me!;
+      await tester.pumpWidget(
+        AppScope(
+          services: app,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: Builder(
+              builder: (BuildContext context) => Scaffold(
+                body: MemberDetailPanel(
+                  member: me,
+                  isMe: true,
+                  fmt: Formatters(const Locale('en'), context.l10n, DistanceUnit.metric),
+                  onClose: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('arrived-safe')));
+      await tester.pump();
+      expect(mem.push.arrivedSafeCalls, hasLength(1));
+      expect(find.text('Your groups were notified'), findsOneWidget);
+      // Para os outros membros não há esse botão.
+      expect(find.text('Directions'), findsNothing);
+      app.dispose();
+    });
+  });
+}

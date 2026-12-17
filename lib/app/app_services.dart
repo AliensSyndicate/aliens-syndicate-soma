@@ -1,3 +1,11 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
+
+import '../core/l10n/locale_resolver.dart';
+import '../core/navigation/app_routes.dart';
+import '../domain/push/push_payload.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cache_repository.dart';
 import '../data/repositories/group_repository.dart';
@@ -25,6 +33,7 @@ import '../services/platform/external_actions.dart';
 import '../data/repositories/invite_repository.dart';
 import '../data/repositories/privacy_repository.dart';
 import '../services/platform/photo_picker.dart';
+import '../services/push/push_service.dart';
 import '../services/platform/sharing_tile.dart';
 
 class AppBackends {
@@ -46,6 +55,7 @@ class AppBackends {
     required this.geocoding,
     this.nearbyPlaces = const NoopNearbyPlacesService(),
     required this.notifications,
+    required this.push,
     required this.permissions,
     required this.actions,
     required this.photos,
@@ -68,6 +78,7 @@ class AppBackends {
   final GeocodingService geocoding;
   final NearbyPlacesService nearbyPlaces;
   final NotificationService notifications;
+  final PushService push;
   final PermissionService permissions;
   final ExternalActions actions;
   final PhotoPicker photos;
@@ -104,6 +115,10 @@ class AppServices {
       cache: backends.cache,
       settings: settings,
     );
+    session.beforeSignOut = (String uid) {
+      if (_pushUid == uid) _pushUid = null;
+      return backends.push.unregister(uid);
+    };
     groups = GroupController(
       session: session,
       settings: settings,
@@ -129,13 +144,99 @@ class AppServices {
   late final GroupController groups;
   final HomeController home = HomeController();
 
+  /// Navegador do app: usado para abrir a tela certa ao tocar em uma notificação.
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  final List<StreamSubscription<Object?>> _pushSubs = <StreamSubscription<Object?>>[];
+  String? _pushUid;
+  PushPayload? _pendingTap;
+
   void start() {
     _tileSync ??= SharingTileSync(groups: groups, tile: _sharingTile);
     session.start();
     groups.start();
+    if (_pushSubs.isEmpty) {
+      session.addListener(_syncPush);
+      _pushSubs
+        ..add(backends.push.taps.listen(_onPushTap))
+        ..add(backends.push.foreground.listen(_onPushForeground));
+      _syncPush();
+    }
+  }
+
+  /// Registra o aparelho para a conta atual e o remove quando ela sai.
+  void _syncPush() {
+    final String? uid = session.stage == SessionStage.ready ? groups.uid : null;
+    if (uid == _pushUid) {
+      _openPendingTap();
+      return;
+    }
+    final String? previous = _pushUid;
+    _pushUid = uid;
+    if (previous != null) unawaited(backends.push.unregister(previous));
+    if (uid != null) {
+      final Locale locale = AppLocales.resolve(
+        PlatformDispatcher.instance.locales,
+      );
+      unawaited(
+        backends.push.register(
+          uid: uid,
+          locale: '${locale.languageCode}-${locale.countryCode}',
+        ),
+      );
+      _openPendingTap();
+    }
+  }
+
+  void _onPushTap(PushPayload payload) {
+    _pendingTap = payload;
+    _openPendingTap();
+  }
+
+  /// Abre a tela da notificação assim que o app estiver pronto (logado e com o
+  /// navegador montado); antes disso a intenção fica guardada.
+  void _openPendingTap() {
+    final PushPayload? payload = _pendingTap;
+    final NavigatorState? nav = navigatorKey.currentState;
+    if (payload == null || nav == null || session.stage != SessionStage.ready) {
+      return;
+    }
+    _pendingTap = null;
+    switch (payload.type) {
+      case PushType.joinRequest:
+        final String? id = payload.groupId;
+        if (id != null && groups.groupById(id) != null) {
+          nav.pushNamed(AppRoutes.groupDetail, arguments: id);
+        }
+      case PushType.arrivedSafe:
+        home.selectTab(HomeTab.home);
+        final String? from = payload.fromUid;
+        if (from != null) home.selectMember(from);
+      case PushType.unknown:
+        break;
+    }
+  }
+
+  /// Com o app aberto o sistema não mostra a notificação: mostramos nós.
+  void _onPushForeground(PushMessage message) {
+    home.setHasUnreadNotifications(true);
+    unawaited(
+      backends.notifications.show(
+        channel: message.payload.type == PushType.joinRequest
+            ? NotificationChannel.requests
+            : NotificationChannel.checkIns,
+        title: message.title,
+        body: message.body,
+      ),
+    );
   }
 
   void dispose() {
+    session.removeListener(_syncPush);
+    for (final StreamSubscription<Object?> s in _pushSubs) {
+      s.cancel();
+    }
+    _pushSubs.clear();
     _tileSync?.dispose();
     home.dispose();
     groups.dispose();

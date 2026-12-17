@@ -324,7 +324,21 @@ class SessionController extends ChangeNotifier {
   Future<void> completePermissionsPrimer() =>
       _settings.update((s) => s.copyWith(permissionsPrimerSeen: true));
 
+  /// Chamado antes de encerrar a sessão, ainda autenticado (ex.: remover o
+  /// registro de push do aparelho para que ele pare de receber avisos da conta).
+  Future<void> Function(String uid)? beforeSignOut;
+
+  Future<void> _prepareToLeave(String uid) async {
+    try {
+      await beforeSignOut?.call(uid);
+    } on Object catch (e) {
+      debugPrint('Before sign-out failed: $e');
+    }
+  }
+
   Future<void> signOut() async {
+    final String? uid = _session?.uid;
+    if (uid != null) await _prepareToLeave(uid);
     await _auth.signOut();
     await _cache.clear();
   }
@@ -332,6 +346,7 @@ class SessionController extends ChangeNotifier {
   Future<bool> deleteAccount() async {
     final AuthSession? s = _session;
     if (s == null) return false;
+    await _prepareToLeave(s.uid);
     return _guard(() async {
       for (final Group c in List<Group>.of(_groupList)) {
         await _groups.leaveGroup(c.id, s.uid);
