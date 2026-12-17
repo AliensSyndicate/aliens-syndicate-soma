@@ -156,6 +156,21 @@ service cloud.firestore {
     }
 
     // ---- Plus subscriptions ------------------------------------------------
+    // Invites and join requests are created and decided only by the `invites`
+    // Cloud Function (token hashed, capacity and billing rechecked on the
+    // server). Members list a group's invites (ids are hashes, never links) and
+    // pending requests; a person reads only their own request.
+    match /groupInvites/{inviteId} {
+      allow read: if isMember(resource.data.groupId);
+      allow write: if false;
+    }
+
+    match /groupJoinRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isMember(resource.data.groupId));
+      allow write: if false;
+    }
+
     // Each person reads and writes only their own privacy preferences.
     match /sharingPrefs/{uid} {
       allow read, write: if isSelf(uid);

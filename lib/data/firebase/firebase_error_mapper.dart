@@ -35,6 +35,22 @@ abstract final class FirebaseErrorMapper {
       }, details: '${error.plugin}/${error.code}');
     }
     if (error is FirebaseFunctionsException) {
+      // As Functions de convite explicam o motivo na mensagem.
+      final AppErrorCode? reason = switch (error.message) {
+        'invite-invalid' => AppErrorCode.inviteInvalid,
+        'invite-expired' => AppErrorCode.inviteExpired,
+        'invite-revoked' => AppErrorCode.inviteRevoked,
+        'group-unavailable' || 'group-inactive' => AppErrorCode.groupUnavailable,
+        'group-full' => AppErrorCode.groupFull,
+        'already-member' => AppErrorCode.alreadyMember,
+        'request-rejected' => AppErrorCode.requestRejected,
+        'too-many-invites' ||
+        'too-many-requests' => AppErrorCode.tooManyRequests,
+        _ => null,
+      };
+      if (reason != null) {
+        return AppException(reason, details: 'functions/${error.code}');
+      }
       return AppException(switch (error.code) {
         'permission-denied' || 'unauthenticated' => AppErrorCode.permissionDenied,
         'unavailable' || 'deadline-exceeded' => AppErrorCode.network,

@@ -2349,6 +2349,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have no connections yet.'**
   String get locationPrivacyEmpty;
+
+  /// No description provided for @errorInviteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite link isn\'t valid.'**
+  String get errorInviteInvalid;
+
+  /// No description provided for @errorInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite link has expired. Ask for a new one.'**
+  String get errorInviteExpired;
+
+  /// No description provided for @errorInviteRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite link was cancelled.'**
+  String get errorInviteRevoked;
+
+  /// No description provided for @errorGroupUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This group isn\'t available right now.'**
+  String get errorGroupUnavailable;
+
+  /// No description provided for @errorRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was declined. Try again later.'**
+  String get errorRequestRejected;
+
+  /// No description provided for @inviteByLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite by link'**
+  String get inviteByLink;
+
+  /// No description provided for @inviteByLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link can ask to join. A member must approve before they get in.'**
+  String get inviteByLinkBody;
+
+  /// No description provided for @inviteCreateLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create link'**
+  String get inviteCreateLink;
+
+  /// No description provided for @inviteLinkReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Link ready'**
+  String get inviteLinkReady;
+
+  /// No description provided for @inviteLinkOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy or share it now: for your safety it is shown only once.'**
+  String get inviteLinkOnce;
+
+  /// No description provided for @inviteLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get inviteLinkCopied;
+
+  /// No description provided for @inviteShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my group on Bruci: {link}'**
+  String inviteShareText(String link);
+
+  /// No description provided for @inviteActiveHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Active links'**
+  String get inviteActiveHeader;
+
+  /// No description provided for @inviteExpiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String inviteExpiresAt(String date);
+
+  /// No description provided for @inviteRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get inviteRevoke;
+
+  /// No description provided for @inviteRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Link revoked'**
+  String get inviteRevoked;
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get inviteExpired;
+
+  /// No description provided for @joinRequestsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests to join'**
+  String get joinRequestsHeader;
+
+  /// No description provided for @joinRequestApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get joinRequestApprove;
+
+  /// No description provided for @joinRequestReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get joinRequestReject;
+
+  /// No description provided for @joinRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the group'**
+  String joinRequestApproved(String name);
+
+  /// No description provided for @joinRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined'**
+  String get joinRequestRejected;
+
+  /// No description provided for @joinWithInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with an invite'**
+  String get joinWithInvite;
+
+  /// No description provided for @joinPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the invite link'**
+  String get joinPasteHint;
+
+  /// No description provided for @joinScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get joinScanQr;
+
+  /// No description provided for @joinCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check invite'**
+  String get joinCheck;
+
+  /// No description provided for @joinPreviewMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members · invited by {inviter}'**
+  String joinPreviewMembers(int count, String inviter);
+
+  /// No description provided for @joinAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to join'**
+  String get joinAsk;
+
+  /// No description provided for @joinSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. A member needs to approve it.'**
+  String get joinSent;
+
+  /// No description provided for @joinPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get joinPending;
+
+  /// No description provided for @joinCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get joinCancelRequest;
+
+  /// No description provided for @joinAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in this group.'**
+  String get joinAlreadyMember;
+
+  /// No description provided for @joinGroupFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This group is full right now.'**
+  String get joinGroupFull;
+
+  /// No description provided for @joinNoSharingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You will share nothing until you choose to.'**
+  String get joinNoSharingNote;
 }
 
 class _AppLocalizationsDelegate

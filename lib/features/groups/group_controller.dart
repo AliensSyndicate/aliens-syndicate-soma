@@ -17,6 +17,8 @@ import '../../data/repositories/group_repository.dart';
 import '../../data/repositories/connection_repository.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/place_repository.dart';
+import '../../data/models/group_invite.dart';
+import '../../data/repositories/invite_repository.dart';
 import '../../data/repositories/privacy_repository.dart';
 import '../../domain/privacy/sharing_level.dart';
 import '../../services/location/location_tracker.dart';
@@ -31,6 +33,7 @@ class GroupController extends ChangeNotifier {
     required GroupRepository groups,
     required ConnectionRepository connections,
     required PrivacyRepository privacy,
+    required InviteRepository invites,
     required PlaceRepository places,
     required EventRepository events,
     required CacheRepository cache,
@@ -41,6 +44,7 @@ class GroupController extends ChangeNotifier {
        _groups = groups,
        _connections = connections,
        _privacy = privacy,
+       _invites = invites,
        _places = places,
        _events = events,
        _cache = cache,
@@ -56,6 +60,7 @@ class GroupController extends ChangeNotifier {
   final GroupRepository _groups;
   final ConnectionRepository _connections;
   final PrivacyRepository _privacy;
+  final InviteRepository _invites;
   final PlaceRepository _places;
   final EventRepository _events;
   final CacheRepository _cache;
@@ -196,6 +201,33 @@ class GroupController extends ChangeNotifier {
       if (cached.isNotEmpty) _members[c.id] = cached;
     }
   }
+
+  // ---- Convites -----------------------------------------------------------
+
+  Future<CreatedInvite> createInvite(String groupId, {Duration? ttl}) =>
+      _invites.createInvite(groupId, ttl: ttl);
+
+  Future<void> revokeInvite(String groupId, String inviteId) =>
+      _invites.revokeInvite(groupId, inviteId);
+
+  Stream<List<GroupInvite>> watchInvites(String groupId) =>
+      _invites.watchInvites(groupId);
+
+  Future<InvitePreview> previewInvite(String token) => _invites.preview(token);
+
+  Future<void> requestJoin(String token) => _invites.requestJoin(token);
+
+  Future<void> cancelJoinRequest(String token) =>
+      _invites.cancelRequest(token);
+
+  Stream<List<JoinRequest>> watchJoinRequests(String groupId) =>
+      _invites.watchPendingRequests(groupId);
+
+  Future<void> decideJoinRequest(
+    String groupId,
+    String requesterUid, {
+    required bool approve,
+  }) => _invites.decide(groupId, requesterUid, approve: approve);
 
   // ---- Privacidade -------------------------------------------------------
 

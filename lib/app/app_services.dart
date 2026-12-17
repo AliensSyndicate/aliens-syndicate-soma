@@ -22,6 +22,7 @@ import '../services/notifications/notification_service.dart';
 import '../services/permissions/permission_service.dart';
 import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
+import '../data/repositories/invite_repository.dart';
 import '../data/repositories/privacy_repository.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
@@ -33,6 +34,7 @@ class AppBackends {
     required this.groups,
     required this.connections,
     required this.privacy,
+    required this.invites,
     required this.places,
     required this.history,
     required this.events,
@@ -54,6 +56,7 @@ class AppBackends {
   final GroupRepository groups;
   final ConnectionRepository connections;
   final PrivacyRepository privacy;
+  final InviteRepository invites;
   final PlaceRepository places;
   final HistoryRepository history;
   final EventRepository events;
@@ -107,6 +110,7 @@ class AppServices {
       groups: backends.groups,
       connections: backends.connections,
       privacy: backends.privacy,
+      invites: backends.invites,
       places: backends.places,
       events: backends.events,
       cache: backends.cache,

@@ -690,5 +690,70 @@
     }
   },
   "sharingConnectionsHeader": "Connections",
-  "locationPrivacyEmpty": "You have no connections yet."
+  "locationPrivacyEmpty": "You have no connections yet.",
+  "errorInviteInvalid": "This invite link isn't valid.",
+  "errorInviteExpired": "This invite link has expired. Ask for a new one.",
+  "errorInviteRevoked": "This invite link was cancelled.",
+  "errorGroupUnavailable": "This group isn't available right now.",
+  "errorRequestRejected": "Your request was declined. Try again later.",
+  "inviteByLink": "Invite by link",
+  "inviteByLinkBody": "Anyone with the link can ask to join. A member must approve before they get in.",
+  "inviteCreateLink": "Create link",
+  "inviteLinkReady": "Link ready",
+  "inviteLinkOnce": "Copy or share it now: for your safety it is shown only once.",
+  "inviteLinkCopied": "Link copied",
+  "inviteShareText": "Join my group on Bruci: {link}",
+  "@inviteShareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteActiveHeader": "Active links",
+  "inviteExpiresAt": "Expires {date}",
+  "@inviteExpiresAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoke": "Revoke",
+  "inviteRevoked": "Link revoked",
+  "inviteExpired": "Expired",
+  "joinRequestsHeader": "Requests to join",
+  "joinRequestApprove": "Approve",
+  "joinRequestReject": "Decline",
+  "joinRequestApproved": "{name} joined the group",
+  "@joinRequestApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRequestRejected": "Request declined",
+  "joinWithInvite": "Join with an invite",
+  "joinPasteHint": "Paste the invite link",
+  "joinScanQr": "Scan QR code",
+  "joinCheck": "Check invite",
+  "joinPreviewMembers": "{count} members · invited by {inviter}",
+  "@joinPreviewMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "inviter": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAsk": "Ask to join",
+  "joinSent": "Request sent. A member needs to approve it.",
+  "joinPending": "Waiting for approval",
+  "joinCancelRequest": "Cancel request",
+  "joinAlreadyMember": "You are already in this group.",
+  "joinGroupFull": "This group is full right now.",
+  "joinNoSharingNote": "You will share nothing until you choose to."
 }

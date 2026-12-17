@@ -8,6 +8,7 @@ import '../../features/auth/legal_document_screen.dart';
 import '../../features/groups/add_members_screen.dart';
 import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/group_create_screen.dart';
+import '../../features/groups/join_with_invite_screen.dart';
 import '../../features/groups/group_edit_screen.dart';
 import '../../features/groups/remove_members_screen.dart';
 import '../../features/history/member_history_screen.dart';
@@ -47,6 +48,9 @@ abstract final class AppRouter {
       AppRoutes.locationPrivacy => const LocationPrivacyScreen(),
       AppRoutes.about => const AboutScreen(),
       AppRoutes.createGroup => const GroupCreateScreen(),
+      AppRoutes.joinWithInvite => JoinWithInviteScreen(
+        initialLink: args is String ? args : null,
+      ),
       AppRoutes.placeEditor => PlaceEditorScreen(
         placeId: args is PlaceEditorArgs ? args.placeId : null,
         initialCenter: args is PlaceEditorArgs ? args.initialCenter : null,

@@ -203,6 +203,7 @@ AppServices _buildServices(_FaultyAuthRepository auth) {
     groups: base.groups,
     connections: base.connections,
     privacy: base.privacy,
+    invites: base.invites,
     places: base.places,
     history: base.history,
     events: base.events,

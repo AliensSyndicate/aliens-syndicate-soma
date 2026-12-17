@@ -1333,4 +1333,119 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get locationPrivacyEmpty => 'Aún no tienes conexiones.';
+
+  @override
+  String get errorInviteInvalid => 'Este enlace de invitación no es válido.';
+
+  @override
+  String get errorInviteExpired =>
+      'Este enlace de invitación caducó. Pide uno nuevo.';
+
+  @override
+  String get errorInviteRevoked => 'Este enlace de invitación fue cancelado.';
+
+  @override
+  String get errorGroupUnavailable =>
+      'Este grupo no está disponible por ahora.';
+
+  @override
+  String get errorRequestRejected =>
+      'Tu solicitud fue rechazada. Inténtalo más tarde.';
+
+  @override
+  String get inviteByLink => 'Invitar por enlace';
+
+  @override
+  String get inviteByLinkBody =>
+      'Quien tenga el enlace puede pedir unirse. Un miembro debe aprobar antes.';
+
+  @override
+  String get inviteCreateLink => 'Crear enlace';
+
+  @override
+  String get inviteLinkReady => 'Enlace listo';
+
+  @override
+  String get inviteLinkOnce =>
+      'Cópialo o compártelo ahora: por seguridad solo se muestra una vez.';
+
+  @override
+  String get inviteLinkCopied => 'Enlace copiado';
+
+  @override
+  String inviteShareText(String link) {
+    return 'Únete a mi grupo en Bruci: $link';
+  }
+
+  @override
+  String get inviteActiveHeader => 'Enlaces activos';
+
+  @override
+  String inviteExpiresAt(String date) {
+    return 'Caduca $date';
+  }
+
+  @override
+  String get inviteRevoke => 'Revocar';
+
+  @override
+  String get inviteRevoked => 'Enlace revocado';
+
+  @override
+  String get inviteExpired => 'Caducado';
+
+  @override
+  String get joinRequestsHeader => 'Solicitudes para unirse';
+
+  @override
+  String get joinRequestApprove => 'Aprobar';
+
+  @override
+  String get joinRequestReject => 'Rechazar';
+
+  @override
+  String joinRequestApproved(String name) {
+    return '$name se unió al grupo';
+  }
+
+  @override
+  String get joinRequestRejected => 'Solicitud rechazada';
+
+  @override
+  String get joinWithInvite => 'Unirse con una invitación';
+
+  @override
+  String get joinPasteHint => 'Pega el enlace de invitación';
+
+  @override
+  String get joinScanQr => 'Escanear código QR';
+
+  @override
+  String get joinCheck => 'Verificar invitación';
+
+  @override
+  String joinPreviewMembers(int count, String inviter) {
+    return '$count miembros · invitación de $inviter';
+  }
+
+  @override
+  String get joinAsk => 'Pedir unirse';
+
+  @override
+  String get joinSent => 'Solicitud enviada. Un miembro debe aprobarla.';
+
+  @override
+  String get joinPending => 'Esperando aprobación';
+
+  @override
+  String get joinCancelRequest => 'Cancelar solicitud';
+
+  @override
+  String get joinAlreadyMember => 'Ya estás en este grupo.';
+
+  @override
+  String get joinGroupFull => 'Este grupo está lleno por ahora.';
+
+  @override
+  String get joinNoSharingNote => 'No compartes nada hasta que lo decidas.';
 }

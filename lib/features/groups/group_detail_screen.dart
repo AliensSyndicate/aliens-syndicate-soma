@@ -16,6 +16,8 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/section_header.dart';
 import '../groups/group_controller.dart';
+import 'invite_link_sheet.dart';
+import 'join_requests_section.dart';
 
 class GroupDetailScreen extends StatefulWidget {
   /// Se [groupId] for nulo, usa o grupo ativo no mapa.
@@ -126,6 +128,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                 ),
                 child: _InfoCard(group: group, onTap: () => _edit(group)),
               ),
+              JoinRequestsSection(groupId: group.id),
               Padding(
                 padding: const EdgeInsets.only(left: Spacings.lg),
                 child: SectionHeader(l10n.membersHeader(members.length)),
@@ -171,6 +174,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                     icon: AppIcons.userAdd,
                     title: l10n.groupAddPeople,
                     onTap: () => _addPeople(group),
+                  ),
+                  ActionCard(
+                    key: const ValueKey<String>('group-invite-link'),
+                    icon: AppIcons.share,
+                    title: l10n.inviteByLink,
+                    onTap: () => showInviteLinkSheet(context, group),
                   ),
                   ActionCard(
                     key: const ValueKey<String>('group-sharing'),

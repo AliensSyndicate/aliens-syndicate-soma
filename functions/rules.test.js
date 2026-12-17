@@ -176,3 +176,26 @@ test('pausing, leaving and removal can delete stored positions', async () => {
   await assertSucceeds(as('bia').doc('groups/g1/members/ana/locations/approx').delete());
   await assertFails(as('eve').doc('groups/g1/members/ana/locations/approx').delete());
 });
+
+// ---- Convites -----------------------------------------------------------------
+
+test('invites and join requests: members read, nobody writes from the client', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db);
+    await db.doc('groupInvites/h1').set({groupId: 'g1', createdBy: 'ana', expiresAt: NOW + 1000, revokedAt: null});
+    await db.doc('groupJoinRequests/g1_eve').set({groupId: 'g1', uid: 'eve', status: 'pending'});
+  });
+  await assertSucceeds(as('bia').collection('groupInvites').where('groupId', '==', 'g1').get());
+  await assertFails(as('eve').collection('groupInvites').where('groupId', '==', 'g1').get());
+  await assertSucceeds(as('bia').collection('groupJoinRequests').where('groupId', '==', 'g1').get());
+  // a própria pessoa lê a sua solicitação, mas não a dos outros
+  await assertSucceeds(as('eve').doc('groupJoinRequests/g1_eve').get());
+  await assertFails(as('zed').doc('groupJoinRequests/g1_eve').get());
+  // criar, aprovar ou revogar só pela Function
+  await assertFails(as('bia').doc('groupInvites/h2').set({groupId: 'g1', createdBy: 'bia', expiresAt: NOW + 1}));
+  await assertFails(as('bia').doc('groupInvites/h1').update({revokedAt: NOW}));
+  await assertFails(as('eve').doc('groupJoinRequests/g1_eve').update({status: 'approved'}));
+  await assertFails(as('eve').doc('groupJoinRequests/g1_eve2').set({groupId: 'g1', uid: 'eve', status: 'approved'}));
+  // e ninguém se auto-adiciona ao grupo por fora
+  await assertFails(as('eve').doc('groups/g1').update({memberIds: ['ana', 'bia', 'eve']}));
+});

@@ -7,6 +7,10 @@ initializeApp();
 exports.connections = require('./connections').connections;
 exports.onUserWritten = require('./user_codes').onUserWritten;
 
+// Convites de grupo por link/QR (token com hash, expiração, revogação, aprovação).
+exports.invites = require('./invites').invites;
+exports.onGroupDeleted = require('./invites').onGroupDeleted;
+
 // Grupos Plus: webhook de cobrança (RevenueCat) e varredura agendada que exclui
 // grupos DELETADOS com revalidação transacional. Ver billing.js e group_cleanup.js.
 exports.billingWebhook = require('./revenuecat').billingWebhook;

@@ -78,15 +78,30 @@ class GroupsScreen extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: bottom + Spacings.md,
-                child: Center(
-                  child: AppButton(
-                    key: const ValueKey<String>('groups-create'),
-                    label: l10n.actionCreate,
-                    icon: AppIcons.add,
-                    expand: false,
-                    onPressed: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.createGroup),
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    AppButton(
+                      key: const ValueKey<String>('groups-join'),
+                      label: l10n.joinWithInvite,
+                      icon: AppIcons.qrCode,
+                      variant: AppButtonVariant.secondary,
+                      expand: false,
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.joinWithInvite),
+                    ),
+                    const SizedBox(width: Spacings.sm),
+                    AppButton(
+                      key: const ValueKey<String>('groups-create'),
+                      label: l10n.actionCreate,
+                      icon: AppIcons.add,
+                      expand: false,
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.createGroup),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -1327,4 +1327,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationPrivacyEmpty => 'You have no connections yet.';
+
+  @override
+  String get errorInviteInvalid => 'This invite link isn\'t valid.';
+
+  @override
+  String get errorInviteExpired =>
+      'This invite link has expired. Ask for a new one.';
+
+  @override
+  String get errorInviteRevoked => 'This invite link was cancelled.';
+
+  @override
+  String get errorGroupUnavailable => 'This group isn\'t available right now.';
+
+  @override
+  String get errorRequestRejected =>
+      'Your request was declined. Try again later.';
+
+  @override
+  String get inviteByLink => 'Invite by link';
+
+  @override
+  String get inviteByLinkBody =>
+      'Anyone with the link can ask to join. A member must approve before they get in.';
+
+  @override
+  String get inviteCreateLink => 'Create link';
+
+  @override
+  String get inviteLinkReady => 'Link ready';
+
+  @override
+  String get inviteLinkOnce =>
+      'Copy or share it now: for your safety it is shown only once.';
+
+  @override
+  String get inviteLinkCopied => 'Link copied';
+
+  @override
+  String inviteShareText(String link) {
+    return 'Join my group on Bruci: $link';
+  }
+
+  @override
+  String get inviteActiveHeader => 'Active links';
+
+  @override
+  String inviteExpiresAt(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get inviteRevoke => 'Revoke';
+
+  @override
+  String get inviteRevoked => 'Link revoked';
+
+  @override
+  String get inviteExpired => 'Expired';
+
+  @override
+  String get joinRequestsHeader => 'Requests to join';
+
+  @override
+  String get joinRequestApprove => 'Approve';
+
+  @override
+  String get joinRequestReject => 'Decline';
+
+  @override
+  String joinRequestApproved(String name) {
+    return '$name joined the group';
+  }
+
+  @override
+  String get joinRequestRejected => 'Request declined';
+
+  @override
+  String get joinWithInvite => 'Join with an invite';
+
+  @override
+  String get joinPasteHint => 'Paste the invite link';
+
+  @override
+  String get joinScanQr => 'Scan QR code';
+
+  @override
+  String get joinCheck => 'Check invite';
+
+  @override
+  String joinPreviewMembers(int count, String inviter) {
+    return '$count members · invited by $inviter';
+  }
+
+  @override
+  String get joinAsk => 'Ask to join';
+
+  @override
+  String get joinSent => 'Request sent. A member needs to approve it.';
+
+  @override
+  String get joinPending => 'Waiting for approval';
+
+  @override
+  String get joinCancelRequest => 'Cancel request';
+
+  @override
+  String get joinAlreadyMember => 'You are already in this group.';
+
+  @override
+  String get joinGroupFull => 'This group is full right now.';
+
+  @override
+  String get joinNoSharingNote => 'You will share nothing until you choose to.';
 }

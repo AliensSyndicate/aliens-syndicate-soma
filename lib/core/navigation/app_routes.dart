@@ -14,6 +14,7 @@ abstract final class AppRoutes {
   static const String locationPrivacy = '/settings/location-privacy';
   static const String about = '/settings/about';
   static const String createGroup = '/group/create';
+  static const String joinWithInvite = '/group/join';
   static const String groupDetail = '/group';
   static const String groupEdit = '/group/edit';
   static const String groupAddMembers = '/group/add';

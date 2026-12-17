@@ -142,16 +142,35 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 | Locais: só o criador edita/exclui | FEITO | Regras testadas no Emulator; UI somente leitura para não criadores |
 | Locais compartilhados por grupo (`placeShares`), visibilidade "Somente eu", foto, tela "Lugares" | PENDENTE | Hoje o local pertence a um grupo; falta o modelo por usuário |
 | Renomear `circles` para `groups` | FEITO | Código, regras, Functions; migração em `functions/migrations/rename_circles_to_groups.js` (não executada) |
-| Privacidade por conexão (exata/aproximada/nenhuma), pausa, agenda | PENDENTE | |
-| Convites (aceite, link com token, QR, solicitações), deferred deep link | PENDENTE | Precisa do domínio dos links |
+| Privacidade por conexão (exata/aproximada/nenhuma), pausa, compartilhar por um tempo | FEITO | `privacy_domain_test`, `privacy_flow_test`, `rules.test.js`. A aproximada é o centro de uma célula de ~1 km, sem endereço/lugar/direção/velocidade. "Compartilhar por 1 h/8 h" termina pelo app: se ele estiver fechado, o encerramento ocorre na próxima abertura |
+| Agenda recorrente de compartilhamento (Plus) | PENDENTE | Exige execução em segundo plano/servidor |
+| Convites por link/QR com token, expiração, revogação e aprovação por qualquer membro | FEITO | `invites.test.js` (Emulator), `rules.test.js`, `invites_test.dart`. Só o hash do token é guardado; o link aparece uma única vez; capacidade e cobrança revalidadas na aprovação. Quem entra por link começa sem compartilhar |
+| Deferred deep link (abrir o app já no convite) | PENDENTE | Precisa do domínio, Universal Links/App Links e `apple-app-site-association`/`assetlinks.json`. Hoje: colar o link ou ler o QR dentro do app |
 | "Cheguei bem" por push, FCM com Aprovar/Recusar | PENDENTE | Sem `firebase_messaging`; hoje só notificação local |
 | Faixas Plus, capacidade e upsell (regra) | FEITO | `plus_domain_test`, `rules.test.js` (vaga extra recusada no servidor); falta a tela do upsell e a compra |
 | Ciclo 7+7 dias, restauração, limpeza agendada com revalidação | FEITO | `billing.test.js`, `group_cleanup.test.js` (Emulator). Não implantado |
 | Webhook RevenueCat | PARCIAL | `revenuecat.test.js`; falta segredo, produtos `bruci_plus_<n>` e SDK no app |
 | Acesso por status (inativo/deletado bloqueado) | FEITO | `rules.test.js` |
 | Histórico 30 dias, relatórios, alertas inteligentes, Acompanhar, Modo Destino | PENDENTE | |
-| Regras: leitura de localização só por autorizado | PARCIAL | Só membros leem; falta o recorte por conexão |
+| Regras: leitura de localização só por autorizado | FEITO | Posição em `members/{uid}/locations/{exact,approx}`; restrição por conexão vence a permissão de grupo (`rules.test.js`). O perfil do membro não carrega mais posição |
 | Testes de integração Android/iOS, background, links, pagamentos reais | PENDENTE | Exige dispositivo e contas de loja |
+
+### Observações da etapa Privacidade e Convites
+
+- **Dados antigos:** posições gravadas no documento do membro (formato anterior)
+  deixam de ser exibidas e podem ser apagadas; o app passa a gravar só em
+  `members/{uid}/locations`. Não há migração: a próxima publicação de cada pessoa
+  preenche os novos documentos.
+- **Nível padrão:** quem não tem regra própria vê a posição exata (padrão
+  configurável em "Demais pessoas"). Quem entra por link não é conexão, então
+  cai nesse padrão: vale decidir se ele deve ser mais restritivo.
+- **Domínio dos links:** `INVITE_BASE_URL` (dart-define) ainda é um marcador
+  (`https://bruci.example`), pois o domínio não foi informado.
+- **Índice novo:** `groupInvites (groupId, expiresAt)` em `firestore.indexes.json`;
+  precisa de deploy dos índices junto com as regras e as Functions `invites` e
+  `onGroupDeleted`.
+- **Storage:** `firebase/storage-lifecycle.json` (regra de `rastros/`) foi
+  removido do repositório; se a regra já foi aplicada ao bucket, remova-a lá.
 
 ### Decisões abertas para o dono
 
@@ -160,3 +179,4 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 3. Chave APNs e configuração do FCM nos dois sistemas.
 4. Há usuários reais em produção? Define a janela da migração `circles`→`groups`.
 5. Logotipo do Mapbox: fornecer o asset oficial.
+6. Quem entra por link deve começar com nível de privacidade mais restrito (ex.: aproximada) em vez de exata?

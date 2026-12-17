@@ -233,7 +233,7 @@ void main() {
       app.dispose();
     });
 
-    testWidgets('there is no way to find or join a group', (WidgetTester tester) async {
+    testWidgets('groups cannot be searched or discovered; joining takes an invite', (WidgetTester tester) async {
       final AppServices app = await pumpApp(tester, backends());
       expect(find.byKey(const ValueKey<String>('groups-search')), findsNothing);
       expect(find.byKey(const ValueKey<String>('groups-find')), findsNothing);
