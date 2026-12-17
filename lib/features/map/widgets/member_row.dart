@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/models/circle_member.dart';
+import '../../../data/models/group_member.dart';
 import '../../../domain/presence/member_status.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_list_tile.dart';
@@ -20,7 +20,7 @@ class MemberRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final CircleMember member;
+  final GroupMember member;
   final bool isMe;
   final Formatters fmt;
   final DateTime now;

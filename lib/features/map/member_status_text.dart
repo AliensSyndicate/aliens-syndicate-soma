@@ -1,6 +1,6 @@
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group_member.dart';
 import '../../data/models/member_location.dart';
 import '../../domain/presence/member_status.dart';
 
@@ -11,7 +11,7 @@ class MemberStatusText {
   final String? secondary;
 
   static MemberStatusText of(
-    CircleMember member,
+    GroupMember member,
     AppLocalizations l10n,
     Formatters fmt,
     DateTime now,

@@ -2,83 +2,83 @@ import 'dart:typed_data';
 
 import '../../core/errors/app_exception.dart';
 import '../models/app_user.dart';
-import '../models/circle.dart';
-import '../models/circle_member.dart';
+import '../models/group.dart';
+import '../models/group_member.dart';
 import '../models/connection_profile.dart';
 import '../models/member_location.dart';
-import '../repositories/circle_repository.dart';
+import '../repositories/group_repository.dart';
 import 'memory_connection_repository.dart';
 import 'memory_store.dart';
 
-class MemoryCircleRepository implements CircleRepository {
-  MemoryCircleRepository({MemoryConnectionRepository? connections})
+class MemoryGroupRepository implements GroupRepository {
+  MemoryGroupRepository({MemoryConnectionRepository? connections})
     : connections = connections ?? MemoryConnectionRepository();
 
   final MemoryConnectionRepository connections;
 
-  final MemoryCollection<Circle> circles = MemoryCollection<Circle>();
-  final MemoryCollection<CircleMember> members =
-      MemoryCollection<CircleMember>();
+  final MemoryCollection<Group> groups = MemoryCollection<Group>();
+  final MemoryCollection<GroupMember> members =
+      MemoryCollection<GroupMember>();
 
-  String _memberKey(String circleId, String uid) => '$circleId/$uid';
+  String _memberKey(String groupId, String uid) => '$groupId/$uid';
 
   @override
-  Stream<List<Circle>> watchCircles(String uid) => circles.watch(
-    (Iterable<Circle> all) =>
-        all.where((Circle c) => c.hasMember(uid)).toList()
-          ..sort((Circle a, Circle b) => a.createdAt.compareTo(b.createdAt)),
+  Stream<List<Group>> watchGroups(String uid) => groups.watch(
+    (Iterable<Group> all) =>
+        all.where((Group c) => c.hasMember(uid)).toList()
+          ..sort((Group a, Group b) => a.createdAt.compareTo(b.createdAt)),
   );
 
   @override
-  Stream<List<CircleMember>> watchMembers(String circleId) => members.watch(
-    (Iterable<CircleMember> all) =>
-        all.where((CircleMember m) => m.circleId == circleId).toList(),
+  Stream<List<GroupMember>> watchMembers(String groupId) => members.watch(
+    (Iterable<GroupMember> all) =>
+        all.where((GroupMember m) => m.groupId == groupId).toList(),
   );
 
   @override
-  Future<Circle> createCircle({
+  Future<Group> createGroup({
     required String name,
     required AppUser owner,
   }) async {
     final DateTime now = DateTime.now();
-    final Circle circle = Circle(
-      id: circles.newId('circle'),
+    final Group group = Group(
+      id: groups.newId('group'),
       name: name.trim(),
       ownerId: owner.uid,
       memberIds: <String>[owner.uid],
       createdAt: now,
     );
-    circles.put(circle.id, circle);
-    _addMember(circle.id, owner);
-    return circle;
+    groups.put(group.id, group);
+    _addMember(group.id, owner);
+    return group;
   }
 
   @override
   Future<void> addMember(
-    String circleId, {
+    String groupId, {
     required AppUser adder,
     required ConnectionProfile person,
   }) async {
-    final Circle? circle = circles[circleId];
-    if (circle == null || !circle.hasMember(adder.uid)) {
+    final Group? group = groups[groupId];
+    if (group == null || !group.hasMember(adder.uid)) {
       throw const AppException(AppErrorCode.permissionDenied);
     }
-    if (circle.hasMember(person.uid)) {
+    if (group.hasMember(person.uid)) {
       throw const AppException(AppErrorCode.alreadyMember);
     }
-    if (circle.isFull) throw const AppException(AppErrorCode.groupFull);
+    if (group.isFull) throw const AppException(AppErrorCode.groupFull);
     if (!connections.areConnected(adder.uid, person.uid)) {
       throw const AppException(AppErrorCode.notConnected);
     }
-    circles.put(
-      circleId,
-      circle.copyWith(memberIds: <String>[...circle.memberIds, person.uid]),
+    groups.put(
+      groupId,
+      group.copyWith(memberIds: <String>[...group.memberIds, person.uid]),
     );
     members.put(
-      _memberKey(circleId, person.uid),
-      CircleMember(
+      _memberKey(groupId, person.uid),
+      GroupMember(
         uid: person.uid,
-        circleId: circleId,
+        groupId: groupId,
         firstName: person.firstName,
         lastName: person.lastName,
         photoUrl: person.photoUrl,
@@ -89,12 +89,12 @@ class MemoryCircleRepository implements CircleRepository {
     );
   }
 
-  void _addMember(String circleId, AppUser user) {
+  void _addMember(String groupId, AppUser user) {
     members.put(
-      _memberKey(circleId, user.uid),
-      CircleMember(
+      _memberKey(groupId, user.uid),
+      GroupMember(
         uid: user.uid,
-        circleId: circleId,
+        groupId: groupId,
         firstName: user.firstName,
         lastName: user.lastName,
         photoUrl: user.photoUrl,
@@ -103,27 +103,27 @@ class MemoryCircleRepository implements CircleRepository {
     );
   }
 
-  void seedMember(CircleMember member) {
-    members.put(_memberKey(member.circleId, member.uid), member);
-    final Circle? circle = circles[member.circleId];
-    if (circle != null && !circle.hasMember(member.uid)) {
-      circles.put(
-        circle.id,
-        circle.copyWith(memberIds: <String>[...circle.memberIds, member.uid]),
+  void seedMember(GroupMember member) {
+    members.put(_memberKey(member.groupId, member.uid), member);
+    final Group? group = groups[member.groupId];
+    if (group != null && !group.hasMember(member.uid)) {
+      groups.put(
+        group.id,
+        group.copyWith(memberIds: <String>[...group.memberIds, member.uid]),
       );
     }
   }
 
   @override
   Future<void> updateGroup(
-    String circleId, {
+    String groupId, {
     String? name,
     String? description,
   }) async {
-    final Circle? c = circles[circleId];
+    final Group? c = groups[groupId];
     if (c == null) return;
-    circles.put(
-      circleId,
+    groups.put(
+      groupId,
       c.copyWith(
         name: name?.trim(),
         description: description?.trim(),
@@ -132,54 +132,54 @@ class MemoryCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) async {
-    final String url = 'memory://group/$circleId/${bytes.length}';
-    final Circle? c = circles[circleId];
-    if (c != null) circles.put(circleId, c.copyWith(photoUrl: url));
+  Future<String> uploadGroupPhoto(String groupId, Uint8List bytes) async {
+    final String url = 'memory://group/$groupId/${bytes.length}';
+    final Group? c = groups[groupId];
+    if (c != null) groups.put(groupId, c.copyWith(photoUrl: url));
     return url;
   }
 
   @override
-  Future<void> leaveCircle(String circleId, String uid) async {
-    final Circle? c = circles[circleId];
+  Future<void> leaveGroup(String groupId, String uid) async {
+    final Group? c = groups[groupId];
     if (c == null) return;
     _dropMember(c, uid);
   }
 
   @override
-  Future<void> removeMember(String circleId, String uid) async {
-    final Circle? c = circles[circleId];
+  Future<void> removeMember(String groupId, String uid) async {
+    final Group? c = groups[groupId];
     if (c == null || !c.hasMember(uid)) {
       throw const AppException(AppErrorCode.notFound);
     }
     _dropMember(c, uid);
   }
 
-  void _dropMember(Circle c, String uid) {
+  void _dropMember(Group c, String uid) {
     final List<String> remaining = c.memberIds
         .where((String id) => id != uid)
         .toList();
     members.remove(_memberKey(c.id, uid));
     if (remaining.isEmpty) {
-      circles.remove(c.id);
+      groups.remove(c.id);
     } else {
-      circles.put(c.id, c.copyWith(memberIds: remaining));
+      groups.put(c.id, c.copyWith(memberIds: remaining));
     }
   }
 
   @override
   Future<void> setLocationSharing(
-    String circleId,
+    String groupId,
     String uid, {
     required bool enabled,
   }) async {
-    final CircleMember? m = members[_memberKey(circleId, uid)];
+    final GroupMember? m = members[_memberKey(groupId, uid)];
     if (m == null) return;
     members.put(
-      _memberKey(circleId, uid),
-      CircleMember(
+      _memberKey(groupId, uid),
+      GroupMember(
         uid: m.uid,
-        circleId: m.circleId,
+        groupId: m.groupId,
         firstName: m.firstName,
         lastName: m.lastName,
         photoUrl: m.photoUrl,
@@ -191,11 +191,11 @@ class MemoryCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<void> updateMemberProfile(String circleId, AppUser user) async {
-    final CircleMember? m = members[_memberKey(circleId, user.uid)];
+  Future<void> updateMemberProfile(String groupId, AppUser user) async {
+    final GroupMember? m = members[_memberKey(groupId, user.uid)];
     if (m == null) return;
     members.put(
-      _memberKey(circleId, user.uid),
+      _memberKey(groupId, user.uid),
       m.copyWith(
         firstName: user.firstName,
         lastName: user.lastName,
@@ -206,27 +206,27 @@ class MemoryCircleRepository implements CircleRepository {
 
   @override
   Future<void> publishLocation(
-    String circleId,
+    String groupId,
     String uid,
     MemberLocation location,
   ) async {
-    final CircleMember? m = members[_memberKey(circleId, uid)];
+    final GroupMember? m = members[_memberKey(groupId, uid)];
     if (m == null || !m.sharingLocation) return;
     final MemberLocation? stored = m.location;
     if (stored != null && stored.timestamp.isAfter(location.timestamp)) return;
-    members.put(_memberKey(circleId, uid), m.copyWith(location: location));
+    members.put(_memberKey(groupId, uid), m.copyWith(location: location));
   }
 
   @override
   Future<void> setLiveWatch(
-    String circleId,
+    String groupId,
     String uid, {
     DateTime? until,
   }) async {
-    final CircleMember? m = members[_memberKey(circleId, uid)];
+    final GroupMember? m = members[_memberKey(groupId, uid)];
     if (m == null) return;
     members.put(
-      _memberKey(circleId, uid),
+      _memberKey(groupId, uid),
       m.copyWith(liveWatchUntil: until, clearLiveWatch: until == null),
     );
   }

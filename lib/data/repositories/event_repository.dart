@@ -1,10 +1,10 @@
-import '../models/circle_event.dart';
+import '../models/group_event.dart';
 
 /// Eventos operacionais do grupo (chegada, saída, bateria, entrada de membro).
 abstract interface class EventRepository {
-  Stream<List<CircleEvent>> watchEvents(String circleId, DateTime since);
+  Stream<List<GroupEvent>> watchEvents(String groupId, DateTime since);
 
-  Future<void> addEvent(CircleEvent event);
+  Future<void> addEvent(GroupEvent event);
 
-  String newEventId(String circleId);
+  String newEventId(String groupId);
 }

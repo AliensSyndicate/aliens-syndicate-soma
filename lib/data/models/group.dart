@@ -2,8 +2,8 @@ import '../../core/utils/map_reader.dart';
 
 /// Grupo privado sem administrador: todos os membros têm as mesmas permissões,
 /// apenas conexões podem ser adicionadas e o grupo só é excluído quando o último membro sai.
-class Circle {
-  const Circle({
+class Group {
+  const Group({
     required this.id,
     required this.name,
     this.description = '',
@@ -45,12 +45,12 @@ class Circle {
     return (a + b).toUpperCase();
   }
 
-  Circle copyWith({
+  Group copyWith({
     String? name,
     String? description,
     String? photoUrl,
     List<String>? memberIds,
-  }) => Circle(
+  }) => Group(
     id: id,
     name: name ?? this.name,
     description: description ?? this.description,
@@ -70,7 +70,7 @@ class Circle {
     'createdAt': createdAt.millisecondsSinceEpoch,
   };
 
-  static Circle fromMap(Map<String, dynamic> map) => Circle(
+  static Group fromMap(Map<String, dynamic> map) => Group(
     id: map.str('id'),
     name: map.str('name'),
     description: map.str('description'),

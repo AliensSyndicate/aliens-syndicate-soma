@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
-import '../../data/models/circle.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group.dart';
+import '../../data/models/group_member.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_icon.dart';
 
@@ -16,9 +16,9 @@ class GroupTile extends StatelessWidget {
     required this.onAddPeople,
   });
 
-  final Circle group;
+  final Group group;
 
-  final List<CircleMember> members;
+  final List<GroupMember> members;
   final VoidCallback onOpen;
   final VoidCallback onAddPeople;
 
@@ -32,7 +32,7 @@ class GroupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final List<CircleMember> shown = members.take(maxPictures).toList();
+    final List<GroupMember> shown = members.take(maxPictures).toList();
     // A célula "+" é sempre a última; se ainda não houver membros carregados,
     // exibe o avatar do grupo para evitar um quadrado vazio.
     final int cells = shown.length + 1;
@@ -73,7 +73,7 @@ class GroupTile extends StatelessWidget {
                               photoUrl: group.photoUrl,
                               size: size,
                             ),
-                          for (final CircleMember m in shown)
+                          for (final GroupMember m in shown)
                             AppAvatar(
                               seed: m.uid,
                               initials: m.initials,

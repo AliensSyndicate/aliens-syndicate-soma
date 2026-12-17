@@ -1,6 +1,6 @@
 import '../app/app_services.dart';
 import '../data/memory/memory_auth_repository.dart';
-import '../data/memory/memory_circle_repository.dart';
+import '../data/memory/memory_group_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
@@ -27,7 +27,7 @@ class MemoryBackends {
   final MemoryUserRepository users = MemoryUserRepository();
   late final MemoryConnectionRepository connections =
       MemoryConnectionRepository(users: users);
-  late final MemoryCircleRepository circles = MemoryCircleRepository(
+  late final MemoryGroupRepository groups = MemoryGroupRepository(
     connections: connections,
   );
   final MemoryPlaceRepository places = MemoryPlaceRepository();
@@ -46,7 +46,7 @@ class MemoryBackends {
   AppBackends toBackends() => AppBackends(
         auth: auth,
         users: users,
-        circles: circles,
+        groups: groups,
         connections: connections,
         places: places,
         history: history,

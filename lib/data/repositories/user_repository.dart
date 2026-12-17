@@ -9,7 +9,7 @@ abstract interface class UserRepository {
 
   Future<void> saveUser(AppUser user);
 
-  Future<void> setActiveCircle(String uid, String? circleId);
+  Future<void> setActiveGroup(String uid, String? groupId);
 
   Future<String> uploadPhoto(String uid, Uint8List bytes);
 

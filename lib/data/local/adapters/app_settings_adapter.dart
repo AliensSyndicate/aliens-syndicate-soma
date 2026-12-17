@@ -23,7 +23,7 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       lowBatteryAlertsEnabled: (f[3] as bool?) ?? true,
       checkInNotificationsEnabled: (f[4] as bool?) ?? true,
       permissionsPrimerSeen: (f[6] as bool?) ?? false,
-      lastSeenCircleId: f[7] as String?,
+      lastSeenGroupId: f[7] as String?,
     );
   }
 
@@ -42,6 +42,6 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(6)
       ..write(obj.permissionsPrimerSeen)
       ..writeByte(7)
-      ..write(obj.lastSeenCircleId);
+      ..write(obj.lastSeenGroupId);
   }
 }

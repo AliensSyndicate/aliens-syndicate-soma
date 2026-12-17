@@ -7,7 +7,7 @@ class AppUser {
     required this.lastName,
     required this.email,
     this.photoUrl,
-    this.activeCircleId,
+    this.activeGroupId,
     this.userCode,
     required this.createdAt,
     required this.updatedAt,
@@ -18,7 +18,7 @@ class AppUser {
   final String lastName;
   final String email;
   final String? photoUrl;
-  final String? activeCircleId;
+  final String? activeGroupId;
 
   /// Atribuído pelo backend: é apenas lido (omitido em [toMap]) e fica nulo até ser gerado.
   final String? userCode;
@@ -42,8 +42,8 @@ class AppUser {
     String? firstName,
     String? lastName,
     String? photoUrl,
-    String? activeCircleId,
-    bool clearActiveCircle = false,
+    String? activeGroupId,
+    bool clearActiveGroup = false,
     String? userCode,
     DateTime? updatedAt,
   }) => AppUser(
@@ -52,9 +52,9 @@ class AppUser {
     lastName: lastName ?? this.lastName,
     email: email,
     photoUrl: photoUrl ?? this.photoUrl,
-    activeCircleId: clearActiveCircle
+    activeGroupId: clearActiveGroup
         ? null
-        : (activeCircleId ?? this.activeCircleId),
+        : (activeGroupId ?? this.activeGroupId),
     userCode: userCode ?? this.userCode,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -66,7 +66,7 @@ class AppUser {
     'lastName': lastName,
     'email': email,
     'photoUrl': photoUrl,
-    'activeCircleId': activeCircleId,
+    'activeGroupId': activeGroupId,
     'createdAt': createdAt.millisecondsSinceEpoch,
     'updatedAt': updatedAt.millisecondsSinceEpoch,
   };
@@ -77,7 +77,7 @@ class AppUser {
     lastName: map.str('lastName'),
     email: map.str('email'),
     photoUrl: map.strOrNull('photoUrl'),
-    activeCircleId: map.strOrNull('activeCircleId'),
+    activeGroupId: map.strOrNull('activeGroupId'),
     userCode: map.strOrNull('userCode'),
     createdAt: map.time('createdAt'),
     updatedAt: map.time('updatedAt'),

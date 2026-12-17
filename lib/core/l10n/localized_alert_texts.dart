@@ -25,10 +25,10 @@ class LocalizedAlertTexts implements AlertTexts {
   String lowBatteryBody(int level) => l10n.notifLowBatteryBody(level);
 
   @override
-  String joinedTitle(String name, String circle) => l10n.notifJoined(name, circle);
+  String joinedTitle(String name, String group) => l10n.notifJoined(name, group);
 
   @override
 
   @override
-  String circleBody(String circle) => l10n.notifCircleBody(circle);
+  String groupBody(String group) => l10n.notifGroupBody(group);
 }

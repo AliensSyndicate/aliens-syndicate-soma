@@ -5,7 +5,7 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/circle.dart';
+import 'package:bruci/data/models/group.dart';
 import 'package:bruci/services/location/location_source.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +35,7 @@ void main() {
     await _settle();
     await app.session.saveProfile(firstName: 'Ana', lastName: 'Silva');
     await _settle();
-    final Circle circle = await app.circles.createCircle('Familia');
+    final Group group = await app.groups.createGroup('Familia');
     await _settle();
 
     // No user selected on the main screen: tracker runs in economical standard mode.
@@ -44,11 +44,11 @@ void main() {
     expect(mem.location.activeMode, LocationTrackingMode.standard);
 
     // Selecting this member activates high-frequency live mode (5 m / 2 s).
-    app.circles.setLiveWatchedMember('owner');
+    app.groups.setLiveWatchedMember('owner');
     await _settle();
     expect(app.tracker.mode, LocationTrackingMode.live);
     expect(mem.location.activeMode, LocationTrackingMode.live);
-    expect(app.circles.me?.liveWatchUntil, isNotNull);
+    expect(app.groups.me?.liveWatchUntil, isNotNull);
 
     // Accurate fix in live mode is published with headingDegrees.
     final DateTime t0 = DateTime.now();
@@ -62,8 +62,8 @@ void main() {
       ),
     );
     await _settle();
-    expect(app.circles.me?.location?.headingDegrees, 142.0);
-    expect(app.circles.me?.location?.coordinate.latitude, closeTo(-23.5505, 1e-6));
+    expect(app.groups.me?.location?.headingDegrees, 142.0);
+    expect(app.groups.me?.location?.coordinate.latitude, closeTo(-23.5505, 1e-6));
 
     // Noisy accuracy spike shortly after is discarded in live mode.
     mem.location.emit(
@@ -76,18 +76,18 @@ void main() {
       ),
     );
     await _settle();
-    expect(app.circles.me?.location?.coordinate.latitude, closeTo(-23.5505, 1e-6));
+    expect(app.groups.me?.location?.coordinate.latitude, closeTo(-23.5505, 1e-6));
 
     // Deselecting returns to economical standard mode and clears the watch lease.
-    app.circles.setLiveWatchedMember(null);
+    app.groups.setLiveWatchedMember(null);
     await _settle();
     expect(app.tracker.mode, LocationTrackingMode.standard);
     expect(mem.location.activeMode, LocationTrackingMode.standard);
-    expect(app.circles.me?.liveWatchUntil, isNull);
+    expect(app.groups.me?.liveWatchUntil, isNull);
 
     // Remote viewer writing liveWatchUntil also activates live mode on this device.
-    await mem.circles.setLiveWatch(
-      circle.id,
+    await mem.groups.setLiveWatch(
+      group.id,
       'owner',
       until: DateTime.now().add(const Duration(seconds: 45)),
     );
@@ -95,7 +95,7 @@ void main() {
     expect(app.tracker.mode, LocationTrackingMode.live);
     expect(mem.location.activeMode, LocationTrackingMode.live);
 
-    await mem.circles.setLiveWatch(circle.id, 'owner', until: null);
+    await mem.groups.setLiveWatch(group.id, 'owner', until: null);
     await _settle();
     expect(app.tracker.mode, LocationTrackingMode.standard);
     expect(mem.location.activeMode, LocationTrackingMode.standard);

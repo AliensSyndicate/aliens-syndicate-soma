@@ -5,8 +5,8 @@ import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
-import '../../data/models/circle.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group.dart';
+import '../../data/models/group_member.dart';
 import '../../shared/widgets/action_card.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_dialog.dart';
@@ -15,7 +15,7 @@ import '../../shared/widgets/app_switch.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/section_header.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 
 class GroupDetailScreen extends StatefulWidget {
   /// Se [groupId] for nulo, usa o grupo ativo no mapa.
@@ -35,8 +35,8 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_id != null) return;
-    final CircleController circles = context.services.circles;
-    final String? id = widget.groupId ?? circles.activeCircle?.id;
+    final GroupController groups = context.services.groups;
+    final String? id = widget.groupId ?? groups.activeGroup?.id;
     _id = id;
   }
 
@@ -50,15 +50,15 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     }
   }
 
-  Future<void> _leave(Circle group) async {
+  Future<void> _leave(Group group) async {
     final AppLocalizations l10n = context.l10n;
     final bool ok = await showConfirmDialog(
       context,
-      title: l10n.leaveCircleTitle(group.name),
+      title: l10n.leaveGroupTitle(group.name),
       message: group.memberIds.length <= 1
           ? l10n.groupLeaveLastBody
-          : l10n.leaveCircleBody,
-      confirmLabel: l10n.leaveCircle,
+          : l10n.leaveGroupBody,
+      confirmLabel: l10n.leaveGroup,
       cancelLabel: l10n.actionCancel,
       destructive: true,
     );
@@ -66,7 +66,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     final NavigatorState nav = Navigator.of(context);
     _closing = true;
     final bool left = await _guard(
-      () => context.services.circles.leaveGroup(group.id),
+      () => context.services.groups.leaveGroup(group.id),
     );
     if (left) {
       nav.popUntil((Route<dynamic> r) => r.isFirst);
@@ -77,14 +77,14 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     return Scaffold(
       backgroundColor: BackgroundColors.screen,
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: circles,
+          listenable: groups,
           builder: (BuildContext context, _) {
-            final Circle? group = _id == null ? null : circles.circleById(_id!);
+            final Group? group = _id == null ? null : groups.groupById(_id!);
             if (group == null) {
               // Saiu ou foi removido do grupo: fecha a tela automaticamente.
               if (!_closing) {
@@ -95,16 +95,16 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
               }
               return const SizedBox.shrink();
             }
-            return _body(context, circles, group);
+            return _body(context, groups, group);
           },
         ),
       ),
     );
   }
 
-  Widget _body(BuildContext context, CircleController circles, Circle group) {
+  Widget _body(BuildContext context, GroupController groups, Group group) {
     final AppLocalizations l10n = context.l10n;
-    final List<CircleMember> members = circles.groupMembersOf(group.id);
+    final List<GroupMember> members = groups.groupMembersOf(group.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -145,11 +145,11 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                       label: l10n.groupAddAction,
                       sublabel: l10n.groupAddPeopleSub,
                     ),
-                  for (final CircleMember m in members)
+                  for (final GroupMember m in members)
                     _MemberCell(
                       key: ValueKey<String>('member-${m.uid}'),
                       member: m,
-                      label: m.uid == circles.uid ? l10n.groupYou : m.firstName,
+                      label: m.uid == groups.uid ? l10n.groupYou : m.firstName,
                     ),
                 ],
               ),
@@ -178,9 +178,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                     title: l10n.groupLocationHeader,
                     body: l10n.groupShareLocationShort,
                     trailing: AppSwitch(
-                      value: circles.sharingIn(group.id),
+                      value: groups.sharingIn(group.id),
                       onChanged: (bool v) => _guard(
-                        () => circles.setLocationSharing(group.id, enabled: v),
+                        () => groups.setLocationSharing(group.id, enabled: v),
                       ),
                     ),
                   ),
@@ -199,7 +199,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                   ActionCard(
                     key: const ValueKey<String>('group-leave'),
                     icon: AppIcons.logout,
-                    title: l10n.leaveCircle,
+                    title: l10n.leaveGroup,
                     danger: true,
                     onTap: () => _leave(group),
                   ),
@@ -215,16 +215,16 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
   static const double _memberRowHeight = 112;
   static const double _settingCardHeight = 172;
 
-  void _edit(Circle group) =>
+  void _edit(Group group) =>
       Navigator.of(context).pushNamed(AppRoutes.groupEdit, arguments: group.id);
 
-  void _removePeople(Circle group) =>
+  void _removePeople(Group group) =>
       Navigator.of(context)
           .pushNamed(AppRoutes.groupRemoveMembers, arguments: group.id);
 
-  void _addPeople(Circle group) {
+  void _addPeople(Group group) {
     if (group.isFull) {
-      showAppSnack(context, context.l10n.errorGroupFull(Circle.maxMembers));
+      showAppSnack(context, context.l10n.errorGroupFull(Group.maxMembers));
       return;
     }
     Navigator.of(context)
@@ -237,7 +237,7 @@ class _InfoCard extends StatelessWidget {
 
   static const double _picture = Sizes.avatarLg - 8;
 
-  final Circle group;
+  final Group group;
   final VoidCallback onTap;
 
   @override
@@ -317,7 +317,7 @@ class _InfoCard extends StatelessWidget {
 class _MemberCell extends StatelessWidget {
   const _MemberCell({super.key, required this.member, required this.label});
 
-  final CircleMember member;
+  final GroupMember member;
   final String label;
 
   @override

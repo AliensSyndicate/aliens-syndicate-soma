@@ -86,7 +86,7 @@ abstract final class AppIcons {
       HugeIcons.strokeRoundedNotification01;
   static const AppIconData account = HugeIcons.strokeRoundedUserCircle;
   static const AppIconData privacy = HugeIcons.strokeRoundedLockKey;
-  static const AppIconData circleManagement =
+  static const AppIconData groupManagement =
       HugeIcons.strokeRoundedUserMultiple;
   static const AppIconData locationSharing =
       HugeIcons.strokeRoundedLocationUser01;

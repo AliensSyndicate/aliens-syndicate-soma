@@ -33,10 +33,10 @@
   "changePhoto": "Cambiar foto",
   "takePhoto": "Hacer foto",
   "chooseFromLibrary": "Elegir de la galería",
-  "createCircleTitle": "Ponle nombre a tu grupo",
-  "createCircleSubtitle": "Por ejemplo: Familia, Amigos o Compañeros de piso.",
-  "circleNameHint": "Nombre del grupo",
-  "validationCircleNameRequired": "Introduce un nombre para el grupo",
+  "createGroupTitle": "Ponle nombre a tu grupo",
+  "createGroupSubtitle": "Por ejemplo: Familia, Amigos o Compañeros de piso.",
+  "groupNameHint": "Nombre del grupo",
+  "validationGroupNameRequired": "Introduce un nombre para el grupo",
   "permissionLocationTitle": "Permitir acceso a la ubicación",
   "permissionLocationBody": "Para que esta función opere por completo, es necesario permitir el acceso total (\"Siempre\") a tu ubicación para que tu grupo vea dónde estás y reciba avisos incluso con la app cerrada.",
   "allowLocation": "Permitir ubicación",
@@ -76,7 +76,7 @@
   "addMember": "Añadir un miembro nuevo",
   "addPlace": "Añadir un lugar nuevo",
   "placesEmptyHint": "Guarda lugares como casa, colegio o trabajo para recibir avisos de llegada y salida.",
-  "circlesTitle": "Tus grupos",
+  "groupsTitle": "Tus grupos",
   "membersCount": "{count, plural, =1{1 miembro} other{{count} miembros}}",
   "@membersCount": {
     "placeholders": {
@@ -85,7 +85,7 @@
       }
     }
   },
-  "createCircle": "Crear un grupo",
+  "createGroup": "Crear un grupo",
   "memberYou": "{name} (tú)",
   "@memberYou": {
     "placeholders": {
@@ -280,16 +280,16 @@
   "distanceLabel": "Distancia",
   "topSpeedLabel": "Vel. máxima",
   "validationNameRequired": "Introduce un nombre",
-  "circleSettingsHeader": "Ajustes del grupo · {circle}",
-  "@circleSettingsHeader": {
+  "groupSettingsHeader": "Ajustes del grupo · {group}",
+  "@groupSettingsHeader": {
     "placeholders": {
-      "circle": {
+      "group": {
         "type": "String"
       }
     }
   },
   "universalSettingsHeader": "Ajustes generales",
-  "circleManagement": "Gestionar grupo",
+  "groupManagement": "Gestionar grupo",
   "smartNotifications": "Notificaciones inteligentes",
   "locationSharing": "Compartir ubicación",
   "account": "Cuenta",
@@ -312,7 +312,7 @@
   "deleteAccount": "Eliminar cuenta",
   "deleteAccountTitle": "¿Eliminar tu cuenta?",
   "deleteAccountBody": "Saldrás de todos tus grupos y se borrarán tus datos. No se puede deshacer.",
-  "circleName": "Nombre del grupo",
+  "groupName": "Nombre del grupo",
   "membersHeader": "{count, plural, =1{1 miembro} other{{count} miembros}}",
   "@membersHeader": {
     "placeholders": {
@@ -321,16 +321,16 @@
       }
     }
   },
-  "leaveCircle": "Salir del grupo",
-  "leaveCircleTitle": "¿Salir de {circle}?",
-  "@leaveCircleTitle": {
+  "leaveGroup": "Salir del grupo",
+  "leaveGroupTitle": "¿Salir de {group}?",
+  "@leaveGroupTitle": {
     "placeholders": {
-      "circle": {
+      "group": {
         "type": "String"
       }
     }
   },
-  "leaveCircleBody": "Dejarás de compartir tu ubicación con este grupo.",
+  "leaveGroupBody": "Dejarás de compartir tu ubicación con este grupo.",
   "locationSharingBody": "Elige qué grupos pueden ver tu ubicación. Si lo desactivas, el grupo verá que tu ubicación está en pausa.",
   "sharingToastOn": "Ubicación compartida activada",
   "sharingToastOff": "Ubicación compartida desactivada",
@@ -412,21 +412,21 @@
       }
     }
   },
-  "notifJoined": "{name} se ha unido a {circle}",
+  "notifJoined": "{name} se ha unido a {group}",
   "@notifJoined": {
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "circle": {
+      "group": {
         "type": "String"
       }
     }
   },
-  "notifCircleBody": "{circle}",
-  "@notifCircleBody": {
+  "notifGroupBody": "{group}",
+  "@notifGroupBody": {
     "placeholders": {
-      "circle": {
+      "group": {
         "type": "String"
       }
     }

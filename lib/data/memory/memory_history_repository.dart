@@ -8,18 +8,18 @@ class MemoryHistoryRepository implements HistoryRepository {
 
   @override
   Future<void> appendPoints(
-    String circleId,
+    String groupId,
     String uid,
     List<LocationPoint> list,
   ) async {
     for (final LocationPoint p in list) {
-      points.put('$circleId/$uid/${p.id}', (circleId, uid, p));
+      points.put('$groupId/$uid/${p.id}', (groupId, uid, p));
     }
   }
 
   @override
   Future<List<LocationPoint>> fetchPoints(
-    String circleId,
+    String groupId,
     String uid,
     DateTime from,
     DateTime to,
@@ -27,7 +27,7 @@ class MemoryHistoryRepository implements HistoryRepository {
       points.values
           .where(
             ((String, String, LocationPoint) e) =>
-                e.$1 == circleId &&
+                e.$1 == groupId &&
                 e.$2 == uid &&
                 !e.$3.timestamp.isBefore(from) &&
                 e.$3.timestamp.isBefore(to),

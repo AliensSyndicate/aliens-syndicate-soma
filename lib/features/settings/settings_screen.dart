@@ -13,7 +13,7 @@ import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/option_selector.dart';
 import '../../shared/widgets/section_header.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 
 String unitLabel(AppLocalizations l10n, DistanceUnit u) => switch (u) {
   DistanceUnit.automatic => l10n.unitsAutomatic,
@@ -60,17 +60,17 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     return Scaffold(
       backgroundColor: BackgroundColors.grouped,
       appBar: AppTopBar(title: l10n.settings),
       body: ListenableBuilder(
         listenable: Listenable.merge(<Listenable>[
-          circles,
+          groups,
           context.services.settings,
         ]),
         builder: (BuildContext context, _) {
-          final AppUser? user = circles.user;
+          final AppUser? user = groups.user;
           return ListView(
             children: <Widget>[
               if (user != null)
@@ -88,14 +88,14 @@ class SettingsScreen extends StatelessWidget {
                       Navigator.of(context).pushNamed(AppRoutes.account),
                 ),
               SectionHeader(
-                l10n.circleSettingsHeader(circles.activeCircle?.name ?? ''),
+                l10n.groupSettingsHeader(groups.activeGroup?.name ?? ''),
               ),
               AppListTile(
-                leadingIcon: AppIcons.circleManagement,
-                title: l10n.circleManagement,
+                leadingIcon: AppIcons.groupManagement,
+                title: l10n.groupManagement,
                 showChevron: true,
                 onTap: () =>
-                    Navigator.of(context).pushNamed(AppRoutes.circleManagement),
+                    Navigator.of(context).pushNamed(AppRoutes.groupManagement),
               ),
               AppListTile(
                 leadingIcon: AppIcons.notifications,

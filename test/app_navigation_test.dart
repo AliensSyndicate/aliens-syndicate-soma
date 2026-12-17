@@ -102,7 +102,7 @@ void main() {
     )..start();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      await app.circles.createCircle('Family');
+      await app.groups.createGroup('Family');
       await Future<void>.delayed(const Duration(milliseconds: 20));
     });
 

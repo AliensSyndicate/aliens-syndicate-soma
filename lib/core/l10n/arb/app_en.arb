@@ -33,10 +33,10 @@
   "changePhoto": "Change photo",
   "takePhoto": "Take photo",
   "chooseFromLibrary": "Choose from library",
-  "createCircleTitle": "Name your group",
-  "createCircleSubtitle": "For example: Family, Friends or Roommates.",
-  "circleNameHint": "Group name",
-  "validationCircleNameRequired": "Enter a name for the group",
+  "createGroupTitle": "Name your group",
+  "createGroupSubtitle": "For example: Family, Friends or Roommates.",
+  "groupNameHint": "Group name",
+  "validationGroupNameRequired": "Enter a name for the group",
   "permissionLocationTitle": "Allow location access",
   "permissionLocationBody": "For this feature to work properly, please allow full (\"Always\") access to your location so your group can see where you are and get alerts even when the app is closed.",
   "allowLocation": "Allow location",
@@ -76,7 +76,7 @@
   "addMember": "Add a new member",
   "addPlace": "Add a new place",
   "placesEmptyHint": "Save places like home, school or work to get arrival and departure alerts.",
-  "circlesTitle": "Your groups",
+  "groupsTitle": "Your groups",
   "membersCount": "{count, plural, =1{1 member} other{{count} members}}",
   "@membersCount": {
     "placeholders": {
@@ -85,7 +85,7 @@
       }
     }
   },
-  "createCircle": "Create a group",
+  "createGroup": "Create a group",
   "memberYou": "{name} (you)",
   "@memberYou": {
     "placeholders": {
@@ -280,16 +280,16 @@
   "distanceLabel": "Distance",
   "topSpeedLabel": "Top speed",
   "validationNameRequired": "Enter a name",
-  "circleSettingsHeader": "Group settings · {circle}",
-  "@circleSettingsHeader": {
+  "groupSettingsHeader": "Group settings · {group}",
+  "@groupSettingsHeader": {
     "placeholders": {
-      "circle": {
+      "group": {
         "type": "String"
       }
     }
   },
   "universalSettingsHeader": "Universal settings",
-  "circleManagement": "Group management",
+  "groupManagement": "Group management",
   "smartNotifications": "Smart notifications",
   "locationSharing": "Location sharing",
   "account": "Account",
@@ -312,7 +312,7 @@
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
   "deleteAccountBody": "You'll leave all your groups and your data will be erased. This can't be undone.",
-  "circleName": "Group name",
+  "groupName": "Group name",
   "membersHeader": "{count, plural, =1{1 member} other{{count} members}}",
   "@membersHeader": {
     "placeholders": {
@@ -321,16 +321,16 @@
       }
     }
   },
-  "leaveCircle": "Leave group",
-  "leaveCircleTitle": "Leave {circle}?",
-  "@leaveCircleTitle": {
+  "leaveGroup": "Leave group",
+  "leaveGroupTitle": "Leave {group}?",
+  "@leaveGroupTitle": {
     "placeholders": {
-      "circle": {
+      "group": {
         "type": "String"
       }
     }
   },
-  "leaveCircleBody": "You'll stop sharing your location with this group.",
+  "leaveGroupBody": "You'll stop sharing your location with this group.",
   "locationSharingBody": "Choose which groups can see your location. When sharing is off, the group sees that your location is paused.",
   "sharingToastOn": "Location sharing is on",
   "sharingToastOff": "Location sharing is off",
@@ -412,21 +412,21 @@
       }
     }
   },
-  "notifJoined": "{name} joined {circle}",
+  "notifJoined": "{name} joined {group}",
   "@notifJoined": {
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "circle": {
+      "group": {
         "type": "String"
       }
     }
   },
-  "notifCircleBody": "{circle}",
-  "@notifCircleBody": {
+  "notifGroupBody": "{group}",
+  "@notifGroupBody": {
     "placeholders": {
-      "circle": {
+      "group": {
         "type": "String"
       }
     }

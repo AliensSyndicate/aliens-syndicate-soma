@@ -3,46 +3,46 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../services/platform/sharing_tile.dart';
-import 'circle_controller.dart';
+import 'group_controller.dart';
 
 class SharingTileSync with WidgetsBindingObserver {
   SharingTileSync({
-    required CircleController circles,
+    required GroupController groups,
     required SharingTile tile,
-  }) : _circles = circles,
+  }) : _groups = groups,
        _tile = tile {
-    _circles.addListener(_onCirclesChanged);
+    _groups.addListener(_onGroupsChanged);
     _tile.onRequest = () => unawaited(_applyPending());
     WidgetsFlutterBinding.ensureInitialized().addObserver(this);
-    _onCirclesChanged();
+    _onGroupsChanged();
   }
 
-  final CircleController _circles;
+  final GroupController _groups;
   final SharingTile _tile;
   bool? _published;
   bool _applying = false;
 
-  void _onCirclesChanged() {
-    if (!_circles.sharingLoaded) return;
+  void _onGroupsChanged() {
+    if (!_groups.sharingLoaded) return;
     // Aplica toque feito no tile com o app fechado assim que os círculos carregam.
     unawaited(_applyPending());
     _publish();
   }
 
   void _publish() {
-    final bool sharing = _circles.sharingAnywhere;
+    final bool sharing = _groups.sharingAnywhere;
     if (sharing == _published) return;
     _published = sharing;
     unawaited(_tile.publish(sharing: sharing));
   }
 
   Future<void> _applyPending() async {
-    if (_applying || !_circles.sharingLoaded) return;
+    if (_applying || !_groups.sharingLoaded) return;
     _applying = true;
     try {
       final bool? wanted = await _tile.takePending();
-      if (wanted != null && wanted != _circles.sharingAnywhere) {
-        await _circles.setSharingEverywhere(wanted);
+      if (wanted != null && wanted != _groups.sharingAnywhere) {
+        await _groups.setSharingEverywhere(wanted);
       }
     } on Object catch (e) {
       debugPrint('Sharing tile request failed: $e');
@@ -61,7 +61,7 @@ class SharingTileSync with WidgetsBindingObserver {
 
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _circles.removeListener(_onCirclesChanged);
+    _groups.removeListener(_onGroupsChanged);
     _tile.onRequest = null;
   }
 }

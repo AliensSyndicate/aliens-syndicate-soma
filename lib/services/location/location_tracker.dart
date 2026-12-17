@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/utils/clock.dart';
 import '../../core/utils/geo.dart';
-import '../../data/models/circle_event.dart';
+import '../../data/models/group_event.dart';
 import '../../data/models/location_point.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
-import '../../data/repositories/circle_repository.dart';
+import '../../data/repositories/group_repository.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/history_repository.dart';
 import '../../data/repositories/pending_sync_repository.dart';
@@ -22,8 +22,8 @@ class TrackingContext {
   const TrackingContext({
     required this.uid,
     required this.displayName,
-    required this.sharingCircleIds,
-    required this.placesByCircle,
+    required this.sharingGroupIds,
+    required this.placesByGroup,
     required this.lowBatteryAlertsEnabled,
     this.liveMode = false,
   });
@@ -31,8 +31,8 @@ class TrackingContext {
   final String uid;
   final String displayName;
 
-  final List<String> sharingCircleIds;
-  final Map<String, List<Place>> placesByCircle;
+  final List<String> sharingGroupIds;
+  final Map<String, List<Place>> placesByGroup;
   final bool lowBatteryAlertsEnabled;
 
   /// Ativo enquanto outro membro seleciona esta pessoa no mapa (atualizações de 5 m / 2 s).
@@ -43,7 +43,7 @@ class LocationTracker extends ChangeNotifier {
   LocationTracker({
     required LocationSource source,
     required BatterySource battery,
-    required CircleRepository circles,
+    required GroupRepository groups,
     required HistoryRepository history,
     required EventRepository events,
     required PendingSyncRepository pending,
@@ -51,7 +51,7 @@ class LocationTracker extends ChangeNotifier {
     Clock clock = const SystemClock(),
   })  : _source = source,
         _battery = battery,
-        _circles = circles,
+        _groups = groups,
         _history = history,
         _events = events,
         _pending = pending,
@@ -60,7 +60,7 @@ class LocationTracker extends ChangeNotifier {
 
   final LocationSource _source;
   final BatterySource _battery;
-  final CircleRepository _circles;
+  final GroupRepository _groups;
   final HistoryRepository _history;
   final EventRepository _events;
   final PendingSyncRepository _pending;
@@ -120,11 +120,11 @@ class LocationTracker extends ChangeNotifier {
 
   Future<void> updateContext(TrackingContext? context) async {
     _context = context;
-    if (context == null || context.sharingCircleIds.isEmpty) {
+    if (context == null || context.sharingGroupIds.isEmpty) {
       await stop();
       return;
     }
-    _geofences.removeWhere((String id, _) => !context.sharingCircleIds.contains(id));
+    _geofences.removeWhere((String id, _) => !context.sharingGroupIds.contains(id));
     final LocationTrackingMode desired =
         context.liveMode ? LocationTrackingMode.live : LocationTrackingMode.standard;
     if (_subscription != null && desired != _mode) {
@@ -145,7 +145,7 @@ class LocationTracker extends ChangeNotifier {
   Future<void> _ensureRunning({bool fetchImmediate = true}) async {
     if (_subscription != null) return;
     final TrackingContext? ctx = _context;
-    if (ctx == null || ctx.sharingCircleIds.isEmpty) return;
+    if (ctx == null || ctx.sharingGroupIds.isEmpty) return;
     _access = await _source.checkAccess();
     notifyListeners();
     if (_access != LocationAccess.always && _access != LocationAccess.whileInUse) return;
@@ -201,10 +201,10 @@ class LocationTracker extends ChangeNotifier {
       _updateSince(fix);
       await _maybeGeocode(fix.coordinate);
 
-      for (final String circleId in ctx.sharingCircleIds) {
-        final List<Place> places = ctx.placesByCircle[circleId] ?? const <Place>[];
+      for (final String groupId in ctx.sharingGroupIds) {
+        final List<Place> places = ctx.placesByGroup[groupId] ?? const <Place>[];
         final GeofenceEngine engine = _geofences.putIfAbsent(
-          circleId,
+          groupId,
           () => GeofenceEngine(transitionCooldown: const Duration(minutes: 2)),
         );
         final List<GeofenceTransition> transitions = engine.update(
@@ -227,14 +227,14 @@ class LocationTracker extends ChangeNotifier {
           placeId: current?.id,
           placeName: current?.name,
         );
-        await _safe(() => _circles.publishLocation(circleId, ctx.uid, location));
+        await _safe(() => _groups.publishLocation(groupId, ctx.uid, location));
         for (final GeofenceTransition t in transitions) {
-          await _emit(circleId, ctx,
-              t.type == GeofenceTransitionType.enter ? CircleEventType.arrival : CircleEventType.departure,
+          await _emit(groupId, ctx,
+              t.type == GeofenceTransitionType.enter ? GroupEventType.arrival : GroupEventType.departure,
               place: t.place, coordinate: fix.coordinate);
         }
         if (ctx.lowBatteryAlertsEnabled && _crossedLowBattery(battery)) {
-          await _emit(circleId, ctx, CircleEventType.lowBattery,
+          await _emit(groupId, ctx, GroupEventType.lowBattery,
               coordinate: fix.coordinate, battery: battery.level);
         }
       }
@@ -246,15 +246,15 @@ class LocationTracker extends ChangeNotifier {
     }
   }
 
-  Future<bool> checkIn(String circleId) async {
+  Future<bool> checkIn(String groupId) async {
     final TrackingContext? ctx = _context;
     if (ctx == null) return false;
     final LocationFix? fix = await _source.currentFix() ?? _lastFix;
     if (fix == null) return false;
     await _maybeGeocode(fix.coordinate, force: true);
-    final List<Place> places = ctx.placesByCircle[circleId] ?? const <Place>[];
+    final List<Place> places = ctx.placesByGroup[groupId] ?? const <Place>[];
     final Place? place = places.where((Place p) => p.contains(fix.coordinate)).firstOrNull;
-    await _emit(circleId, ctx, CircleEventType.checkIn, place: place, coordinate: fix.coordinate);
+    await _emit(groupId, ctx, GroupEventType.checkIn, place: place, coordinate: fix.coordinate);
     return true;
   }
 
@@ -263,7 +263,7 @@ class LocationTracker extends ChangeNotifier {
     if (items.isEmpty) return;
     final Map<(String, String), List<PendingPoint>> grouped = <(String, String), List<PendingPoint>>{};
     for (final PendingPoint p in items) {
-      grouped.putIfAbsent((p.circleId, p.uid), () => <PendingPoint>[]).add(p);
+      grouped.putIfAbsent((p.groupId, p.uid), () => <PendingPoint>[]).add(p);
     }
     for (final MapEntry<(String, String), List<PendingPoint>> group in grouped.entries) {
       try {
@@ -313,23 +313,23 @@ class LocationTracker extends ChangeNotifier {
       address: _address,
     );
     _lastStored = point;
-    for (final String circleId in ctx.sharingCircleIds) {
-      await _pending.enqueue(PendingPoint(circleId: circleId, uid: ctx.uid, point: point));
+    for (final String groupId in ctx.sharingGroupIds) {
+      await _pending.enqueue(PendingPoint(groupId: groupId, uid: ctx.uid, point: point));
     }
     await flushPending();
   }
 
   Future<void> _emit(
-    String circleId,
+    String groupId,
     TrackingContext ctx,
-    CircleEventType type, {
+    GroupEventType type, {
     Place? place,
     GeoCoordinate? coordinate,
     int? battery,
   }) =>
-      _safe(() => _events.addEvent(CircleEvent(
-            id: _events.newEventId(circleId),
-            circleId: circleId,
+      _safe(() => _events.addEvent(GroupEvent(
+            id: _events.newEventId(groupId),
+            groupId: groupId,
             type: type,
             actorUid: ctx.uid,
             actorName: ctx.displayName,

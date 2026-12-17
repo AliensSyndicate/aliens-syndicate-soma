@@ -7,8 +7,8 @@ import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/circle.dart';
-import 'package:bruci/data/models/circle_event.dart';
+import 'package:bruci/data/models/group.dart';
+import 'package:bruci/data/models/group_event.dart';
 import 'package:bruci/data/models/connection_profile.dart';
 import 'package:bruci/data/models/place.dart';
 import 'package:bruci/features/session/session_controller.dart';
@@ -70,7 +70,7 @@ void main() {
     await _settle();
     expect(app.session.stage, SessionStage.ready);
 
-    final Circle circle = await app.circles.createCircle('Family');
+    final Group group = await app.groups.createGroup('Family');
     await _settle();
     expect(app.session.stage, SessionStage.ready);
 
@@ -88,25 +88,25 @@ void main() {
 
     // Nobody can be added without being connected first.
     await expectLater(
-      app.circles.addMember(circle.id, bia),
+      app.groups.addMember(group.id, bia),
       throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.notConnected)),
     );
-    expect(app.circles.members.map((m) => m.uid), <String>['owner']);
+    expect(app.groups.members.map((m) => m.uid), <String>['owner']);
 
     mem.connections.connect(me, guest);
     await _settle();
-    expect(await app.circles.watchConnections().first, hasLength(1));
-    await app.circles.addMember(circle.id, bia);
+    expect(await app.groups.watchConnections().first, hasLength(1));
+    await app.groups.addMember(group.id, bia);
     await _settle();
-    expect(app.circles.members.map((m) => m.uid), containsAll(<String>['owner', 'guest']));
-    expect(app.circles.members.first.uid, 'owner', reason: 'the signed-in person is listed first');
+    expect(app.groups.members.map((m) => m.uid), containsAll(<String>['owner', 'guest']));
+    expect(app.groups.members.first.uid, 'owner', reason: 'the signed-in person is listed first');
     expect(
-      app.circles.members.firstWhere((m) => m.uid == 'guest').sharingLocation,
+      app.groups.members.firstWhere((m) => m.uid == 'guest').sharingLocation,
       isFalse,
       reason: 'someone added by another person shares nothing until they choose to',
     );
     await expectLater(
-      app.circles.addMember(circle.id, bia),
+      app.groups.addMember(group.id, bia),
       throwsA(isA<AppException>().having((AppException e) => e.code, 'code', AppErrorCode.alreadyMember)),
     );
     app.dispose();
@@ -119,7 +119,7 @@ void main() {
     );
     final AppServices app = await _readyApp(mem);
     const GeoCoordinate start = GeoCoordinate(40.0, -3.7);
-    final Place place = await app.circles.savePlace(name: 'Work', center: start.offset(1000, 0), radiusMeters: 150);
+    final Place place = await app.groups.savePlace(name: 'Work', center: start.offset(1000, 0), radiusMeters: 150);
     await _settle();
 
     final DateTime t = DateTime.now();
@@ -135,29 +135,29 @@ void main() {
     }
 
     await fix(start, 0);
-    expect(app.circles.me?.location?.coordinate, start);
-    expect(app.circles.me?.location?.batteryLevel, 80);
+    expect(app.groups.me?.location?.coordinate, start);
+    expect(app.groups.me?.location?.batteryLevel, 80);
     await fix(start.offset(1000, 0), 60);
-    expect(app.circles.me?.location?.placeName, 'Work');
+    expect(app.groups.me?.location?.placeName, 'Work');
     await fix(start, 120);
-    final List<CircleEventType> types = mem.events.events.values.map((CircleEvent e) => e.type).toList();
-    expect(types, containsAllInOrder(<CircleEventType>[CircleEventType.arrival, CircleEventType.departure]));
+    final List<GroupEventType> types = mem.events.events.values.map((GroupEvent e) => e.type).toList();
+    expect(types, containsAllInOrder(<GroupEventType>[GroupEventType.arrival, GroupEventType.departure]));
     expect(mem.events.events.values.first.placeId, place.id);
     expect(mem.history.points.values, isNotEmpty);
     app.dispose();
   });
 
-  test('turning sharing off hides the location from the circle', () async {
+  test('turning sharing off hides the location from the group', () async {
     final MemoryBackends mem = MemoryBackends(
       session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
       settings: const AppSettings(permissionsPrimerSeen: true),
     );
     final AppServices app = await _readyApp(mem);
-    final String circleId = app.circles.activeCircle!.id;
-    await app.circles.setLocationSharing(circleId, enabled: false);
+    final String groupId = app.groups.activeGroup!.id;
+    await app.groups.setLocationSharing(groupId, enabled: false);
     await _settle();
-    expect(app.circles.sharingIn(circleId), isFalse);
-    expect(app.circles.me?.location, isNull);
+    expect(app.groups.sharingIn(groupId), isFalse);
+    expect(app.groups.me?.location, isNull);
     app.dispose();
   });
 
@@ -168,25 +168,25 @@ void main() {
     );
     final _FakeTile tile = _FakeTile();
     final AppServices app = await _readyApp(mem, tile: tile);
-    final String circleId = app.circles.activeCircle!.id;
+    final String groupId = app.groups.activeGroup!.id;
     await _settle();
-    expect(app.circles.sharingAnywhere, isTrue);
+    expect(app.groups.sharingAnywhere, isTrue);
     expect(tile.published, isTrue);
 
-    await app.circles.setSharingEverywhere(false);
+    await app.groups.setSharingEverywhere(false);
     await _settle();
-    expect(app.circles.sharingIn(circleId), isFalse);
-    expect(app.circles.sharingAnywhere, isFalse);
+    expect(app.groups.sharingIn(groupId), isFalse);
+    expect(app.groups.sharingAnywhere, isFalse);
     expect(tile.published, isFalse);
 
     tile.tap(true);
     await _settle();
-    expect(app.circles.sharingIn(circleId), isTrue);
+    expect(app.groups.sharingIn(groupId), isTrue);
     expect(tile.published, isTrue);
 
     tile.tap(false);
     await _settle();
-    expect(app.circles.sharingAnywhere, isFalse);
+    expect(app.groups.sharingAnywhere, isFalse);
     app.dispose();
   });
 
@@ -216,7 +216,7 @@ Future<AppServices> _readyApp(MemoryBackends mem, {SharingTile tile = const Noop
   ));
   final AppServices app = _services(mem, tile: tile)..start();
   await _settle();
-  await app.circles.createCircle('Family');
+  await app.groups.createGroup('Family');
   await _settle();
   expect(app.session.stage, SessionStage.ready);
   return app;

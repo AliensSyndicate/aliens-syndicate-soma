@@ -1,4 +1,4 @@
-import '../../data/models/circle_member.dart';
+import '../../data/models/group_member.dart';
 
 enum MemberPresence {
   live,
@@ -16,7 +16,7 @@ abstract final class MemberStatusRules {
   /// Deslocamentos menores que este limite mantêm o horário de chegada (`since`) anterior.
   static const double sameSpotMeters = 100;
 
-  static MemberPresence presenceOf(CircleMember member, DateTime now) {
+  static MemberPresence presenceOf(GroupMember member, DateTime now) {
     if (!member.sharingLocation) return MemberPresence.sharingPaused;
     final location = member.location;
     if (location == null) return MemberPresence.noLocation;

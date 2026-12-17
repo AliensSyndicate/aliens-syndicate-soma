@@ -1,7 +1,7 @@
 import '../../core/utils/geo.dart';
 import '../../core/utils/map_reader.dart';
 
-enum CircleEventType {
+enum GroupEventType {
   arrival,
   departure,
   checkIn,
@@ -14,17 +14,17 @@ enum CircleEventType {
   /// Fallback para eventos de versões desconhecidas por esta versão do app.
   unknown;
 
-  static CircleEventType parse(String? value) =>
-      CircleEventType.values.firstWhere(
-        (CircleEventType t) => t.name == value,
-        orElse: () => CircleEventType.unknown,
+  static GroupEventType parse(String? value) =>
+      GroupEventType.values.firstWhere(
+        (GroupEventType t) => t.name == value,
+        orElse: () => GroupEventType.unknown,
       );
 }
 
-class CircleEvent {
-  const CircleEvent({
+class GroupEvent {
+  const GroupEvent({
     required this.id,
-    required this.circleId,
+    required this.groupId,
     required this.type,
     required this.actorUid,
     required this.actorName,
@@ -42,8 +42,8 @@ class CircleEvent {
   });
 
   final String id;
-  final String circleId;
-  final CircleEventType type;
+  final String groupId;
+  final GroupEventType type;
   final String actorUid;
   final String actorName;
   final DateTime createdAt;
@@ -68,7 +68,7 @@ class CircleEvent {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'id': id,
-    'circleId': circleId,
+    'groupId': groupId,
     'type': type.name,
     'actorUid': actorUid,
     'actorName': actorName,
@@ -85,13 +85,13 @@ class CircleEvent {
     'battery': batteryLevel,
   };
 
-  static CircleEvent fromMap(Map<String, dynamic> map) {
+  static GroupEvent fromMap(Map<String, dynamic> map) {
     final Map<String, dynamic>? coord = map.mapOrNull('coordinate');
     final List<String> groups = map.strings('groupNames');
-    return CircleEvent(
+    return GroupEvent(
       id: map.str('id'),
-      circleId: map.str('circleId'),
-      type: CircleEventType.parse(map.strOrNull('type')),
+      groupId: map.str('groupId'),
+      type: GroupEventType.parse(map.strOrNull('type')),
       actorUid: map.str('actorUid'),
       actorName: map.str('actorName'),
       createdAt: map.time('createdAt'),

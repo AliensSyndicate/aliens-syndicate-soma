@@ -4,7 +4,7 @@ import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_text_field.dart';
@@ -33,7 +33,7 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_loaded) return;
-    final Circle? group = context.services.circles.circleById(widget.groupId);
+    final Group? group = context.services.groups.groupById(widget.groupId);
     if (group == null) return;
     _loaded = true;
     _name.text = group.name;
@@ -52,7 +52,7 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
     if (bytes == null || !mounted) return;
     setState(() => _photoBusy = true);
     try {
-      await context.services.circles.uploadGroupPhoto(widget.groupId, bytes);
+      await context.services.groups.uploadGroupPhoto(widget.groupId, bytes);
     } on Object catch (e) {
       if (mounted) showAppSnack(context, context.l10n.errorMessage(e));
     } finally {
@@ -65,7 +65,7 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
     if (_name.text.trim().isEmpty) return;
     setState(() => _busy = true);
     try {
-      await context.services.circles.updateGroup(
+      await context.services.groups.updateGroup(
         widget.groupId,
         name: _name.text,
         description: _description.text,
@@ -85,9 +85,9 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
       backgroundColor: BackgroundColors.screen,
       appBar: AppTopBar(title: l10n.groupEditTitle),
       body: ListenableBuilder(
-        listenable: context.services.circles,
+        listenable: context.services.groups,
         builder: (BuildContext context, _) {
-          final Circle? group = context.services.circles.circleById(
+          final Group? group = context.services.groups.groupById(
             widget.groupId,
           );
           if (group == null) return const SizedBox.shrink();
@@ -124,12 +124,12 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
               AppTextField(
                 key: const ValueKey<String>('group-name'),
                 controller: _name,
-                label: l10n.circleName,
-                hint: l10n.circleNameHint,
-                maxLength: Circle.maxNameLength,
+                label: l10n.groupName,
+                hint: l10n.groupNameHint,
+                maxLength: Group.maxNameLength,
                 textCapitalization: TextCapitalization.words,
                 errorText: _submitted && _name.text.trim().isEmpty
-                    ? l10n.validationCircleNameRequired
+                    ? l10n.validationGroupNameRequired
                     : null,
                 onChanged: (_) => setState(() {}),
               ),
@@ -139,7 +139,7 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
                 controller: _description,
                 label: l10n.groupDescription,
                 hint: l10n.groupDescriptionHint,
-                maxLength: Circle.maxDescriptionLength,
+                maxLength: Group.maxDescriptionLength,
                 maxLines: 4,
               ),
               const SizedBox(height: Spacings.xl),

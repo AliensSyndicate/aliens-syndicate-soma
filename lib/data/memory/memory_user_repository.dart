@@ -25,14 +25,14 @@ class MemoryUserRepository implements UserRepository {
   }
 
   @override
-  Future<void> setActiveCircle(String uid, String? circleId) async {
+  Future<void> setActiveGroup(String uid, String? groupId) async {
     final AppUser? user = users[uid];
     if (user == null) return;
     users.put(
       uid,
       user.copyWith(
-        activeCircleId: circleId,
-        clearActiveCircle: circleId == null,
+        activeGroupId: groupId,
+        clearActiveGroup: groupId == null,
       ),
     );
   }

@@ -7,13 +7,13 @@ import '../../core/design/tokens.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/localized_alert_texts.dart';
-import '../../data/models/circle_event.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group_event.dart';
+import '../../data/models/group_member.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 import '../home/home_controller.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -29,9 +29,9 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   static const Duration _window = Duration(days: 30);
 
-  StreamSubscription<List<CircleEvent>>? _eventsSub;
-  String? _subscribedCircleId;
-  List<CircleEvent> _liveEvents = const <CircleEvent>[];
+  StreamSubscription<List<GroupEvent>>? _eventsSub;
+  String? _subscribedGroupId;
+  List<GroupEvent> _liveEvents = const <GroupEvent>[];
 
   @override
   void dispose() {
@@ -39,43 +39,43 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     super.dispose();
   }
 
-  void _syncStream(CircleController circles) {
-    final String? circleId = circles.activeCircle?.id;
-    if (circleId == _subscribedCircleId) return;
-    _subscribedCircleId = circleId;
+  void _syncStream(GroupController groups) {
+    final String? groupId = groups.activeGroup?.id;
+    if (groupId == _subscribedGroupId) return;
+    _subscribedGroupId = groupId;
     _eventsSub?.cancel();
     _eventsSub = null;
-    if (circleId == null) {
+    if (groupId == null) {
       if (_liveEvents.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setState(() => _liveEvents = const <CircleEvent>[]);
+          if (mounted) setState(() => _liveEvents = const <GroupEvent>[]);
         });
       }
       return;
     }
-    _eventsSub = circles.recentEvents(_window).listen((
-      List<CircleEvent> events,
+    _eventsSub = groups.recentEvents(_window).listen((
+      List<GroupEvent> events,
     ) {
       if (!mounted) return;
       setState(() => _liveEvents = events);
     });
   }
 
-  List<CircleEvent> _notificationsFor(CircleController circles, DateTime now) {
-    final String? uid = circles.uid;
-    final List<CircleEvent> items = <CircleEvent>[
-      for (final CircleEvent e in _liveEvents)
+  List<GroupEvent> _notificationsFor(GroupController groups, DateTime now) {
+    final String? uid = groups.uid;
+    final List<GroupEvent> items = <GroupEvent>[
+      for (final GroupEvent e in _liveEvents)
         if (_isNotificationEvent(e, uid)) e,
     ];
     if (widget.includeMockSamples) {
-      final Set<CircleEventType> present = items
-          .map((CircleEvent e) => e.type)
+      final Set<GroupEventType> present = items
+          .map((GroupEvent e) => e.type)
           .toSet();
-      final String circleId = circles.activeCircle?.id ?? 'mock-circle';
-      final String groupName = circles.activeCircle?.name ?? 'Família';
-      for (final CircleEvent sample in _mockSamples(
+      final String groupId = groups.activeGroup?.id ?? 'mock-group';
+      final String groupName = groups.activeGroup?.name ?? 'Família';
+      for (final GroupEvent sample in _mockSamples(
         now: now,
-        circleId: circleId,
+        groupId: groupId,
         groupName: groupName,
         targetUid: uid,
       )) {
@@ -84,32 +84,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
       }
     }
-    items.sort((CircleEvent a, CircleEvent b) => b.createdAt.compareTo(a.createdAt));
+    items.sort((GroupEvent a, GroupEvent b) => b.createdAt.compareTo(a.createdAt));
     return items;
   }
 
-  bool _isNotificationEvent(CircleEvent e, String? uid) {
+  bool _isNotificationEvent(GroupEvent e, String? uid) {
     if (e.actorUid == uid) return false;
     return switch (e.type) {
-      CircleEventType.checkIn ||
-      CircleEventType.arrival ||
-      CircleEventType.departure ||
-      CircleEventType.lowBattery ||
-      CircleEventType.memberJoined => true,
+      GroupEventType.checkIn ||
+      GroupEventType.arrival ||
+      GroupEventType.departure ||
+      GroupEventType.lowBattery ||
+      GroupEventType.memberJoined => true,
       _ => false,
     };
   }
 
-  List<CircleEvent> _mockSamples({
+  List<GroupEvent> _mockSamples({
     required DateTime now,
-    required String circleId,
+    required String groupId,
     required String groupName,
     required String? targetUid,
-  }) => <CircleEvent>[
-    CircleEvent(
+  }) => <GroupEvent>[
+    GroupEvent(
       id: 'mock-checkin',
-      circleId: circleId,
-      type: CircleEventType.checkIn,
+      groupId: groupId,
+      type: GroupEventType.checkIn,
       actorUid: 'mock-marina',
       actorName: 'Marina Costa',
       placeName: 'Parque Ibirapuera',
@@ -117,40 +117,40 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       groupName: groupName,
       createdAt: now.subtract(const Duration(minutes: 2)),
     ),
-    CircleEvent(
+    GroupEvent(
       id: 'mock-arrival',
-      circleId: circleId,
-      type: CircleEventType.arrival,
+      groupId: groupId,
+      type: GroupEventType.arrival,
       actorUid: 'mock-sofia',
       actorName: 'Sofia Almeida',
       placeName: 'Casa',
       groupName: groupName,
       createdAt: now.subtract(const Duration(minutes: 25)),
     ),
-    CircleEvent(
+    GroupEvent(
       id: 'mock-departure',
-      circleId: circleId,
-      type: CircleEventType.departure,
+      groupId: groupId,
+      type: GroupEventType.departure,
       actorUid: 'mock-pedro',
       actorName: 'Pedro Santos',
       placeName: 'Trabalho',
       groupName: groupName,
       createdAt: now.subtract(const Duration(hours: 1)),
     ),
-    CircleEvent(
+    GroupEvent(
       id: 'mock-low-battery',
-      circleId: circleId,
-      type: CircleEventType.lowBattery,
+      groupId: groupId,
+      type: GroupEventType.lowBattery,
       actorUid: 'mock-rafael',
       actorName: 'Rafael Lima',
       batteryLevel: 12,
       groupName: groupName,
       createdAt: now.subtract(const Duration(hours: 2)),
     ),
-    CircleEvent(
+    GroupEvent(
       id: 'mock-member-joined',
-      circleId: circleId,
-      type: CircleEventType.memberJoined,
+      groupId: groupId,
+      type: GroupEventType.memberJoined,
       actorUid: 'mock-clara',
       actorName: 'Clara Nunes',
       groupName: groupName,
@@ -159,31 +159,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   ];
 
   (String title, String? subtitle) _copyFor(
-    CircleEvent e,
+    GroupEvent e,
     LocalizedAlertTexts texts,
     String fallbackGroup,
   ) {
     final String group = e.groupName ?? fallbackGroup;
     return switch (e.type) {
-      CircleEventType.checkIn => (
+      GroupEventType.checkIn => (
         texts.checkInTitle(e.actorName),
         texts.checkInBody(e.placeName ?? e.address),
       ),
-      CircleEventType.arrival => (
+      GroupEventType.arrival => (
         texts.arrivedTitle(e.actorName, e.placeName ?? ''),
-        texts.circleBody(group),
+        texts.groupBody(group),
       ),
-      CircleEventType.departure => (
+      GroupEventType.departure => (
         texts.leftTitle(e.actorName, e.placeName ?? ''),
-        texts.circleBody(group),
+        texts.groupBody(group),
       ),
-      CircleEventType.lowBattery => (
+      GroupEventType.lowBattery => (
         texts.lowBatteryTitle(e.actorName),
         texts.lowBatteryBody(e.batteryLevel ?? 0),
       ),
-      CircleEventType.memberJoined => (
+      GroupEventType.memberJoined => (
         texts.joinedTitle(e.actorName, group),
-        texts.circleBody(group),
+        texts.groupBody(group),
       ),
       _ => (e.actorName, e.message),
     };
@@ -201,14 +201,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _onTapNotification(
-    CircleEvent e,
+    GroupEvent e,
     HomeController home,
-    CircleController circles,
+    GroupController groups,
   ) {
     home.markNotificationRead(e.id);
     // Todos os eventos operacionais levam ao mapa, focando a pessoa quando conhecida.
     home.selectTab(HomeTab.home);
-    if (circles.memberById(e.actorUid) != null) {
+    if (groups.memberById(e.actorUid) != null) {
       home.selectMember(e.actorUid);
     }
     Navigator.of(context).pop();
@@ -217,7 +217,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     final HomeController home = context.services.home;
     final LocalizedAlertTexts texts = LocalizedAlertTexts(l10n);
     final Formatters fmt = Formatters(
@@ -238,12 +238,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             Expanded(
               child: ListenableBuilder(
-                listenable: Listenable.merge(<Listenable>[circles, home]),
+                listenable: Listenable.merge(<Listenable>[groups, home]),
                 builder: (BuildContext context, _) {
-                  _syncStream(circles);
+                  _syncStream(groups);
                   final DateTime now = DateTime.now();
-                  final List<CircleEvent> items = _notificationsFor(
-                    circles,
+                  final List<GroupEvent> items = _notificationsFor(
+                    groups,
                     now,
                   );
                   if (items.isEmpty) {
@@ -255,13 +255,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     );
                   }
-                  final String fallbackGroup = circles.activeCircle?.name ?? '';
+                  final String fallbackGroup = groups.activeGroup?.name ?? '';
                   return ListView.builder(
                     key: const ValueKey<String>('notifications-list'),
                     itemCount: items.length,
                     itemBuilder: (BuildContext context, int index) {
-                      final CircleEvent e = items[index];
-                      final CircleMember? member = circles.memberById(
+                      final GroupEvent e = items[index];
+                      final GroupMember? member = groups.memberById(
                         e.actorUid,
                       );
                       final (String title, String? subtitle) = _copyFor(
@@ -288,7 +288,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           fmt.relative(e.createdAt, now),
                           style: TextStyles.caption,
                         ),
-                        onTap: () => _onTapNotification(e, home, circles),
+                        onTap: () => _onTapNotification(e, home, groups),
                       );
                     },
                   );

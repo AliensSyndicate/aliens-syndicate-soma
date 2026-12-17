@@ -5,16 +5,16 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../models/app_user.dart';
-import '../models/circle.dart';
-import '../models/circle_member.dart';
+import '../models/group.dart';
+import '../models/group_member.dart';
 import '../models/connection_profile.dart';
 import '../models/member_location.dart';
-import '../repositories/circle_repository.dart';
+import '../repositories/group_repository.dart';
 import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
 
-class FirestoreCircleRepository implements CircleRepository {
-  FirestoreCircleRepository({
+class FirestoreGroupRepository implements GroupRepository {
+  FirestoreGroupRepository({
     FirebaseFirestore? firestore,
     FirebaseStorage? storage,
   }) : _db = firestore ?? FirebaseFirestore.instance,
@@ -24,8 +24,8 @@ class FirestoreCircleRepository implements CircleRepository {
   final FirebaseStorage _storage;
 
   @override
-  Stream<List<Circle>> watchCircles(String uid) => _db
-      .collection(FirestorePaths.circles)
+  Stream<List<Group>> watchGroups(String uid) => _db
+      .collection(FirestorePaths.groups)
       .where('memberIds', arrayContains: uid)
       .snapshots()
       .map(
@@ -33,38 +33,38 @@ class FirestoreCircleRepository implements CircleRepository {
             q.docs
                 .map(
                   (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
-                      Circle.fromMap(d.data()),
+                      Group.fromMap(d.data()),
                 )
                 .toList()
               ..sort(
-                (Circle a, Circle b) => a.createdAt.compareTo(b.createdAt),
+                (Group a, Group b) => a.createdAt.compareTo(b.createdAt),
               ),
       );
 
   @override
-  Stream<List<CircleMember>> watchMembers(String circleId) => _db
-      .collection(FirestorePaths.members(circleId))
+  Stream<List<GroupMember>> watchMembers(String groupId) => _db
+      .collection(FirestorePaths.members(groupId))
       .snapshots()
       .map(
         (QuerySnapshot<Map<String, dynamic>> q) => q.docs
             .map(
               (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
-                  CircleMember.fromMap(d.data()),
+                  GroupMember.fromMap(d.data()),
             )
             .toList(),
       );
 
   @override
-  Future<Circle> createCircle({
+  Future<Group> createGroup({
     required String name,
     required AppUser owner,
   }) async {
     try {
       final DocumentReference<Map<String, dynamic>> ref = _db
-          .collection(FirestorePaths.circles)
+          .collection(FirestorePaths.groups)
           .doc();
       final DateTime now = DateTime.now();
-      final Circle circle = Circle(
+      final Group group = Group(
         id: ref.id,
         name: name.trim(),
         ownerId: owner.uid,
@@ -72,13 +72,13 @@ class FirestoreCircleRepository implements CircleRepository {
         createdAt: now,
       );
       final WriteBatch batch = _db.batch()
-        ..set(ref, circle.toMap())
+        ..set(ref, group.toMap())
         ..set(
-          _db.doc(FirestorePaths.member(circle.id, owner.uid)),
-          _memberFor(circle.id, owner).toMap(),
+          _db.doc(FirestorePaths.member(group.id, owner.uid)),
+          _memberFor(group.id, owner).toMap(),
         );
       await batch.commit();
-      return circle;
+      return group;
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
     }
@@ -86,29 +86,29 @@ class FirestoreCircleRepository implements CircleRepository {
 
   @override
   Future<void> addMember(
-    String circleId, {
+    String groupId, {
     required AppUser adder,
     required ConnectionProfile person,
   }) async {
     try {
-      final DocumentReference<Map<String, dynamic>> circleRef = _db.doc(
-        FirestorePaths.circle(circleId),
+      final DocumentReference<Map<String, dynamic>> groupRef = _db.doc(
+        FirestorePaths.group(groupId),
       );
-      final Circle circle = Circle.fromMap((await circleRef.get()).data()!);
-      if (circle.hasMember(person.uid)) {
+      final Group group = Group.fromMap((await groupRef.get()).data()!);
+      if (group.hasMember(person.uid)) {
         throw const AppException(AppErrorCode.alreadyMember);
       }
-      if (circle.isFull) throw const AppException(AppErrorCode.groupFull);
+      if (group.isFull) throw const AppException(AppErrorCode.groupFull);
       // As regras de segurança recusam quem não for conexão de quem está adicionando.
       final WriteBatch batch = _db.batch()
-        ..update(circleRef, <String, Object>{
+        ..update(groupRef, <String, Object>{
           'memberIds': FieldValue.arrayUnion(<String>[person.uid]),
         })
         ..set(
-          _db.doc(FirestorePaths.member(circleId, person.uid)),
-          CircleMember(
+          _db.doc(FirestorePaths.member(groupId, person.uid)),
+          GroupMember(
             uid: person.uid,
-            circleId: circleId,
+            groupId: groupId,
             firstName: person.firstName,
             lastName: person.lastName,
             photoUrl: person.photoUrl,
@@ -132,23 +132,23 @@ class FirestoreCircleRepository implements CircleRepository {
 
   @override
   Future<void> updateGroup(
-    String circleId, {
+    String groupId, {
     String? name,
     String? description,
   }) => _guard(
-    () => _applyGroupChange(circleId, <String, Object?>{
+    () => _applyGroupChange(groupId, <String, Object?>{
       'name': ?name?.trim(),
       'description': ?description?.trim(),
     }),
   );
 
   @override
-  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) async {
+  Future<String> uploadGroupPhoto(String groupId, Uint8List bytes) async {
     try {
-      final Reference ref = _storage.ref(FirestorePaths.groupPhoto(circleId));
+      final Reference ref = _storage.ref(FirestorePaths.groupPhoto(groupId));
       await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
       final String url = await ref.getDownloadURL();
-      await _applyGroupChange(circleId, <String, Object?>{'photoUrl': url});
+      await _applyGroupChange(groupId, <String, Object?>{'photoUrl': url});
       return url;
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
@@ -156,28 +156,28 @@ class FirestoreCircleRepository implements CircleRepository {
   }
 
   Future<void> _applyGroupChange(
-    String circleId,
+    String groupId,
     Map<String, Object?> changes,
   ) async {
     if (changes.isEmpty) return;
     await _db
-        .doc(FirestorePaths.circle(circleId))
+        .doc(FirestorePaths.group(groupId))
         .update(changes.map((String k, Object? v) => MapEntry(k, v!)));
   }
 
   @override
-  Future<void> leaveCircle(String circleId, String uid) async {
+  Future<void> leaveGroup(String groupId, String uid) async {
     try {
       final DocumentReference<Map<String, dynamic>> ref = _db.doc(
-        FirestorePaths.circle(circleId),
+        FirestorePaths.group(groupId),
       );
-      final Circle circle = Circle.fromMap((await ref.get()).data()!);
-      if (circle.memberIds.every((String id) => id == uid)) {
-        await _deleteGroup(circle, uid);
+      final Group group = Group.fromMap((await ref.get()).data()!);
+      if (group.memberIds.every((String id) => id == uid)) {
+        await _deleteGroup(group, uid);
         return;
       }
       await (_db.batch()
-            ..delete(_db.doc(FirestorePaths.member(circleId, uid)))
+            ..delete(_db.doc(FirestorePaths.member(groupId, uid)))
             ..update(ref, <String, Object>{
               'memberIds': FieldValue.arrayRemove(<String>[uid]),
             }))
@@ -190,15 +190,15 @@ class FirestoreCircleRepository implements CircleRepository {
   }
 
   @override
-  Future<void> removeMember(String circleId, String uid) => _guard(() async {
+  Future<void> removeMember(String groupId, String uid) => _guard(() async {
     final DocumentReference<Map<String, dynamic>> ref = _db.doc(
-      FirestorePaths.circle(circleId),
+      FirestorePaths.group(groupId),
     );
     await (_db.batch()
           ..update(ref, <String, Object>{
             'memberIds': FieldValue.arrayRemove(<String>[uid]),
           })
-          ..delete(_db.doc(FirestorePaths.member(circleId, uid))))
+          ..delete(_db.doc(FirestorePaths.member(groupId, uid))))
         .commit();
   });
 
@@ -209,8 +209,8 @@ class FirestoreCircleRepository implements CircleRepository {
   /// em lotes e, por fim, o grupo junto ao documento do último membro. As regras de
   /// segurança permitem isso apenas ao único membro restante; se falhar no meio,
   /// ele continua como membro e pode tentar sair novamente.
-  Future<void> _deleteGroup(Circle circle, String lastUid) async {
-    final String id = circle.id;
+  Future<void> _deleteGroup(Group group, String lastUid) async {
+    final String id = group.id;
     final List<DocumentReference<Map<String, dynamic>>> inside =
         <DocumentReference<Map<String, dynamic>>>[];
 
@@ -246,7 +246,7 @@ class FirestoreCircleRepository implements CircleRepository {
     }
     await (_db.batch()
           ..delete(_db.doc(FirestorePaths.member(id, lastUid)))
-          ..delete(_db.doc(FirestorePaths.circle(id))))
+          ..delete(_db.doc(FirestorePaths.group(id))))
         .commit();
 
     try {
@@ -258,20 +258,20 @@ class FirestoreCircleRepository implements CircleRepository {
 
   @override
   Future<void> setLocationSharing(
-    String circleId,
+    String groupId,
     String uid, {
     required bool enabled,
   }) => _guard(
     () =>
-        _db.doc(FirestorePaths.member(circleId, uid)).update(<String, Object?>{
+        _db.doc(FirestorePaths.member(groupId, uid)).update(<String, Object?>{
           'sharingLocation': enabled,
           if (!enabled) 'location': null,
         }),
   );
 
   @override
-  Future<void> updateMemberProfile(String circleId, AppUser user) => _guard(
-    () => _db.doc(FirestorePaths.member(circleId, user.uid)).update(
+  Future<void> updateMemberProfile(String groupId, AppUser user) => _guard(
+    () => _db.doc(FirestorePaths.member(groupId, user.uid)).update(
       <String, Object?>{
         'firstName': user.firstName,
         'lastName': user.lastName,
@@ -282,17 +282,17 @@ class FirestoreCircleRepository implements CircleRepository {
 
   @override
   Future<void> publishLocation(
-    String circleId,
+    String groupId,
     String uid,
     MemberLocation location,
   ) => _guard(
     () => _db.runTransaction((Transaction tx) async {
       final DocumentReference<Map<String, dynamic>> ref = _db.doc(
-        FirestorePaths.member(circleId, uid),
+        FirestorePaths.member(groupId, uid),
       );
       final DocumentSnapshot<Map<String, dynamic>> snap = await tx.get(ref);
       if (!snap.exists) return;
-      final CircleMember member = CircleMember.fromMap(snap.data()!);
+      final GroupMember member = GroupMember.fromMap(snap.data()!);
       if (!member.sharingLocation) return;
       final MemberLocation? stored = member.location;
       if (stored != null && stored.timestamp.isAfter(location.timestamp)) {
@@ -303,17 +303,17 @@ class FirestoreCircleRepository implements CircleRepository {
   );
 
   @override
-  Future<void> setLiveWatch(String circleId, String uid, {DateTime? until}) =>
+  Future<void> setLiveWatch(String groupId, String uid, {DateTime? until}) =>
       _guard(
-        () => _db.doc(FirestorePaths.member(circleId, uid)).update(
+        () => _db.doc(FirestorePaths.member(groupId, uid)).update(
           <String, Object?>{'liveWatchUntil': until?.millisecondsSinceEpoch},
         ),
       );
 
-  CircleMember _memberFor(String circleId, AppUser user) =>
-      CircleMember(
+  GroupMember _memberFor(String groupId, AppUser user) =>
+      GroupMember(
         uid: user.uid,
-        circleId: circleId,
+        groupId: groupId,
         firstName: user.firstName,
         lastName: user.lastName,
         photoUrl: user.photoUrl,

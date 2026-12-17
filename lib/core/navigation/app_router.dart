@@ -28,7 +28,7 @@ abstract final class AppRouter {
       AppRoutes.search => const SearchScreen(),
       AppRoutes.account => const AccountScreen(),
       // A linha das configurações gerencia o grupo ativo no mapa.
-      AppRoutes.circleManagement => const GroupDetailScreen(),
+      AppRoutes.groupManagement => const GroupDetailScreen(),
       AppRoutes.groupDetail => GroupDetailScreen(
         groupId: args is String ? args : null,
       ),
@@ -44,7 +44,7 @@ abstract final class AppRouter {
       AppRoutes.smartNotifications => const SmartNotificationsScreen(),
       AppRoutes.privacy => const PrivacyScreen(),
       AppRoutes.about => const AboutScreen(),
-      AppRoutes.createCircle => const GroupCreateScreen(),
+      AppRoutes.createGroup => const GroupCreateScreen(),
       AppRoutes.placeEditor => PlaceEditorScreen(
         placeId: args is PlaceEditorArgs ? args.placeId : null,
         initialCenter: args is PlaceEditorArgs ? args.initialCenter : null,
@@ -102,7 +102,7 @@ abstract final class AppRouter {
 
   static Color _systemBarColor(String? name) => switch (name) {
     AppRoutes.settings ||
-    AppRoutes.circleManagement ||
+    AppRoutes.groupManagement ||
     AppRoutes.locationSharing ||
     AppRoutes.smartNotifications ||
     AppRoutes.privacy ||

@@ -43,7 +43,7 @@ Future<({MemoryBackends mem, AppServices services})> _mount(
   await mem.users.saveUser(me);
   await mem.users.saveUser(alice);
   await mem.users.saveUser(bob);
-  await mem.circles.createCircle(name: 'Familia', owner: me);
+  await mem.groups.createGroup(name: 'Familia', owner: me);
   if (seed != null) await seed(mem);
 
   final AppServices services = AppServices(

@@ -5,7 +5,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_routes.dart';
-import '../../../data/models/circle_member.dart';
+import '../../../data/models/group_member.dart';
 import '../../../data/models/member_location.dart';
 import '../../../domain/presence/member_status.dart';
 import '../../../shared/widgets/feedback_views.dart';
@@ -24,7 +24,7 @@ class MemberDetailPanel extends StatelessWidget {
     required this.onClose,
   });
 
-  final CircleMember member;
+  final GroupMember member;
   final bool isMe;
   final Formatters fmt;
   final VoidCallback onClose;

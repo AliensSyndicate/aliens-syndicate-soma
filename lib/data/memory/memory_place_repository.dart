@@ -8,14 +8,14 @@ class MemoryPlaceRepository implements PlaceRepository {
   final MemoryCollection<PlaceAlert> alerts = MemoryCollection<PlaceAlert>();
 
   @override
-  Stream<List<Place>> watchPlaces(String circleId) => places.watch(
+  Stream<List<Place>> watchPlaces(String groupId) => places.watch(
     (Iterable<Place> all) =>
-        all.where((Place p) => p.circleId == circleId).toList()
+        all.where((Place p) => p.groupId == groupId).toList()
           ..sort((Place a, Place b) => a.createdAt.compareTo(b.createdAt)),
   );
 
   @override
-  String newPlaceId(String circleId) => places.newId('place');
+  String newPlaceId(String groupId) => places.newId('place');
 
   @override
   Future<Place> savePlace(Place place) async {
@@ -24,15 +24,15 @@ class MemoryPlaceRepository implements PlaceRepository {
   }
 
   @override
-  Future<void> deletePlace(String circleId, String placeId) async {
+  Future<void> deletePlace(String groupId, String placeId) async {
     places.remove(placeId);
     alerts.removeWhere((String _, PlaceAlert a) => a.placeId == placeId);
   }
 
   @override
-  Stream<List<PlaceAlert>> watchAlerts(String circleId) => alerts.watch(
+  Stream<List<PlaceAlert>> watchAlerts(String groupId) => alerts.watch(
     (Iterable<PlaceAlert> all) =>
-        all.where((PlaceAlert a) => a.circleId == circleId).toList(),
+        all.where((PlaceAlert a) => a.groupId == groupId).toList(),
   );
 
   @override

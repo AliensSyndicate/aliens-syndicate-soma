@@ -2,7 +2,7 @@ import '../../core/utils/map_reader.dart';
 
 class PlaceAlert {
   const PlaceAlert({
-    required this.circleId,
+    required this.groupId,
     required this.placeId,
     required this.subscriberUid,
     required this.memberUid,
@@ -10,7 +10,7 @@ class PlaceAlert {
     required this.onLeave,
   });
 
-  final String circleId;
+  final String groupId;
   final String placeId;
   final String subscriberUid;
   final String memberUid;
@@ -21,7 +21,7 @@ class PlaceAlert {
   bool get isActive => onArrive || onLeave;
 
   PlaceAlert copyWith({bool? onArrive, bool? onLeave}) => PlaceAlert(
-    circleId: circleId,
+    groupId: groupId,
     placeId: placeId,
     subscriberUid: subscriberUid,
     memberUid: memberUid,
@@ -30,7 +30,7 @@ class PlaceAlert {
   );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-    'circleId': circleId,
+    'groupId': groupId,
     'placeId': placeId,
     'subscriberUid': subscriberUid,
     'memberUid': memberUid,
@@ -39,7 +39,7 @@ class PlaceAlert {
   };
 
   static PlaceAlert fromMap(Map<String, dynamic> map) => PlaceAlert(
-    circleId: map.str('circleId'),
+    groupId: map.str('groupId'),
     placeId: map.str('placeId'),
     subscriberUid: map.str('subscriberUid'),
     memberUid: map.str('memberUid'),

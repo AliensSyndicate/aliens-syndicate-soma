@@ -298,29 +298,29 @@ abstract class AppLocalizations {
   /// **'Choose from library'**
   String get chooseFromLibrary;
 
-  /// No description provided for @createCircleTitle.
+  /// No description provided for @createGroupTitle.
   ///
   /// In en, this message translates to:
   /// **'Name your group'**
-  String get createCircleTitle;
+  String get createGroupTitle;
 
-  /// No description provided for @createCircleSubtitle.
+  /// No description provided for @createGroupSubtitle.
   ///
   /// In en, this message translates to:
   /// **'For example: Family, Friends or Roommates.'**
-  String get createCircleSubtitle;
+  String get createGroupSubtitle;
 
-  /// No description provided for @circleNameHint.
+  /// No description provided for @groupNameHint.
   ///
   /// In en, this message translates to:
   /// **'Group name'**
-  String get circleNameHint;
+  String get groupNameHint;
 
-  /// No description provided for @validationCircleNameRequired.
+  /// No description provided for @validationGroupNameRequired.
   ///
   /// In en, this message translates to:
   /// **'Enter a name for the group'**
-  String get validationCircleNameRequired;
+  String get validationGroupNameRequired;
 
   /// No description provided for @permissionLocationTitle.
   ///
@@ -556,11 +556,11 @@ abstract class AppLocalizations {
   /// **'Save places like home, school or work to get arrival and departure alerts.'**
   String get placesEmptyHint;
 
-  /// No description provided for @circlesTitle.
+  /// No description provided for @groupsTitle.
   ///
   /// In en, this message translates to:
   /// **'Your groups'**
-  String get circlesTitle;
+  String get groupsTitle;
 
   /// No description provided for @membersCount.
   ///
@@ -568,11 +568,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 member} other{{count} members}}'**
   String membersCount(int count);
 
-  /// No description provided for @createCircle.
+  /// No description provided for @createGroup.
   ///
   /// In en, this message translates to:
   /// **'Create a group'**
-  String get createCircle;
+  String get createGroup;
 
   /// No description provided for @memberYou.
   ///
@@ -862,11 +862,11 @@ abstract class AppLocalizations {
   /// **'Enter a name'**
   String get validationNameRequired;
 
-  /// No description provided for @circleSettingsHeader.
+  /// No description provided for @groupSettingsHeader.
   ///
   /// In en, this message translates to:
-  /// **'Group settings · {circle}'**
-  String circleSettingsHeader(String circle);
+  /// **'Group settings · {group}'**
+  String groupSettingsHeader(String group);
 
   /// No description provided for @universalSettingsHeader.
   ///
@@ -874,11 +874,11 @@ abstract class AppLocalizations {
   /// **'Universal settings'**
   String get universalSettingsHeader;
 
-  /// No description provided for @circleManagement.
+  /// No description provided for @groupManagement.
   ///
   /// In en, this message translates to:
   /// **'Group management'**
-  String get circleManagement;
+  String get groupManagement;
 
   /// No description provided for @smartNotifications.
   ///
@@ -1012,11 +1012,11 @@ abstract class AppLocalizations {
   /// **'You\'ll leave all your groups and your data will be erased. This can\'t be undone.'**
   String get deleteAccountBody;
 
-  /// No description provided for @circleName.
+  /// No description provided for @groupName.
   ///
   /// In en, this message translates to:
   /// **'Group name'**
-  String get circleName;
+  String get groupName;
 
   /// No description provided for @membersHeader.
   ///
@@ -1024,23 +1024,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 member} other{{count} members}}'**
   String membersHeader(int count);
 
-  /// No description provided for @leaveCircle.
+  /// No description provided for @leaveGroup.
   ///
   /// In en, this message translates to:
   /// **'Leave group'**
-  String get leaveCircle;
+  String get leaveGroup;
 
-  /// No description provided for @leaveCircleTitle.
+  /// No description provided for @leaveGroupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Leave {circle}?'**
-  String leaveCircleTitle(String circle);
+  /// **'Leave {group}?'**
+  String leaveGroupTitle(String group);
 
-  /// No description provided for @leaveCircleBody.
+  /// No description provided for @leaveGroupBody.
   ///
   /// In en, this message translates to:
   /// **'You\'ll stop sharing your location with this group.'**
-  String get leaveCircleBody;
+  String get leaveGroupBody;
 
   /// No description provided for @locationSharingBody.
   ///
@@ -1243,14 +1243,14 @@ abstract class AppLocalizations {
   /// No description provided for @notifJoined.
   ///
   /// In en, this message translates to:
-  /// **'{name} joined {circle}'**
-  String notifJoined(String name, String circle);
+  /// **'{name} joined {group}'**
+  String notifJoined(String name, String group);
 
-  /// No description provided for @notifCircleBody.
+  /// No description provided for @notifGroupBody.
   ///
   /// In en, this message translates to:
-  /// **'{circle}'**
-  String notifCircleBody(String circle);
+  /// **'{group}'**
+  String notifGroupBody(String group);
 
   /// No description provided for @channelPlaceAlerts.
   ///

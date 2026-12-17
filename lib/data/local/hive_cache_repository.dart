@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:hive/hive.dart';
 
 import '../models/app_user.dart';
-import '../models/circle.dart';
-import '../models/circle_member.dart';
+import '../models/group.dart';
+import '../models/group_member.dart';
 import '../models/member_location.dart';
 import '../repositories/cache_repository.dart';
 import 'hive_schema.dart';
@@ -15,9 +15,9 @@ class HiveCacheRepository implements CacheRepository {
   final Box<dynamic> _box;
 
   String _userKey(String uid) => 'user:$uid';
-  String _circlesKey(String uid) => 'circles:$uid';
-  String _membersKey(String circleId) => 'members:$circleId';
-  String _ownLocationKey(String circleId) => 'ownLocation:$circleId';
+  String _groupsKey(String uid) => 'groups:$uid';
+  String _membersKey(String groupId) => 'members:$groupId';
+  String _ownLocationKey(String groupId) => 'ownLocation:$groupId';
 
   List<Map<String, dynamic>> _read(String key) {
     final String? raw = _box.get(key) as String?;
@@ -50,29 +50,29 @@ class HiveCacheRepository implements CacheRepository {
   );
 
   @override
-  List<Circle> circles(String uid) =>
-      _read(_circlesKey(uid)).map(Circle.fromMap).toList();
+  List<Group> groups(String uid) =>
+      _read(_groupsKey(uid)).map(Group.fromMap).toList();
 
   @override
-  Future<void> saveCircles(String uid, List<Circle> circles) => _box.put(
-    _circlesKey(uid),
-    jsonEncode(circles.map((Circle c) => c.toMap()).toList()),
+  Future<void> saveGroups(String uid, List<Group> groups) => _box.put(
+    _groupsKey(uid),
+    jsonEncode(groups.map((Group c) => c.toMap()).toList()),
   );
 
   @override
-  List<CircleMember> members(String circleId) =>
-      _read(_membersKey(circleId)).map(CircleMember.fromMap).toList();
+  List<GroupMember> members(String groupId) =>
+      _read(_membersKey(groupId)).map(GroupMember.fromMap).toList();
 
   @override
-  Future<void> saveMembers(String circleId, List<CircleMember> members) =>
+  Future<void> saveMembers(String groupId, List<GroupMember> members) =>
       _box.put(
-        _membersKey(circleId),
-        jsonEncode(members.map((CircleMember m) => m.toMap()).toList()),
+        _membersKey(groupId),
+        jsonEncode(members.map((GroupMember m) => m.toMap()).toList()),
       );
 
   @override
-  MemberLocation? ownLocation(String circleId) {
-    final String? raw = _box.get(_ownLocationKey(circleId)) as String?;
+  MemberLocation? ownLocation(String groupId) {
+    final String? raw = _box.get(_ownLocationKey(groupId)) as String?;
     if (raw == null) return null;
     try {
       return MemberLocation.fromMap(jsonDecode(raw) as Map<String, dynamic>);
@@ -82,8 +82,8 @@ class HiveCacheRepository implements CacheRepository {
   }
 
   @override
-  Future<void> saveOwnLocation(String circleId, MemberLocation location) =>
-      _box.put(_ownLocationKey(circleId), jsonEncode(location.toMap()));
+  Future<void> saveOwnLocation(String groupId, MemberLocation location) =>
+      _box.put(_ownLocationKey(groupId), jsonEncode(location.toMap()));
 
   @override
   Future<void> clear() => _box.clear();

@@ -65,7 +65,7 @@ class PlaceSchedule {
 class Place {
   const Place({
     required this.id,
-    required this.circleId,
+    required this.groupId,
     required this.name,
     required this.center,
     required this.radiusMeters,
@@ -77,7 +77,7 @@ class Place {
   });
 
   final String id;
-  final String circleId;
+  final String groupId;
   final String name;
   final GeoCoordinate center;
   final double radiusMeters;
@@ -103,7 +103,7 @@ class Place {
     String? address,
   }) => Place(
     id: id,
-    circleId: circleId,
+    groupId: groupId,
     name: name ?? this.name,
     center: center ?? this.center,
     radiusMeters: radiusMeters ?? this.radiusMeters,
@@ -116,7 +116,7 @@ class Place {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'id': id,
-    'circleId': circleId,
+    'groupId': groupId,
     'name': name,
     ...center.toMap(),
     'radius': radiusMeters,
@@ -129,7 +129,7 @@ class Place {
 
   static Place fromMap(Map<String, dynamic> map) => Place(
     id: map.str('id'),
-    circleId: map.str('circleId'),
+    groupId: map.str('groupId'),
     name: map.str('name'),
     center: GeoCoordinate.fromMap(map),
     radiusMeters: map.dbl('radius', 150),

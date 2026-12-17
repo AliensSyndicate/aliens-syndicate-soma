@@ -11,7 +11,7 @@ class PendingPointAdapter extends TypeAdapter<PendingPoint> {
 
   @override
   PendingPoint read(BinaryReader reader) {
-    final String circleId = reader.readString();
+    final String groupId = reader.readString();
     final String uid = reader.readString();
     final String id = reader.readString();
     final double lat = reader.readDouble();
@@ -21,7 +21,7 @@ class PendingPointAdapter extends TypeAdapter<PendingPoint> {
     final int timestamp = reader.readInt();
     final int battery = reader.readInt();
     return PendingPoint(
-      circleId: circleId,
+      groupId: groupId,
       uid: uid,
       point: LocationPoint(
         id: id,
@@ -37,7 +37,7 @@ class PendingPointAdapter extends TypeAdapter<PendingPoint> {
   @override
   void write(BinaryWriter writer, PendingPoint obj) {
     writer
-      ..writeString(obj.circleId)
+      ..writeString(obj.groupId)
       ..writeString(obj.uid)
       ..writeString(obj.point.id)
       ..writeDouble(obj.point.coordinate.latitude)

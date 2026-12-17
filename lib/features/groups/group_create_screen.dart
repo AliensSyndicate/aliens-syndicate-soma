@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_text_field.dart';
@@ -126,12 +126,12 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
           AppTextField(
             key: const ValueKey<String>('group-name'),
             controller: _name,
-            label: l10n.circleName,
-            hint: l10n.circleNameHint,
-            maxLength: Circle.maxNameLength,
+            label: l10n.groupName,
+            hint: l10n.groupNameHint,
+            maxLength: Group.maxNameLength,
             textCapitalization: TextCapitalization.words,
             errorText: _submitted && _name.text.trim().isEmpty
-                ? l10n.validationCircleNameRequired
+                ? l10n.validationGroupNameRequired
                 : null,
             onChanged: (_) => setState(() {}),
           ),
@@ -141,7 +141,7 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
             controller: _description,
             label: l10n.groupDescription,
             hint: l10n.groupDescriptionHint,
-            maxLength: Circle.maxDescriptionLength,
+            maxLength: Group.maxDescriptionLength,
             maxLines: 4,
           ),
         ],

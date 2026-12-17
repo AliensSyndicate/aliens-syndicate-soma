@@ -47,9 +47,9 @@ class FirestoreUserRepository implements UserRepository {
   );
 
   @override
-  Future<void> setActiveCircle(String uid, String? circleId) => _guard(
+  Future<void> setActiveGroup(String uid, String? groupId) => _guard(
     () => _db.doc(FirestorePaths.user(uid)).update(<String, Object?>{
-      'activeCircleId': circleId,
+      'activeGroupId': groupId,
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     }),
   );

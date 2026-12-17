@@ -4,14 +4,14 @@ import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../../data/models/connection_profile.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 
 class AddMembersScreen extends StatefulWidget {
   /// Se [groupId] for nulo, usa o grupo ativo no mapa.
@@ -32,16 +32,16 @@ class _AddMembersScreenState extends State<AddMembersScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_connections != null) return;
-    final CircleController circles = context.services.circles;
-    _id = widget.groupId ?? circles.activeCircle?.id;
-    _connections = circles.watchConnections();
+    final GroupController groups = context.services.groups;
+    _id = widget.groupId ?? groups.activeGroup?.id;
+    _connections = groups.watchConnections();
   }
 
-  Future<void> _add(Circle group, ConnectionProfile person) async {
+  Future<void> _add(Group group, ConnectionProfile person) async {
     final AppLocalizations l10n = context.l10n;
     setState(() => _busy.add(person.uid));
     try {
-      await context.services.circles.addMember(group.id, person);
+      await context.services.groups.addMember(group.id, person);
       if (mounted) {
         showAppSnack(context, l10n.groupMemberAdded(person.firstName));
       }
@@ -55,14 +55,14 @@ class _AddMembersScreenState extends State<AddMembersScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     return Scaffold(
       backgroundColor: BackgroundColors.grouped,
       appBar: AppTopBar(title: l10n.groupAddPeople, divider: false),
       body: ListenableBuilder(
-        listenable: circles,
+        listenable: groups,
         builder: (BuildContext context, _) {
-          final Circle? group = _id == null ? null : circles.circleById(_id!);
+          final Group? group = _id == null ? null : groups.groupById(_id!);
           if (group == null) return const SizedBox.shrink();
           return StreamBuilder<List<ConnectionProfile>>(
             stream: _connections,
@@ -110,7 +110,7 @@ class _AddMembersScreenState extends State<AddMembersScreen> {
     );
   }
 
-  Widget _row(BuildContext context, Circle group, ConnectionProfile person) {
+  Widget _row(BuildContext context, Group group, ConnectionProfile person) {
     final AppLocalizations l10n = context.l10n;
     final bool inGroup = group.hasMember(person.uid);
     return AppListTile(

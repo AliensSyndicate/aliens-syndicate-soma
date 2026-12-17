@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import '../../core/errors/app_exception.dart';
 import '../../data/models/app_user.dart';
 import '../../data/models/auth_session.dart';
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/cache_repository.dart';
-import '../../data/repositories/circle_repository.dart';
+import '../../data/repositories/group_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../settings/settings_controller.dart';
 
@@ -18,37 +18,37 @@ class SessionController extends ChangeNotifier {
   SessionController({
     required AuthRepository auth,
     required UserRepository users,
-    required CircleRepository circles,
+    required GroupRepository groups,
     required CacheRepository cache,
     required SettingsController settings,
   })  : _auth = auth,
         _users = users,
-        _circles = circles,
+        _groups = groups,
         _cache = cache,
         _settings = settings {
     _settings.addListener(notifyListeners);
     _session = _auth.currentSession;
     if (_session != null) {
       _user = _cache.user(_session!.uid);
-      final List<Circle> cached = _cache.circles(_session!.uid);
-      if (cached.isNotEmpty) _circleList = cached;
+      final List<Group> cached = _cache.groups(_session!.uid);
+      if (cached.isNotEmpty) _groupList = cached;
     }
   }
 
   final AuthRepository _auth;
   final UserRepository _users;
-  final CircleRepository _circles;
+  final GroupRepository _groups;
   final CacheRepository _cache;
   final SettingsController _settings;
 
   StreamSubscription<AuthSession?>? _authSub;
   StreamSubscription<void>? _expiredSub;
   StreamSubscription<AppUser?>? _userSub;
-  StreamSubscription<List<Circle>>? _circlesSub;
+  StreamSubscription<List<Group>>? _groupsSub;
 
   AuthSession? _session;
   AppUser? _user;
-  List<Circle> _circleList = const <Circle>[];
+  List<Group> _groupList = const <Group>[];
   bool _userResolved = false;
   bool _busy = false;
   AuthProvider? _busyProvider;
@@ -57,7 +57,7 @@ class SessionController extends ChangeNotifier {
 
   AuthSession? get session => _session;
   AppUser? get user => _user;
-  List<Circle> get circles => _circleList;
+  List<Group> get groups => _groupList;
   bool get busy => _busy;
   AuthProvider? get busyProvider => _busyProvider;
   AppException? get error => _error;
@@ -91,7 +91,7 @@ class SessionController extends ChangeNotifier {
     if (session != null &&
         session.uid == _session?.uid &&
         _userSub != null &&
-        _circlesSub != null) {
+        _groupsSub != null) {
       _session = session;
       notifyListeners();
       return;
@@ -100,19 +100,19 @@ class SessionController extends ChangeNotifier {
     _session = session;
     _userSub?.cancel();
     _userSub = null;
-    _circlesSub?.cancel();
-    _circlesSub = null;
+    _groupsSub?.cancel();
+    _groupsSub = null;
     _userResolved = false;
     if (session == null) {
       _user = null;
-      _circleList = const <Circle>[];
+      _groupList = const <Group>[];
     } else {
       if (!sameUid) {
         _user = _cache.user(session.uid);
-        _circleList = _cache.circles(session.uid);
+        _groupList = _cache.groups(session.uid);
       } else {
         _user ??= _cache.user(session.uid);
-        if (_circleList.isEmpty) _circleList = _cache.circles(session.uid);
+        if (_groupList.isEmpty) _groupList = _cache.groups(session.uid);
       }
       _userSub = _users.watchUser(session.uid).listen(
         (AppUser? user) {
@@ -127,10 +127,10 @@ class SessionController extends ChangeNotifier {
           notifyListeners();
         },
       );
-      _circlesSub = _circles.watchCircles(session.uid).listen(
-        (List<Circle> circles) {
-          _circleList = circles;
-          unawaited(_cache.saveCircles(session.uid, circles));
+      _groupsSub = _groups.watchGroups(session.uid).listen(
+        (List<Group> groups) {
+          _groupList = groups;
+          unawaited(_cache.saveGroups(session.uid, groups));
           notifyListeners();
         },
         onError: (Object e) {
@@ -287,7 +287,7 @@ class SessionController extends ChangeNotifier {
     if (ok) {
       _user = updated;
       unawaited(_cache.saveUser(updated));
-      await _syncProfileToCircles(updated);
+      await _syncProfileToGroups(updated);
       notifyListeners();
     }
     return ok;
@@ -302,23 +302,23 @@ class SessionController extends ChangeNotifier {
       await _users.saveUser(updated);
       _user = updated;
       unawaited(_cache.saveUser(updated));
-      await _syncProfileToCircles(updated);
+      await _syncProfileToGroups(updated);
     });
   }
 
-  Future<void> _syncProfileToCircles(AppUser user) async {
-    for (final Circle c in _circleList) {
-      await _guard(() => _circles.updateMemberProfile(c.id, user));
+  Future<void> _syncProfileToGroups(AppUser user) async {
+    for (final Group c in _groupList) {
+      await _guard(() => _groups.updateMemberProfile(c.id, user));
     }
   }
 
-  Future<bool> setActiveCircle(String circleId) async {
+  Future<bool> setActiveGroup(String groupId) async {
     final AppUser? current = _user;
     if (current == null) return false;
-    _user = current.copyWith(activeCircleId: circleId);
+    _user = current.copyWith(activeGroupId: groupId);
     notifyListeners();
-    await _settings.update((s) => s.copyWith(lastSeenCircleId: circleId));
-    return _guard(() => _users.setActiveCircle(current.uid, circleId));
+    await _settings.update((s) => s.copyWith(lastSeenGroupId: groupId));
+    return _guard(() => _users.setActiveGroup(current.uid, groupId));
   }
 
   Future<void> completePermissionsPrimer() =>
@@ -333,8 +333,8 @@ class SessionController extends ChangeNotifier {
     final AuthSession? s = _session;
     if (s == null) return false;
     return _guard(() async {
-      for (final Circle c in List<Circle>.of(_circleList)) {
-        await _circles.leaveCircle(c.id, s.uid);
+      for (final Group c in List<Group>.of(_groupList)) {
+        await _groups.leaveGroup(c.id, s.uid);
       }
       await _users.deleteUserData(s.uid);
       await _auth.deleteAccount();
@@ -363,7 +363,7 @@ class SessionController extends ChangeNotifier {
     _authSub?.cancel();
     _expiredSub?.cancel();
     _userSub?.cancel();
-    _circlesSub?.cancel();
+    _groupsSub?.cancel();
     super.dispose();
   }
 }

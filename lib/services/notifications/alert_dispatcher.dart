@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import '../../data/models/app_settings.dart';
-import '../../data/models/circle_event.dart';
+import '../../data/models/group_event.dart';
 import '../../data/models/place_alert.dart';
 import '../../data/repositories/event_repository.dart';
 import '../../data/repositories/place_repository.dart';
@@ -15,8 +15,8 @@ abstract interface class AlertTexts {
   String checkInBody(String? address);
   String lowBatteryTitle(String name);
   String lowBatteryBody(int level);
-  String joinedTitle(String name, String circle);
-  String circleBody(String circle);
+  String joinedTitle(String name, String group);
+  String groupBody(String group);
 }
 
 /// Monitora eventos do círculo (em primeiro plano, ou em segundo plano no Android
@@ -46,12 +46,12 @@ class AlertDispatcher {
   final DateTime Function() _now;
   final void Function()? _onDelivered;
 
-  final Map<String, StreamSubscription<List<CircleEvent>>> _eventSubs =
-      <String, StreamSubscription<List<CircleEvent>>>{};
+  final Map<String, StreamSubscription<List<GroupEvent>>> _eventSubs =
+      <String, StreamSubscription<List<GroupEvent>>>{};
   final Map<String, StreamSubscription<List<PlaceAlert>>> _alertSubs =
       <String, StreamSubscription<List<PlaceAlert>>>{};
   final Map<String, List<PlaceAlert>> _alerts = <String, List<PlaceAlert>>{};
-  final Map<String, String> _circleNames = <String, String>{};
+  final Map<String, String> _groupNames = <String, String>{};
   final Set<String> _seen = <String>{};
   String? _uid;
   DateTime? _since;
@@ -59,58 +59,58 @@ class AlertDispatcher {
   /// Quantidade de notificações exibidas desde o início (usado pelo self-test).
   int delivered = 0;
 
-  void update({required String? uid, required Map<String, String> circles}) {
+  void update({required String? uid, required Map<String, String> groups}) {
     if (uid != _uid) {
       stop();
       _uid = uid;
       _since = _now();
     }
     if (uid == null) return;
-    _circleNames
+    _groupNames
       ..clear()
-      ..addAll(circles);
+      ..addAll(groups);
     for (final String id in _eventSubs.keys.toList()) {
-      if (!circles.containsKey(id)) {
+      if (!groups.containsKey(id)) {
         _eventSubs.remove(id)?.cancel();
         _alertSubs.remove(id)?.cancel();
         _alerts.remove(id);
       }
     }
-    for (final String circleId in circles.keys) {
+    for (final String groupId in groups.keys) {
       _alertSubs.putIfAbsent(
-        circleId,
-        () => _places.watchAlerts(circleId).listen((List<PlaceAlert> a) => _alerts[circleId] = a),
+        groupId,
+        () => _places.watchAlerts(groupId).listen((List<PlaceAlert> a) => _alerts[groupId] = a),
       );
       _eventSubs.putIfAbsent(
-        circleId,
-        () => _events.watchEvents(circleId, _since!).listen(_onEvents),
+        groupId,
+        () => _events.watchEvents(groupId, _since!).listen(_onEvents),
       );
     }
   }
 
-  void _onEvents(List<CircleEvent> events) {
-    for (final CircleEvent e in events.reversed) {
+  void _onEvents(List<GroupEvent> events) {
+    for (final GroupEvent e in events.reversed) {
       if (!_seen.add(e.id)) continue;
       if (e.actorUid == _uid) continue;
       unawaited(_dispatch(e));
     }
   }
 
-  Future<void> _dispatch(CircleEvent e) async {
+  Future<void> _dispatch(GroupEvent e) async {
     final AlertTexts t = _texts();
     final AppSettings settings = _settings();
-    final String circle = _circleNames[e.circleId] ?? '';
+    final String group = _groupNames[e.groupId] ?? '';
     final (NotificationChannel, String, String)? n = switch (e.type) {
-      CircleEventType.arrival when _subscribed(e, arrive: true) =>
-        (NotificationChannel.placeAlerts, t.arrivedTitle(e.actorName, e.placeName ?? ''), t.circleBody(circle)),
-      CircleEventType.departure when _subscribed(e, arrive: false) =>
-        (NotificationChannel.placeAlerts, t.leftTitle(e.actorName, e.placeName ?? ''), t.circleBody(circle)),
-      CircleEventType.checkIn when settings.checkInNotificationsEnabled =>
+      GroupEventType.arrival when _subscribed(e, arrive: true) =>
+        (NotificationChannel.placeAlerts, t.arrivedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
+      GroupEventType.departure when _subscribed(e, arrive: false) =>
+        (NotificationChannel.placeAlerts, t.leftTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
+      GroupEventType.checkIn when settings.checkInNotificationsEnabled =>
         (NotificationChannel.checkIns, t.checkInTitle(e.actorName), t.checkInBody(e.placeName ?? e.address)),
-      CircleEventType.lowBattery when settings.lowBatteryAlertsEnabled =>
+      GroupEventType.lowBattery when settings.lowBatteryAlertsEnabled =>
         (NotificationChannel.battery, t.lowBatteryTitle(e.actorName), t.lowBatteryBody(e.batteryLevel ?? 0)),
-      CircleEventType.memberJoined =>
-        (NotificationChannel.checkIns, t.joinedTitle(e.actorName, circle), t.circleBody(circle)),
+      GroupEventType.memberJoined =>
+        (NotificationChannel.checkIns, t.joinedTitle(e.actorName, group), t.groupBody(group)),
       _ => null,
     };
     if (n == null) return;
@@ -119,8 +119,8 @@ class AlertDispatcher {
     await _notifications.show(channel: n.$1, title: n.$2, body: n.$3);
   }
 
-  bool _subscribed(CircleEvent e, {required bool arrive}) {
-    final List<PlaceAlert> alerts = _alerts[e.circleId] ?? const <PlaceAlert>[];
+  bool _subscribed(GroupEvent e, {required bool arrive}) {
+    final List<PlaceAlert> alerts = _alerts[e.groupId] ?? const <PlaceAlert>[];
     return alerts.any((PlaceAlert a) =>
         a.subscriberUid == _uid &&
         a.memberUid == e.actorUid &&

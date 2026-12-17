@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/models/circle_member.dart';
+import '../../../data/models/group_member.dart';
 import '../../../data/models/place.dart';
 import '../../../services/geocoding/geocoding_service.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
@@ -17,7 +17,7 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/map_markers.dart';
 import '../../../shared/widgets/spring_motion.dart';
 import '../../../shared/widgets/section_header.dart';
-import '../../circles/circle_controller.dart';
+import '../../groups/group_controller.dart';
 import '../../home/home_controller.dart';
 import 'member_row.dart';
 import 'sheet_lists.dart';
@@ -28,7 +28,7 @@ sealed class MapSearchSelection {
 
 final class MapSearchMemberSelection extends MapSearchSelection {
   const MapSearchMemberSelection(this.member);
-  final CircleMember member;
+  final GroupMember member;
 }
 
 final class MapSearchAddressSelection extends MapSearchSelection {
@@ -43,7 +43,7 @@ final class MapSearchPlaceSelection extends MapSearchSelection {
 
 Future<MapSearchSelection?> showMapSearchSheet(
   BuildContext context, {
-  required CircleController circles,
+  required GroupController groups,
   required HomeController home,
   required Formatters fmt,
   required GeocodingService geocoding,
@@ -57,7 +57,7 @@ Future<MapSearchSelection?> showMapSearchSheet(
       ? AnimationStyle.noAnimation
       : AppMotion.sheet,
   builder: (BuildContext ctx) => _MapSearchSheet(
-    circles: circles,
+    groups: groups,
     home: home,
     fmt: fmt,
     geocoding: geocoding,
@@ -66,13 +66,13 @@ Future<MapSearchSelection?> showMapSearchSheet(
 
 class _MapSearchSheet extends StatefulWidget {
   const _MapSearchSheet({
-    required this.circles,
+    required this.groups,
     required this.home,
     required this.fmt,
     required this.geocoding,
   });
 
-  final CircleController circles;
+  final GroupController groups;
   final HomeController home;
   final Formatters fmt;
   final GeocodingService geocoding;
@@ -124,9 +124,9 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
 
   /// Pessoas já conectadas (do grupo ativo), compartilhando ou não: quem não
   /// compartilha abre o perfil com "Localização não compartilhada".
-  List<CircleMember> _visibleMembers() => widget.circles.members.toList();
+  List<GroupMember> _visibleMembers() => widget.groups.members.toList();
 
-  bool _matchesMember(CircleMember m, String q) {
+  bool _matchesMember(GroupMember m, String q) {
     final String lower = q.toLowerCase();
     return m.fullName.toLowerCase().contains(lower) ||
         (m.location?.placeName?.toLowerCase().contains(lower) ?? false) ||
@@ -139,7 +139,7 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
         (p.address?.toLowerCase().contains(lower) ?? false);
   }
 
-  void _pickMember(CircleMember member) {
+  void _pickMember(GroupMember member) {
     widget.home.recordRecentMember(member.uid);
     Navigator.of(context).pop(MapSearchMemberSelection(member));
   }
@@ -157,14 +157,14 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
         .padding
         .bottom;
     final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-    final List<CircleMember> allMembers = _visibleMembers();
-    final List<Place> allPlaces = widget.circles.places;
-    final Set<String> withAlerts = widget.circles.placesWithAlerts;
+    final List<GroupMember> allMembers = _visibleMembers();
+    final List<Place> allPlaces = widget.groups.places;
+    final Set<String> withAlerts = widget.groups.placesWithAlerts;
 
-    final List<CircleMember> recentMembers = <CircleMember>[
+    final List<GroupMember> recentMembers = <GroupMember>[
       for (final String uid in widget.home.recentMemberUids)
-        if (allMembers.where((CircleMember m) => m.uid == uid).firstOrNull
-            case final CircleMember m)
+        if (allMembers.where((GroupMember m) => m.uid == uid).firstOrNull
+            case final GroupMember m)
           m,
     ];
     final List<Place> recentPlaces = <Place>[
@@ -175,9 +175,9 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
     ];
 
     final bool searching = _query.isNotEmpty;
-    final List<CircleMember> matchedMembers = searching
+    final List<GroupMember> matchedMembers = searching
         ? allMembers
-              .where((CircleMember m) => _matchesMember(m, _query))
+              .where((GroupMember m) => _matchesMember(m, _query))
               .toList()
         : allMembers;
     final List<Place> matchedPlaces = searching
@@ -205,9 +205,9 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
       onTap: () => _pickPlace(p),
     );
 
-    Widget memberTile(CircleMember m) => MemberRow(
+    Widget memberTile(GroupMember m) => MemberRow(
       member: m,
-      isMe: m.uid == widget.circles.uid,
+      isMe: m.uid == widget.groups.uid,
       fmt: widget.fmt,
       now: now,
       onTap: () => _pickMember(m),
@@ -282,7 +282,7 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
                                   SectionHeader(
                                     '${l10n.searchRecents} · ${l10n.sheetPeople}',
                                   ),
-                                  for (final CircleMember m in recentMembers)
+                                  for (final GroupMember m in recentMembers)
                                     memberTile(m),
                                 ],
                                 if (recentPlaces.isNotEmpty) ...<Widget>[
@@ -295,7 +295,7 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
                               ],
                               if (matchedMembers.isNotEmpty) ...<Widget>[
                                 SectionHeader(l10n.sheetPeople),
-                                for (final CircleMember m in matchedMembers)
+                                for (final GroupMember m in matchedMembers)
                                   memberTile(m),
                               ],
                               if (matchedPlaces.isNotEmpty) ...<Widget>[

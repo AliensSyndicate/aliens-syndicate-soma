@@ -1,4 +1,4 @@
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../errors/app_exception.dart';
 import 'generated/app_localizations.dart';
 
@@ -26,7 +26,7 @@ extension ErrorMessages on AppLocalizations {
       AppErrorCode.requiresRecentLogin => errorRequiresRecentLogin,
       AppErrorCode.backendUnavailable => errorBackendUnavailable,
       AppErrorCode.notConnected => errorNotConnected,
-      AppErrorCode.groupFull => errorGroupFull(Circle.maxMembers),
+      AppErrorCode.groupFull => errorGroupFull(Group.maxMembers),
       AppErrorCode.locationServicesDisabled => errorLocationServicesDisabled,
       AppErrorCode.locationPermissionDenied => errorLocationPermissionDenied,
       AppErrorCode.unknown => errorUnknown,

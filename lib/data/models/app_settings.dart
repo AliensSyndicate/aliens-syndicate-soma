@@ -10,7 +10,7 @@ class AppSettings {
     this.lowBatteryAlertsEnabled = true,
     this.checkInNotificationsEnabled = true,
     this.permissionsPrimerSeen = false,
-    this.lastSeenCircleId,
+    this.lastSeenGroupId,
   });
 
   /// Incrementado sempre que o layout salvo no adapter do Hive mudar.
@@ -21,7 +21,7 @@ class AppSettings {
   final bool lowBatteryAlertsEnabled;
   final bool checkInNotificationsEnabled;
   final bool permissionsPrimerSeen;
-  final String? lastSeenCircleId;
+  final String? lastSeenGroupId;
 
   AppSettings copyWith({
     DistanceUnit? distanceUnit,
@@ -29,7 +29,7 @@ class AppSettings {
     bool? lowBatteryAlertsEnabled,
     bool? checkInNotificationsEnabled,
     bool? permissionsPrimerSeen,
-    String? lastSeenCircleId,
+    String? lastSeenGroupId,
   }) => AppSettings(
     distanceUnit: distanceUnit ?? this.distanceUnit,
     mapStyle: mapStyle ?? this.mapStyle,
@@ -38,6 +38,6 @@ class AppSettings {
     checkInNotificationsEnabled:
         checkInNotificationsEnabled ?? this.checkInNotificationsEnabled,
     permissionsPrimerSeen: permissionsPrimerSeen ?? this.permissionsPrimerSeen,
-    lastSeenCircleId: lastSeenCircleId ?? this.lastSeenCircleId,
+    lastSeenGroupId: lastSeenGroupId ?? this.lastSeenGroupId,
   );
 }

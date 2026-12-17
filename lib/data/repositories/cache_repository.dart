@@ -1,6 +1,6 @@
 import '../models/app_user.dart';
-import '../models/circle.dart';
-import '../models/circle_member.dart';
+import '../models/group.dart';
+import '../models/group_member.dart';
 import '../models/member_location.dart';
 
 abstract interface class CacheRepository {
@@ -8,18 +8,18 @@ abstract interface class CacheRepository {
 
   Future<void> saveUser(AppUser user);
 
-  List<Circle> circles(String uid);
+  List<Group> groups(String uid);
 
-  Future<void> saveCircles(String uid, List<Circle> circles);
+  Future<void> saveGroups(String uid, List<Group> groups);
 
-  List<CircleMember> members(String circleId);
+  List<GroupMember> members(String groupId);
 
-  Future<void> saveMembers(String circleId, List<CircleMember> members);
+  Future<void> saveMembers(String groupId, List<GroupMember> members);
 
-  /// Última posição do próprio usuário em [circleId], mantida mesmo com o compartilhamento pausado para desenhar o pino após reiniciar.
-  MemberLocation? ownLocation(String circleId);
+  /// Última posição do próprio usuário em [groupId], mantida mesmo com o compartilhamento pausado para desenhar o pino após reiniciar.
+  MemberLocation? ownLocation(String groupId);
 
-  Future<void> saveOwnLocation(String circleId, MemberLocation location);
+  Future<void> saveOwnLocation(String groupId, MemberLocation location);
 
   Future<void> clear();
 }

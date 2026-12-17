@@ -7,7 +7,7 @@ import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/geo.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group_member.dart';
 import '../../data/models/location_point.dart';
 import '../../domain/history/history_timeline.dart';
 import '../../shared/widgets/app_icon.dart';
@@ -17,7 +17,7 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/loading_indicator.dart';
 import '../../shared/widgets/map_markers.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 
 class MemberHistoryScreen extends StatefulWidget {
   const MemberHistoryScreen({super.key, required this.memberUid});
@@ -54,9 +54,9 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
   }
 
   Future<void> _load() async {
-    final CircleController circles = context.services.circles;
-    final String? circleId = circles.activeCircle?.id;
-    if (circleId == null) return;
+    final GroupController groups = context.services.groups;
+    final String? groupId = groups.activeGroup?.id;
+    if (groupId == null) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -64,7 +64,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
     try {
       final List<LocationPoint> points = await context.services.backends.history
           .fetchPoints(
-            circleId,
+            groupId,
             widget.memberUid,
             _dayStart,
             _dayStart.add(const Duration(days: 1)),
@@ -74,7 +74,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
         _points = points;
         _timeline = const HistoryTimelineBuilder().build(
           points,
-          circles.places,
+          groups.places,
         );
         _loading = false;
       });
@@ -109,8 +109,8 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
-    final CircleMember? member = circles.memberById(widget.memberUid);
+    final GroupController groups = context.services.groups;
+    final GroupMember? member = groups.memberById(widget.memberUid);
     final Formatters fmt = Formatters(
       Localizations.localeOf(context),
       l10n,
@@ -142,7 +142,7 @@ class _MemberHistoryScreenState extends State<MemberHistoryScreen> {
                       seed: member.uid,
                       initials: member.initials,
                       photoUrl: member.photoUrl,
-                      isSelf: member.uid == context.services.circles.uid,
+                      isSelf: member.uid == context.services.groups.uid,
                       sharing: member.sharingLocation,
                     ),
                   ),

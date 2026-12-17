@@ -6,7 +6,7 @@ import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_settings.dart';
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../../data/models/place.dart';
 import '../../services/location/location_source.dart';
 import '../../services/permissions/permission_service.dart';
@@ -16,7 +16,7 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/section_header.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 import 'settings_controller.dart';
 
 class LocationSharingScreen extends StatelessWidget {
@@ -25,22 +25,22 @@ class LocationSharingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     return Scaffold(
       backgroundColor: BackgroundColors.grouped,
       appBar: AppTopBar(title: l10n.locationSharing),
       body: ListenableBuilder(
-        listenable: circles,
+        listenable: groups,
         builder: (BuildContext context, _) => ListView(
           children: <Widget>[
             Padding(padding: Paddings.screenAll, child: Text(l10n.locationSharingBody, style: TextStyles.bodySecondary)),
-            for (final Circle c in circles.circles)
+            for (final Group c in groups.groups)
               AppListTile(
                 key: ValueKey<String>('sharing-${c.id}'),
                 title: c.name,
-                subtitle: circles.sharingIn(c.id) ? l10n.sharingOn : l10n.sharingOff,
+                subtitle: groups.sharingIn(c.id) ? l10n.sharingOn : l10n.sharingOff,
                 trailing: AppSwitch(
-                  value: circles.sharingIn(c.id),
+                  value: groups.sharingIn(c.id),
                   onChanged: (bool v) async {
                     if (v) {
                       final bool granted = await ensureAppPermission(
@@ -50,7 +50,7 @@ class LocationSharingScreen extends StatelessWidget {
                       if (!granted || !context.mounted) return;
                     }
                     try {
-                      await circles.setLocationSharing(c.id, enabled: v);
+                      await groups.setLocationSharing(c.id, enabled: v);
                     } on Object catch (e) {
                       if (context.mounted) showAppSnack(context, l10n.errorMessage(e));
                     }
@@ -71,19 +71,19 @@ class SmartNotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final SettingsController settings = context.services.settings;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     return Scaffold(
       backgroundColor: BackgroundColors.grouped,
       appBar: AppTopBar(title: l10n.smartNotifications),
       body: ListenableBuilder(
-        listenable: Listenable.merge(<Listenable>[settings, circles]),
+        listenable: Listenable.merge(<Listenable>[settings, groups]),
         builder: (BuildContext context, _) {
           final AppSettings s = settings.value;
-          final Set<String> alerted = circles.placesWithAlerts;
+          final Set<String> alerted = groups.placesWithAlerts;
           return ListView(
             children: <Widget>[
               SectionHeader(l10n.placeAlertsHeader),
-              for (final Place p in circles.places)
+              for (final Place p in groups.places)
                 AppListTile(
                   leadingIcon: AppIcons.place,
                   title: p.name,
@@ -92,7 +92,7 @@ class SmartNotificationsScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context)
                       .pushNamed(AppRoutes.placeEditor, arguments: PlaceEditorArgs(placeId: p.id)),
                 ),
-              if (circles.places.isEmpty)
+              if (groups.places.isEmpty)
                 Padding(padding: Paddings.listTile, child: Text(l10n.placesEmptyHint, style: TextStyles.footnote)),
               SectionHeader(l10n.otherAlertsHeader),
               AppListTile(

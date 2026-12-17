@@ -19,18 +19,18 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    function circlePath(cid) {
-      return /databases/$(database)/documents/circles/$(cid);
+    function groupPath(cid) {
+      return /databases/$(database)/documents/groups/$(cid);
     }
 
     function isMember(cid) {
-      return signedIn() && request.auth.uid in get(circlePath(cid)).data.memberIds;
+      return signedIn() && request.auth.uid in get(groupPath(cid)).data.memberIds;
     }
 
     // True when the signed-in person is the only member left: the one who
     // leaves last may delete everything inside the group.
     function isLastMember(cid) {
-      return signedIn() && get(circlePath(cid)).data.memberIds == [request.auth.uid];
+      return signedIn() && get(groupPath(cid)).data.memberIds == [request.auth.uid];
     }
 
     // Document id of a connection: the two uids in order, so a pair has one.
@@ -60,7 +60,7 @@ service cloud.firestore {
     }
 
     function isMemberAfter(cid) {
-      return signedIn() && request.auth.uid in getAfter(circlePath(cid)).data.memberIds;
+      return signedIn() && request.auth.uid in getAfter(groupPath(cid)).data.memberIds;
     }
 
     function changesOnly(keys) {
@@ -111,7 +111,7 @@ service cloud.firestore {
     }
 
     // ---- Groups ----------------------------------------------------------
-    match /circles/{cid} {
+    match /groups/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
@@ -145,7 +145,7 @@ service cloud.firestore {
         allow read: if isMember(cid);
         allow create: if isMemberAfter(cid)
           && request.resource.data.uid == uid
-          && request.resource.data.circleId == cid
+          && request.resource.data.groupId == cid
           && (isSelf(uid)
               // a member adds a connection, who shares nothing until they choose to
               || (isMember(cid)
@@ -158,7 +158,7 @@ service cloud.firestore {
             && (request.resource.data.location == null
                 || resource.data.location == null
                 || request.resource.data.location.timestamp >= resource.data.location.timestamp))
-          // any circle member can request/clear high-frequency live watch on a
+          // any group member can request/clear high-frequency live watch on a
           // member they select on the map
           || (isMember(cid) && changesOnly(['liveWatchUntil']));
         // a person leaves, or any member removes another
@@ -175,7 +175,7 @@ service cloud.firestore {
 
       match /places/{placeId} {
         allow read: if isMember(cid);
-        allow create, update: if isMember(cid) && request.resource.data.circleId == cid;
+        allow create, update: if isMember(cid) && request.resource.data.groupId == cid;
         allow delete: if isMember(cid);
       }
 
@@ -183,7 +183,7 @@ service cloud.firestore {
         allow read: if isMember(cid);
         allow create, update: if isMember(cid)
           && request.resource.data.subscriberUid == request.auth.uid
-          && request.resource.data.circleId == cid;
+          && request.resource.data.groupId == cid;
         // Any member may delete alerts when a place is deleted.
         allow delete: if isMember(cid);
       }
@@ -194,7 +194,7 @@ service cloud.firestore {
         allow read: if isMember(cid);
         allow create: if isMember(cid)
           && request.resource.data.actorUid == request.auth.uid
-          && request.resource.data.circleId == cid;
+          && request.resource.data.groupId == cid;
         allow update: if false;
         // only when the last member deletes the whole group
         allow delete: if isLastMember(cid);

@@ -44,10 +44,10 @@ void main() {
         alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('pt'))),
       )..start();
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      final circle = await services.circles.createCircle('Família');
+      final group = await services.groups.createGroup('Família');
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      await mem.circles.publishLocation(
-        circle.id,
+      await mem.groups.publishLocation(
+        group.id,
         'owner',
         MemberLocation(
           coordinate: const GeoCoordinate(-23.5505, -46.6333),
@@ -74,15 +74,15 @@ void main() {
 
     expect(ownSharing(), isTrue);
 
-    final String circleId = app.circles.activeCircle!.id;
-    await tester.runAsync(() => app.circles.setLocationSharing(circleId, enabled: false));
+    final String groupId = app.groups.activeGroup!.id;
+    await tester.runAsync(() => app.groups.setLocationSharing(groupId, enabled: false));
     for (int i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
-    expect(app.circles.lastOwnLocationIn(circleId), isNotNull);
+    expect(app.groups.lastOwnLocationIn(groupId), isNotNull);
     expect(ownSharing(), isFalse);
 
-    await tester.runAsync(() => app.circles.setLocationSharing(circleId, enabled: true));
+    await tester.runAsync(() => app.groups.setLocationSharing(groupId, enabled: true));
     for (int i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }

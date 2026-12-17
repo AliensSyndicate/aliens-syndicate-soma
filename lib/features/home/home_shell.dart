@@ -38,10 +38,10 @@ class _HomeShellState extends State<HomeShell> {
       child: ListenableBuilder(
         listenable: Listenable.merge(<Listenable>[
           home,
-          context.services.circles,
+          context.services.groups,
         ]),
         builder: (BuildContext context, _) {
-          final AppUser? user = context.services.circles.user;
+          final AppUser? user = context.services.groups.user;
           final int stackIndex = _stackIndexFor(home.tab);
           _mountedTabs.add(stackIndex);
           return PopScope(

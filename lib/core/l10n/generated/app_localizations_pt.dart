@@ -114,17 +114,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chooseFromLibrary => 'Escolher da galeria';
 
   @override
-  String get createCircleTitle => 'Dê um nome ao seu grupo';
+  String get createGroupTitle => 'Dê um nome ao seu grupo';
 
   @override
-  String get createCircleSubtitle =>
+  String get createGroupSubtitle =>
       'Por exemplo: Família, Amigos ou Colegas de casa.';
 
   @override
-  String get circleNameHint => 'Nome do grupo';
+  String get groupNameHint => 'Nome do grupo';
 
   @override
-  String get validationCircleNameRequired => 'Digite um nome para o grupo';
+  String get validationGroupNameRequired => 'Digite um nome para o grupo';
 
   @override
   String get permissionLocationTitle => 'Permitir acesso à localização';
@@ -254,7 +254,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Salve lugares como casa, escola ou trabalho para receber alertas de chegada e saída.';
 
   @override
-  String get circlesTitle => 'Seus grupos';
+  String get groupsTitle => 'Seus grupos';
 
   @override
   String membersCount(int count) {
@@ -268,7 +268,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get createCircle => 'Criar um grupo';
+  String get createGroup => 'Criar um grupo';
 
   @override
   String memberYou(String name) {
@@ -484,15 +484,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get validationNameRequired => 'Digite um nome';
 
   @override
-  String circleSettingsHeader(String circle) {
-    return 'Configurações do grupo · $circle';
+  String groupSettingsHeader(String group) {
+    return 'Configurações do grupo · $group';
   }
 
   @override
   String get universalSettingsHeader => 'Configurações gerais';
 
   @override
-  String get circleManagement => 'Gerenciar grupo';
+  String get groupManagement => 'Gerenciar grupo';
 
   @override
   String get smartNotifications => 'Notificações inteligentes';
@@ -563,7 +563,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Você sairá de todos os seus grupos e seus dados serão apagados. Isso não pode ser desfeito.';
 
   @override
-  String get circleName => 'Nome do grupo';
+  String get groupName => 'Nome do grupo';
 
   @override
   String membersHeader(int count) {
@@ -577,15 +577,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get leaveCircle => 'Sair do grupo';
+  String get leaveGroup => 'Sair do grupo';
 
   @override
-  String leaveCircleTitle(String circle) {
-    return 'Sair de $circle?';
+  String leaveGroupTitle(String group) {
+    return 'Sair de $group?';
   }
 
   @override
-  String get leaveCircleBody =>
+  String get leaveGroupBody =>
       'Você deixará de compartilhar sua localização com este grupo.';
 
   @override
@@ -704,13 +704,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String notifJoined(String name, String circle) {
-    return '$name entrou em $circle';
+  String notifJoined(String name, String group) {
+    return '$name entrou em $group';
   }
 
   @override
-  String notifCircleBody(String circle) {
-    return '$circle';
+  String notifGroupBody(String group) {
+    return '$group';
   }
 
   @override

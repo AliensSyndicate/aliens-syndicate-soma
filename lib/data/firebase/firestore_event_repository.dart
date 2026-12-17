@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/circle_event.dart';
+import '../models/group_event.dart';
 import '../repositories/event_repository.dart';
 import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
@@ -12,8 +12,8 @@ class FirestoreEventRepository implements EventRepository {
   final FirebaseFirestore _db;
 
   @override
-  Stream<List<CircleEvent>> watchEvents(String circleId, DateTime since) => _db
-      .collection(FirestorePaths.events(circleId))
+  Stream<List<GroupEvent>> watchEvents(String groupId, DateTime since) => _db
+      .collection(FirestorePaths.events(groupId))
       .where('createdAt', isGreaterThanOrEqualTo: since.millisecondsSinceEpoch)
       .orderBy('createdAt', descending: true)
       .snapshots()
@@ -21,20 +21,20 @@ class FirestoreEventRepository implements EventRepository {
         (QuerySnapshot<Map<String, dynamic>> q) => q.docs
             .map(
               (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
-                  CircleEvent.fromMap(d.data()),
+                  GroupEvent.fromMap(d.data()),
             )
             .toList(),
       );
 
   @override
-  String newEventId(String circleId) =>
-      _db.collection(FirestorePaths.events(circleId)).doc().id;
+  String newEventId(String groupId) =>
+      _db.collection(FirestorePaths.events(groupId)).doc().id;
 
   @override
-  Future<void> addEvent(CircleEvent event) async {
+  Future<void> addEvent(GroupEvent event) async {
     try {
       await _db
-          .collection(FirestorePaths.events(event.circleId))
+          .collection(FirestorePaths.events(event.groupId))
           .doc(event.id)
           .set(event.toMap());
     } on Object catch (e) {

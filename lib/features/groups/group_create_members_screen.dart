@@ -6,7 +6,7 @@ import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
-import '../../data/models/circle.dart';
+import '../../data/models/group.dart';
 import '../../data/models/connection_profile.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_button.dart';
@@ -40,17 +40,17 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
   bool _busy = false;
 
   /// Exclui o criador, que já entra automaticamente.
-  static const int _maxPicked = Circle.maxMembers - 1;
+  static const int _maxPicked = Group.maxMembers - 1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _connections ??= context.services.circles.watchConnections();
+    _connections ??= context.services.groups.watchConnections();
   }
 
   void _toggle(ConnectionProfile person, bool value) {
     if (value && _selected.length >= _maxPicked) {
-      showAppSnack(context, context.l10n.errorGroupFull(Circle.maxMembers));
+      showAppSnack(context, context.l10n.errorGroupFull(Group.maxMembers));
       return;
     }
     setState(() {
@@ -67,14 +67,14 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
     required bool withMembers,
   }) async {
     final AppLocalizations l10n = context.l10n;
-    final circles = context.services.circles;
+    final groups = context.services.groups;
     final NavigatorState navigator = Navigator.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     final GroupDraft draft = widget.draft;
-    Circle group;
+    Group group;
     try {
-      group = await circles.createCircle(draft.name);
+      group = await groups.createGroup(draft.name);
     } on Object catch (e) {
       if (mounted) {
         setState(() => _busy = false);
@@ -86,10 +86,10 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
     Object? failure;
     try {
       if (draft.description.trim().isNotEmpty) {
-        await circles.updateGroup(group.id, description: draft.description);
+        await groups.updateGroup(group.id, description: draft.description);
       }
       if (draft.photo != null) {
-        await circles.uploadGroupPhoto(group.id, draft.photo!);
+        await groups.uploadGroupPhoto(group.id, draft.photo!);
       }
     } on Object catch (e) {
       failure = e;
@@ -98,7 +98,7 @@ class _GroupCreateMembersScreenState extends State<GroupCreateMembersScreen> {
       for (final ConnectionProfile p in connections) {
         if (!_selected.contains(p.uid)) continue;
         try {
-          await circles.addMember(group.id, p);
+          await groups.addMember(group.id, p);
         } on Object catch (e) {
           failure = e;
         }

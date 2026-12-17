@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../core/utils/geo.dart';
-import '../data/models/circle_member.dart';
+import '../data/models/group_member.dart';
 import '../data/models/member_location.dart';
 import '../data/models/app_user.dart';
-import '../data/models/circle.dart';
+import '../data/models/group.dart';
 import '../data/models/connection_profile.dart';
-import '../data/repositories/circle_repository.dart';
+import '../data/repositories/group_repository.dart';
 
 /// TEMPORÁRIO, para validar o layout. Adiciona membros fictícios apenas em
 /// memória neste dispositivo (sem escrita no backend e ignorando escritas
@@ -16,10 +16,10 @@ import '../data/repositories/circle_repository.dart';
 ///
 /// Remova este arquivo e o wrapper em `production_bootstrap.dart` após validar
 /// o layout.
-class FakeMembersCircleRepository implements CircleRepository {
-  FakeMembersCircleRepository(this._inner);
+class FakeMembersGroupRepository implements GroupRepository {
+  FakeMembersGroupRepository(this._inner);
 
-  final CircleRepository _inner;
+  final GroupRepository _inner;
 
   static const String _prefix = 'fake-';
   static const String movingMemberUid = 'fake-duda';
@@ -40,14 +40,14 @@ class FakeMembersCircleRepository implements CircleRepository {
   }
 
   @override
-  Stream<List<Circle>> watchCircles(String uid) => _inner.watchCircles(uid);
+  Stream<List<Group>> watchGroups(String uid) => _inner.watchGroups(uid);
 
   @override
-  Stream<List<CircleMember>> watchMembers(String circleId) {
-    late StreamController<List<CircleMember>> controller;
-    StreamSubscription<List<CircleMember>>? innerSub;
+  Stream<List<GroupMember>> watchMembers(String groupId) {
+    late StreamController<List<GroupMember>> controller;
+    StreamSubscription<List<GroupMember>>? innerSub;
     Timer? tickTimer;
-    List<CircleMember>? latestReal;
+    List<GroupMember>? latestReal;
 
     void scheduleNextTick() {
       tickTimer?.cancel();
@@ -57,9 +57,9 @@ class FakeMembersCircleRepository implements CircleRepository {
           : _standardTick;
       tickTimer = Timer(delay, () {
         if (controller.isClosed || latestReal == null) return;
-        controller.add(<CircleMember>[
+        controller.add(<GroupMember>[
           ...latestReal!,
-          ..._fakeMembers(circleId, _anchorOf(latestReal!)),
+          ..._fakeMembers(groupId, _anchorOf(latestReal!)),
         ]);
         scheduleNextTick();
       });
@@ -67,20 +67,20 @@ class FakeMembersCircleRepository implements CircleRepository {
 
     void emitNow() {
       if (controller.isClosed || latestReal == null) return;
-      controller.add(<CircleMember>[
+      controller.add(<GroupMember>[
         ...latestReal!,
-        ..._fakeMembers(circleId, _anchorOf(latestReal!)),
+        ..._fakeMembers(groupId, _anchorOf(latestReal!)),
       ]);
       scheduleNextTick();
     }
 
-    controller = StreamController<List<CircleMember>>(
+    controller = StreamController<List<GroupMember>>(
       onListen: () {
-        _refreshers[circleId] = emitNow;
+        _refreshers[groupId] = emitNow;
         innerSub = _inner
-            .watchMembers(circleId)
+            .watchMembers(groupId)
             .listen(
-              (List<CircleMember> real) {
+              (List<GroupMember> real) {
                 latestReal = real;
                 emitNow();
               },
@@ -89,7 +89,7 @@ class FakeMembersCircleRepository implements CircleRepository {
             );
       },
       onCancel: () async {
-        _refreshers.remove(circleId);
+        _refreshers.remove(groupId);
         tickTimer?.cancel();
         await innerSub?.cancel();
       },
@@ -101,29 +101,29 @@ class FakeMembersCircleRepository implements CircleRepository {
   /// os membros fictícios saltem para `_home` quando o compartilhamento é pausado.
   GeoCoordinate? _anchor;
 
-  GeoCoordinate _anchorOf(List<CircleMember> real) {
+  GeoCoordinate _anchorOf(List<GroupMember> real) {
     if (_anchor != null) return _anchor!;
-    for (final CircleMember m in real) {
+    for (final GroupMember m in real) {
       if (m.location != null) return _anchor = m.location!.coordinate;
     }
     return _home;
   }
 
-  List<CircleMember> _fakeMembers(String circleId, GeoCoordinate anchor) {
+  List<GroupMember> _fakeMembers(String groupId, GeoCoordinate anchor) {
     final DateTime now = DateTime.now();
     final double elapsedSeconds =
         now.difference(_startedAt).inMilliseconds / 1000.0;
-    return <CircleMember>[
+    return <GroupMember>[
       for (final _Person p in _people)
         p.id == 'duda'
-            ? _movingDuda(p, circleId, anchor, now, elapsedSeconds)
-            : p.toMember(circleId, anchor, now),
+            ? _movingDuda(p, groupId, anchor, now, elapsedSeconds)
+            : p.toMember(groupId, anchor, now),
     ];
   }
 
-  CircleMember _movingDuda(
+  GroupMember _movingDuda(
     _Person p,
-    String circleId,
+    String groupId,
     GeoCoordinate anchor,
     DateTime now,
     double elapsedSeconds,
@@ -131,9 +131,9 @@ class FakeMembersCircleRepository implements CircleRepository {
     final (GeoCoordinate coordinate, double heading) = _sampleStreetRoute(
       elapsedSeconds * _dudaSpeedMps,
     );
-    return CircleMember(
+    return GroupMember(
       uid: movingMemberUid,
-      circleId: circleId,
+      groupId: groupId,
       firstName: p.first,
       lastName: p.last,
       sharingLocation: true,
@@ -202,17 +202,17 @@ class FakeMembersCircleRepository implements CircleRepository {
 
   @override
   Future<void> publishLocation(
-    String circleId,
+    String groupId,
     String uid,
     MemberLocation location,
   ) async {
     if (isFake(uid)) return;
-    return _inner.publishLocation(circleId, uid, location);
+    return _inner.publishLocation(groupId, uid, location);
   }
 
   @override
   Future<void> setLiveWatch(
-    String circleId,
+    String groupId,
     String uid, {
     DateTime? until,
   }) async {
@@ -222,61 +222,61 @@ class FakeMembersCircleRepository implements CircleRepository {
       } else {
         _fakeLiveWatch[uid] = until;
       }
-      _refreshers[circleId]?.call();
+      _refreshers[groupId]?.call();
       return;
     }
-    return _inner.setLiveWatch(circleId, uid, until: until);
+    return _inner.setLiveWatch(groupId, uid, until: until);
   }
 
   @override
   Future<void> setLocationSharing(
-    String circleId,
+    String groupId,
     String uid, {
     required bool enabled,
   }) async {
     if (isFake(uid)) return;
-    return _inner.setLocationSharing(circleId, uid, enabled: enabled);
+    return _inner.setLocationSharing(groupId, uid, enabled: enabled);
   }
 
   @override
-  Future<void> removeMember(String circleId, String uid) async {
+  Future<void> removeMember(String groupId, String uid) async {
     if (isFake(uid)) return;
-    return _inner.removeMember(circleId, uid);
+    return _inner.removeMember(groupId, uid);
   }
 
   @override
-  Future<void> leaveCircle(String circleId, String uid) async {
+  Future<void> leaveGroup(String groupId, String uid) async {
     if (isFake(uid)) return;
-    return _inner.leaveCircle(circleId, uid);
+    return _inner.leaveGroup(groupId, uid);
   }
 
   @override
-  Future<void> updateMemberProfile(String circleId, AppUser user) async {
+  Future<void> updateMemberProfile(String groupId, AppUser user) async {
     if (isFake(user.uid)) return;
-    return _inner.updateMemberProfile(circleId, user);
+    return _inner.updateMemberProfile(groupId, user);
   }
 
   @override
-  Future<Circle> createCircle({required String name, required AppUser owner}) =>
-      _inner.createCircle(name: name, owner: owner);
+  Future<Group> createGroup({required String name, required AppUser owner}) =>
+      _inner.createGroup(name: name, owner: owner);
 
   @override
   Future<void> addMember(
-    String circleId, {
+    String groupId, {
     required AppUser adder,
     required ConnectionProfile person,
-  }) => _inner.addMember(circleId, adder: adder, person: person);
+  }) => _inner.addMember(groupId, adder: adder, person: person);
 
   @override
   Future<void> updateGroup(
-    String circleId, {
+    String groupId, {
     String? name,
     String? description,
-  }) => _inner.updateGroup(circleId, name: name, description: description);
+  }) => _inner.updateGroup(groupId, name: name, description: description);
 
   @override
-  Future<String> uploadGroupPhoto(String circleId, Uint8List bytes) =>
-      _inner.uploadGroupPhoto(circleId, bytes);
+  Future<String> uploadGroupPhoto(String groupId, Uint8List bytes) =>
+      _inner.uploadGroupPhoto(groupId, bytes);
 }
 
 class _Person {
@@ -308,7 +308,7 @@ class _Person {
   final bool charging;
   final bool paused;
 
-  CircleMember toMember(String circleId, GeoCoordinate anchor, DateTime now) {
+  GroupMember toMember(String groupId, GeoCoordinate anchor, DateTime now) {
     final GeoCoordinate? at =
         exactAt ?? (offset == null ? null : anchor.offset(offset!, bearing));
     final MemberLocation? location = (at == null || paused)
@@ -322,9 +322,9 @@ class _Person {
             batteryLevel: battery,
             isCharging: charging,
           );
-    return CircleMember(
+    return GroupMember(
       uid: 'fake-$id',
-      circleId: circleId,
+      groupId: groupId,
       firstName: first,
       lastName: last,
       sharingLocation: !paused,

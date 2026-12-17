@@ -200,7 +200,7 @@ AppServices _buildServices(_FaultyAuthRepository auth) {
   final AppBackends custom = AppBackends(
     auth: auth,
     users: base.users,
-    circles: base.circles,
+    groups: base.groups,
     connections: base.connections,
     places: base.places,
     history: base.history,

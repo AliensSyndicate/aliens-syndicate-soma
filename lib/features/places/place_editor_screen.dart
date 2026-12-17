@@ -7,7 +7,7 @@ import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/geo.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group_member.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_alert.dart';
 import '../../services/geocoding/geocoding_service.dart';
@@ -25,7 +25,7 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/section_header.dart';
-import '../circles/circle_controller.dart';
+import '../groups/group_controller.dart';
 
 class PlaceEditorScreen extends StatefulWidget {
   const PlaceEditorScreen({
@@ -71,7 +71,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
 
   Place? get _existing => widget.placeId == null
       ? null
-      : context.services.circles.placeById(widget.placeId!);
+      : context.services.groups.placeById(widget.placeId!);
 
   @override
   void didChangeDependencies() {
@@ -100,13 +100,13 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       _center =
           widget.initialCenter ??
           context.services.tracker.lastFix?.coordinate ??
-          context.services.circles.me?.location?.coordinate;
+          context.services.groups.me?.location?.coordinate;
       _address = widget.initialCenter != null
           ? widget.initialAddress
           : context.services.tracker.lastAddress;
       if (widget.initialName != null) _name.text = widget.initialName!;
-      for (final CircleMember m in context.services.circles.members) {
-        if (m.uid != context.services.circles.uid && m.sharingLocation) {
+      for (final GroupMember m in context.services.groups.members) {
+        if (m.uid != context.services.groups.uid && m.sharingLocation) {
           _draftAlerts[m.uid] = (onArrive: true, onLeave: true);
         }
       }
@@ -182,7 +182,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
           _address;
       if (!mounted) return;
       final PlaceSchedule? schedule = _buildSchedule();
-      await context.services.circles.savePlace(
+      await context.services.groups.savePlace(
         id: widget.placeId,
         name: _name.text,
         center: center,
@@ -213,7 +213,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
     );
     if (!ok || !mounted) return;
     try {
-      await context.services.circles.deletePlace(widget.placeId!);
+      await context.services.groups.deletePlace(widget.placeId!);
       if (mounted) Navigator.of(context).pop();
     } on Object catch (e) {
       if (mounted) showAppSnack(context, l10n.errorMessage(e));
@@ -240,7 +240,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       return;
     }
     try {
-      await context.services.circles.setAlert(
+      await context.services.groups.setAlert(
         widget.placeId!,
         memberUid,
         onArrive: arrive,
@@ -273,15 +273,15 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     final Formatters fmt = Formatters(
       Localizations.localeOf(context),
       l10n,
       context.services.settings.value.distanceUnit,
     );
     final bool editing = widget.placeId != null;
-    final List<CircleMember> otherMembers = circles.members
-        .where((CircleMember m) => m.uid != circles.uid)
+    final List<GroupMember> otherMembers = groups.members
+        .where((GroupMember m) => m.uid != groups.uid)
         .toList();
 
     return Scaffold(
@@ -296,7 +296,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
         ],
       ),
       body: ListenableBuilder(
-        listenable: circles,
+        listenable: groups,
         builder: (BuildContext context, _) => ListView(
           children: <Widget>[
             SizedBox(
@@ -485,15 +485,15 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
               const SizedBox(height: Spacings.md),
             ],
             SectionHeader(l10n.placeAlertsHeader),
-            for (final CircleMember m in otherMembers)
+            for (final GroupMember m in otherMembers)
               _AlertRow(
                 member: m,
                 alert: editing
-                    ? circles.alertFor(widget.placeId!, m.uid)
+                    ? groups.alertFor(widget.placeId!, m.uid)
                     : PlaceAlert(
-                        circleId: circles.activeCircle?.id ?? '',
+                        groupId: groups.activeGroup?.id ?? '',
                         placeId: '',
-                        subscriberUid: circles.uid ?? '',
+                        subscriberUid: groups.uid ?? '',
                         memberUid: m.uid,
                         onArrive: _draftAlerts[m.uid]?.onArrive ?? false,
                         onLeave: _draftAlerts[m.uid]?.onLeave ?? false,
@@ -649,7 +649,7 @@ class _AlertRow extends StatelessWidget {
     required this.onLeave,
   });
 
-  final CircleMember member;
+  final GroupMember member;
   final PlaceAlert alert;
   final ValueChanged<bool>? onArrive;
   final ValueChanged<bool>? onLeave;

@@ -1,6 +1,6 @@
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cache_repository.dart';
-import '../data/repositories/circle_repository.dart';
+import '../data/repositories/group_repository.dart';
 import '../data/repositories/connection_repository.dart';
 import '../data/repositories/event_repository.dart';
 import '../data/repositories/history_repository.dart';
@@ -8,8 +8,8 @@ import '../data/repositories/pending_sync_repository.dart';
 import '../data/repositories/place_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/user_repository.dart';
-import '../features/circles/circle_controller.dart';
-import '../features/circles/sharing_tile_sync.dart';
+import '../features/groups/group_controller.dart';
+import '../features/groups/sharing_tile_sync.dart';
 import '../features/home/home_controller.dart';
 import '../features/session/session_controller.dart';
 import '../features/settings/settings_controller.dart';
@@ -29,7 +29,7 @@ class AppBackends {
   const AppBackends({
     required this.auth,
     required this.users,
-    required this.circles,
+    required this.groups,
     required this.connections,
     required this.places,
     required this.history,
@@ -49,7 +49,7 @@ class AppBackends {
 
   final AuthRepository auth;
   final UserRepository users;
-  final CircleRepository circles;
+  final GroupRepository groups;
   final ConnectionRepository connections;
   final PlaceRepository places;
   final HistoryRepository history;
@@ -77,7 +77,7 @@ class AppServices {
     tracker = LocationTracker(
       source: backends.location,
       battery: backends.battery,
-      circles: backends.circles,
+      groups: backends.groups,
       history: backends.history,
       events: backends.events,
       pending: backends.pending,
@@ -94,14 +94,14 @@ class AppServices {
     session = SessionController(
       auth: backends.auth,
       users: backends.users,
-      circles: backends.circles,
+      groups: backends.groups,
       cache: backends.cache,
       settings: settings,
     );
-    circles = CircleController(
+    groups = GroupController(
       session: session,
       settings: settings,
-      circles: backends.circles,
+      groups: backends.groups,
       connections: backends.connections,
       places: backends.places,
       events: backends.events,
@@ -118,19 +118,19 @@ class AppServices {
   late final LocationTracker tracker;
   late final AlertDispatcher alerts;
   late final SessionController session;
-  late final CircleController circles;
+  late final GroupController groups;
   final HomeController home = HomeController();
 
   void start() {
-    _tileSync ??= SharingTileSync(circles: circles, tile: _sharingTile);
+    _tileSync ??= SharingTileSync(groups: groups, tile: _sharingTile);
     session.start();
-    circles.start();
+    groups.start();
   }
 
   void dispose() {
     _tileSync?.dispose();
     home.dispose();
-    circles.dispose();
+    groups.dispose();
     session.dispose();
     tracker.dispose();
     alerts.stop();

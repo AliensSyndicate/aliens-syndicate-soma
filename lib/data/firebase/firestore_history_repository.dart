@@ -13,7 +13,7 @@ class FirestoreHistoryRepository implements HistoryRepository {
 
   @override
   Future<void> appendPoints(
-    String circleId,
+    String groupId,
     String uid,
     List<LocationPoint> points,
   ) async {
@@ -21,7 +21,7 @@ class FirestoreHistoryRepository implements HistoryRepository {
     try {
       final WriteBatch batch = _db.batch();
       final CollectionReference<Map<String, dynamic>> col = _db.collection(
-        FirestorePaths.history(circleId, uid),
+        FirestorePaths.history(groupId, uid),
       );
       for (final LocationPoint p in points) {
         batch.set(col.doc(p.id), p.toMap());
@@ -34,14 +34,14 @@ class FirestoreHistoryRepository implements HistoryRepository {
 
   @override
   Future<List<LocationPoint>> fetchPoints(
-    String circleId,
+    String groupId,
     String uid,
     DateTime from,
     DateTime to,
   ) async {
     try {
       final QuerySnapshot<Map<String, dynamic>> q = await _db
-          .collection(FirestorePaths.history(circleId, uid))
+          .collection(FirestorePaths.history(groupId, uid))
           .where(
             'timestamp',
             isGreaterThanOrEqualTo: from.millisecondsSinceEpoch,

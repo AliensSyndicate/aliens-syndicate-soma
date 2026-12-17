@@ -10,14 +10,14 @@ abstract interface class PendingSyncRepository {
 
 class PendingPoint {
   const PendingPoint({
-    required this.circleId,
+    required this.groupId,
     required this.uid,
     required this.point,
   });
 
-  final String circleId;
+  final String groupId;
   final String uid;
   final LocationPoint point;
 
-  String get key => '${circleId}_${point.id}';
+  String get key => '${groupId}_${point.id}';
 }

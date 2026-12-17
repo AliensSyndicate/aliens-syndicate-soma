@@ -12,7 +12,7 @@ import '../../core/l10n/error_messages.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_settings.dart';
-import '../../data/models/circle_member.dart';
+import '../../data/models/group_member.dart';
 import '../../data/models/member_location.dart';
 import '../../data/models/place.dart';
 import '../../core/utils/geo.dart';
@@ -34,8 +34,8 @@ import '../../shared/widgets/option_selector.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/segmented_tabs.dart';
 import '../../shared/widgets/spring_motion.dart';
-import '../circles/circle_controller.dart';
-import '../circles/circle_switcher_sheet.dart';
+import '../groups/group_controller.dart';
+import '../groups/group_switcher_sheet.dart';
 import '../home/home_controller.dart';
 import '../home/home_map_stage.dart';
 import 'widgets/map_search_sheet.dart';
@@ -95,7 +95,7 @@ class _LocationTabState extends State<LocationTab>
   int? _handledExpand;
   bool _framedOnce = false;
   bool _appForeground = true;
-  CircleController? _circlesRef;
+  GroupController? _groupsRef;
   HomeController? _homeRef;
 
   /// Marcado ao ativar o compartilhamento para centralizar no próprio pino assim que houver localização.
@@ -126,35 +126,35 @@ class _LocationTabState extends State<LocationTab>
     _handledFocusSignal = req.id;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_mapReady || !_isMapActive) return;
-      final CircleController circles = context.services.circles;
+      final GroupController groups = context.services.groups;
       final HomeController home = context.services.home;
-      _focusForTabEntry(circles, home, animate: req.animate);
+      _focusForTabEntry(groups, home, animate: req.animate);
     });
   }
 
   void _focusForTabEntry(
-    CircleController circles,
+    GroupController groups,
     HomeController home, {
     required bool animate,
   }) {
-    final List<CircleMember> located = _locatedMembers(circles);
+    final List<GroupMember> located = _locatedMembers(groups);
     if (located.isEmpty) return;
     final String? selected = home.selectedMemberUid;
-    List<CircleMember> targets;
+    List<GroupMember> targets;
     if (selected != null) {
-      targets = located.where((CircleMember m) => m.uid == selected).toList();
+      targets = located.where((GroupMember m) => m.uid == selected).toList();
     } else {
-      final String? uid = circles.uid;
-      final List<CircleMember> mine = located
-          .where((CircleMember m) => m.uid == uid)
+      final String? uid = groups.uid;
+      final List<GroupMember> mine = located
+          .where((GroupMember m) => m.uid == uid)
           .toList();
-      targets = mine.isNotEmpty ? mine : _biggestGroup(located, circles);
+      targets = mine.isNotEmpty ? mine : _biggestGroup(located, groups);
     }
     if (targets.isEmpty) return;
     _framedOnce = true;
     _fit(
       targets
-          .map((CircleMember m) => _locationOf(m, circles)!.coordinate)
+          .map((GroupMember m) => _locationOf(m, groups)!.coordinate)
           .toList(),
       maxZoom: selected == null && targets.length > 1
           ? MapTokens.circleOverviewMaxZoom
@@ -168,7 +168,7 @@ class _LocationTabState extends State<LocationTab>
     final bool foreground = state == AppLifecycleState.resumed;
     if (foreground == _appForeground) return;
     _appForeground = foreground;
-    _circlesRef?.setLiveWatchedMember(
+    _groupsRef?.setLiveWatchedMember(
       foreground && _isMapActive ? _homeRef?.selectedMemberUid : null,
     );
   }
@@ -177,24 +177,24 @@ class _LocationTabState extends State<LocationTab>
   void dispose() {
     widget.focusSignal?.removeListener(_onFocusSignal);
     WidgetsBinding.instance.removeObserver(this);
-    _circlesRef?.setLiveWatchedMember(null);
+    _groupsRef?.setLiveWatchedMember(null);
     _localCamera?.dispose();
     _localCameraTick?.dispose();
     _sheet.dispose();
     super.dispose();
   }
 
-  List<CircleMember> _locatedMembers(CircleController circles) => circles
+  List<GroupMember> _locatedMembers(GroupController groups) => groups
       .members
-      .where((CircleMember m) => _locationOf(m, circles) != null)
+      .where((GroupMember m) => _locationOf(m, groups) != null)
       .toList();
 
   /// Retorna a localização publicada ou, para o próprio usuário pausado, a última salva localmente.
-  MemberLocation? _locationOf(CircleMember m, CircleController circles) {
+  MemberLocation? _locationOf(GroupMember m, GroupController groups) {
     if (m.location != null && m.sharingLocation) return m.location;
-    final String? circleId = circles.activeCircle?.id;
-    if (m.uid != circles.uid || circleId == null) return null;
-    return circles.lastOwnLocationIn(circleId);
+    final String? groupId = groups.activeGroup?.id;
+    if (m.uid != groups.uid || groupId == null) return null;
+    return groups.lastOwnLocationIn(groupId);
   }
 
   /// A altura da barra de navegação já vem em [MediaQuery.paddingOf]; soma apenas o espaçamento visual.
@@ -261,14 +261,14 @@ class _LocationTabState extends State<LocationTab>
     _sheetTopFromBottom() + MapTokens.fitPadding,
   );
 
-  MemberLocation? _ownLocation(CircleController circles) {
-    final String? uid = circles.uid;
-    final CircleMember? me = uid == null ? null : circles.memberById(uid);
-    return me == null ? null : _locationOf(me, circles);
+  MemberLocation? _ownLocation(GroupController groups) {
+    final String? uid = groups.uid;
+    final GroupMember? me = uid == null ? null : groups.memberById(uid);
+    return me == null ? null : _locationOf(me, groups);
   }
 
-  bool _recenterOnMe(CircleController circles, {bool animate = true}) {
-    final MemberLocation? location = _ownLocation(circles);
+  bool _recenterOnMe(GroupController groups, {bool animate = true}) {
+    final MemberLocation? location = _ownLocation(groups);
     if (!_mapReady || location == null) return false;
     _fit(
       <GeoCoordinate>[location.coordinate],
@@ -278,49 +278,49 @@ class _LocationTabState extends State<LocationTab>
     return true;
   }
 
-  List<CircleMember> _biggestGroup(
-    List<CircleMember> located,
-    CircleController circles,
+  List<GroupMember> _biggestGroup(
+    List<GroupMember> located,
+    GroupController groups,
   ) {
     final Set<String> group = PinClustering.focusGroup(
       <ClusterPin>[
-        for (final CircleMember m in located)
+        for (final GroupMember m in located)
           ClusterPin(
             id: m.uid,
-            coordinate: _locationOf(m, circles)!.coordinate,
-            isSelf: m.uid == circles.uid,
+            coordinate: _locationOf(m, groups)!.coordinate,
+            isSelf: m.uid == groups.uid,
           ),
       ],
       linkMeters: MapTokens.groupLinkMeters,
     ).map((ClusterPin p) => p.id).toSet();
-    return located.where((CircleMember m) => group.contains(m.uid)).toList();
+    return located.where((GroupMember m) => group.contains(m.uid)).toList();
   }
 
   bool _frame(
-    CircleController circles,
+    GroupController groups,
     HomeController home, {
     required bool animate,
   }) {
     if (!_mapReady) return false;
     final String? selected = home.selectedMemberUid;
-    final List<CircleMember> located = _locatedMembers(circles);
-    List<CircleMember> targets;
+    final List<GroupMember> located = _locatedMembers(groups);
+    List<GroupMember> targets;
     if (selected != null) {
-      targets = located.where((CircleMember x) => x.uid == selected).toList();
+      targets = located.where((GroupMember x) => x.uid == selected).toList();
     } else if (!_framedOnce) {
       // Abertura inicial centraliza no usuário logado, não no círculo inteiro.
-      final String? uid = circles.uid;
-      final List<CircleMember> mine = located
-          .where((CircleMember m) => m.uid == uid)
+      final String? uid = groups.uid;
+      final List<GroupMember> mine = located
+          .where((GroupMember m) => m.uid == uid)
           .toList();
-      targets = mine.isNotEmpty ? mine : _biggestGroup(located, circles);
+      targets = mine.isNotEmpty ? mine : _biggestGroup(located, groups);
     } else {
-      targets = _biggestGroup(located, circles);
+      targets = _biggestGroup(located, groups);
     }
     if (targets.isEmpty) return false;
     _fit(
       targets
-          .map((CircleMember m) => _locationOf(m, circles)!.coordinate)
+          .map((GroupMember m) => _locationOf(m, groups)!.coordinate)
           .toList(),
       maxZoom: selected == null && targets.length > 1
           ? MapTokens.circleOverviewMaxZoom
@@ -372,10 +372,10 @@ class _LocationTabState extends State<LocationTab>
     });
   }
 
-  void _afterBuild(CircleController circles, HomeController home) {
-    _circlesRef = circles;
+  void _afterBuild(GroupController groups, HomeController home) {
+    _groupsRef = groups;
     _homeRef = home;
-    circles.setLiveWatchedMember(
+    groups.setLiveWatchedMember(
       _appForeground && _isMapActive ? home.selectedMemberUid : null,
     );
     if (!_sheetExpanded && home.selectedMemberUid == null) _measureClosedRow();
@@ -419,7 +419,7 @@ class _LocationTabState extends State<LocationTab>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_isMapActive || !_mapReady) return;
       if ((_focusMePending || !_framedOnMe) && home.selectedMemberUid == null) {
-        if (_recenterOnMe(circles, animate: _framedOnce)) {
+        if (_recenterOnMe(groups, animate: _framedOnce)) {
           _focusMePending = false;
           _framedOnMe = true;
           _framedOnce = true;
@@ -429,19 +429,19 @@ class _LocationTabState extends State<LocationTab>
       }
       if (home.focusRequest != _handledFocus) {
         _handledFocus = home.focusRequest;
-        if (_frame(circles, home, animate: _framedOnce)) _framedOnce = true;
-        final CircleMember? sel = home.selectedMemberUid == null
+        if (_frame(groups, home, animate: _framedOnce)) _framedOnce = true;
+        final GroupMember? sel = home.selectedMemberUid == null
             ? null
-            : circles.memberById(home.selectedMemberUid!);
+            : groups.memberById(home.selectedMemberUid!);
         _lastFollowedCoordinate = sel == null
             ? null
-            : _locationOf(sel, circles)?.coordinate;
+            : _locationOf(sel, groups)?.coordinate;
       } else if (home.selectedMemberUid != null && _mapReady) {
         // Com movimento reduzido não há animação por frame via [onSelectedPinTick], então centraliza aqui.
-        final CircleMember? sel = circles.memberById(home.selectedMemberUid!);
+        final GroupMember? sel = groups.memberById(home.selectedMemberUid!);
         final GeoCoordinate? next = sel == null
             ? null
-            : _locationOf(sel, circles)?.coordinate;
+            : _locationOf(sel, groups)?.coordinate;
         if (next != null &&
             _lastFollowedCoordinate != null &&
             next != _lastFollowedCoordinate) {
@@ -452,19 +452,19 @@ class _LocationTabState extends State<LocationTab>
         } else if (next != null && _lastFollowedCoordinate == null) {
           _lastFollowedCoordinate = next;
         }
-      } else if (!_framedOnce && _locatedMembers(circles).isNotEmpty) {
-        _framedOnce = _frame(circles, home, animate: false);
+      } else if (!_framedOnce && _locatedMembers(groups).isNotEmpty) {
+        _framedOnce = _frame(groups, home, animate: false);
       }
     });
   }
 
   MapPin _pinFor(
-    CircleMember m,
-    CircleController circles,
+    GroupMember m,
+    GroupController groups,
     HomeController home,
     DateTime now,
   ) {
-    final MemberLocation location = _locationOf(m, circles)!;
+    final MemberLocation location = _locationOf(m, groups)!;
     final bool selected = m.uid == home.selectedMemberUid;
     final bool dimmed = home.selectedMemberUid != null && !selected;
     final double? heading =
@@ -473,7 +473,7 @@ class _LocationTabState extends State<LocationTab>
             location.headingDegrees != null
         ? location.headingDegrees
         : null;
-    final bool isSelf = m.uid == circles.uid;
+    final bool isSelf = m.uid == groups.uid;
     // Compartilhamento ativo com posição velha = falha técnica (pin vermelho com horário).
     final bool stale =
         m.sharingLocation &&
@@ -511,14 +511,14 @@ class _LocationTabState extends State<LocationTab>
     );
   }
 
-  Future<void> _onRecenterTapped(CircleController circles) async {
-    final String? uid = circles.uid;
-    final CircleMember? me = uid == null ? null : circles.memberById(uid);
+  Future<void> _onRecenterTapped(GroupController groups) async {
+    final String? uid = groups.uid;
+    final GroupMember? me = uid == null ? null : groups.memberById(uid);
     final MemberLocation? location = me == null
         ? null
-        : _locationOf(me, circles);
+        : _locationOf(me, groups);
     if (location != null) {
-      _recenterOnMe(circles);
+      _recenterOnMe(groups);
       return;
     }
     final bool granted = await ensureAppPermission(
@@ -527,7 +527,7 @@ class _LocationTabState extends State<LocationTab>
     );
     if (!granted || !mounted) return;
     _focusMePending = true;
-    _recenterOnMe(circles);
+    _recenterOnMe(groups);
   }
 
   Future<void> _toggleSharing(bool enabled) async {
@@ -540,7 +540,7 @@ class _LocationTabState extends State<LocationTab>
       if (!granted || !mounted) return;
     }
     try {
-      await context.services.circles.setSharingEverywhere(enabled);
+      await context.services.groups.setSharingEverywhere(enabled);
       if (mounted) {
         showAppSnack(context, enabled ? l10n.sharingOn : l10n.sharingOff);
       }
@@ -550,20 +550,20 @@ class _LocationTabState extends State<LocationTab>
   }
 
   Future<void> _openSearch(
-    CircleController circles,
+    GroupController groups,
     HomeController home,
     Formatters fmt,
   ) async {
     final MapSearchSelection? result = await showMapSearchSheet(
       context,
-      circles: circles,
+      groups: groups,
       home: home,
       fmt: fmt,
       geocoding: context.services.backends.geocoding,
     );
     if (!mounted || result == null) return;
     switch (result) {
-      case MapSearchMemberSelection(:final CircleMember member):
+      case MapSearchMemberSelection(:final GroupMember member):
         home.selectMember(member.uid);
       case MapSearchAddressSelection(:final AddressMatch match):
         unawaited(_showTempPin(match.coordinate, address: match.label));
@@ -701,48 +701,48 @@ class _LocationTabState extends State<LocationTab>
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final CircleController circles = context.services.circles;
+    final GroupController groups = context.services.groups;
     final HomeController home = context.services.home;
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[
-        circles,
+        groups,
         home,
         context.services.settings,
         context.services.tracker,
       ]),
       builder: (BuildContext context, _) {
-        _afterBuild(circles, home);
+        _afterBuild(groups, home);
         final Formatters fmt = Formatters(
           Localizations.localeOf(context),
           l10n,
           context.services.settings.value.distanceUnit,
         );
         final DateTime now = DateTime.now();
-        final List<CircleMember> located = _locatedMembers(circles);
-        final CircleMember? selected = home.selectedMemberUid == null
+        final List<GroupMember> located = _locatedMembers(groups);
+        final GroupMember? selected = home.selectedMemberUid == null
             ? null
-            : circles.memberById(home.selectedMemberUid!);
-        final bool sharing = circles.sharingAnywhere;
+            : groups.memberById(home.selectedMemberUid!);
+        final bool sharing = groups.sharingAnywhere;
         final double sheetTop = _sheetTopFromBottom();
         // Pinos fora da tela ficam nas bordas ignorando barras e botões, que desenham por cima deles.
         const double edgePinMargin = (Sizes.edgeMarker - Sizes.edgeBody) / 2;
         const EdgeInsets edgeInsets = EdgeInsets.all(edgePinMargin);
         final List<MapPin> pins = <MapPin>[
-          for (final CircleMember m in located) _pinFor(m, circles, home, now),
+          for (final GroupMember m in located) _pinFor(m, groups, home, now),
         ];
-        final MemberLocation? ownLocation = _ownLocation(circles);
+        final MemberLocation? ownLocation = _ownLocation(groups);
         final MapLayerSpec mapSpec = MapLayerSpec(
           initialCenter:
               ownLocation?.coordinate ??
               (located.isEmpty
                   ? null
-                  : _locationOf(located.first, circles)!.coordinate),
+                  : _locationOf(located.first, groups)!.coordinate),
           onTap: (_) => home.selectMember(null),
           onLongPress: (GeoCoordinate c) => unawaited(_showTempPin(c)),
           // Atribuição obrigatória fica logo acima do sheet recolhido.
           attributionBottom: sheetTop + Spacings.lg + Sizes.floatingButton + 4,
           circles: <AppMapCircle>[
-            for (final Place p in circles.places)
+            for (final Place p in groups.places)
               AppMapCircle(center: p.center, radiusMeters: p.radiusMeters),
           ],
           markers: <AppMapMarker>[
@@ -755,7 +755,7 @@ class _LocationTabState extends State<LocationTab>
                 anchorBottom: false,
                 child: const TemporaryPinMarker(),
               ),
-            for (final Place p in circles.places)
+            for (final Place p in groups.places)
               AppMapMarker(
                 id: 'place-${p.id}',
                 coordinate: p.center,
@@ -776,7 +776,7 @@ class _LocationTabState extends State<LocationTab>
               sharing: members.any((MapPin pin) => pin.sharing),
               avatars: <ClusterAvatar>[
                 for (final MapPin pin in members)
-                  if (circles.memberById(pin.id) case final CircleMember m)
+                  if (groups.memberById(pin.id) case final GroupMember m)
                     ClusterAvatar(
                       seed: m.uid,
                       initials: m.initials,
@@ -865,7 +865,7 @@ class _LocationTabState extends State<LocationTab>
                             key: const ValueKey<String>('home-search'),
                             icon: AppIcons.search,
                             tooltip: l10n.tabSearch,
-                            onPressed: () => _openSearch(circles, home, fmt),
+                            onPressed: () => _openSearch(groups, home, fmt),
                           ),
                           const SizedBox(width: Sizes.navGap),
                           FloatingMapButton(
@@ -917,9 +917,9 @@ class _LocationTabState extends State<LocationTab>
                         Expanded(
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: _CircleSwitcherPill(
-                              name: circles.activeCircle?.name ?? '',
-                              onTap: () => showCircleSwitcher(context),
+                            child: _GroupSwitcherPill(
+                              name: groups.activeGroup?.name ?? '',
+                              onTap: () => showGroupSwitcher(context),
                             ),
                           ),
                         ),
@@ -935,7 +935,7 @@ class _LocationTabState extends State<LocationTab>
                           key: const ValueKey<String>('recenter'),
                           icon: AppIcons.recenter,
                           tooltip: l10n.recenter,
-                          onPressed: () => _onRecenterTapped(circles),
+                          onPressed: () => _onRecenterTapped(groups),
                         ),
                       ],
                     ),
@@ -1018,7 +1018,7 @@ class _LocationTabState extends State<LocationTab>
                                         key: _detailPanelKey,
                                         child: MemberDetailPanel(
                                           member: selected,
-                                          isMe: selected.uid == circles.uid,
+                                          isMe: selected.uid == groups.uid,
                                           fmt: fmt,
                                           onClose: () =>
                                               home.selectMember(null),
@@ -1035,8 +1035,8 @@ class _LocationTabState extends State<LocationTab>
                                               _onHandleDragUpdate,
                                           onVerticalDragEnd: _onHandleDragEnd,
                                           child: ClosedMembersStrip(
-                                            circles: circles,
-                                            onSelect: (CircleMember m) =>
+                                            groups: groups,
+                                            onSelect: (GroupMember m) =>
                                                 home.selectMember(m.uid),
                                           ),
                                         ),
@@ -1045,14 +1045,14 @@ class _LocationTabState extends State<LocationTab>
                                       ...switch (home.sheetTab) {
                                         SheetTab.people => peopleRows(
                                           context,
-                                          circles: circles,
+                                          groups: groups,
                                           fmt: fmt,
-                                          onSelect: (CircleMember m) =>
+                                          onSelect: (GroupMember m) =>
                                               home.selectMember(m.uid),
                                         ),
                                         SheetTab.places => placeRows(
                                           context,
-                                          circles: circles,
+                                          groups: groups,
                                           onSelect: (Place p) =>
                                               openPlace(context, p),
                                         ),
@@ -1088,8 +1088,8 @@ class _BrandLogo extends StatelessWidget {
   );
 }
 
-class _CircleSwitcherPill extends StatelessWidget {
-  const _CircleSwitcherPill({required this.name, required this.onTap});
+class _GroupSwitcherPill extends StatelessWidget {
+  const _GroupSwitcherPill({required this.name, required this.onTap});
 
   final String name;
   final VoidCallback onTap;
@@ -1098,7 +1098,7 @@ class _CircleSwitcherPill extends StatelessWidget {
   Widget build(BuildContext context) => SpringPress(
     pressedScale: 0.94,
     child: GlassSurface(
-      key: const ValueKey<String>('circle-switcher'),
+      key: const ValueKey<String>('group-switcher'),
       borderRadius: Radii.chip,
       child: Material(
         type: MaterialType.transparency,

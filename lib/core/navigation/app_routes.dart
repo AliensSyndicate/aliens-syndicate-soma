@@ -7,12 +7,12 @@ abstract final class AppRoutes {
   static const String notifications = '/notifications';
   static const String search = '/search';
   static const String account = '/settings/account';
-  static const String circleManagement = '/settings/circle';
+  static const String groupManagement = '/settings/group';
   static const String locationSharing = '/settings/location-sharing';
   static const String smartNotifications = '/settings/notifications';
   static const String privacy = '/settings/privacy';
   static const String about = '/settings/about';
-  static const String createCircle = '/circle/create';
+  static const String createGroup = '/group/create';
   static const String groupDetail = '/group';
   static const String groupEdit = '/group/edit';
   static const String groupAddMembers = '/group/add';

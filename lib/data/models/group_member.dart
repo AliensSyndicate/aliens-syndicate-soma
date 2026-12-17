@@ -1,10 +1,10 @@
 import '../../core/utils/map_reader.dart';
 import 'member_location.dart';
 
-class CircleMember {
-  const CircleMember({
+class GroupMember {
+  const GroupMember({
     required this.uid,
-    required this.circleId,
+    required this.groupId,
     required this.firstName,
     required this.lastName,
     this.photoUrl,
@@ -15,7 +15,7 @@ class CircleMember {
   });
 
   final String uid;
-  final String circleId;
+  final String groupId;
   final String firstName;
   final String lastName;
   final String? photoUrl;
@@ -38,7 +38,7 @@ class CircleMember {
     return value.isEmpty ? '?' : value;
   }
 
-  CircleMember copyWith({
+  GroupMember copyWith({
     String? firstName,
     String? lastName,
     String? photoUrl,
@@ -46,9 +46,9 @@ class CircleMember {
     MemberLocation? location,
     DateTime? liveWatchUntil,
     bool clearLiveWatch = false,
-  }) => CircleMember(
+  }) => GroupMember(
     uid: uid,
-    circleId: circleId,
+    groupId: groupId,
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
     photoUrl: photoUrl ?? this.photoUrl,
@@ -62,7 +62,7 @@ class CircleMember {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'uid': uid,
-    'circleId': circleId,
+    'groupId': groupId,
     'firstName': firstName,
     'lastName': lastName,
     'photoUrl': photoUrl,
@@ -72,11 +72,11 @@ class CircleMember {
     'joinedAt': joinedAt.millisecondsSinceEpoch,
   };
 
-  static CircleMember fromMap(Map<String, dynamic> map) {
+  static GroupMember fromMap(Map<String, dynamic> map) {
     final Map<String, dynamic>? loc = map.mapOrNull('location');
-    return CircleMember(
+    return GroupMember(
       uid: map.str('uid'),
-      circleId: map.str('circleId'),
+      groupId: map.str('groupId'),
       firstName: map.str('firstName'),
       lastName: map.str('lastName'),
       photoUrl: map.strOrNull('photoUrl'),

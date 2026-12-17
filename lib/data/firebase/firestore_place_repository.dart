@@ -13,8 +13,8 @@ class FirestorePlaceRepository implements PlaceRepository {
   final FirebaseFirestore _db;
 
   @override
-  Stream<List<Place>> watchPlaces(String circleId) => _db
-      .collection(FirestorePaths.places(circleId))
+  Stream<List<Place>> watchPlaces(String groupId) => _db
+      .collection(FirestorePaths.places(groupId))
       .snapshots()
       .map(
         (QuerySnapshot<Map<String, dynamic>> q) =>
@@ -28,14 +28,14 @@ class FirestorePlaceRepository implements PlaceRepository {
       );
 
   @override
-  String newPlaceId(String circleId) =>
-      _db.collection(FirestorePaths.places(circleId)).doc().id;
+  String newPlaceId(String groupId) =>
+      _db.collection(FirestorePaths.places(groupId)).doc().id;
 
   @override
   Future<Place> savePlace(Place place) async {
     try {
       await _db
-          .collection(FirestorePaths.places(place.circleId))
+          .collection(FirestorePaths.places(place.groupId))
           .doc(place.id)
           .set(place.toMap());
       return place;
@@ -45,14 +45,14 @@ class FirestorePlaceRepository implements PlaceRepository {
   }
 
   @override
-  Future<void> deletePlace(String circleId, String placeId) async {
+  Future<void> deletePlace(String groupId, String placeId) async {
     try {
       final QuerySnapshot<Map<String, dynamic>> alerts = await _db
-          .collection(FirestorePaths.placeAlerts(circleId))
+          .collection(FirestorePaths.placeAlerts(groupId))
           .where('placeId', isEqualTo: placeId)
           .get();
       final WriteBatch batch = _db.batch()
-        ..delete(_db.collection(FirestorePaths.places(circleId)).doc(placeId));
+        ..delete(_db.collection(FirestorePaths.places(groupId)).doc(placeId));
       for (final QueryDocumentSnapshot<Map<String, dynamic>> d in alerts.docs) {
         batch.delete(d.reference);
       }
@@ -63,8 +63,8 @@ class FirestorePlaceRepository implements PlaceRepository {
   }
 
   @override
-  Stream<List<PlaceAlert>> watchAlerts(String circleId) => _db
-      .collection(FirestorePaths.placeAlerts(circleId))
+  Stream<List<PlaceAlert>> watchAlerts(String groupId) => _db
+      .collection(FirestorePaths.placeAlerts(groupId))
       .snapshots()
       .map(
         (QuerySnapshot<Map<String, dynamic>> q) => q.docs
@@ -79,7 +79,7 @@ class FirestorePlaceRepository implements PlaceRepository {
   Future<void> saveAlert(PlaceAlert alert) async {
     try {
       await _db
-          .collection(FirestorePaths.placeAlerts(alert.circleId))
+          .collection(FirestorePaths.placeAlerts(alert.groupId))
           .doc(alert.id)
           .set(alert.toMap());
     } on Object catch (e) {

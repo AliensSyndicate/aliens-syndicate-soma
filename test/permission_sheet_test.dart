@@ -49,7 +49,7 @@ void main() {
       updatedAt: now,
     );
     await mem.users.saveUser(user);
-    await mem.circles.createCircle(
+    await mem.groups.createGroup(
       owner: user,
       name: 'Casa',
     );

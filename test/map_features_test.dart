@@ -7,8 +7,8 @@ import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/circle.dart';
-import 'package:bruci/data/models/circle_member.dart';
+import 'package:bruci/data/models/group.dart';
+import 'package:bruci/data/models/group_member.dart';
 import 'package:bruci/data/models/member_location.dart';
 import 'package:bruci/features/map/widgets/temporary_pin_sheet.dart';
 import 'package:bruci/shared/widgets/auto_hide_overlay.dart';
@@ -46,12 +46,12 @@ Future<AppServices> _open(
   )..start();
   await tester.runAsync(() async {
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    final Circle circle = await app.circles.createCircle('Family');
+    final Group group = await app.groups.createGroup('Family');
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    mem.circles.seedMember(
-      CircleMember(
+    mem.groups.seedMember(
+      GroupMember(
         uid: 'guest',
-        circleId: circle.id,
+        groupId: group.id,
         firstName: 'Bia',
         lastName: 'Silva',
         sharingLocation: guestSharing,
@@ -65,9 +65,9 @@ Future<AppServices> _open(
       timestamp: t,
       since: t,
     );
-    await mem.circles.publishLocation(circle.id, 'owner', at(_home, now));
-    await mem.circles.publishLocation(
-      circle.id,
+    await mem.groups.publishLocation(group.id, 'owner', at(_home, now));
+    await mem.groups.publishLocation(
+      group.id,
       'guest',
       at(const GeoCoordinate(-23.5505, -46.6274), now.subtract(guestAge)),
     );

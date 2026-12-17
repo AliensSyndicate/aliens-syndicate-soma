@@ -1,16 +1,16 @@
 import 'package:bruci/bootstrap/temporary_fake_members.dart';
 import 'package:bruci/core/utils/geo.dart';
-import 'package:bruci/data/memory/memory_circle_repository.dart';
+import 'package:bruci/data/memory/memory_group_repository.dart';
 import 'package:bruci/data/models/app_user.dart';
-import 'package:bruci/data/models/circle.dart';
-import 'package:bruci/data/models/circle_member.dart';
+import 'package:bruci/data/models/group.dart';
+import 'package:bruci/data/models/group_member.dart';
 import 'package:bruci/data/models/member_location.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('fictional members join the real circle list, locally, and writes to them are ignored', () async {
-    final MemoryCircleRepository inner = MemoryCircleRepository();
-    final FakeMembersCircleRepository repo = FakeMembersCircleRepository(inner);
+  test('fictional members join the real group list, locally, and writes to them are ignored', () async {
+    final MemoryGroupRepository inner = MemoryGroupRepository();
+    final FakeMembersGroupRepository repo = FakeMembersGroupRepository(inner);
     final DateTime now = DateTime.now();
     final AppUser owner = AppUser(
       uid: 'owner',
@@ -20,9 +20,9 @@ void main() {
       createdAt: now,
       updatedAt: now,
     );
-    final Circle circle = await repo.createCircle(name: 'Família', owner: owner);
+    final Group group = await repo.createGroup(name: 'Família', owner: owner);
     await inner.publishLocation(
-      circle.id,
+      group.id,
       'owner',
       MemberLocation(
         coordinate: const GeoCoordinate(-23.5505, -46.6333),
@@ -33,33 +33,33 @@ void main() {
       ),
     );
 
-    final List<CircleMember> members = await repo.watchMembers(circle.id).first;
-    expect(members.where((CircleMember m) => m.uid == 'owner'), hasLength(1));
-    final List<CircleMember> fake = members.where((CircleMember m) => FakeMembersCircleRepository.isFake(m.uid)).toList();
+    final List<GroupMember> members = await repo.watchMembers(group.id).first;
+    expect(members.where((GroupMember m) => m.uid == 'owner'), hasLength(1));
+    final List<GroupMember> fake = members.where((GroupMember m) => FakeMembersGroupRepository.isFake(m.uid)).toList();
     expect(fake, hasLength(12));
 
     // Paused: listed, no pin. No location: listed, no pin.
-    expect(fake.singleWhere((CircleMember m) => m.firstName == 'Gabriel').sharingLocation, isFalse);
-    expect(fake.singleWhere((CircleMember m) => m.firstName == 'Gabriel').location, isNull);
-    expect(fake.singleWhere((CircleMember m) => m.firstName == 'Mariana').location, isNull);
+    expect(fake.singleWhere((GroupMember m) => m.firstName == 'Gabriel').sharingLocation, isFalse);
+    expect(fake.singleWhere((GroupMember m) => m.firstName == 'Gabriel').location, isNull);
+    expect(fake.singleWhere((GroupMember m) => m.firstName == 'Mariana').location, isNull);
 
     // Placed around the real person who shares a location.
-    final GeoCoordinate bia = fake.singleWhere((CircleMember m) => m.firstName == 'Bia').location!.coordinate;
+    final GeoCoordinate bia = fake.singleWhere((GroupMember m) => m.firstName == 'Bia').location!.coordinate;
     expect(bia.latitude, closeTo(-23.5505, 0.02));
 
     // Writes aimed at fictional members never reach the repository.
-    await repo.setLocationSharing(circle.id, 'fake-bia', enabled: false);
-    await repo.publishLocation(circle.id, 'fake-bia', MemberLocation(
+    await repo.setLocationSharing(group.id, 'fake-bia', enabled: false);
+    await repo.publishLocation(group.id, 'fake-bia', MemberLocation(
       coordinate: const GeoCoordinate(0, 0),
       accuracyMeters: 1,
       speedMps: 0,
       timestamp: now,
       since: now,
     ));
-    await repo.removeMember(circle.id, 'fake-bia');
-    final List<CircleMember> stored = await inner.watchMembers(circle.id).first;
-    expect(stored.map((CircleMember m) => m.uid), ['owner']);
-    final List<CircleMember> after = await repo.watchMembers(circle.id).first;
-    expect(after.singleWhere((CircleMember m) => m.firstName == 'Bia').sharingLocation, isTrue);
+    await repo.removeMember(group.id, 'fake-bia');
+    final List<GroupMember> stored = await inner.watchMembers(group.id).first;
+    expect(stored.map((GroupMember m) => m.uid), ['owner']);
+    final List<GroupMember> after = await repo.watchMembers(group.id).first;
+    expect(after.singleWhere((GroupMember m) => m.firstName == 'Bia').sharingLocation, isTrue);
   });
 }

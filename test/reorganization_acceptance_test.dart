@@ -9,7 +9,7 @@ import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/circle.dart';
+import 'package:bruci/data/models/group.dart';
 import 'package:bruci/data/models/place.dart';
 import 'package:bruci/domain/geofence/geofence_engine.dart';
 import 'package:bruci/features/map/location_tab.dart';
@@ -17,7 +17,7 @@ import 'package:bruci/services/location/location_source.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<(MemoryBackends, AppServices, Circle)> _buildSignedInServices() async {
+Future<(MemoryBackends, AppServices, Group)> _buildSignedInServices() async {
   const AuthSession session = AuthSession(
     uid: 'u1',
     provider: AuthProvider.google,
@@ -45,11 +45,11 @@ Future<(MemoryBackends, AppServices, Circle)> _buildSignedInServices() async {
     updatedAt: DateTime(2026, 6, 1),
   );
   await mem.users.saveUser(user);
-  final Circle circle = await mem.circles.createCircle(
+  final Group group = await mem.groups.createGroup(
     name: 'Família',
     owner: user,
   );
-  await mem.users.saveUser(user.copyWith(activeCircleId: circle.id));
+  await mem.users.saveUser(user.copyWith(activeGroupId: group.id));
 
   final AppServices services = AppServices(
     mem.toBackends(),
@@ -57,7 +57,7 @@ Future<(MemoryBackends, AppServices, Circle)> _buildSignedInServices() async {
       lookupAppLocalizations(const Locale('pt')),
     ),
   )..start();
-  return (mem, services, circle);
+  return (mem, services, group);
 }
 
 Widget _wrapApp(AppServices services, Widget child) => AppScope(
@@ -75,7 +75,7 @@ void main() {
   testWidgets(
     'Home removes Check-in, puts Groups on the left, and Layers + Recenter horizontally on the right',
     (WidgetTester tester) async {
-      final (MemoryBackends _, AppServices services, Circle _) =
+      final (MemoryBackends _, AppServices services, Group _) =
           await _buildSignedInServices();
       addTearDown(services.dispose);
 
@@ -85,7 +85,7 @@ void main() {
       expect(find.byKey(const ValueKey<String>('check-in')), findsNothing);
 
       final Finder switcher = find.byKey(
-        const ValueKey<String>('circle-switcher'),
+        const ValueKey<String>('group-switcher'),
       );
       final Finder layers = find.byKey(const ValueKey<String>('map-style'));
       final Finder recenter = find.byKey(const ValueKey<String>('recenter'));
@@ -112,7 +112,7 @@ void main() {
       // Compatibilidade com registro antigo sem category/schedule.
       final Place legacy = Place.fromMap(<String, dynamic>{
         'id': 'p0',
-        'circleId': 'c1',
+        'groupId': 'c1',
         'name': 'Antigo',
         'lat': -23.56,
         'lng': -46.65,
@@ -126,7 +126,7 @@ void main() {
 
       final Place scheduled = Place(
         id: 'p1',
-        circleId: 'c1',
+        groupId: 'c1',
         name: 'Trabalho',
         center: const GeoCoordinate(-23.56, -46.65),
         radiusMeters: 150,

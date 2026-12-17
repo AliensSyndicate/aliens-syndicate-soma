@@ -7,9 +7,9 @@ import 'package:bruci/core/utils/geo.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
-import 'package:bruci/data/models/circle.dart';
+import 'package:bruci/data/models/group.dart';
 import 'package:bruci/data/models/member_location.dart';
-import 'package:bruci/data/models/circle_member.dart';
+import 'package:bruci/data/models/group_member.dart';
 import 'package:bruci/shared/widgets/edge_pin_layer.dart';
 import 'package:bruci/shared/widgets/map_markers.dart';
 import 'package:bruci/shared/widgets/auto_hide_overlay.dart';
@@ -46,7 +46,7 @@ Future<AppServices> _openWithGuestAt(
   )..start();
   await tester.runAsync(() async {
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    final Circle circle = await app.circles.createCircle(
+    final Group group = await app.groups.createGroup(
       'Family',
     );
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -58,10 +58,10 @@ Future<AppServices> _openWithGuestAt(
       createdAt: now,
       updatedAt: now,
     );
-    mem.circles.seedMember(
-      CircleMember(
+    mem.groups.seedMember(
+      GroupMember(
         uid: guest.uid,
-        circleId: circle.id,
+        groupId: group.id,
         firstName: guest.firstName,
         lastName: guest.lastName,
         joinedAt: now,
@@ -74,8 +74,8 @@ Future<AppServices> _openWithGuestAt(
       timestamp: DateTime.now(),
       since: DateTime.now(),
     );
-    await mem.circles.publishLocation(circle.id, 'owner', at(_home));
-    await mem.circles.publishLocation(circle.id, 'guest', at(guestAt));
+    await mem.groups.publishLocation(group.id, 'owner', at(_home));
+    await mem.groups.publishLocation(group.id, 'guest', at(guestAt));
     await Future<void>.delayed(const Duration(milliseconds: 40));
   });
   await tester.pumpWidget(BruciApp(services: app));

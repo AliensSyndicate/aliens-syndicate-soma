@@ -5,12 +5,12 @@ import '../../../core/design/tokens.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_routes.dart';
-import '../../../data/models/circle_member.dart';
+import '../../../data/models/group_member.dart';
 import '../../../data/models/place.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_list_tile.dart';
-import '../../circles/circle_controller.dart';
+import '../../groups/group_controller.dart';
 import 'member_row.dart';
 
 class AddRowIcon extends StatelessWidget {
@@ -34,18 +34,18 @@ class AddRowIcon extends StatelessWidget {
 
 List<Widget> peopleRows(
   BuildContext context, {
-  required CircleController circles,
+  required GroupController groups,
   required Formatters fmt,
-  required ValueChanged<CircleMember> onSelect,
+  required ValueChanged<GroupMember> onSelect,
 }) {
   final DateTime now = DateTime.now();
   return <Widget>[
     // Quem pausou fica oculto para outros, mas continua vendo a própria linha marcada como pausada.
-    for (final CircleMember m in circles.members)
-      if (m.uid == circles.uid || m.sharingLocation)
+    for (final GroupMember m in groups.members)
+      if (m.uid == groups.uid || m.sharingLocation)
         MemberRow(
           member: m,
-          isMe: m.uid == circles.uid,
+          isMe: m.uid == groups.uid,
           fmt: fmt,
           now: now,
           onTap: () => onSelect(m),
@@ -56,20 +56,20 @@ List<Widget> peopleRows(
 class ClosedMembersStrip extends StatelessWidget {
   const ClosedMembersStrip({
     super.key,
-    required this.circles,
+    required this.groups,
     required this.onSelect,
   });
 
-  final CircleController circles;
-  final ValueChanged<CircleMember> onSelect;
+  final GroupController groups;
+  final ValueChanged<GroupMember> onSelect;
 
   static const double _slotWidth = 56;
   static const double height = Sizes.avatarMd + Spacings.xs + 18 + Spacings.md;
 
   @override
   Widget build(BuildContext context) {
-    final List<CircleMember> visible = circles.members
-        .where((CircleMember m) => m.uid == circles.uid || m.sharingLocation)
+    final List<GroupMember> visible = groups.members
+        .where((GroupMember m) => m.uid == groups.uid || m.sharingLocation)
         .toList();
     if (visible.isEmpty) return const SizedBox(height: Spacings.md);
     return SizedBox(
@@ -87,7 +87,7 @@ class ClosedMembersStrip extends StatelessWidget {
         itemCount: visible.length,
         separatorBuilder: (_, _) => const SizedBox(width: Spacings.sm),
         itemBuilder: (BuildContext context, int index) {
-          final CircleMember m = visible[index];
+          final GroupMember m = visible[index];
           return SizedBox(
             width: _slotWidth,
             child: GestureDetector(
@@ -154,15 +154,15 @@ Widget _placeTile(
 
 List<Widget> placeRows(
   BuildContext context, {
-  required CircleController circles,
+  required GroupController groups,
   required ValueChanged<Place> onSelect,
 }) {
   final AppLocalizations l10n = context.l10n;
-  final Set<String> withAlerts = circles.placesWithAlerts;
+  final Set<String> withAlerts = groups.placesWithAlerts;
   return <Widget>[
-    for (final Place p in circles.places)
+    for (final Place p in groups.places)
       _placeTile(p, hasAlerts: withAlerts.contains(p.id), onSelect: onSelect),
-    if (circles.places.isEmpty)
+    if (groups.places.isEmpty)
       Padding(
         padding: Paddings.listTile,
         child: Text(l10n.placesEmptyHint, style: TextStyles.footnote),
@@ -176,4 +176,4 @@ void openPlace(BuildContext context, Place place) => Navigator.of(context)
       arguments: PlaceEditorArgs(placeId: place.id),
     );
 
-CircleController circlesOf(BuildContext context) => context.services.circles;
+GroupController groupsOf(BuildContext context) => context.services.groups;

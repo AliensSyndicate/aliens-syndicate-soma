@@ -7,7 +7,7 @@ import '../core/l10n/locale_resolver.dart';
 import '../core/l10n/localized_alert_texts.dart';
 import '../data/firebase/firebase_auth_repository.dart';
 import '../data/firebase/firebase_bootstrap.dart';
-import '../data/firebase/firestore_circle_repository.dart';
+import '../data/firebase/firestore_group_repository.dart';
 import '../data/firebase/firestore_connection_repository.dart';
 import '../data/firebase/firestore_event_repository.dart';
 import '../data/firebase/firestore_history_repository.dart';
@@ -18,7 +18,7 @@ import '../data/local/hive_bootstrap.dart';
 import '../data/local/hive_cache_repository.dart';
 import '../data/local/hive_pending_sync_repository.dart';
 import '../data/local/hive_settings_repository.dart';
-import '../data/memory/memory_circle_repository.dart';
+import '../data/memory/memory_group_repository.dart';
 import '../data/memory/memory_connection_repository.dart';
 import '../data/memory/memory_event_repository.dart';
 import '../data/memory/memory_history_repository.dart';
@@ -66,9 +66,9 @@ abstract final class ProductionBootstrap {
       // repositórios em memória apenas mantêm o grafo de objetos válido.
       users: firebaseReady ? FirestoreUserRepository() : MemoryUserRepository(),
       // TEMPORÁRIO: membros fictícios apenas neste dispositivo para validar o layout.
-      circles: firebaseReady
-          ? FakeMembersCircleRepository(FirestoreCircleRepository())
-          : MemoryCircleRepository(),
+      groups: firebaseReady
+          ? FakeMembersGroupRepository(FirestoreGroupRepository())
+          : MemoryGroupRepository(),
       connections: firebaseReady
           ? FirestoreConnectionRepository()
           : MemoryConnectionRepository(),

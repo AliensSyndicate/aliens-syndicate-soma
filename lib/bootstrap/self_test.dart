@@ -13,9 +13,9 @@ import '../core/utils/geo.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/app_user.dart';
 import '../data/models/auth_session.dart';
-import '../data/models/circle.dart';
-import '../data/models/circle_event.dart';
-import '../data/models/circle_member.dart';
+import '../data/models/group.dart';
+import '../data/models/group_event.dart';
+import '../data/models/group_member.dart';
 import '../data/models/member_location.dart';
 import '../data/models/place.dart';
 import '../data/models/place_alert.dart';
@@ -60,7 +60,7 @@ Future<void> runSelfTest(String outputPath) async {
 
 const String _meUid = 'self-test-me';
 const String _otherUid = 'self-test-other';
-const String _circleId = 'self-test-circle';
+const String _groupId = 'self-test-group';
 const GeoCoordinate _start = GeoCoordinate(37.7793, -122.4193);
 
 Future<void> _frames(int n) async {
@@ -86,34 +86,34 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       firstName: 'Test',
       lastName: 'Person',
       email: 'test@example.com',
-      activeCircleId: _circleId,
+      activeGroupId: _groupId,
       createdAt: now,
       updatedAt: now,
     ),
   );
-  mem.circles.circles.put(
-    _circleId,
-    Circle(
-      id: _circleId,
-      name: 'Test Circle',
+  mem.groups.groups.put(
+    _groupId,
+    Group(
+      id: _groupId,
+      name: 'Test Group',
       ownerId: _meUid,
       memberIds: const <String>[_meUid],
       createdAt: now,
     ),
   );
-  mem.circles.seedMember(
-    CircleMember(
+  mem.groups.seedMember(
+    GroupMember(
       uid: _meUid,
-      circleId: _circleId,
+      groupId: _groupId,
       firstName: 'Test',
       lastName: 'Person',
       joinedAt: now,
     ),
   );
-  mem.circles.seedMember(
-    CircleMember(
+  mem.groups.seedMember(
+    GroupMember(
       uid: _otherUid,
-      circleId: _circleId,
+      groupId: _groupId,
       firstName: 'Second',
       lastName: 'Member',
       joinedAt: now,
@@ -159,7 +159,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     position = position.offset(60, 90);
   }
   await _frames(10);
-  final CircleMember? meAfter = services.circles.memberById(_meUid);
+  final GroupMember? meAfter = services.groups.memberById(_meUid);
   final double moved = meAfter?.location == null
       ? 0
       : _start.distanceTo(meAfter!.location!.coordinate);
@@ -174,7 +174,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   );
 
   final GeoCoordinate destination = position.offset(400, 90);
-  final Place place = await services.circles.savePlace(
+  final Place place = await services.groups.savePlace(
     name: 'Test Place',
     center: destination,
     radiusMeters: 120,
@@ -194,17 +194,17 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     await _frames(4);
   }
   await _frames(10);
-  final List<CircleEvent> events = mem.events.events.values.toList();
+  final List<GroupEvent> events = mem.events.events.values.toList();
   final bool arrived = events.any(
-    (CircleEvent e) =>
-        e.type == CircleEventType.arrival &&
+    (GroupEvent e) =>
+        e.type == GroupEventType.arrival &&
         e.actorUid == _meUid &&
         e.placeId == place.id,
   );
-  final bool checkedIn = await services.tracker.checkIn(_circleId);
+  final bool checkedIn = await services.tracker.checkIn(_groupId);
   await mem.places.saveAlert(
     PlaceAlert(
-      circleId: _circleId,
+      groupId: _groupId,
       placeId: place.id,
       subscriberUid: _meUid,
       memberUid: _otherUid,
@@ -214,10 +214,10 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   );
   await _frames(5);
   await mem.events.addEvent(
-    CircleEvent(
+    GroupEvent(
       id: 'self-test-other-arrival',
-      circleId: _circleId,
-      type: CircleEventType.arrival,
+      groupId: _groupId,
+      type: GroupEventType.arrival,
       actorUid: _otherUid,
       actorName: 'Second',
       createdAt: DateTime.now(),
@@ -228,7 +228,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
   await _frames(10);
   final bool notified = mem.notifications.shown.isNotEmpty;
   final bool currentPlace =
-      services.circles.memberById(_meUid)?.location?.placeId == place.id;
+      services.groups.memberById(_meUid)?.location?.placeId == place.id;
   steps.add(
     SelfTestStep(
       'act',
@@ -250,7 +250,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
     'people-row-$_meUid',
     'people-row-$_otherUid',
     'battery-$_otherUid',
-    'circle-switcher',
+    'group-switcher',
     'home-search',
     'sharing-toggle',
     'profile-avatar',
@@ -265,7 +265,7 @@ Future<List<SelfTestStep>> _run(String outputPath) async {
       'hud',
       missing.isEmpty,
       missing.isEmpty
-          ? 'map pins for both members, People list with battery, circle switcher, Check in, search, sharing switch, profile avatar, map type and check in are drawn'
+          ? 'map pins for both members, People list with battery, group switcher, Check in, search, sharing switch, profile avatar, map type and check in are drawn'
           : 'missing: ${missing.join(', ')}',
     ),
   );

@@ -10,7 +10,7 @@ void main() {
   const GeoCoordinate home = GeoCoordinate(-23.5505, -46.6333);
   final Place place = Place(
     id: 'p1',
-    circleId: 'c1',
+    groupId: 'c1',
     name: 'Home',
     center: home,
     radiusMeters: 100,

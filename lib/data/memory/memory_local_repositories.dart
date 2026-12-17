@@ -1,7 +1,7 @@
 import '../models/app_settings.dart';
 import '../models/app_user.dart';
-import '../models/circle.dart';
-import '../models/circle_member.dart';
+import '../models/group.dart';
+import '../models/group_member.dart';
 import '../models/member_location.dart';
 import '../repositories/cache_repository.dart';
 import '../repositories/pending_sync_repository.dart';
@@ -34,9 +34,9 @@ class MemoryPendingSyncRepository implements PendingSyncRepository {
 
 class MemoryCacheRepository implements CacheRepository {
   final Map<String, AppUser> _users = <String, AppUser>{};
-  final Map<String, List<Circle>> _circles = <String, List<Circle>>{};
-  final Map<String, List<CircleMember>> _members =
-      <String, List<CircleMember>>{};
+  final Map<String, List<Group>> _groups = <String, List<Group>>{};
+  final Map<String, List<GroupMember>> _members =
+      <String, List<GroupMember>>{};
   final Map<String, MemberLocation> _ownLocations = <String, MemberLocation>{};
 
   @override
@@ -46,33 +46,33 @@ class MemoryCacheRepository implements CacheRepository {
   Future<void> saveUser(AppUser user) async => _users[user.uid] = user;
 
   @override
-  List<Circle> circles(String uid) => _circles[uid] ?? const <Circle>[];
+  List<Group> groups(String uid) => _groups[uid] ?? const <Group>[];
 
   @override
-  Future<void> saveCircles(String uid, List<Circle> circles) async =>
-      _circles[uid] = circles;
+  Future<void> saveGroups(String uid, List<Group> groups) async =>
+      _groups[uid] = groups;
 
   @override
-  List<CircleMember> members(String circleId) =>
-      _members[circleId] ?? const <CircleMember>[];
+  List<GroupMember> members(String groupId) =>
+      _members[groupId] ?? const <GroupMember>[];
 
   @override
-  Future<void> saveMembers(String circleId, List<CircleMember> members) async =>
-      _members[circleId] = members;
+  Future<void> saveMembers(String groupId, List<GroupMember> members) async =>
+      _members[groupId] = members;
 
   @override
-  MemberLocation? ownLocation(String circleId) => _ownLocations[circleId];
+  MemberLocation? ownLocation(String groupId) => _ownLocations[groupId];
 
   @override
   Future<void> saveOwnLocation(
-    String circleId,
+    String groupId,
     MemberLocation location,
-  ) async => _ownLocations[circleId] = location;
+  ) async => _ownLocations[groupId] = location;
 
   @override
   Future<void> clear() async {
     _users.clear();
-    _circles.clear();
+    _groups.clear();
     _members.clear();
     _ownLocations.clear();
   }
