@@ -413,3 +413,14 @@ test('follow: consent stops working when the Plus subscription lapses', async ()
     ctx.firestore().doc('groups/g1/follows/caio_ana').set({...ask('caio', 'ana'), status: 'approved', expiresAt: Date.now() + 2 * HOURS}));
   await assertFails(as('caio').doc('groups/g1/members/ana/locations/exact').get());
 });
+
+test('a member can list their groups with the app query (free and Plus)', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db);
+    await db.doc('groups/g2').set({ownerId: 'bia', memberIds: ['bia'], name: 'Plus'});
+    await db.doc('groupSubscriptions/g2').set({ownerUid: 'bia', activeUntil: NOW + 86400000, maxMembers: 5, status: 'active'});
+  });
+  await assertSucceeds(as('ana').collection('groups').where('memberIds', 'array-contains', 'ana').get()); // free only
+  const snap = await assertSucceeds(as('bia').collection('groups').where('memberIds', 'array-contains', 'bia').get());
+  assert.equal(snap.size, 2);
+});

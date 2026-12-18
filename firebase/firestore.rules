@@ -232,8 +232,13 @@ service cloud.firestore {
 
     // ---- Groups ----------------------------------------------------------
     match /groups/{cid} {
-      allow read: if signedIn() && request.auth.uid in resource.data.memberIds
+      allow get: if signedIn() && request.auth.uid in resource.data.memberIds
         && groupUsable(cid);
+      // A list query cannot look up the subscription of each result (the id is not
+      // known when the rule is checked), so listing only requires membership. The
+      // contents of an inactive group stay blocked: members, locations, history and
+      // events all check `groupUsable`.
+      allow list: if signedIn() && request.auth.uid in resource.data.memberIds;
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.memberIds == [request.auth.uid];
