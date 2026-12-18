@@ -869,18 +869,6 @@ class _LocationTabState extends State<LocationTab>
                           ),
                           const SizedBox(width: Sizes.navGap),
                           FloatingMapButton(
-                            key: const ValueKey<String>('home-notifications'),
-                            icon: AppIcons.notifications,
-                            tooltip: l10n.notificationsTitle,
-                            showBadge: home.hasUnreadNotifications,
-                            onPressed: () {
-                              home.setHasUnreadNotifications(false);
-                              Navigator.of(context)
-                                  .pushNamed(AppRoutes.notifications);
-                            },
-                          ),
-                          const SizedBox(width: Sizes.navGap),
-                          FloatingMapButton(
                             key: const ValueKey<String>('sharing-toggle'),
                             icon: AppIcons.mapLocation,
                             tooltip: sharing

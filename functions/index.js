@@ -17,11 +17,8 @@ exports.onJoinRequestCreated = require('./push').onJoinRequestCreated;
 
 // Grupos Plus: webhook de cobrança (RevenueCat) e varredura agendada que exclui
 // grupos DELETADOS com revalidação transacional. Ver billing.js e group_cleanup.js.
-// O webhook depende do segredo REVENUECAT_WEBHOOK_AUTH (Secret Manager). Só é exportado
-// quando ENABLE_BILLING_WEBHOOK=1 no deploy, depois de criar o segredo e a conta RevenueCat.
-if (process.env.ENABLE_BILLING_WEBHOOK === '1') {
-  exports.billingWebhook = require('./revenuecat').billingWebhook;
-}
+// O webhook usa o segredo REVENUECAT_WEBHOOK_AUTH (Secret Manager); ver docs/PLANO_IMPLEMENTACAO.md.
+exports.billingWebhook = require('./revenuecat').billingWebhook;
 
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {getFirestore} = require('firebase-admin/firestore');

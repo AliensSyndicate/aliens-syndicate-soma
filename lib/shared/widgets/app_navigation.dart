@@ -14,6 +14,7 @@ class AppNavigationItem {
     this.builder,
     required this.semanticLabel,
     this.key,
+    this.showBadge = false,
   }) : assert(icon != null || builder != null, 'Provide an icon or a builder');
 
   final AppIconData? icon;
@@ -21,6 +22,9 @@ class AppNavigationItem {
   final Widget Function(bool selected)? builder;
   final String semanticLabel;
   final Key? key;
+
+  /// Bolinha de aviso (ex.: notificações não lidas).
+  final bool showBadge;
 }
 
 class AppNavigation extends StatelessWidget {
@@ -127,15 +131,40 @@ class _NavButton extends StatelessWidget {
                 scale: selected ? 1.06 : 1.0,
                 duration: MotionDurations.spring,
                 curve: MotionCurves.springSnappy,
-                child: item.builder != null
-                    ? item.builder!(selected)
-                    : AppIcon(
-                        item.icon!,
-                        size: IconSizes.lg,
-                        color: selected
-                            ? TextColors.onBrand
-                            : TextColors.secondary,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    item.builder != null
+                        ? item.builder!(selected)
+                        : AppIcon(
+                            item.icon!,
+                            size: IconSizes.lg,
+                            color: selected
+                                ? TextColors.onBrand
+                                : TextColors.secondary,
+                          ),
+                    if (item.showBadge)
+                      Positioned(
+                        top: -1,
+                        right: -1,
+                        child: IgnorePointer(
+                          child: ElasticPopIn(
+                            beginScale: 0.2,
+                            duration: MotionDurations.spring,
+                            child: Container(
+                              key: const ValueKey<String>('nav-badge'),
+                              width: Sizes.statusDot,
+                              height: Sizes.statusDot,
+                              decoration: const BoxDecoration(
+                                color: AppColors.danger,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
+                  ],
+                ),
               ),
             ),
           ),

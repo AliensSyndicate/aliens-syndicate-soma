@@ -1,6 +1,6 @@
 // Remove os dados do antigo Feed/Rastro (comentários, Rastros e arquivos de vídeo).
 // Idempotente e em lotes. Por padrão apenas conta (dry-run); passe --apply para apagar.
-//   node functions/migrations/cleanup_social.js [--apply]
+//   STORAGE_BUCKET=<bucket> node functions/migrations/cleanup_social.js [--apply]
 const {initializeApp} = require('firebase-admin/app');
 const {getFirestore} = require('firebase-admin/firestore');
 const {getStorage} = require('firebase-admin/storage');
@@ -23,7 +23,7 @@ async function deleteGroup(db, name) {
 }
 
 async function main() {
-  initializeApp();
+  initializeApp({storageBucket: process.env.STORAGE_BUCKET});
   const db = getFirestore();
   for (const name of ['comments', 'rastros']) {
     const n = await deleteGroup(db, name);

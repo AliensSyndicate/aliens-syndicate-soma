@@ -7,7 +7,9 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
+import 'package:bruci/domain/map/overlay_visibility.dart';
 import 'package:bruci/features/home/home_controller.dart';
+import 'package:bruci/features/home/home_map_stage.dart';
 import 'package:bruci/shared/widgets/app_avatar.dart';
 import 'package:bruci/shared/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
@@ -77,72 +79,120 @@ void main() {
     },
   );
 
-  testWidgets('HomeShell switches across Home, Connections, Groups and Profile', (
-    WidgetTester tester,
-  ) async {
-    final MemoryBackends mem = MemoryBackends(
-      session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
-      settings: const AppSettings(permissionsPrimerSeen: true),
-    );
-    final DateTime now = DateTime.now();
-    await mem.users.saveUser(
-      AppUser(
-        uid: 'owner',
-        firstName: 'Ana',
-        lastName: 'Silva',
-        email: 'ana@example.com',
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-    final AppServices app = AppServices(
-      mem.toBackends(),
-      alertTexts: () =>
-          LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
-    )..start();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      await app.groups.createGroup('Family');
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    });
+  testWidgets(
+    'HomeShell switches across Home, Connections, Groups and Profile',
+    (WidgetTester tester) async {
+      final MemoryBackends mem = MemoryBackends(
+        session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+        settings: const AppSettings(permissionsPrimerSeen: true),
+      );
+      final DateTime now = DateTime.now();
+      await mem.users.saveUser(
+        AppUser(
+          uid: 'owner',
+          firstName: 'Ana',
+          lastName: 'Silva',
+          email: 'ana@example.com',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final AppServices app = AppServices(
+        mem.toBackends(),
+        alertTexts: () =>
+            LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+      )..start();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await app.groups.createGroup('Family');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
 
-    await tester.pumpWidget(BruciApp(services: app));
-    await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpWidget(BruciApp(services: app));
+      await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(AppNavigation), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('nav-home')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('nav-feed')), findsNothing);
-    expect(find.byKey(const ValueKey<String>('nav-groups')), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey<String>('nav-connections')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey<String>('nav-profile')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('nav-profile')),
-        matching: find.byType(AppAvatar),
-      ),
-      findsOneWidget,
-    );
-    expect(app.home.tab, HomeTab.home);
+      expect(find.byType(AppNavigation), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('nav-home')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('nav-feed')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('nav-groups')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('nav-connections')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('nav-notifications')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('nav-profile')), findsOneWidget);
+      // Notificações é o 4º item, entre Grupos e Perfil.
+      final List<double> navX =
+          <String>[
+                'nav-home',
+                'nav-connections',
+                'nav-groups',
+                'nav-notifications',
+                'nav-profile',
+              ]
+              .map(
+                (String k) =>
+                    tester.getCenter(find.byKey(ValueKey<String>(k))).dx,
+              )
+              .toList();
+      expect(navX, orderedEquals(<double>[...navX]..sort()));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('nav-profile')),
+          matching: find.byType(AppAvatar),
+        ),
+        findsOneWidget,
+      );
+      expect(app.home.tab, HomeTab.home);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-connections')));
-    await tester.pumpAndSettle();
-    expect(app.home.tab, HomeTab.connections);
+      // O menu some junto com os overlays quando o usuário mexe no mapa.
+      double navOpacity() => tester
+          .widget<AnimatedOpacity>(
+            find
+                .ancestor(
+                  of: find.byType(AppNavigation),
+                  matching: find.byType(AnimatedOpacity),
+                )
+                .first,
+          )
+          .opacity;
+      final OverlayVisibility overlays = tester
+          .widget<HomeMapStage>(find.byType(HomeMapStage))
+          .overlays;
+      expect(navOpacity(), 1);
+      overlays.gesture();
+      await tester.pump();
+      expect(navOpacity(), 0);
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(navOpacity(), 1);
+      overlays.gesture();
+      await tester.pump();
+      app.home.selectTab(HomeTab.connections);
+      await tester.pump();
+      expect(navOpacity(), 1); // fora da Home o menu nunca some
+      app.home.selectTab(HomeTab.home);
+      await tester.pump(const Duration(milliseconds: 1100));
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-groups')));
-    await tester.pumpAndSettle();
-    expect(app.home.tab, HomeTab.groups);
+      await tester.tap(find.byKey(const ValueKey<String>('nav-connections')));
+      await tester.pumpAndSettle();
+      expect(app.home.tab, HomeTab.connections);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-profile')));
-    await tester.pumpAndSettle();
-    expect(app.home.tab, HomeTab.profile);
+      await tester.tap(find.byKey(const ValueKey<String>('nav-groups')));
+      await tester.pumpAndSettle();
+      expect(app.home.tab, HomeTab.groups);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-home')));
-    await tester.pumpAndSettle();
-    expect(app.home.tab, HomeTab.home);
+      await tester.tap(find.byKey(const ValueKey<String>('nav-profile')));
+      await tester.pumpAndSettle();
+      expect(app.home.tab, HomeTab.profile);
 
-    app.dispose();
-  });
+      await tester.tap(find.byKey(const ValueKey<String>('nav-home')));
+      await tester.pumpAndSettle();
+      expect(app.home.tab, HomeTab.home);
+
+      app.dispose();
+    },
+  );
 }

@@ -83,7 +83,10 @@ class SharedMapHandle {
 /// Palco do mapa da Home: um único mapa compartilhado com a camada de
 /// localização por cima. (O Feed foi removido; ver docs/PLANO_IMPLEMENTACAO.md.)
 class HomeMapStage extends StatefulWidget {
-  const HomeMapStage({super.key});
+  const HomeMapStage({super.key, required this.overlays});
+
+  /// Visibilidade dos overlays; compartilhada com o menu principal.
+  final OverlayVisibility overlays;
 
   @override
   State<HomeMapStage> createState() => _HomeMapStageState();
@@ -97,7 +100,7 @@ class _HomeMapStageState extends State<HomeMapStage>
     vsync: this,
   );
   final ValueNotifier<int> _cameraTick = ValueNotifier<int>(0);
-  final OverlayVisibility _overlays = OverlayVisibility();
+  OverlayVisibility get _overlays => widget.overlays;
   final ValueNotifier<int> _layerVersion = ValueNotifier<int>(0);
   final ValueNotifier<MapFocusRequest?> _homeFocusSignal =
       ValueNotifier<MapFocusRequest?>(null);
@@ -120,7 +123,6 @@ class _HomeMapStageState extends State<HomeMapStage>
   void dispose() {
     _camera.dispose();
     _cameraTick.dispose();
-    _overlays.dispose();
     _layerVersion.dispose();
     _homeFocusSignal.dispose();
     super.dispose();

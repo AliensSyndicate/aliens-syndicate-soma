@@ -64,7 +64,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(
-        find.byKey(const ValueKey<String>('home-notifications')),
+        find.byKey(const ValueKey<String>('nav-notifications')),
         findsOneWidget,
       );
       expect(
@@ -76,24 +76,24 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('home-search')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byKey(const ValueKey<String>('map-search-sheet')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('map-search-input')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('map-search-sheet')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('map-search-input')),
+        findsOneWidget,
+      );
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(
-        find.byKey(const ValueKey<String>('floating-button-badge')),
-        findsNothing,
-      );
+      expect(find.byKey(const ValueKey<String>('nav-badge')), findsNothing);
       app.home.setHasUnreadNotifications(true);
       await tester.pump();
-      expect(
-        find.byKey(const ValueKey<String>('floating-button-badge')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey<String>('nav-badge')), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey<String>('home-notifications')));
+      await tester.tap(find.byKey(const ValueKey<String>('nav-notifications')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Notifications'), findsWidgets);
@@ -119,10 +119,7 @@ void main() {
       expect(app.home.tab, HomeTab.home);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(
-        find.byKey(const ValueKey<String>('floating-button-badge')),
-        findsNothing,
-      );
+      expect(find.byKey(const ValueKey<String>('nav-badge')), findsNothing);
 
       // The sheet opens closed with the horizontal avatar strip and no tabs.
       expect(find.byKey(const ValueKey<String>('sheet-people')), findsNothing);
@@ -131,8 +128,14 @@ void main() {
 
       app.home.requestExpandSheet();
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey<String>('sheet-people')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('sheet-places')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('sheet-people')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('sheet-places')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey<String>('people-row-owner')),
         findsOneWidget,

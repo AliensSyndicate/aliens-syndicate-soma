@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_user.dart';
+import '../../domain/map/overlay_visibility.dart';
 import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_navigation.dart';
+import '../../shared/widgets/auto_hide_overlay.dart';
 import '../../shared/widgets/system_bars.dart';
 import '../connections/connections_screen.dart';
 import '../groups/groups_screen.dart';
@@ -22,6 +25,41 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   final Set<int> _mountedTabs = <int>{0};
+
+  /// Some durante gestos no mapa; vale para as telas do mapa e para o menu.
+  final OverlayVisibility _overlays = OverlayVisibility();
+
+  /// Posição do item de notificações no menu (a 4ª); não é uma aba.
+  static const int _notificationsNavIndex = 3;
+
+  @override
+  void dispose() {
+    _overlays.dispose();
+    super.dispose();
+  }
+
+  int _navIndexFor(HomeTab tab) => switch (tab) {
+    HomeTab.home => 0,
+    HomeTab.connections => 1,
+    HomeTab.groups => 2,
+    HomeTab.profile => 4,
+  };
+
+  void _onNavTap(HomeController home, int index) {
+    switch (index) {
+      case 0:
+        home.selectTab(HomeTab.home);
+      case 1:
+        home.selectTab(HomeTab.connections);
+      case 2:
+        home.selectTab(HomeTab.groups);
+      case _notificationsNavIndex:
+        home.setHasUnreadNotifications(false);
+        Navigator.of(context).pushNamed(AppRoutes.notifications);
+      default:
+        home.selectTab(HomeTab.profile);
+    }
+  }
 
   int _stackIndexFor(HomeTab tab) => switch (tab) {
     HomeTab.home => 0,
@@ -61,7 +99,7 @@ class _HomeShellState extends State<HomeShell> {
               body: IndexedStack(
                 index: stackIndex,
                 children: <Widget>[
-                  const HomeMapStage(),
+                  HomeMapStage(overlays: _overlays),
                   _mountedTabs.contains(1)
                       ? const ConnectionsScreen()
                       : const SizedBox.shrink(),
@@ -73,32 +111,42 @@ class _HomeShellState extends State<HomeShell> {
                       : const SizedBox.shrink(),
                 ],
               ),
-              bottomNavigationBar: AppNavigation(
-                currentIndex: home.tab.index,
-                onTap: (int i) => home.selectTab(HomeTab.values[i]),
-                items: <AppNavigationItem>[
-                  AppNavigationItem(
-                    key: const ValueKey<String>('nav-home'),
-                    icon: AppIcons.tabHome,
-                    semanticLabel: l10n.tabHome,
-                  ),
-                  AppNavigationItem(
-                    key: const ValueKey<String>('nav-connections'),
-                    icon: AppIcons.tabConnections,
-                    semanticLabel: l10n.tabConnections,
-                  ),
-                  AppNavigationItem(
-                    key: const ValueKey<String>('nav-groups'),
-                    icon: AppIcons.tabGroups,
-                    semanticLabel: l10n.tabGroups,
-                  ),
-                  AppNavigationItem(
-                    key: const ValueKey<String>('nav-profile'),
-                    semanticLabel: l10n.tabProfile,
-                    builder: (bool selected) =>
-                        _NavProfileAvatar(user: user, selected: selected),
-                  ),
-                ],
+              bottomNavigationBar: AutoHideOverlay(
+                visibility: _overlays,
+                enabled: home.tab == HomeTab.home,
+                child: AppNavigation(
+                  currentIndex: _navIndexFor(home.tab),
+                  onTap: (int i) => _onNavTap(home, i),
+                  items: <AppNavigationItem>[
+                    AppNavigationItem(
+                      key: const ValueKey<String>('nav-home'),
+                      icon: AppIcons.tabHome,
+                      semanticLabel: l10n.tabHome,
+                    ),
+                    AppNavigationItem(
+                      key: const ValueKey<String>('nav-connections'),
+                      icon: AppIcons.tabConnections,
+                      semanticLabel: l10n.tabConnections,
+                    ),
+                    AppNavigationItem(
+                      key: const ValueKey<String>('nav-groups'),
+                      icon: AppIcons.tabGroups,
+                      semanticLabel: l10n.tabGroups,
+                    ),
+                    AppNavigationItem(
+                      key: const ValueKey<String>('nav-notifications'),
+                      icon: AppIcons.notifications,
+                      semanticLabel: l10n.notificationsTitle,
+                      showBadge: home.hasUnreadNotifications,
+                    ),
+                    AppNavigationItem(
+                      key: const ValueKey<String>('nav-profile'),
+                      semanticLabel: l10n.tabProfile,
+                      builder: (bool selected) =>
+                          _NavProfileAvatar(user: user, selected: selected),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
