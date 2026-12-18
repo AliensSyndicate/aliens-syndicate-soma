@@ -275,7 +275,7 @@ Decisão: sem RevenueCat. A cobrança usa o Google Play Billing direto e o servi
 - Testes: `flutter test` 200, `flutter analyze` limpo, `cd functions && npm test` 82. Android e iOS (simulador) compilam.
 
 **Falta (depende de permissões/ações no Play Console e no Google Cloud)**
-1. Conta de serviço das Functions (`bruci-edc57@appspot.gserviceaccount.com`) convidada em Usuários e permissões do Play Console com "Ver dados financeiros" e "Gerenciar pedidos e assinaturas"; API Google Play Android Developer ativada no projeto `bruci-edc57`.
-2. Tópico Pub/Sub `play-rtdn` criado, com `google-play-developer-notifications@system.gserviceaccount.com` como publicador, e ligado em Play Console > Monetização > Configuração de monetização.
-3. Implantar as Functions (`claimPlayPurchase`, `onPlayNotification`) e remover `billingWebhook`.
+1. Conta de serviço das Functions (`721493156271-compute@developer.gserviceaccount.com`) convidada em Usuários e permissões do Play Console com "Ver dados financeiros" e "Gerenciar pedidos e assinaturas"; API Google Play Android Developer ativada no projeto `bruci-edc57` (feito).
+2. Tópico Pub/Sub `play-rtdn` (criado no deploy) com `google-play-developer-notifications@system.gserviceaccount.com` como publicador, e ligado em Play Console > Monetização > Configuração de monetização.
+3. Functions `claimPlayPurchase` (us-central1) e `onPlayNotification` (us-east1) implantadas; `billingWebhook` removida (feito).
 4. Enviar a versão ao Google, instalar pelo Play como testador de licença e fazer uma compra real; sem isso a cobrança não foi provada ponta a ponta.
