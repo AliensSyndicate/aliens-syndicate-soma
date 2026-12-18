@@ -56,13 +56,21 @@ class RevenueCatBillingService implements BillingService {
       final List<StoreProduct> products = await Purchases.getProducts(<String>[
         for (final PlusTier t in PlusPlans.tiers) t.productId,
       ]);
-      final Map<String, StoreProduct> byId = <String, StoreProduct>{
-        for (final StoreProduct p in products) p.identifier: p,
-      };
+      // Na Google Play o identificador de assinatura vem como `produto:plano-base`.
+      StoreProduct? find(PlusTier t) {
+        for (final StoreProduct p in products) {
+          if (p.identifier == t.productId ||
+              p.identifier.startsWith('${t.productId}:')) {
+            return p;
+          }
+        }
+        return null;
+      }
+
       return <PlusOffer>[
         for (final PlusTier t in PlusPlans.tiers)
-          if (byId[t.productId] != null)
-            PlusOffer(tier: t, priceLabel: byId[t.productId]!.priceString),
+          if (find(t) != null)
+            PlusOffer(tier: t, priceLabel: find(t)!.priceString),
       ];
     } on Object catch (e) {
       throw _failure(e);
