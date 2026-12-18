@@ -243,7 +243,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 ## Rodada final (2026-12-18)
 
 - Push de chegada/saída e de eventos de viagem agora sai do servidor (`onEventCreated`, implantada em `southamerica-east1`); a notificação local segue existindo para o aparelho de quem está com o app aberto, com o mesmo `tag`, então não duplica.
-- Atraso no Modo Destino: ver "Alertas inteligentes". Verificado no aparelho: previsão escolhida aparece como "Previsto para HH:MM" na viagem ativa.
+- Atraso no Modo Destino: ver "Alertas inteligentes". Verificado em produção no Galaxy S10: previsão de 15 min aparece como "Previsto para HH:MM" e, passado o horário sem chegar, o app gravou o evento `destinationDelayed` (acordado pelas regras, só grupo Plus). Dados de teste removidos.
 - Busca da Home encontra conexões que não estão no grupo ativo; o toque abre a aba Conexões.
 - Foto do local (Storage `placePhotos`, regra implantada). Editor com seleção/troca/remoção; lista de lugares e busca mostram a foto.
 - Dados fictícios de layout (membros falsos no mapa e notificações de exemplo) deixaram de aparecer em produção: só com `--dart-define=LAYOUT_SAMPLES=true`.
