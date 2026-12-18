@@ -16,6 +16,7 @@ enum GroupEventType {
   destinationArrived,
   destinationEnded,
   destinationStopped,
+  destinationDelayed,
 
   /// Fallback para eventos de versões desconhecidas por esta versão do app.
   unknown;

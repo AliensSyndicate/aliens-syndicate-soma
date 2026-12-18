@@ -13,6 +13,10 @@ import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/domain/push/push_payload.dart';
 import 'package:bruci/services/notifications/notification_service.dart';
+import 'package:bruci/data/memory/memory_event_repository.dart';
+import 'package:bruci/data/memory/memory_place_repository.dart';
+import 'package:bruci/data/models/group_event.dart';
+import 'package:bruci/services/notifications/alert_dispatcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +25,62 @@ AppUser _user(String uid) {
   return AppUser(uid: uid, firstName: uid, lastName: 'T', email: '$uid@x.com', createdAt: now, updatedAt: now);
 }
 
+class _Texts implements AlertTexts {
+  @override
+  String arrivedTitle(String name, String place) => '$name chegou em $place';
+  @override
+  String leftTitle(String name, String place) => '$name saiu de $place';
+  @override
+  String checkInTitle(String name) => name;
+  @override
+  String checkInBody(String? address) => address ?? '';
+  @override
+  String lowBatteryTitle(String name) => name;
+  @override
+  String lowBatteryBody(int level) => '$level';
+  @override
+  String joinedTitle(String name, String group) => name;
+  @override
+  String groupBody(String group) => group;
+  @override
+  String destDepartedTitle(String name, String place) => '$name saiu para $place';
+  @override
+  String destArrivedTitle(String name, String place) => '$name chegou em $place';
+  @override
+  String destEndedTitle(String name, String place) => '$name encerrou $place';
+  @override
+  String destStoppedTitle(String name, String place) => '$name parado $place';
+  @override
+  String destDelayedTitle(String name, String place) => '$name atrasado $place';
+}
+
 void main() {
+  test('local notifications of group events carry the event id as tag (server push replaces, not duplicates)', () async {
+    final MemoryEventRepository events = MemoryEventRepository();
+    final RecordingNotificationService notifications = RecordingNotificationService();
+    final AlertDispatcher dispatcher = AlertDispatcher(
+      events: events,
+      places: MemoryPlaceRepository(),
+      notifications: notifications,
+      texts: _Texts.new,
+      settings: () => const AppSettings(),
+    );
+    dispatcher.update(uid: 'bia', groups: <String, String>{'g1': 'Família'});
+    await events.addEvent(GroupEvent(
+      id: 'ev1',
+      groupId: 'g1',
+      type: GroupEventType.destinationArrived,
+      actorUid: 'ana',
+      actorName: 'Ana',
+      createdAt: DateTime.now().add(const Duration(seconds: 1)),
+      placeName: 'Escola',
+    ));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(notifications.entries.single.tag, 'ev1');
+    expect(notifications.entries.single.title, 'Ana chegou em Escola');
+    dispatcher.stop();
+  });
+
   group('PushPayload', () {
     test('reads the data of each notification type', () {
       final PushPayload join = PushPayload.fromData(<String, dynamic>{
@@ -35,6 +94,18 @@ void main() {
       final PushPayload safe = PushPayload.fromData(<String, dynamic>{'type': 'arrivedSafe', 'fromUid': 'ana'});
       expect(safe.type, PushType.arrivedSafe);
       expect(safe.fromUid, 'ana');
+    });
+
+    test('event pushes carry the event id used as the notification tag', () {
+      final PushPayload e = PushPayload.fromData(<String, dynamic>{
+        'type': 'event',
+        'eventType': 'arrival',
+        'groupId': 'g1',
+        'eventId': 'ev9',
+      });
+      expect(e.type, PushType.event);
+      expect(e.eventId, 'ev9');
+      expect(e.groupId, 'g1');
     });
 
     test('anything else is harmless', () {
@@ -83,6 +154,19 @@ void main() {
       mem.push.tap(PushPayload(type: PushType.joinRequest, groupId: id, requesterUid: 'eve'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey<String>('group-invite-link')), findsOneWidget, reason: 'group page is open');
+      app.dispose();
+    });
+
+    testWidgets('opening an invite link (App Link) opens the join screen with it filled in, never joining by itself', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem) = await pumpApp(tester);
+      final String token = List<String>.filled(43, 'a').join();
+      mem.links.deliver(Uri.parse('https://bruci-edc57.web.app/invite/$token'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsWidgets);
+      expect(find.textContaining(token), findsWidgets, reason: 'the link is already in the field');
+      // a link that is not an invite is ignored
+      mem.links.deliver(Uri.parse('https://bruci-edc57.web.app/outra'));
+      await tester.pumpAndSettle();
       app.dispose();
     });
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
+import '../../shared/widgets/app_list_tile.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../data/models/group.dart';
@@ -73,6 +74,27 @@ class PlusGroupSection extends StatelessWidget {
           padding: const EdgeInsets.only(left: Spacings.lg),
           child: SectionHeader(l10n.plusTitle),
         ),
+        if (s.statusAt(now) == GroupAccessStatus.active) ...<Widget>[
+          AppListTile(
+            key: const ValueKey<String>('group-trip'),
+            leadingIcon: AppIcons.route,
+            title: context.services.trips.active == null
+                ? l10n.tripOpen
+                : l10n.tripOpenActive(context.services.trips.active!.name),
+            showChevron: true,
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.trip),
+          ),
+          AppListTile(
+            key: const ValueKey<String>('group-schedule'),
+            leadingIcon: AppIcons.calendar,
+            title: l10n.scheduleOpen,
+            showChevron: true,
+            onTap: () => Navigator.of(context).pushNamed(
+              AppRoutes.schedule,
+              arguments: group.id,
+            ),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Spacings.lg),
           child: Column(
@@ -93,28 +115,6 @@ class PlusGroupSection extends StatelessWidget {
                     warning,
                     key: const ValueKey<String>('plus-warning'),
                     style: TextStyles.footnote.copyWith(color: TextColors.danger),
-                  ),
-                ),
-              if (s.statusAt(now) == GroupAccessStatus.active)
-                AppButton(
-                  key: const ValueKey<String>('group-trip'),
-                  label: context.services.trips.active == null
-                      ? l10n.tripOpen
-                      : l10n.tripOpenActive(context.services.trips.active!.name),
-                  variant: AppButtonVariant.text,
-                  small: true,
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.trip),
-                ),
-              if (s.statusAt(now) == GroupAccessStatus.active)
-                AppButton(
-                  key: const ValueKey<String>('group-schedule'),
-                  label: l10n.scheduleOpen,
-                  variant: AppButtonVariant.text,
-                  small: true,
-                  onPressed: () => Navigator.of(context).pushNamed(
-                    AppRoutes.schedule,
-                    arguments: group.id,
                   ),
                 ),
               if (!payer)

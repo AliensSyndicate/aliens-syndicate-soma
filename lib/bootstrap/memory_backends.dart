@@ -12,6 +12,7 @@ import '../data/memory/memory_place_repository.dart';
 import '../data/memory/memory_user_repository.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/auth_session.dart';
+import '../services/links/incoming_links.dart';
 import '../services/device/battery_source.dart';
 import '../services/geocoding/geocoding_service.dart';
 import '../services/location/scripted_location_source.dart';
@@ -58,6 +59,7 @@ class MemoryBackends {
   final FixedBatterySource battery = FixedBatterySource(const BatteryReading(80, false));
   final RecordingNotificationService notifications = RecordingNotificationService();
   final MemoryPushService push = MemoryPushService();
+  final MemoryIncomingLinks links = MemoryIncomingLinks();
   final MemoryPermissionService permissions = MemoryPermissionService();
   final RecordingExternalActions actions = RecordingExternalActions();
   final MemoryNearbyPlacesService nearbyPlaces = MemoryNearbyPlacesService();
@@ -103,6 +105,7 @@ class MemoryBackends {
         permissions: permissions,
         actions: actions,
         photos: _NoPhotoPicker(),
+        links: links,
       );
 }
 

@@ -16,6 +16,7 @@ import '../data/firebase/firestore_history_repository.dart';
 import '../data/firebase/firestore_invite_repository.dart';
 import '../data/firebase/firestore_subscription_repository.dart';
 import '../data/memory/memory_subscription_repository.dart';
+import '../services/links/incoming_links.dart';
 import '../services/billing/billing_service.dart';
 import '../services/billing/revenuecat_billing_service.dart';
 import '../services/push/fcm_push_service.dart';
@@ -130,6 +131,7 @@ abstract final class ProductionBootstrap {
       ),
       actions: const PlatformExternalActions(),
       photos: DevicePhotoPicker(),
+      links: PlatformIncomingLinks(),
     );
     unawaited(backends.notifications.initialize());
     return AppServices(

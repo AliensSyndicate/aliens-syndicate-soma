@@ -41,7 +41,9 @@ import '../features/schedule/schedule_controller.dart';
 import '../features/trips/trip_controller.dart';
 import '../data/repositories/follow_repository.dart';
 import '../services/push/push_service.dart';
+import '../services/links/incoming_links.dart';
 import '../services/platform/sharing_tile.dart';
+import '../domain/invites/invite_link.dart';
 
 class AppBackends {
   const AppBackends({
@@ -69,6 +71,7 @@ class AppBackends {
     required this.permissions,
     required this.actions,
     required this.photos,
+    this.links = const NoIncomingLinks(),
   });
 
   final AuthRepository auth;
@@ -95,6 +98,7 @@ class AppBackends {
   final PermissionService permissions;
   final ExternalActions actions;
   final PhotoPicker photos;
+  final IncomingLinks links;
 }
 
 class AppServices {
@@ -181,6 +185,15 @@ class AppServices {
   final List<StreamSubscription<Object?>> _pushSubs = <StreamSubscription<Object?>>[];
   String? _pushUid;
   PushPayload? _pendingTap;
+  String? _pendingInviteLink;
+
+  /// Link de convite recebido (App Link/Universal Link): guarda e abre a tela de
+  /// entrada já preenchida assim que o app estiver pronto. Nunca entra sozinho.
+  void _onLink(Uri uri) {
+    if (InviteLink.parse(uri.toString()) == null) return;
+    _pendingInviteLink = uri.toString();
+    _openPendingTap();
+  }
 
   void start() {
     _tileSync ??= SharingTileSync(groups: groups, tile: _sharingTile);
@@ -190,7 +203,11 @@ class AppServices {
       session.addListener(_syncPush);
       _pushSubs
         ..add(backends.push.taps.listen(_onPushTap))
-        ..add(backends.push.foreground.listen(_onPushForeground));
+        ..add(backends.push.foreground.listen(_onPushForeground))
+        ..add(backends.links.stream.listen(_onLink));
+      unawaited(backends.links.initial().then((Uri? u) {
+        if (u != null) _onLink(u);
+      }));
       _syncPush();
     }
   }
@@ -228,8 +245,13 @@ class AppServices {
   /// Abre a tela da notificação assim que o app estiver pronto (logado e com o
   /// navegador montado); antes disso a intenção fica guardada.
   void _openPendingTap() {
-    final PushPayload? payload = _pendingTap;
     final NavigatorState? nav = navigatorKey.currentState;
+    final String? invite = _pendingInviteLink;
+    if (invite != null && nav != null && session.stage == SessionStage.ready) {
+      _pendingInviteLink = null;
+      nav.pushNamed(AppRoutes.joinWithInvite, arguments: invite);
+    }
+    final PushPayload? payload = _pendingTap;
     if (payload == null || nav == null || session.stage != SessionStage.ready) {
       return;
     }
@@ -246,6 +268,8 @@ class AppServices {
         if (from != null) home.selectMember(from);
       case PushType.followRequest:
         nav.pushNamed(AppRoutes.trip);
+      case PushType.event:
+        home.selectTab(HomeTab.home);
       case PushType.unknown:
         break;
     }
@@ -254,6 +278,8 @@ class AppServices {
   /// Com o app aberto o sistema não mostra a notificação: mostramos nós.
   void _onPushForeground(PushMessage message) {
     home.setHasUnreadNotifications(true);
+    // Eventos de grupo (chegada/saída/viagem) já são mostrados pelo AlertDispatcher.
+    if (message.payload.type == PushType.event) return;
     unawaited(
       backends.notifications.show(
         channel: message.payload.type == PushType.joinRequest ||
@@ -275,6 +301,7 @@ class AppServices {
     _tileSync?.dispose();
     home.dispose();
     schedule.dispose();
+    trips.dispose();
     follow.dispose();
     groups.dispose();
     session.dispose();

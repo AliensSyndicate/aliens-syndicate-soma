@@ -345,7 +345,7 @@ test('destination events exist only in a Plus group with an active subscription;
   await assertFails(as('ana').doc('groups/g1/events/e1').set(trip('destinationArrived')));
   await env.withSecurityRulesDisabled((ctx) =>
     ctx.firestore().doc('groupSubscriptions/g1').set({ownerUid: 'dani', maxMembers: 10, activeUntil: NOW + 86400000, deleteAfter: NOW + 2 * 86400000}));
-  for (const t of ['destinationDeparted', 'destinationArrived', 'destinationEnded', 'destinationStopped']) {
+  for (const t of ['destinationDeparted', 'destinationArrived', 'destinationEnded', 'destinationStopped', 'destinationDelayed']) {
     await assertSucceeds(as('ana').doc(`groups/g1/events/${t}`).set(trip(t)));
   }
   await assertFails(as('bia').doc('groups/g1/events/forged').set(trip('destinationArrived'))); // actorUid must be the caller

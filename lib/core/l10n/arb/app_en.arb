@@ -799,7 +799,6 @@
   "plusPayerNote": "You become the only administrator: you add and remove members. Anyone can leave on their own. The plan covers everyone in the group.",
   "plusBenefitAdmin": "One administrator manages who is in the group",
   "plusBenefitLink": "Invite links add people straight away, with no approval step",
-  "plusComingSoon": "Coming soon to Plus groups: delay alerts and unusual-pattern alerts.",
   "plusTierPeople": "Up to {count} people",
   "@plusTierPeople": {
     "placeholders": {
@@ -1098,6 +1097,44 @@
     }
   },
   "plusBenefitHistory": "30-day location history and travel reports",
-  "plusBenefitTrips": "Destination mode, trip follow (with the person's consent) and long-stop notices",
-  "plusBenefitSchedule": "Recurring sharing schedule by day and time"
+  "plusBenefitTrips": "Destination mode, trip follow (with the person's consent), delay notice and long-stop notice",
+  "plusBenefitSchedule": "Recurring sharing schedule by day and time",
+  "notifDestDelayed": "{name} has not arrived at {place} yet",
+  "@notifDestDelayed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "tripExpectedLabel": "Expected arrival (optional)",
+  "tripExpectedNone": "No estimate",
+  "tripExpectedMinutes": "{count} min",
+  "@tripExpectedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripExpectedHours": "{count} h",
+  "@tripExpectedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripExpectedNote": "If you have not arrived by then, the people notified get a neutral notice. It only works while this phone is on.",
+  "tripExpectedAt": "Expected by {time}",
+  "@tripExpectedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

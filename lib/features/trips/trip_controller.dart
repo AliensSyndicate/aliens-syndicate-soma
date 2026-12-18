@@ -59,6 +59,7 @@ class TripController extends ChangeNotifier {
         ? null
         : DestinationTrip.fromMap(_cache.activeTrip(uid));
     if (_active != null && !_active!.isActive) _active = null;
+    _rearm();
     notifyListeners();
   }
 
@@ -67,6 +68,7 @@ class TripController extends ChangeNotifier {
     required GeoCoordinate destination,
     required Set<String> groupIds,
     String? placeId,
+    Duration? expectedIn,
   }) async {
     final String? uid = _uid;
     if (uid == null) throw const AppException(AppErrorCode.permissionDenied);
@@ -88,6 +90,7 @@ class TripController extends ChangeNotifier {
       groupIds: chosen,
       startedAt: _clock.now(),
       placeId: placeId,
+      expectedArrival: expectedIn == null ? null : _clock.now().add(expectedIn),
     );
     await _set(trip);
     return trip;
@@ -125,6 +128,7 @@ class TripController extends ChangeNotifier {
             TripSignal.arrived => GroupEventType.destinationArrived,
             TripSignal.expired => GroupEventType.destinationEnded,
             TripSignal.stopped => GroupEventType.destinationStopped,
+            TripSignal.delayed => GroupEventType.destinationDelayed,
           },
           at: fix.coordinate,
         );
@@ -142,13 +146,48 @@ class TripController extends ChangeNotifier {
       a.stopAnchor != b.stopAnchor ||
       a.stopSince != b.stopSince ||
       a.stopReported != b.stopReported ||
+      a.delayReported != b.delayReported ||
       a.status != b.status;
 
   Future<void> _set(DestinationTrip? trip) async {
     _active = trip;
     final String? uid = _uid;
     if (uid != null) await _cache.saveActiveTrip(uid, trip?.toMap());
+    _rearm();
     notifyListeners();
+  }
+
+  Timer? _delayTimer;
+
+  /// Um único temporizador, só enquanto há viagem com previsão ainda não vencida.
+  void _rearm() {
+    _delayTimer?.cancel();
+    _delayTimer = null;
+    final DestinationTrip? t = _active;
+    final DateTime? due = t?.expectedArrival;
+    if (t == null || due == null || t.delayReported || !t.isActive) return;
+    final Duration wait = due.difference(_clock.now());
+    _delayTimer = Timer(wait.isNegative ? Duration.zero : wait + const Duration(seconds: 1), () => unawaited(_onDelayTimer()));
+  }
+
+  Future<void> _onDelayTimer() async {
+    final DestinationTrip? trip = _active;
+    if (trip == null || _busy) return;
+    final TripStep step = _engine.tick(trip, _clock.now());
+    if (step.signals.isEmpty) return;
+    _busy = true;
+    try {
+      await _set(step.trip);
+      await _emit(trip, GroupEventType.destinationDelayed);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _delayTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _emit(

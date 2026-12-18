@@ -2,10 +2,11 @@
 /// 256 bits em base64url (43 caracteres); quem lê o banco só vê o hash.
 abstract final class InviteLink {
   /// Domínio dos links. Configurável em build: `--dart-define=INVITE_BASE_URL=...`.
-  /// O valor padrão é um marcador (domínio ainda não definido pelo dono).
+  /// O padrão é o domínio do Firebase Hosting do projeto (ver `firebase/hosting`); ao
+  /// ter domínio próprio, troque aqui e em `assetlinks.json`/`apple-app-site-association`.
   static const String baseUrl = String.fromEnvironment(
     'INVITE_BASE_URL',
-    defaultValue: 'https://bruci.example',
+    defaultValue: 'https://bruci-edc57.web.app',
   );
 
   static final RegExp _token = RegExp(r'^[A-Za-z0-9_-]{43}$');

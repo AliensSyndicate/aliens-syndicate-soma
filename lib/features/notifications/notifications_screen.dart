@@ -99,6 +99,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       GroupEventType.destinationArrived ||
       GroupEventType.destinationEnded ||
       GroupEventType.destinationStopped ||
+      GroupEventType.destinationDelayed ||
       GroupEventType.memberJoined => true,
       _ => false,
     };
@@ -199,6 +200,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
       GroupEventType.destinationStopped => (
         texts.destStoppedTitle(e.actorName, e.placeName ?? ''),
+        texts.groupBody(group),
+      ),
+      GroupEventType.destinationDelayed => (
+        texts.destDelayedTitle(e.actorName, e.placeName ?? ''),
         texts.groupBody(group),
       ),
       GroupEventType.memberJoined => (

@@ -160,8 +160,6 @@ class _PlusSheetState extends State<_PlusSheet> {
                 ],
               ),
             ),
-          const SizedBox(height: Spacings.xs),
-          Text(l10n.plusComingSoon, style: TextStyles.footnote),
           const SizedBox(height: Spacings.lg),
           if (!plus.available)
             Text(

@@ -1530,10 +1530,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los enlaces de invitación añaden a las personas al instante, sin aprobación';
 
   @override
-  String get plusComingSoon =>
-      'Próximamente en los grupos Plus: alertas de retraso y de patrones inusuales.';
-
-  @override
   String plusTierPeople(int count) {
     return 'Hasta $count personas';
   }
@@ -1906,9 +1902,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plusBenefitTrips =>
-      'Modo Destino, seguir viaje (con el consentimiento de la persona) y aviso de parada larga';
+      'Modo Destino, seguir el viaje (con el consentimiento de la persona), aviso de retraso y aviso de parada larga';
 
   @override
   String get plusBenefitSchedule =>
       'Agenda recurrente de uso compartido por día y hora';
+
+  @override
+  String notifDestDelayed(String name, String place) {
+    return '$name aún no ha llegado a $place';
+  }
+
+  @override
+  String get tripExpectedLabel => 'Llegada prevista (opcional)';
+
+  @override
+  String get tripExpectedNone => 'Sin previsión';
+
+  @override
+  String tripExpectedMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String tripExpectedHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String get tripExpectedNote =>
+      'Si no has llegado para entonces, las personas avisadas reciben un aviso neutro. Solo funciona con este teléfono encendido.';
+
+  @override
+  String tripExpectedAt(String time) {
+    return 'Previsto para las $time';
+  }
 }

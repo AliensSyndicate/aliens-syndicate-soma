@@ -4,7 +4,7 @@ import '../../core/utils/map_reader.dart';
 enum TripStatus { active, arrived, ended }
 
 /// Sinais que o motor do Modo Destino devolve a cada posição.
-enum TripSignal { departed, arrived, expired, stopped }
+enum TripSignal { departed, arrived, expired, stopped, delayed }
 
 /// Uma viagem em Modo Destino: a pessoa escolhe um destino (lugar salvo ou novo)
 /// e os grupos Plus escolhidos recebem avisos de saída, chegada e encerramento.
@@ -23,6 +23,8 @@ class DestinationTrip {
     this.stopAnchor,
     this.stopSince,
     this.stopReported = false,
+    this.expectedArrival,
+    this.delayReported = false,
     this.status = TripStatus.active,
   });
 
@@ -47,6 +49,11 @@ class DestinationTrip {
   final GeoCoordinate? stopAnchor;
   final DateTime? stopSince;
   final bool stopReported;
+
+  /// Horário de chegada que a PRÓPRIA pessoa previu ao iniciar (opcional). Passando
+  /// dele sem chegar, os grupos recebem um aviso neutro de atraso. Nada é inferido.
+  final DateTime? expectedArrival;
+  final bool delayReported;
   final TripStatus status;
 
   bool get isActive => status == TripStatus.active;
@@ -59,6 +66,7 @@ class DestinationTrip {
     GeoCoordinate? stopAnchor,
     DateTime? stopSince,
     bool? stopReported,
+    bool? delayReported,
     bool clearStop = false,
   }) => DestinationTrip(
     id: id,
@@ -74,6 +82,8 @@ class DestinationTrip {
     stopAnchor: clearStop ? null : stopAnchor ?? this.stopAnchor,
     stopSince: clearStop ? null : stopSince ?? this.stopSince,
     stopReported: clearStop ? false : stopReported ?? this.stopReported,
+    expectedArrival: expectedArrival,
+    delayReported: delayReported ?? this.delayReported,
     status: status ?? this.status,
   );
 
@@ -91,6 +101,8 @@ class DestinationTrip {
     'stopAnchor': stopAnchor?.toMap(),
     'stopSince': stopSince?.millisecondsSinceEpoch,
     'stopReported': stopReported,
+    'expectedArrival': expectedArrival?.millisecondsSinceEpoch,
+    'delayReported': delayReported,
     'status': status.name,
   };
 
@@ -102,6 +114,7 @@ class DestinationTrip {
     final int? departed = m.intOrNull('departedAt');
     final Map<String, dynamic>? anchor = m.mapOrNull('stopAnchor');
     final int? stopSince = m.intOrNull('stopSince');
+    final int? expected = m.intOrNull('expectedArrival');
     return DestinationTrip(
       id: m.str('id'),
       uid: m.str('uid'),
@@ -116,6 +129,8 @@ class DestinationTrip {
       stopAnchor: anchor == null ? null : GeoCoordinate.fromMap(anchor),
       stopSince: stopSince == null ? null : DateTime.fromMillisecondsSinceEpoch(stopSince),
       stopReported: m['stopReported'] == true,
+      expectedArrival: expected == null ? null : DateTime.fromMillisecondsSinceEpoch(expected),
+      delayReported: m['delayReported'] == true,
       status: TripStatus.values.firstWhere(
         (TripStatus s) => s.name == m.strOrNull('status'),
         orElse: () => TripStatus.ended,
@@ -170,7 +185,8 @@ class DestinationTripEngine {
         const <TripSignal>[TripSignal.expired],
       );
     }
-    if (accuracyMeters > maxAccuracyMeters) return TripStep(trip);
+    // O atraso depende só do relógio: vale mesmo com posição imprecisa.
+    if (accuracyMeters > maxAccuracyMeters) return tick(trip, now);
 
     DestinationTrip next = trip;
     final List<TripSignal> signals = <TripSignal>[];
@@ -195,6 +211,20 @@ class DestinationTripEngine {
         signals.add(TripSignal.stopped);
       }
     }
+    if (next.isActive && _overdue(next, now)) {
+      next = next.copyWith(delayReported: true);
+      signals.add(TripSignal.delayed);
+    }
     return TripStep(next, signals);
+  }
+
+  bool _overdue(DestinationTrip t, DateTime now) =>
+      t.isActive && !t.delayReported && t.expectedArrival != null && !now.isBefore(t.expectedArrival!);
+
+  /// Verificação só pelo relógio (sem posição): é o que dispara o aviso de atraso
+  /// quando o aparelho não está mandando posições.
+  TripStep tick(DestinationTrip trip, DateTime now) {
+    if (!_overdue(trip, now)) return TripStep(trip);
+    return TripStep(trip.copyWith(delayReported: true), const <TripSignal>[TripSignal.delayed]);
   }
 }

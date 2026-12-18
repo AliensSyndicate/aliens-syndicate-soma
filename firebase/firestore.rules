@@ -392,7 +392,7 @@ service cloud.firestore {
           && request.resource.data.actorUid == request.auth.uid
           && request.resource.data.groupId == cid
           // Destination mode is a Plus feature
-          && (!(request.resource.data.type in ['destinationDeparted', 'destinationArrived', 'destinationEnded', 'destinationStopped'])
+          && (!(request.resource.data.type in ['destinationDeparted', 'destinationArrived', 'destinationEnded', 'destinationStopped', 'destinationDelayed'])
               || plusActive(cid));
         allow update: if false;
         // only when the last member deletes the whole group

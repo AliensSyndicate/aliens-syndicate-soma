@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.alienssyndicate.bruci",
+      "sha256_cert_fingerprints": [
+        "CB:85:9D:84:93:E5:54:0A:12:59:78:85:DC:67:F1:7E:A3:2D:8C:31:EB:EA:BF:0E:05:D1:8C:62:4A:00:B6:3A"
+      ]
+    }
+  }
+]

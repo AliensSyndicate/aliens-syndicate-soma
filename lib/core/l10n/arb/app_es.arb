@@ -726,7 +726,6 @@
   "plusPayerNote": "Serás el único administrador: añades y quitas integrantes. Cualquiera puede salir por su cuenta. El plan cubre a todo el grupo.",
   "plusBenefitAdmin": "Un administrador controla quién está en el grupo",
   "plusBenefitLink": "Los enlaces de invitación añaden a las personas al instante, sin aprobación",
-  "plusComingSoon": "Próximamente en los grupos Plus: alertas de retraso y de patrones inusuales.",
   "plusTierPeople": "Hasta {count} personas",
   "plusPricePerMonth": "{price} al mes",
   "plusSubscribe": "Suscribirse",
@@ -827,6 +826,13 @@
   "leavePlusPayerManage": "Gestionar suscripción",
   "subscriptionEnded": "Terminado porque saliste · se elimina el {date}",
   "plusBenefitHistory": "Historial de ubicación de 30 días e informes de desplazamiento",
-  "plusBenefitTrips": "Modo Destino, seguir viaje (con el consentimiento de la persona) y aviso de parada larga",
-  "plusBenefitSchedule": "Agenda recurrente de uso compartido por día y hora"
+  "plusBenefitTrips": "Modo Destino, seguir el viaje (con el consentimiento de la persona), aviso de retraso y aviso de parada larga",
+  "plusBenefitSchedule": "Agenda recurrente de uso compartido por día y hora",
+  "notifDestDelayed": "{name} aún no ha llegado a {place}",
+  "tripExpectedLabel": "Llegada prevista (opcional)",
+  "tripExpectedNone": "Sin previsión",
+  "tripExpectedMinutes": "{count} min",
+  "tripExpectedHours": "{count} h",
+  "tripExpectedNote": "Si no has llegado para entonces, las personas avisadas reciben un aviso neutro. Solo funciona con este teléfono encendido.",
+  "tripExpectedAt": "Previsto para las {time}"
 }

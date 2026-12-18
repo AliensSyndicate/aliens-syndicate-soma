@@ -17,6 +17,7 @@ abstract interface class NotificationService {
     required String body,
     int? id,
     bool ongoing = false,
+    String? tag,
   });
 }
 
@@ -109,13 +110,16 @@ class LocalNotificationService implements NotificationService {
     required String body,
     int? id,
     bool ongoing = false,
+    String? tag,
   }) async {
     await initialize();
     if (!_ready) return;
     final String name = channelNames[channel] ?? channel.name;
     try {
       await _plugin.show(
-        id: id ?? _nextId++,
+        // Com `tag` (id do evento) o id é 0: é o que o FCM usa, então a notificação
+        // local e a do servidor para o mesmo evento se substituem em vez de duplicar.
+        id: tag != null ? 0 : (id ?? _nextId++),
         title: title,
         body: body,
         notificationDetails: NotificationDetails(
@@ -128,6 +132,7 @@ class LocalNotificationService implements NotificationService {
             showProgress: ongoing,
             indeterminate: ongoing,
             onlyAlertOnce: ongoing,
+            tag: tag,
           ),
           iOS: const DarwinNotificationDetails(
             presentAlert: true,
@@ -157,6 +162,7 @@ class RecordingNotificationService implements NotificationService {
       String body,
       int? id,
       bool ongoing,
+      String? tag,
     })
   >
   entries =
@@ -167,6 +173,7 @@ class RecordingNotificationService implements NotificationService {
           String body,
           int? id,
           bool ongoing,
+          String? tag,
         })
       >[];
 
@@ -183,6 +190,7 @@ class RecordingNotificationService implements NotificationService {
     required String body,
     int? id,
     bool ongoing = false,
+    String? tag,
   }) async {
     shown.add((channel, title, body));
     entries.add((
@@ -191,6 +199,7 @@ class RecordingNotificationService implements NotificationService {
       body: body,
       id: id,
       ongoing: ongoing,
+      tag: tag,
     ));
   }
 }

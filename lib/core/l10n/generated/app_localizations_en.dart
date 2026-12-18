@@ -1523,10 +1523,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invite links add people straight away, with no approval step';
 
   @override
-  String get plusComingSoon =>
-      'Coming soon to Plus groups: delay alerts and unusual-pattern alerts.';
-
-  @override
   String plusTierPeople(int count) {
     return 'Up to $count people';
   }
@@ -1897,9 +1893,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plusBenefitTrips =>
-      'Destination mode, trip follow (with the person\'s consent) and long-stop notices';
+      'Destination mode, trip follow (with the person\'s consent), delay notice and long-stop notice';
 
   @override
   String get plusBenefitSchedule =>
       'Recurring sharing schedule by day and time';
+
+  @override
+  String notifDestDelayed(String name, String place) {
+    return '$name has not arrived at $place yet';
+  }
+
+  @override
+  String get tripExpectedLabel => 'Expected arrival (optional)';
+
+  @override
+  String get tripExpectedNone => 'No estimate';
+
+  @override
+  String tripExpectedMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String tripExpectedHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String get tripExpectedNote =>
+      'If you have not arrived by then, the people notified get a neutral notice. It only works while this phone is on.';
+
+  @override
+  String tripExpectedAt(String time) {
+    return 'Expected by $time';
+  }
 }

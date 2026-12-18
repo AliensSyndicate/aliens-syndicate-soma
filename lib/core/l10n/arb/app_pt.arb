@@ -726,7 +726,6 @@
   "plusPayerNote": "Você passa a ser o único administrador: adiciona e remove integrantes. Qualquer um pode sair por conta própria. O plano cobre todos do grupo.",
   "plusBenefitAdmin": "Um administrador controla quem está no grupo",
   "plusBenefitLink": "Links de convite adicionam as pessoas na hora, sem etapa de aprovação",
-  "plusComingSoon": "Em breve nos grupos Plus: alertas de atraso e de padrões incomuns.",
   "plusTierPeople": "Até {count} pessoas",
   "plusPricePerMonth": "{price} por mês",
   "plusSubscribe": "Assinar",
@@ -827,6 +826,13 @@
   "leavePlusPayerManage": "Gerenciar assinatura",
   "subscriptionEnded": "Encerrado porque você saiu · apagado em {date}",
   "plusBenefitHistory": "Histórico de localização de 30 dias e relatórios de deslocamento",
-  "plusBenefitTrips": "Modo Destino, acompanhar viagem (com o aceite da pessoa) e aviso de parada longa",
-  "plusBenefitSchedule": "Agenda recorrente de compartilhamento por dia e horário"
+  "plusBenefitTrips": "Modo Destino, acompanhar viagem (com o aceite da pessoa), aviso de atraso e aviso de parada longa",
+  "plusBenefitSchedule": "Agenda recorrente de compartilhamento por dia e horário",
+  "notifDestDelayed": "{name} ainda não chegou em {place}",
+  "tripExpectedLabel": "Previsão de chegada (opcional)",
+  "tripExpectedNone": "Sem previsão",
+  "tripExpectedMinutes": "{count} min",
+  "tripExpectedHours": "{count} h",
+  "tripExpectedNote": "Se você não tiver chegado até lá, as pessoas avisadas recebem um aviso neutro. Só funciona com este aparelho ligado.",
+  "tripExpectedAt": "Previsto para {time}"
 }

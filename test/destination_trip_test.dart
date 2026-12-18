@@ -48,6 +48,38 @@ void main() {
   group('destination engine', () {
     const DestinationTripEngine engine = DestinationTripEngine();
 
+    test('delay: once past the time the person predicted, one neutral notice; never after arriving', () {
+      DestinationTrip t = DestinationTrip(
+        id: 't2',
+        uid: 'owner',
+        name: 'School',
+        destination: _dest,
+        groupIds: const <String>['g1'],
+        startedAt: _t0,
+        expectedArrival: _t0.add(const Duration(minutes: 30)),
+      );
+      // no prediction: never delayed
+      expect(engine.tick(_trip(), _t0.add(const Duration(hours: 5))).signals, isEmpty);
+      // before the time: nothing
+      expect(engine.tick(t, _t0.add(const Duration(minutes: 29))).signals, isEmpty);
+      // after the time, even without a position (clock only): delayed once
+      TripStep s = engine.tick(t, _t0.add(const Duration(minutes: 31)));
+      expect(s.signals, <TripSignal>[TripSignal.delayed]);
+      expect(s.trip.delayReported, isTrue);
+      expect(engine.tick(s.trip, _t0.add(const Duration(minutes: 40))).signals, isEmpty);
+      // poor accuracy still lets the clock decide
+      s = engine.update(t, _home, 500, _t0.add(const Duration(minutes: 35)));
+      expect(s.signals, <TripSignal>[TripSignal.delayed]);
+      // arriving in time cancels the delay
+      t = engine.update(t, _home, 10, _t0.add(const Duration(minutes: 1))).trip;
+      t = engine.update(t, _home.offset(400, 90), 10, _t0.add(const Duration(minutes: 5))).trip;
+      s = engine.update(t, _dest, 10, _t0.add(const Duration(minutes: 20)));
+      expect(s.signals, contains(TripSignal.arrived));
+      expect(engine.tick(s.trip, _t0.add(const Duration(hours: 2))).signals, isEmpty);
+      // survives being saved on the device
+      expect(DestinationTrip.fromMap(t.toMap())!.expectedArrival, t.expectedArrival);
+    });
+
     test('departs only after moving away from where it started, and arrives only after departing', () {
       DestinationTrip t = _trip();
       // first fix just records the origin
@@ -145,6 +177,23 @@ void main() {
       ));
       await _settle();
     }
+
+    test('a trip with a predicted time warns the group once, by itself, when that time passes', () async {
+      final (AppServices app, MemoryBackends mem, Group g) = await ready();
+      await app.trips.start(
+        name: 'School',
+        destination: _dest,
+        groupIds: <String>{g.id},
+        expectedIn: const Duration(milliseconds: 100),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      expect(
+        mem.events.events.values.where((GroupEvent e) => e.type == GroupEventType.destinationDelayed),
+        hasLength(1),
+      );
+      expect(app.trips.active!.delayReported, isTrue);
+      await app.trips.end();
+    });
 
     test('leaving and arriving warn the chosen Plus group, then the trip is over', () async {
       final (AppServices app, MemoryBackends mem, Group g) = await ready();

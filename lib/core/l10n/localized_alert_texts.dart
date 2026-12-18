@@ -42,5 +42,8 @@ class LocalizedAlertTexts implements AlertTexts {
   String destStoppedTitle(String name, String place) => l10n.notifDestStopped(name, place);
 
   @override
+  String destDelayedTitle(String name, String place) => l10n.notifDestDelayed(name, place);
+
+  @override
   String groupBody(String group) => l10n.notifGroupBody(group);
 }

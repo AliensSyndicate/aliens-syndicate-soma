@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/error_messages.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/geo.dart';
 import '../../data/models/group.dart';
@@ -46,6 +47,7 @@ class _TripScreenState extends State<TripScreen> {
   bool _searched = false;
   bool _busy = false;
   Set<String>? _groups;
+  Duration? _expectedIn;
 
   @override
   void dispose() {
@@ -75,6 +77,7 @@ class _TripScreenState extends State<TripScreen> {
         destination: d.coordinate,
         groupIds: groups,
         placeId: d.placeId,
+        expectedIn: _expectedIn,
       );
       if (mounted) showAppSnack(context, l10n.tripStarted);
     } on Object catch (e) {
@@ -211,6 +214,15 @@ class _TripScreenState extends State<TripScreen> {
       subtitle: trip.hasDeparted ? l10n.tripActiveMoving : l10n.tripActiveWaiting,
       showDivider: false,
     ),
+    if (trip.expectedArrival != null)
+      Padding(
+        key: const ValueKey<String>('trip-expected-at'),
+        padding: const EdgeInsets.symmetric(horizontal: Spacings.lg),
+        child: Text(
+          l10n.tripExpectedAt(Formatters(Localizations.localeOf(context), l10n, context.services.settings.value.distanceUnit).time(trip.expectedArrival!)),
+          style: TextStyles.footnote,
+        ),
+      ),
     Padding(
       padding: Paddings.screenAll,
       child: AppButton(
@@ -323,6 +335,29 @@ class _TripScreenState extends State<TripScreen> {
             _groups = next;
           }),
         ),
+      Padding(
+        padding: const EdgeInsets.only(left: Spacings.lg),
+        child: SectionHeader(l10n.tripExpectedLabel),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacings.lg),
+        child: Wrap(
+          spacing: Spacings.xs,
+          children: <Widget>[
+            for (final Duration? d in <Duration?>[null, const Duration(minutes: 15), const Duration(minutes: 30), const Duration(hours: 1), const Duration(hours: 2)])
+              ChoiceChip(
+                key: ValueKey<String>('trip-expected-${d?.inMinutes ?? 'none'}'),
+                label: Text(d == null ? l10n.tripExpectedNone : d.inHours >= 1 ? l10n.tripExpectedHours(d.inHours) : l10n.tripExpectedMinutes(d.inMinutes)),
+                selected: _expectedIn == d,
+                onSelected: (_) => setState(() => _expectedIn = d),
+              ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Spacings.lg, Spacings.xs, Spacings.lg, 0),
+        child: Text(l10n.tripExpectedNote, style: TextStyles.footnote),
+      ),
       Padding(
         padding: Paddings.screenAll,
         child: AppButton(

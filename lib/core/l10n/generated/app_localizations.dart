@@ -2686,12 +2686,6 @@ abstract class AppLocalizations {
   /// **'Invite links add people straight away, with no approval step'**
   String get plusBenefitLink;
 
-  /// No description provided for @plusComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon to Plus groups: delay alerts and unusual-pattern alerts.'**
-  String get plusComingSoon;
-
   /// No description provided for @plusTierPeople.
   ///
   /// In en, this message translates to:
@@ -3295,7 +3289,7 @@ abstract class AppLocalizations {
   /// No description provided for @plusBenefitTrips.
   ///
   /// In en, this message translates to:
-  /// **'Destination mode, trip follow (with the person\'s consent) and long-stop notices'**
+  /// **'Destination mode, trip follow (with the person\'s consent), delay notice and long-stop notice'**
   String get plusBenefitTrips;
 
   /// No description provided for @plusBenefitSchedule.
@@ -3303,6 +3297,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recurring sharing schedule by day and time'**
   String get plusBenefitSchedule;
+
+  /// No description provided for @notifDestDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not arrived at {place} yet'**
+  String notifDestDelayed(String name, String place);
+
+  /// No description provided for @tripExpectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected arrival (optional)'**
+  String get tripExpectedLabel;
+
+  /// No description provided for @tripExpectedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No estimate'**
+  String get tripExpectedNone;
+
+  /// No description provided for @tripExpectedMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String tripExpectedMinutes(int count);
+
+  /// No description provided for @tripExpectedHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String tripExpectedHours(int count);
+
+  /// No description provided for @tripExpectedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have not arrived by then, the people notified get a neutral notice. It only works while this phone is on.'**
+  String get tripExpectedNote;
+
+  /// No description provided for @tripExpectedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected by {time}'**
+  String tripExpectedAt(String time);
 }
 
 class _AppLocalizationsDelegate

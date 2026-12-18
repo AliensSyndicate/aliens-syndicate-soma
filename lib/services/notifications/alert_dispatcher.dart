@@ -21,6 +21,7 @@ abstract interface class AlertTexts {
   String destArrivedTitle(String name, String place);
   String destEndedTitle(String name, String place);
   String destStoppedTitle(String name, String place);
+  String destDelayedTitle(String name, String place);
 }
 
 /// Monitora eventos do círculo (em primeiro plano, ou em segundo plano no Android
@@ -121,6 +122,8 @@ class AlertDispatcher {
         (NotificationChannel.placeAlerts, t.destEndedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
       GroupEventType.destinationStopped =>
         (NotificationChannel.placeAlerts, t.destStoppedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
+      GroupEventType.destinationDelayed =>
+        (NotificationChannel.placeAlerts, t.destDelayedTitle(e.actorName, e.placeName ?? ''), t.groupBody(group)),
       GroupEventType.memberJoined =>
         (NotificationChannel.checkIns, t.joinedTitle(e.actorName, group), t.groupBody(group)),
       _ => null,
@@ -128,7 +131,8 @@ class AlertDispatcher {
     if (n == null) return;
     delivered++;
     _onDelivered?.call();
-    await _notifications.show(channel: n.$1, title: n.$2, body: n.$3);
+    // `tag` = id do evento: o push do servidor para o mesmo evento substitui, não duplica.
+    await _notifications.show(channel: n.$1, title: n.$2, body: n.$3, tag: e.id);
   }
 
   bool _subscribed(GroupEvent e, {required bool arrive}) {
