@@ -38,6 +38,9 @@ async function purgeMemberData(db, groupId, uid) {
   const base = `groups/${groupId}/members/${uid}`;
   await db.recursiveDelete(db.collection(`${base}/history`));
   await db.recursiveDelete(db.collection(`${base}/locations`));
+  // Cópias de locais que esta pessoa compartilhava com o grupo deixam de aparecer.
+  const shares = await db.collection(`groups/${groupId}/placeShares`).where('createdBy', '==', uid).get();
+  await Promise.all(shares.docs.map((d) => d.ref.delete()));
   // "Acompanhar" entre esta pessoa e os outros termina com a saída dela.
   const follows = db.collection(`groups/${groupId}/follows`);
   for (const field of ['targetUid', 'followerUid']) {

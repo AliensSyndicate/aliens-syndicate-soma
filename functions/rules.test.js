@@ -424,3 +424,13 @@ test('a member can list their groups with the app query (free and Plus)', async 
   const snap = await assertSucceeds(as('bia').collection('groups').where('memberIds', 'array-contains', 'bia').get());
   assert.equal(snap.size, 2);
 });
+
+test('a member can list the group\'s shared places without filters', async () => {
+  await seed(async (db) => {
+    await twoMemberGroup(db);
+    await db.doc('groups/g1/placeShares/p1').set(share('ana', 'p1', 'g1'));
+  });
+  const snap = await assertSucceeds(as('bia').collection('groups/g1/placeShares').get());
+  assert.equal(snap.size, 1);
+  await assertFails(as('eve').collection('groups/g1/placeShares').get());
+});

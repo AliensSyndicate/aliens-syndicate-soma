@@ -335,8 +335,12 @@ service cloud.firestore {
       // document lists this group. Only the owner writes or removes copies. If
       // the owner leaves the group, their copies stop showing there.
       match /placeShares/{placeId} {
-        allow read: if isMember(cid)
+        allow get: if isMember(cid)
           && resource.data.createdBy in get(groupPath(cid)).data.memberIds;
+        // A list query cannot prove `createdBy` for each result, so listing needs
+        // only membership; copies of people who left are removed by the backend
+        // (`purgeMemberData`) and ignored by the app.
+        allow list: if isMember(cid);
         allow create, update: if isMember(cid)
           && request.resource.data.groupId == cid
           && request.resource.data.createdBy == request.auth.uid
