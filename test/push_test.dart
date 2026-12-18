@@ -12,6 +12,7 @@ import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/domain/push/push_payload.dart';
+import 'package:bruci/features/home/home_controller.dart';
 import 'package:bruci/services/notifications/notification_service.dart';
 import 'package:bruci/data/memory/memory_event_repository.dart';
 import 'package:bruci/data/memory/memory_place_repository.dart';
@@ -167,6 +168,40 @@ void main() {
       // a link that is not an invite is ignored
       mem.links.deliver(Uri.parse('https://bruci-edc57.web.app/outra'));
       await tester.pumpAndSettle();
+      app.dispose();
+    });
+
+    testWidgets('searching on the map also finds connections who are not in the active group and leads to Connections', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1500, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final MemoryBackends mem = MemoryBackends(
+        session: const AuthSession(uid: 'owner', provider: AuthProvider.google),
+        settings: const AppSettings(permissionsPrimerSeen: true),
+      );
+      await mem.users.saveUser(_user('owner'));
+      final AppUser carol = _user('carol');
+      await mem.users.saveUser(carol);
+      mem.connections.connect(_user('owner'), carol);
+      final AppServices app = AppServices(
+        mem.toBackends(),
+        alertTexts: () => LocalizedAlertTexts(lookupAppLocalizations(const Locale('en'))),
+      )..start();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await app.groups.createGroup('Family');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpWidget(BruciApp(services: app));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(const ValueKey<String>('home-search')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.enterText(find.byKey(const ValueKey<String>('map-search-input')), 'carol');
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey<String>('search-connection-carol')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('search-connection-carol')));
+      await tester.pumpAndSettle();
+      expect(app.home.tab, HomeTab.connections);
       app.dispose();
     });
 

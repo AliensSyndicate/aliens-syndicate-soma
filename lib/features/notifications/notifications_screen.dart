@@ -13,13 +13,14 @@ import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
+import '../../bootstrap/layout_samples.dart';
 import '../groups/group_controller.dart';
 import '../home/home_controller.dart';
 
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key, this.includeMockSamples = true});
+  const NotificationsScreen({super.key, this.includeMockSamples = kLayoutSamples});
 
-  /// Popula amostras mockadas temporariamente para validar o layout antes dos eventos reais.
+  /// Amostras fictícias só para validar layout (`--dart-define=LAYOUT_SAMPLES=true`).
   final bool includeMockSamples;
 
   @override

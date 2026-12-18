@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/place.dart';
 import '../models/place_alert.dart';
 
@@ -27,4 +29,7 @@ abstract interface class PlaceRepository {
   Future<void> saveAlert(PlaceAlert alert);
 
   String newPlaceId(String uid);
+
+  /// Envia a foto do local e devolve a URL (o chamador grava no local).
+  Future<String> uploadPlacePhoto(String uid, String placeId, Uint8List bytes);
 }

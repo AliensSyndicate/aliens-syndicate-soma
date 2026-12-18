@@ -1932,4 +1932,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String tripExpectedAt(String time) {
     return 'Previsto para $time';
   }
+
+  @override
+  String get searchConnectionsSection => 'Conexões';
+
+  @override
+  String get searchConnectionNotInGroup => 'Fora deste grupo';
+
+  @override
+  String get placePhotoRemove => 'Remover foto';
+
+  @override
+  String get placePhotoLabel => 'Foto do local';
 }

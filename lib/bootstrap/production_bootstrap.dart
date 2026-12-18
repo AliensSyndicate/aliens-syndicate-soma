@@ -47,6 +47,7 @@ import '../services/places/nearby_places_service.dart';
 import '../services/platform/external_actions.dart';
 import '../services/platform/photo_picker.dart';
 import '../services/platform/sharing_tile.dart';
+import 'layout_samples.dart';
 import 'temporary_fake_members.dart';
 
 abstract final class ProductionBootstrap {
@@ -91,9 +92,11 @@ abstract final class ProductionBootstrap {
       // Sem Firebase não há login, então estes fluxos nunca são alcançados; os
       // repositórios em memória apenas mantêm o grafo de objetos válido.
       users: firebaseReady ? FirestoreUserRepository() : MemoryUserRepository(),
-      // TEMPORÁRIO: membros fictícios apenas neste dispositivo para validar o layout.
+      // Membros fictícios só com --dart-define=LAYOUT_SAMPLES=true (validação de layout).
       groups: firebaseReady
-          ? FakeMembersGroupRepository(FirestoreGroupRepository())
+          ? (kLayoutSamples
+                ? FakeMembersGroupRepository(FirestoreGroupRepository())
+                : FirestoreGroupRepository())
           : MemoryGroupRepository(),
       connections: firebaseReady
           ? FirestoreConnectionRepository()

@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 import '../models/place.dart';
 import '../models/place_alert.dart';
@@ -7,10 +10,23 @@ import 'firebase_error_mapper.dart';
 import 'firestore_paths.dart';
 
 class FirestorePlaceRepository implements PlaceRepository {
-  FirestorePlaceRepository({FirebaseFirestore? firestore})
-    : _db = firestore ?? FirebaseFirestore.instance;
+  FirestorePlaceRepository({FirebaseFirestore? firestore, FirebaseStorage? storage})
+    : _db = firestore ?? FirebaseFirestore.instance,
+      _storage = storage ?? FirebaseStorage.instance;
 
   final FirebaseFirestore _db;
+  final FirebaseStorage _storage;
+
+  @override
+  Future<String> uploadPlacePhoto(String uid, String placeId, Uint8List bytes) async {
+    try {
+      final Reference ref = _storage.ref(FirestorePaths.placePhoto(uid, placeId));
+      await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
+      return await ref.getDownloadURL();
+    } on Object catch (e) {
+      throw FirebaseErrorMapper.map(e);
+    }
+  }
 
   @override
   Stream<List<Place>> watchPlaces(String groupId) => _db
@@ -123,6 +139,14 @@ class FirestorePlaceRepository implements PlaceRepository {
         batch.delete(r);
       }
       await batch.commit();
+      if (place.photoUrl != null) {
+        // A foto não é usada por mais ninguém; falhar aqui não desfaz a exclusão.
+        try {
+          await _storage.ref(FirestorePaths.placePhoto(place.createdBy, place.id)).delete();
+        } on Object {
+          // ignora
+        }
+      }
     } on Object catch (e) {
       throw FirebaseErrorMapper.map(e);
     }

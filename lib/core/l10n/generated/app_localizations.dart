@@ -3339,6 +3339,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expected by {time}'**
   String tripExpectedAt(String time);
+
+  /// No description provided for @searchConnectionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get searchConnectionsSection;
+
+  /// No description provided for @searchConnectionNotInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this group'**
+  String get searchConnectionNotInGroup;
+
+  /// No description provided for @placePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get placePhotoRemove;
+
+  /// No description provided for @placePhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place photo'**
+  String get placePhotoLabel;
 }
 
 class _AppLocalizationsDelegate

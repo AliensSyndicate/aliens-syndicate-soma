@@ -1136,5 +1136,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "searchConnectionsSection": "Connections",
+  "searchConnectionNotInGroup": "Not in this group",
+  "placePhotoRemove": "Remove photo",
+  "placePhotoLabel": "Place photo"
 }

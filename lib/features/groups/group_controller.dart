@@ -683,6 +683,8 @@ class GroupController extends ChangeNotifier {
     String? address,
     Set<String>? shareWith,
     Map<String, ({bool onArrive, bool onLeave})>? initialAlerts,
+    Uint8List? photoBytes,
+    bool clearPhoto = false,
   }) async {
     final String me = _requireUser().uid;
     final Place? existing = id == null ? null : _masterFor(id);
@@ -694,6 +696,10 @@ class GroupController extends ChangeNotifier {
       for (final String g in (shareWith ?? existing?.sharedGroupIds.toSet() ?? <String>{}))
         if (mine.contains(g) || (existing?.sharedGroupIds.contains(g) ?? false)) g,
     ]..sort();
+    final String placeId = existing?.id ?? _places.newPlaceId(me);
+    final String? photoUrl = photoBytes == null
+        ? null
+        : await _places.uploadPlacePhoto(me, placeId, photoBytes);
     final Place place =
         existing?.copyWith(
           name: name.trim(),
@@ -704,9 +710,11 @@ class GroupController extends ChangeNotifier {
           clearSchedule: clearSchedule,
           address: address,
           sharedGroupIds: shared,
+          photoUrl: photoUrl,
+          clearPhoto: clearPhoto && photoBytes == null,
         ) ??
         Place(
-          id: _places.newPlaceId(me),
+          id: placeId,
           groupId: '',
           name: name.trim(),
           center: center,
@@ -717,6 +725,7 @@ class GroupController extends ChangeNotifier {
           createdBy: me,
           createdAt: DateTime.now(),
           sharedGroupIds: shared,
+          photoUrl: photoUrl,
         );
     final Place saved = await _places.saveOwnPlace(
       place,

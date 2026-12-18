@@ -834,5 +834,9 @@
   "tripExpectedMinutes": "{count} min",
   "tripExpectedHours": "{count} h",
   "tripExpectedNote": "Si no has llegado para entonces, las personas avisadas reciben un aviso neutro. Solo funciona con este teléfono encendido.",
-  "tripExpectedAt": "Previsto para las {time}"
+  "tripExpectedAt": "Previsto para las {time}",
+  "searchConnectionsSection": "Conexiones",
+  "searchConnectionNotInGroup": "Fuera de este grupo",
+  "placePhotoRemove": "Quitar foto",
+  "placePhotoLabel": "Foto del lugar"
 }

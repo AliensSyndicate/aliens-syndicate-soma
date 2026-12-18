@@ -75,6 +75,7 @@ class Place {
     required this.createdBy,
     required this.createdAt,
     this.sharedGroupIds = const <String>[],
+    this.photoUrl,
   });
 
   final String id;
@@ -85,6 +86,9 @@ class Place {
   final PlaceCategory category;
   final PlaceSchedule? schedule;
   final String? address;
+
+  /// Foto opcional do local (Storage `placePhotos/{dono}/{id}.jpg`).
+  final String? photoUrl;
   final String createdBy;
   final DateTime createdAt;
 
@@ -113,6 +117,8 @@ class Place {
     String? address,
     List<String>? sharedGroupIds,
     String? groupId,
+    String? photoUrl,
+    bool clearPhoto = false,
   }) => Place(
     id: id,
     groupId: groupId ?? this.groupId,
@@ -125,6 +131,7 @@ class Place {
     createdBy: createdBy,
     createdAt: createdAt,
     sharedGroupIds: sharedGroupIds ?? this.sharedGroupIds,
+    photoUrl: clearPhoto ? null : (photoUrl ?? this.photoUrl),
   );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -139,6 +146,7 @@ class Place {
     'createdBy': createdBy,
     'createdAt': createdAt.millisecondsSinceEpoch,
     'sharedGroupIds': sharedGroupIds,
+    if (photoUrl != null) 'photoUrl': photoUrl,
   };
 
   static Place fromMap(Map<String, dynamic> map) => Place(
@@ -153,5 +161,6 @@ class Place {
     createdBy: map.str('createdBy'),
     createdAt: map.time('createdAt'),
     sharedGroupIds: map.strings('sharedGroupIds'),
+    photoUrl: map.strOrNull('photoUrl'),
   );
 }

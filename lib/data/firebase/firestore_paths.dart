@@ -26,5 +26,7 @@ abstract final class FirestorePaths {
   static String tripFollows(String groupId) => '$groups/$groupId/follows';
   static String history(String groupId, String uid) =>
       '${member(groupId, uid)}/history';
+  static String placePhoto(String uid, String placeId) =>
+      'placePhotos/$uid/$placeId.jpg';
   static String photo(String uid) => 'avatars/$uid.jpg';
 }

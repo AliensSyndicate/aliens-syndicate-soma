@@ -1937,4 +1937,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String tripExpectedAt(String time) {
     return 'Previsto para las $time';
   }
+
+  @override
+  String get searchConnectionsSection => 'Conexiones';
+
+  @override
+  String get searchConnectionNotInGroup => 'Fuera de este grupo';
+
+  @override
+  String get placePhotoRemove => 'Quitar foto';
+
+  @override
+  String get placePhotoLabel => 'Foto del lugar';
 }

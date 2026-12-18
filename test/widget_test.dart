@@ -6,6 +6,8 @@ import 'package:bruci/core/l10n/localized_alert_texts.dart';
 import 'package:bruci/data/models/app_settings.dart';
 import 'package:bruci/data/models/app_user.dart';
 import 'package:bruci/data/models/auth_session.dart';
+import 'package:bruci/data/models/group.dart';
+import 'package:bruci/data/models/group_event.dart';
 import 'package:bruci/features/home/home_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +59,19 @@ void main() {
       final AppServices app = _services(mem)..start();
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        await app.groups.createGroup('Family');
+        final Group family = await app.groups.createGroup('Family');
+        await mem.events.addEvent(
+          GroupEvent(
+            id: 'real-checkin',
+            groupId: family.id,
+            type: GroupEventType.checkIn,
+            actorUid: 'other',
+            actorName: 'Marina Costa',
+            placeName: 'Parque',
+            groupName: 'Family',
+            createdAt: DateTime.now(),
+          ),
+        );
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });
       await tester.pumpWidget(BruciApp(services: app));
@@ -88,9 +102,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.byKey(const ValueKey<String>('nav-badge')), findsNothing);
-      app.home.setHasUnreadNotifications(true);
-      await tester.pump();
+      // The unread check-in already raised the badge.
       expect(find.byKey(const ValueKey<String>('nav-badge')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey<String>('nav-notifications')));
@@ -102,20 +114,20 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey<String>('notification-mock-checkin')),
+        find.byKey(const ValueKey<String>('notification-real-checkin')),
         findsOneWidget,
       );
       expect(
         find.byKey(const ValueKey<String>('notification-mock-comment-reply')),
         findsNothing,
       );
-      expect(app.home.isNotificationRead('mock-checkin'), isFalse);
+      expect(app.home.isNotificationRead('real-checkin'), isFalse);
       await tester.tap(
-        find.byKey(const ValueKey<String>('notification-mock-checkin')),
+        find.byKey(const ValueKey<String>('notification-real-checkin')),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(app.home.isNotificationRead('mock-checkin'), isTrue);
+      expect(app.home.isNotificationRead('real-checkin'), isTrue);
       expect(app.home.tab, HomeTab.home);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

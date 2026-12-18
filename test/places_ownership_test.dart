@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bruci/app/app_services.dart';
 import 'package:bruci/bootstrap/memory_backends.dart';
 import 'package:bruci/core/errors/app_exception.dart';
@@ -37,6 +39,40 @@ Future<(AppServices, MemoryBackends, String, String)> _ready() async {
 
 void main() {
   const GeoCoordinate here = GeoCoordinate(-23.55, -46.63);
+
+  test('a place photo is kept on edits, copied to the group share and can be removed', () async {
+    final (AppServices app, MemoryBackends mem, String g1, _) = await _ready();
+    final Place p = await app.groups.savePlace(
+      name: 'Escola',
+      center: here,
+      radiusMeters: 100,
+      shareWith: <String>{g1},
+      photoBytes: Uint8List.fromList(<int>[1, 2, 3]),
+    );
+    await _settle();
+    expect(p.photoUrl, isNotNull);
+    expect((await mem.places.watchPlaces(g1).first).single.photoUrl, p.photoUrl);
+
+    final Place renamed = await app.groups.savePlace(
+      id: p.id,
+      name: 'Escola nova',
+      center: here,
+      radiusMeters: 100,
+    );
+    expect(renamed.photoUrl, p.photoUrl, reason: 'editing without touching the photo keeps it');
+
+    final Place cleared = await app.groups.savePlace(
+      id: p.id,
+      name: 'Escola nova',
+      center: here,
+      radiusMeters: 100,
+      clearPhoto: true,
+    );
+    await _settle();
+    expect(cleared.photoUrl, isNull);
+    expect((await mem.places.watchPlaces(g1).first).single.photoUrl, isNull);
+    app.dispose();
+  });
 
   test('a new place is private: no group sees it, but I do', () async {
     final (AppServices app, MemoryBackends mem, String g1, _) = await _ready();

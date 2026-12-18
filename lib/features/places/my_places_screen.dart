@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../data/models/place.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/section_header.dart';
@@ -49,7 +50,10 @@ class MyPlacesScreen extends StatelessWidget {
               for (final Place p in mine)
                 AppListTile(
                   key: ValueKey<String>('my-place-${p.id}'),
-                  leadingIcon: AppIcons.place,
+                  leading: p.photoUrl != null
+                      ? AppAvatar(seed: p.id, initials: p.name.isEmpty ? '?' : p.name[0].toUpperCase(), photoUrl: p.photoUrl)
+                      : null,
+                  leadingIcon: p.photoUrl != null ? null : AppIcons.place,
                   title: p.name,
                   subtitle: visibility(p),
                   showChevron: true,
@@ -78,7 +82,10 @@ class MyPlacesScreen extends StatelessWidget {
                 for (final Place p in others)
                   AppListTile(
                     key: ValueKey<String>('shared-place-${p.id}'),
-                    leadingIcon: AppIcons.place,
+                    leading: p.photoUrl != null
+                        ? AppAvatar(seed: p.id, initials: p.name.isEmpty ? '?' : p.name[0].toUpperCase(), photoUrl: p.photoUrl)
+                        : null,
+                    leadingIcon: p.photoUrl != null ? null : AppIcons.place,
                     title: p.name,
                     subtitle: groups.members
                         .where((m) => m.uid == p.createdBy)

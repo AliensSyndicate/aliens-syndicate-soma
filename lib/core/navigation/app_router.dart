@@ -18,7 +18,6 @@ import '../../features/groups/remove_members_screen.dart';
 import '../../features/history/member_history_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/places/place_editor_screen.dart';
-import '../../features/search/search_screen.dart';
 import '../../features/settings/account_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/settings/location_privacy_screen.dart';
@@ -31,7 +30,6 @@ abstract final class AppRouter {
     final Widget? page = switch (settings.name) {
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.notifications => const NotificationsScreen(),
-      AppRoutes.search => const SearchScreen(),
       AppRoutes.account => const AccountScreen(),
       // A linha das configurações gerencia o grupo ativo no mapa.
       AppRoutes.groupManagement => const GroupDetailScreen(),

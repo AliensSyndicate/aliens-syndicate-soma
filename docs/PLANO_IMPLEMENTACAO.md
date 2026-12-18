@@ -132,37 +132,37 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 |---|---|---|
 | Remoção do social (Feed, Rastro, comentários) | FEITO | `flutter test` 111 passando; pacotes e pontes nativas removidos |
 | Barra Home/Conexões/Grupos/Perfil, sino, busca | FEITO | `app_navigation_test` |
-| Busca Home: conexões do grupo, lugares, endereços externos | PARCIAL | Falta buscar conexões fora do grupo ativo (depende do modelo de privacidade por conexão) |
+| Busca Home: conexões do grupo, conexões fora do grupo, lugares, endereços externos | FEITO | `widget_test`, `push_test` (busca por conexão fora do grupo leva à aba Conexões; não há posição dela neste mapa, então não se inventa pin) |
 | Overlays somem em gesto manual (200 ms / 1 s / 300 ms) | FEITO | `map_features_test`, `map_interaction_test`. Só arrastar/zoom/inércia: o mapa não gira nem inclina (limite do `flutter_map`) |
 | Camadas Rua/Satélite/Automático com histerese, persistidas | FEITO | `map_interaction_test`; limiares 17,5/16,5 são configuráveis e não validados |
 | Pins: branco recente, vermelho desatualizado com horário, nenhum se não compartilha | FEITO | `map_features_test` |
 | Pressão longa: pin temporário + sheet (Salvar local/Rota), fecha e remove | FEITO | `map_features_test`; geocodificação externa com fallback para coordenadas |
 | Rota com aviso de posição desatualizada | FEITO | Sem teste automatizado (usa `url_launcher`) |
-| Atribuição Mapbox/OSM sempre visível | PARCIAL | Texto fixo; falta o logotipo (asset do Mapbox) |
+| Atribuição Mapbox/OSM sempre visível | PARCIAL | Texto fixo visível; falta o logotipo oficial (asset da Mapbox, precisa ser fornecido) |
 | Locais: só o criador edita/exclui | FEITO | Regras testadas no Emulator; UI somente leitura para não criadores |
-| Locais por usuário (`users/{uid}/places`), "Somente eu" por padrão, cópias por grupo em `placeShares`, tela "Meus lugares" | FEITO | `places_ownership_test`, `rules.test.js`, `places_migration.test.js`. A cópia só é aceita se o local do dono lista o grupo (`getAfter`); quem sai do grupo deixa de ser visto. Migração dos locais antigos em `functions/migrations/places_to_owners.js` (dry-run por padrão, não executada). Falta a foto do local |
+| Locais por usuário (`users/{uid}/places`), "Somente eu" por padrão, cópias por grupo em `placeShares`, tela "Meus lugares" | FEITO | `places_ownership_test`, `rules.test.js`, `places_migration.test.js`. A cópia só é aceita se o local do dono lista o grupo (`getAfter`); quem sai do grupo deixa de ser visto. Migração dos locais antigos em `functions/migrations/places_to_owners.js` (dry-run por padrão, não executada). Foto do local: FEITO (Storage `placePhotos/{dono}/{id}.jpg`, regra só do dono, 5 MB; copiada para as cópias do grupo; apagada com o local). Verificado em produção no Galaxy S10 (upload, documento e cópia com `photoUrl`) |
 | Renomear `circles` para `groups` | FEITO | Código, regras, Functions; migração em `functions/migrations/rename_circles_to_groups.js` (não executada) |
 | Privacidade por conexão (exata/aproximada/nenhuma), pausa, compartilhar por um tempo | FEITO | `privacy_domain_test`, `privacy_flow_test`, `rules.test.js`. A aproximada é o centro de uma célula de ~1 km, sem endereço/lugar/direção/velocidade. "Compartilhar por 1 h/8 h" termina pelo app: se ele estiver fechado, o encerramento ocorre na próxima abertura |
 | Convites por link/QR com token, expiração, revogação e aprovação por qualquer membro | FEITO | `invites.test.js` (Emulator), `rules.test.js`, `invites_test.dart`. Só o hash do token é guardado; o link aparece uma única vez; capacidade e cobrança revalidadas na aprovação. Quem entra por link começa sem compartilhar |
-| Deferred deep link (abrir o app já no convite) | PENDENTE | Precisa do domínio, Universal Links/App Links e `apple-app-site-association`/`assetlinks.json`. Hoje: colar o link ou ler o QR dentro do app |
-| Push FCM: aviso de pedido de entrada e "Cheguei bem" | PARCIAL | `functions/push.test.js` (Emulator, FCM simulado), `push_test.dart`, `rules.test.js`. Token em `users/{uid}/devices/{id}` com idioma; texto localizado no servidor; tokens mortos removidos; "Cheguei bem" com limite de 1 a cada 2 min, sem localização; toque abre o grupo. **Falta:** botões Aprovar/Recusar dentro da notificação (hoje o toque abre o grupo, onde estão os botões), push de chegada/saída vindo do servidor (hoje só notificação local), chave APNs, entitlement `aps-environment` e capability Push no Xcode (o `Info.plist` já tem `remote-notification`; não há arquivo `.entitlements`), prova em aparelho real, implantação das Functions |
+| Links de convite (App Link) | FEITO no Android; iOS pendente de conta Apple | `https://bruci-edc57.web.app/invite/<token>` no Firebase Hosting (`firebase/hosting`), `assetlinks.json` publicado (assinatura de debug; trocar pela de release), filtro `autoVerify` no manifesto, pacote `app_links`; verificado no Galaxy S10 (`pm get-app-links` = verified e o link abre a tela de convite preenchida; nunca entra sozinho). Página de aterrissagem com link da Play e botão copiar. `Runner.entitlements` (`applinks:` e `aps-environment`) criado e ligado ao projeto. **Falta:** `apple-app-site-association` (precisa do Team ID da Apple) e o deferred deep link de quem ainda não tem o app (precisa da ficha nas lojas) |
+| Push FCM: pedido de entrada, "Cheguei bem", chegada/saída e eventos do Modo Destino | FEITO no Android; iOS pendente de chave APNs | `push.test.js`, `event_push.test.js` (Emulator), `push_test.dart`. Função `onEventCreated` (implantada) envia chegada/saída (só a quem tem alerta no lugar) e eventos de viagem; texto localizado no servidor, sem coordenadas, evento com mais de 10 min é ignorado. Sem duplicar: o app usa o id do evento como `tag` (Android) e `apns-collapse-id` (iOS), e ignora a cópia em primeiro plano. Verificado no Galaxy S10: evento gravado → notificação "Ana Teste chegou em Escola" com `tag=<eventId>`. Toque abre o grupo (onde estão Aprovar/Recusar). **Falta:** botões Aprovar/Recusar dentro da notificação, chave APNs e capability Push no Xcode (o `.entitlements` já existe), prova em iPhone real |
 | Faixas Plus, capacidade e upsell (regra) | FEITO | `plus_domain_test`, `rules.test.js` (vaga extra recusada no servidor) |
 | Compra do Plus no app (RevenueCat), upsell, virar Plus, criar grupo Plus, assinaturas | FEITO no código, DESLIGADO sem chaves | `plus_purchase_test`. `purchases_flutter` com `--dart-define=REVENUECAT_ANDROID_KEY/REVENUECAT_IOS_KEY`; sem chave o app não vende (esconde "Tornar Plus"). O app espera o webhook gravar `groupSubscriptions` antes de dizer "pronto" (90 s, depois "ainda confirmando"). Preço exibido é o da loja, nunca o da proposta |
 | Titular como administrador exclusivo do grupo Plus | FEITO | Regras (`canManageMembers`), `invites.js` (`not-admin`), telas escondem adicionar/remover/convidar para não titulares. `rules.test.js`, `invites.test.js` |
 | Link em grupo Plus entra direto, sem aprovação | FEITO | `invites.test.js`; grupo comum continua com aprovação de qualquer membro |
 | Webhook: compra só vale para grupo existente do qual o pagante é membro; só o titular altera depois; renovação segue o `original_transaction_id` | FEITO | `revenuecat.test.js`. O atributo `groupId` do cliente só vale na compra inicial |
 | Ciclo 7+7 dias, restauração, limpeza agendada com revalidação | FEITO | `billing.test.js`, `group_cleanup.test.js` (Emulator). Não implantado |
-| Webhook RevenueCat | PARCIAL | `revenuecat.test.js`; falta segredo, produtos `bruci_plus_<n>` e SDK no app |
+| Webhook RevenueCat | FEITO no servidor | `revenuecat.test.js`; implantado, 401 sem segredo e `applied` com o segredo (verificado). Falta a conta RevenueCat, os produtos `bruci_plus_<n>` e colar o segredo no painel |
 | Acesso por status (inativo/deletado bloqueado) | FEITO | `rules.test.js` |
 | Histórico Plus de 30 dias (regras, retenção, limpeza ao sair) | FEITO | Só grava e lê com Plus ativo; só quem vê a localização exata do dono lê; `purgeOldHistory` diário e `onMemberDeleted` |
 | Relatórios de deslocamento (distância, tempo, lugares visitados) | FEITO | Resumo do dia e relatório de 7/30 dias na tela de histórico |
 | Modo Destino (destino salvo/novo, saída/chegada, encerramento) | FEITO | Plus; viagem fica só no aparelho; avisos por eventos do grupo |
-| Alertas inteligentes | PARCIAL | Só "parada longa no meio da viagem". Atraso e "padrões incomuns" NÃO feitos (ver observações) |
+| Alertas inteligentes | FEITO (parada longa e atraso); padrões incomuns NÃO | Atraso: ao iniciar a viagem a pessoa pode informar a previsão de chegada (15 min/30 min/1 h/2 h); passado o horário sem chegar, os avisados recebem um aviso neutro (`destinationDelayed`). `destination_trip_test`. "Padrões incomuns" não foi feito de propósito (decisão #12 abaixo) |
 | Acompanhar (pedido + aceite explícito, revogável) | FEITO | Aceite de até 12 h aplicado pelas regras; push só para quem é acompanhado |
 | Agenda recorrente de compartilhamento (Plus) | FEITO, com limite | `sharing_schedule_test`. Roda no aparelho; ver observações |
 | Titular que sai do grupo Plus | FEITO | `history.test.js`, `plus_purchase_test`. Grupo encerrado (inativo já, exclusão após a retenção); renovações não o reativam |
 | Regras: leitura de localização só por autorizado | FEITO | Posição em `members/{uid}/locations/{exact,approx}`; restrição por conexão vence a permissão de grupo (`rules.test.js`). O perfil do membro não carrega mais posição |
-| Testes de integração Android/iOS, background, links, pagamentos reais | PENDENTE | Exige dispositivo e contas de loja |
+| Testes de integração Android/iOS, background, pagamentos reais | PENDENTE | Exige iPhone, movimento real, duas contas e contas de loja |
 
 ### Observações da etapa Privacidade e Convites
 
@@ -173,8 +173,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 - **Nível padrão:** quem não tem regra própria vê a posição exata (padrão
   configurável em "Demais pessoas"). Quem entra por link não é conexão, então
   cai nesse padrão: vale decidir se ele deve ser mais restritivo.
-- **Domínio dos links:** `INVITE_BASE_URL` (dart-define) ainda é um marcador
-  (`https://bruci.example`), pois o domínio não foi informado.
+- **Domínio dos links:** `https://bruci-edc57.web.app` (Firebase Hosting); `INVITE_BASE_URL` (dart-define) permite trocar por um domínio próprio.
 - **Índice novo:** `groupInvites (groupId, expiresAt)` em `firestore.indexes.json`;
   precisa de deploy dos índices junto com as regras e as Functions `invites` e
   `onGroupDeleted`.
@@ -184,10 +183,10 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 ### Decisões abertas para o dono
 
 1. Cancelamento voluntário: carência após o fim do período pago? O código usa 0.
-2. Domínio dos links de convite e conta RevenueCat com produtos.
+2. Conta RevenueCat com produtos (o domínio dos links é `bruci-edc57.web.app`; um domínio próprio exige trocar `INVITE_BASE_URL`, o Hosting, o manifesto e o `assetlinks.json`).
 3. Chave APNs e configuração do FCM nos dois sistemas.
 4. Há usuários reais em produção? Define a janela da migração `circles`→`groups`.
-5. Logotipo do Mapbox: fornecer o asset oficial.
+5. Logotipo do Mapbox: fornecer o asset oficial (ou autorizar o download).
 6. Quem entra por link deve começar com nível de privacidade mais restrito (ex.: aproximada) em vez de exata?
 
 
@@ -203,7 +202,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 ## Observações do módulo "Plus: compra e upsell"
 
 - **Plus não é "mais vagas".** Pela spec o grupo comum já comporta 51; as faixas Plus vão de 5 a 100. Um Plus de 5, 10, 20 ou 50 pessoas comporta MENOS que um grupo comum. O produto é o administrador, o link direto e os recursos Plus (histórico etc.), não a capacidade. A tela só oferece faixas que comportam os membros atuais. Decisão em aberto #8: confirmar esse desenho (ou tornar o comum menor/maior).
-- **Atualização:** histórico, relatórios, Modo Destino, Acompanhar e parada longa já existem (módulo seguinte). Faltam atraso, padrões incomuns e agenda recorrente, e o texto do upsell ainda diz "em breve". **Não publicar a compra nas lojas antes de fechar isso e revisar o texto do upsell.**
+- **Atualização:** histórico, relatórios, Modo Destino, Acompanhar, parada longa, atraso e agenda recorrente existem. O texto do upsell não promete mais nada "em breve" (padrões incomuns não foram feitos, ver decisão #12). Falta só a conta RevenueCat e os produtos nas lojas.
 - **Limite das lojas.** Uma conta da Apple/Google tem no máximo uma assinatura ativa por grupo de assinaturas/produto. Pagar por dois grupos da mesma faixa não funciona; faixas diferentes exigem cada produto em um grupo de assinaturas próprio no App Store Connect. Ver decisão #9.
 - **Troca de faixa.** No Android usa `StoreProductChangeInfo` com cobrança proporcional; no iOS depende de as faixas estarem no mesmo grupo de assinaturas (upgrade nativo). Configurar no painel das lojas e no RevenueCat; não foi testado.
 - **Titular que sai.** A spec diz que o grupo Plus é encerrado e não há transferência. Atualização: resolvido no módulo "Agenda e titular" (abaixo).
@@ -230,7 +229,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 - **Agenda recorrente (Plus).** Por grupo: dias da semana e janela de horário (pode atravessar a meia-noite; a madrugada conta no dia em que a janela começou). Fica só no aparelho (Hive, por pessoa) e é aplicada por um relógio de 1 min que só existe enquanto há agenda ligada. Só age na VIRADA (abre/fecha): uma pausa manual no meio da janela vale até a próxima virada. Não mexe em nada sem Plus ativo nem durante um compartilhamento temporário. Ao entrar em uma janela já aberta (abrir o app) o estado é aplicado uma vez.
 - **Limite da agenda:** sem o app em execução (e sem o serviço de localização no Android) a virada só é aplicada na próxima vez que o app rodar. Fazer no servidor não resolveria: quem liga/desliga a coleta é o aparelho. A agenda também é apagada ao sair da conta (limpeza do cache). Como o histórico, a agenda só vale em grupo Plus ativo.
 - **Titular que sai.** `onMemberDeleted` chama `endGroupIfPayerLeft`: se quem saiu é o `ownerUid`, a assinatura recebe `ended: true`, `activeUntil = agora` e `deleteAfter = agora + 7 dias`. O grupo some para todos na hora, os dados ficam preservados pela retenção (a spec manda não apagar dado pago sem conciliar) e a exclusão agendada o apaga depois. `ended` faz o webhook ignorar renovações (não reativa). **A assinatura na loja NÃO é cancelada pelo app**: o aviso ao sair diz para cancelar na loja. Se o titular era o único membro o grupo é apagado e o mesmo vale.
-- **Alertas de atraso e de padrões incomuns: NÃO implementados, de propósito.** Atraso exige um horário esperado ou estimativa de rota que a spec não define; padrões incomuns exigem baseline por pessoa e política de falsos positivos, e a spec proíbe afirmar emergência por inferência não confirmada. Precisam de decisão do dono antes (decisão #12). O texto do upsell diz "em breve" apenas para esses dois.
+- **Atraso: implementado (18/12) com horário informado pela pessoa.** Como a spec não define estimativa de rota, o atraso só existe quando quem viaja informa a previsão de chegada ao iniciar; passado o horário sem chegar, o aviso é neutro ("ainda não chegou") e só funciona com o aparelho ligado. **Padrões incomuns: NÃO implementados, de propósito:** exigem baseline por pessoa e política de falsos positivos, e a spec proíbe afirmar emergência por inferência não confirmada (decisão #12). O texto do upsell já não promete nada "em breve".
 
 ## Implantação em bruci-edc57 (2026-12-18)
 
@@ -240,3 +239,25 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 - Divergência de regras (limitação do Firestore): consultas de lista não conseguem checar a assinatura de cada grupo nem `createdBy` de cada cópia de local. Por isso `groups` e `placeShares` têm `list` só por pertencimento; `get` e o conteúdo (membros, posições, histórico, eventos) continuam bloqueados em grupo inativo. Cópias de locais de quem saiu são apagadas por `purgeMemberData`.
 - Verificado no Galaxy S10 (Android 12): app abre logado, lista o grupo migrado, abre detalhes, cria e revoga link de convite (Function `invites`), token de push registrado, posição atualizando; sem `PERMISSION_DENIED`. Não testado: fluxos Plus (exigem assinatura real) e Modo Destino/Acompanhar em movimento.
 - Teste Plus em produção (2026-12-18, dados de teste removidos depois): grupo temporário + evento INITIAL_PURCHASE no webhook → o app mostrou "Grupo Plus · até 10 pessoas · pago até 17 de jan." e os botões Modo Destino/Agenda; busca de endereço, iniciar e encerrar viagem funcionaram (evento `destinationEnded` gravado pelas regras, só em grupo Plus) e o histórico passou a gravar pontos no grupo Plus. Não testado: sair e chegar de verdade em deslocamento, Acompanhar com duas contas, compra real nas lojas.
+
+## Rodada final (2026-12-18)
+
+- Push de chegada/saída e de eventos de viagem agora sai do servidor (`onEventCreated`, implantada em `southamerica-east1`); a notificação local segue existindo para o aparelho de quem está com o app aberto, com o mesmo `tag`, então não duplica.
+- Atraso no Modo Destino: ver "Alertas inteligentes". Verificado no aparelho: previsão escolhida aparece como "Previsto para HH:MM" na viagem ativa.
+- Busca da Home encontra conexões que não estão no grupo ativo; o toque abre a aba Conexões.
+- Foto do local (Storage `placePhotos`, regra implantada). Editor com seleção/troca/remoção; lista de lugares e busca mostram a foto.
+- Dados fictícios de layout (membros falsos no mapa e notificações de exemplo) deixaram de aparecer em produção: só com `--dart-define=LAYOUT_SAMPLES=true`.
+- Dependências Firebase alinhadas: `firebase_core` 5.3.0, `firebase_auth` 7.2.0, `cloud_firestore` 7.3.0, `firebase_storage` 14.2.0 (resolve o conflito do SDK iOS 13.3 no Swift Package Manager). Android (`flutter build apk --debug`) e iOS (`flutter build ios --simulator --no-codesign`) compilam.
+- Tela `SearchScreen` (placeholder "Em breve") removida: não era alcançável.
+- Testes: `flutter test` 191 passando, `flutter analyze` sem alertas, `cd functions && npm test` 78 passando.
+
+### O que NÃO está fechado (depende de algo fora do código)
+
+1. Conta RevenueCat, produtos `bruci_plus_5/10/20/50/100`, webhook apontando para a URL acima com o segredo, produtos nas lojas. Sem isso o app não vende (por desenho).
+2. iOS: Team ID da Apple (para `apple-app-site-association`), chave APNs, capability Push no Xcode, build assinado e teste em iPhone.
+3. SHA-256 da chave de release (Play) para o `assetlinks.json`; hoje só a de debug está publicada.
+4. Logotipo oficial do Mapbox (asset a ser fornecido).
+5. Botões Aprovar/Recusar dentro da notificação (hoje o toque abre o grupo).
+6. Deferred deep link para quem ainda não tem o app (precisa da ficha nas lojas).
+7. Provas com movimento real e duas contas (Acompanhar, chegada/saída ao deslocar-se, push entre aparelhos) e compras reais.
+

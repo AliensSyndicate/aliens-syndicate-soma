@@ -560,6 +560,7 @@ class _LocationTabState extends State<LocationTab>
       home: home,
       fmt: fmt,
       geocoding: context.services.backends.geocoding,
+      connections: context.services.backends.connections,
     );
     if (!mounted || result == null) return;
     switch (result) {
@@ -567,6 +568,8 @@ class _LocationTabState extends State<LocationTab>
         home.selectMember(member.uid);
       case MapSearchAddressSelection(:final AddressMatch match):
         unawaited(_showTempPin(match.coordinate, address: match.label));
+      case MapSearchConnectionSelection():
+        home.selectTab(HomeTab.connections);
       case MapSearchPlaceSelection(:final Place place):
         home.selectMember(null);
         _fit(

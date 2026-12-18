@@ -138,7 +138,9 @@ Widget _placeTile(
   required ValueChanged<Place> onSelect,
 }) => AppListTile(
   key: ValueKey<String>('place-row-${p.id}'),
-  leading: AddRowIcon(icon: _iconForPlaceCategory(p.category)),
+  leading: p.photoUrl != null
+      ? AppAvatar(seed: p.id, initials: p.name.isEmpty ? '?' : p.name[0].toUpperCase(), photoUrl: p.photoUrl, size: Sizes.avatarMd)
+      : AddRowIcon(icon: _iconForPlaceCategory(p.category)),
   title: p.name,
   subtitle: p.address,
   trailing: hasAlerts

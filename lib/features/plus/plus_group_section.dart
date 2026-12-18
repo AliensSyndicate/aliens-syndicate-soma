@@ -89,12 +89,12 @@ class PlusGroupSection extends StatelessWidget {
             leadingIcon: AppIcons.calendar,
             title: l10n.scheduleOpen,
             showChevron: true,
-            onTap: () => Navigator.of(context).pushNamed(
-              AppRoutes.schedule,
-              arguments: group.id,
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .pushNamed(AppRoutes.schedule, arguments: group.id),
           ),
         ],
+        const SizedBox(height: Spacings.md),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Spacings.lg),
           child: Column(
@@ -108,13 +108,17 @@ class PlusGroupSection extends StatelessWidget {
                 key: const ValueKey<String>('plus-summary'),
                 style: TextStyles.body,
               ),
-              if (warning != null && payer && s.statusAt(now) == GroupAccessStatus.active)
+              if (warning != null &&
+                  payer &&
+                  s.statusAt(now) == GroupAccessStatus.active)
                 Padding(
                   padding: const EdgeInsets.only(top: Spacings.xs),
                   child: Text(
                     warning,
                     key: const ValueKey<String>('plus-warning'),
-                    style: TextStyles.footnote.copyWith(color: TextColors.danger),
+                    style: TextStyles.footnote.copyWith(
+                      color: TextColors.danger,
+                    ),
                   ),
                 ),
               if (!payer)
@@ -124,31 +128,28 @@ class PlusGroupSection extends StatelessWidget {
                 ),
               if (payer) ...<Widget>[
                 const SizedBox(height: Spacings.sm),
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     if (canGrow)
-                      Expanded(
-                        child: AppButton(
-                          key: const ValueKey<String>('group-upgrade-plus'),
-                          label: l10n.plusUpgradeTitle,
-                          variant: AppButtonVariant.secondary,
-                          small: true,
-                          onPressed: () => showPlusSheet(
-                            context,
-                            group: group,
-                            subscription: s,
-                          ),
-                        ),
-                      ),
-                    if (canGrow) const SizedBox(width: Spacings.sm),
-                    Expanded(
-                      child: AppButton(
-                        key: const ValueKey<String>('group-manage-plus'),
-                        label: l10n.plusManage,
+                      AppButton(
+                        key: const ValueKey<String>('group-upgrade-plus'),
+                        label: l10n.plusUpgradeTitle,
                         variant: AppButtonVariant.secondary,
                         small: true,
-                        onPressed: plus.manage,
+                        onPressed: () => showPlusSheet(
+                          context,
+                          group: group,
+                          subscription: s,
+                        ),
                       ),
+                    if (canGrow) const SizedBox(height: Spacings.sm),
+                    AppButton(
+                      key: const ValueKey<String>('group-manage-plus'),
+                      label: l10n.plusManage,
+                      variant: AppButtonVariant.secondary,
+                      small: true,
+                      onPressed: plus.manage,
                     ),
                   ],
                 ),

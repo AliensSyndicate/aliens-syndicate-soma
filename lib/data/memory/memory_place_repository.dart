@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/place.dart';
 import '../models/place_alert.dart';
 import '../repositories/place_repository.dart';
@@ -27,6 +29,10 @@ class MemoryPlaceRepository implements PlaceRepository {
 
   @override
   String newPlaceId(String uid) => owned.newId('place');
+
+  @override
+  Future<String> uploadPlacePhoto(String uid, String placeId, Uint8List bytes) async =>
+      'memory://place/$uid/$placeId/${bytes.length}';
 
   @override
   Future<Place> saveOwnPlace(

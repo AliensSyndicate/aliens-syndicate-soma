@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../data/models/connection_profile.dart';
 import '../../../data/models/group_member.dart';
+import '../../../data/repositories/connection_repository.dart';
 import '../../../data/models/place.dart';
 import '../../../services/geocoding/geocoding_service.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
@@ -36,6 +38,13 @@ final class MapSearchAddressSelection extends MapSearchSelection {
   final AddressMatch match;
 }
 
+/// Conexão que não está no grupo ativo: não há posição dela neste mapa, então a
+/// busca leva à aba Conexões em vez de inventar um pin.
+final class MapSearchConnectionSelection extends MapSearchSelection {
+  const MapSearchConnectionSelection(this.connection);
+  final ConnectionProfile connection;
+}
+
 final class MapSearchPlaceSelection extends MapSearchSelection {
   const MapSearchPlaceSelection(this.place);
   final Place place;
@@ -47,6 +56,7 @@ Future<MapSearchSelection?> showMapSearchSheet(
   required HomeController home,
   required Formatters fmt,
   required GeocodingService geocoding,
+  ConnectionRepository? connections,
 }) => showModalBottomSheet<MapSearchSelection>(
   context: context,
   isScrollControlled: true,
@@ -61,6 +71,7 @@ Future<MapSearchSelection?> showMapSearchSheet(
     home: home,
     fmt: fmt,
     geocoding: geocoding,
+    connections: connections,
   ),
 );
 
@@ -70,8 +81,10 @@ class _MapSearchSheet extends StatefulWidget {
     required this.home,
     required this.fmt,
     required this.geocoding,
+    this.connections,
   });
 
+  final ConnectionRepository? connections;
   final GroupController groups;
   final HomeController home;
   final Formatters fmt;
@@ -86,11 +99,19 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
   String _query = '';
   Timer? _debounce;
   List<AddressMatch> _addresses = const <AddressMatch>[];
+  List<ConnectionProfile> _connections = const <ConnectionProfile>[];
+  StreamSubscription<List<ConnectionProfile>>? _connectionsSub;
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onChanged);
+    final String? uid = widget.groups.uid;
+    if (widget.connections != null && uid != null) {
+      _connectionsSub = widget.connections!.watchConnections(uid).listen((List<ConnectionProfile> c) {
+        if (mounted) setState(() => _connections = c);
+      });
+    }
   }
 
   void _onChanged() {
@@ -116,6 +137,7 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
 
   @override
   void dispose() {
+    _connectionsSub?.cancel();
     _debounce?.cancel();
     _controller.removeListener(_onChanged);
     _controller.dispose();
@@ -184,10 +206,22 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
         ? allPlaces.where((Place p) => _matchesPlace(p, _query)).toList()
         : allPlaces;
 
+    // Conexões que não estão no grupo ativo (só aparecem ao buscar por nome).
+    final Set<String> inGroup = allMembers.map((GroupMember m) => m.uid).toSet();
+    final List<ConnectionProfile> matchedConnections = searching
+        ? _connections
+              .where((ConnectionProfile c) =>
+                  c.uid != widget.groups.uid &&
+                  !inGroup.contains(c.uid) &&
+                  c.fullName.toLowerCase().contains(_query.toLowerCase()))
+              .toList()
+        : const <ConnectionProfile>[];
+
     final bool noResults =
         searching &&
         matchedMembers.isEmpty &&
         matchedPlaces.isEmpty &&
+        matchedConnections.isEmpty &&
         _addresses.isEmpty;
 
     Widget placeTile(Place p) => AppListTile(
@@ -297,6 +331,18 @@ class _MapSearchSheetState extends State<_MapSearchSheet> {
                                 SectionHeader(l10n.sheetPeople),
                                 for (final GroupMember m in matchedMembers)
                                   memberTile(m),
+                              ],
+                              if (matchedConnections.isNotEmpty) ...<Widget>[
+                                SectionHeader(l10n.searchConnectionsSection),
+                                for (final ConnectionProfile c in matchedConnections)
+                                  AppListTile(
+                                    key: ValueKey<String>('search-connection-${c.uid}'),
+                                    leadingIcon: AppIcons.user,
+                                    title: c.fullName,
+                                    subtitle: l10n.searchConnectionNotInGroup,
+                                    showChevron: true,
+                                    onTap: () => Navigator.of(context).pop(MapSearchConnectionSelection(c)),
+                                  ),
                               ],
                               if (matchedPlaces.isNotEmpty) ...<Widget>[
                                 SectionHeader(l10n.sheetPlaces),

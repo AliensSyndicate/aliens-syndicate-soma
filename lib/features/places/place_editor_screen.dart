@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
@@ -27,6 +29,7 @@ import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/permission_sheet.dart';
 import '../../shared/widgets/section_header.dart';
 import '../groups/group_controller.dart';
+import '../onboarding/photo_source_sheet.dart';
 
 class PlaceEditorScreen extends StatefulWidget {
   const PlaceEditorScreen({
@@ -67,6 +70,9 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       <String, ({bool onArrive, bool onLeave})>{};
   /// Grupos que enxergam o local. Vazio = "Somente eu" (padrão).
   Set<String> _shareWith = <String>{};
+  Uint8List? _photoBytes;
+  String? _photoUrl;
+  bool _photoRemoved = false;
   bool _saving = false;
   bool _submitted = false;
   List<AddressMatch> _matches = const <AddressMatch>[];
@@ -88,6 +94,7 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
       _radius = p.radiusMeters;
       _category = p.category;
       _address = p.address;
+      _photoUrl = p.photoUrl;
       if (p.schedule != null) {
         _scheduleEnabled = true;
         _daysOfWeek = p.schedule!.daysOfWeek.toSet();
@@ -172,6 +179,75 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
     });
   }
 
+  Future<void> _pickPhoto() async {
+    final Uint8List? bytes = await pickProfilePhoto(context);
+    if (bytes == null || !mounted) return;
+    setState(() {
+      _photoBytes = bytes;
+      _photoRemoved = false;
+    });
+  }
+
+  Widget _photoRow(AppLocalizations l10n) {
+    final bool has = _photoBytes != null || (_photoUrl != null && !_photoRemoved);
+    final Widget preview = _photoBytes != null
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.md),
+            child: Image.memory(_photoBytes!, width: 64, height: 64, fit: BoxFit.cover),
+          )
+        : (_photoUrl != null && !_photoRemoved)
+        ? AppAvatar(
+            seed: widget.placeId ?? 'new-place',
+            initials: '',
+            photoUrl: _photoUrl,
+            size: 64,
+            cornerRadius: Radii.md,
+          )
+        : Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: BackgroundColors.surface,
+              borderRadius: BorderRadius.circular(Radii.md),
+            ),
+            child: const Center(child: AppIcon(AppIcons.camera, size: IconSizes.lg)),
+          );
+    return Row(
+      key: const ValueKey<String>('place-photo-row'),
+      children: <Widget>[
+        GestureDetector(
+          key: const ValueKey<String>('place-photo'),
+          onTap: _canEdit ? _pickPhoto : null,
+          child: preview,
+        ),
+        const SizedBox(width: Spacings.md),
+        Expanded(
+          child: Wrap(
+            children: <Widget>[
+              TextButton(
+                onPressed: _canEdit ? _pickPhoto : null,
+                child: Text(has ? l10n.changePhoto : l10n.addPhoto,
+                    style: TextStyles.footnote.copyWith(color: TextColors.brand)),
+              ),
+              if (has)
+                TextButton(
+                  key: const ValueKey<String>('place-photo-remove'),
+                  onPressed: _canEdit
+                      ? () => setState(() {
+                          _photoBytes = null;
+                          _photoRemoved = true;
+                        })
+                      : null,
+                  child: Text(l10n.placePhotoRemove,
+                      style: TextStyles.footnote.copyWith(color: TextColors.brand)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   bool get _canEdit =>
       _existing?.canBeEditedBy(context.services.groups.uid) ?? true;
 
@@ -201,6 +277,8 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
         address: address,
         shareWith: _shareWith,
         initialAlerts: widget.placeId == null ? _draftAlerts : null,
+        photoBytes: _photoBytes,
+        clearPhoto: _photoRemoved,
       );
       if (mounted) Navigator.of(context).pop();
     } on Object catch (e) {
@@ -354,6 +432,8 @@ class _PlaceEditorScreenState extends State<PlaceEditorScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(l10n.placeMapHint, style: TextStyles.caption),
+                  const SizedBox(height: Spacings.md),
+                  _photoRow(l10n),
                   const SizedBox(height: Spacings.md),
                   AppTextField(
                     key: const ValueKey<String>('place-name'),
