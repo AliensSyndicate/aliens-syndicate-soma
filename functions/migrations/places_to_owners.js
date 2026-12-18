@@ -7,7 +7,8 @@
 // apaga os documentos antigos depois de gravar (só com --apply).
 //   node functions/migrations/places_to_owners.js [--apply] [--delete-source]
 // O dono é `createdBy`; locais antigos sem criador ficam com o `ownerId` do grupo.
-const admin = require('firebase-admin');
+const {initializeApp} = require('firebase-admin/app');
+const {getFirestore} = require('firebase-admin/firestore');
 
 const apply = process.argv.includes('--apply');
 const deleteSource = apply && process.argv.includes('--delete-source');
@@ -24,8 +25,8 @@ function convert(place, groupId, groupOwnerId) {
 }
 
 async function main() {
-  admin.initializeApp();
-  const db = admin.firestore();
+  initializeApp();
+  const db = getFirestore();
   const groupOwners = new Map();
   let seen = 0;
   const masters = new Map(); // `${owner}/${id}` -> master

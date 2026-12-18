@@ -4,7 +4,8 @@
 // Idempotente (mesmos IDs, `set` simples) e em lotes. Por padrão é dry-run.
 //   node functions/migrations/rename_circles_to_groups.js [--apply] [--delete-source]
 // A origem só é apagada com --delete-source E após conferir as contagens.
-const admin = require('firebase-admin');
+const {initializeApp} = require('firebase-admin/app');
+const {getFirestore, FieldPath} = require('firebase-admin/firestore');
 
 const BATCH = 400;
 const apply = process.argv.includes('--apply');
@@ -25,14 +26,14 @@ async function copyTree(srcRef, dstRef) {
   const snap = await srcRef.get();
   if (apply) await dstRef.set(convert(snap.data()), {merge: false});
   for (const sub of await srcRef.listCollections()) {
-    let query = sub.orderBy(admin.firestore.FieldPath.documentId()).limit(BATCH);
+    let query = sub.orderBy(FieldPath.documentId()).limit(BATCH);
     for (;;) {
       const page = await query.get();
       if (page.empty) break;
       for (const doc of page.docs) {
         count += await copyTree(doc.ref, dstRef.collection(sub.id).doc(doc.id));
       }
-      query = sub.orderBy(admin.firestore.FieldPath.documentId())
+      query = sub.orderBy(FieldPath.documentId())
         .startAfter(page.docs[page.docs.length - 1].id).limit(BATCH);
     }
   }
@@ -48,8 +49,8 @@ async function countTree(ref) {
 }
 
 async function main() {
-  admin.initializeApp();
-  const db = admin.firestore();
+  initializeApp();
+  const db = getFirestore();
   const groups = await db.collection('circles').get();
   let total = 0;
   for (const doc of groups.docs) {

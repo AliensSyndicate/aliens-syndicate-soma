@@ -1,7 +1,9 @@
 // Remove os dados do antigo Feed/Rastro (comentários, Rastros e arquivos de vídeo).
 // Idempotente e em lotes. Por padrão apenas conta (dry-run); passe --apply para apagar.
 //   node functions/migrations/cleanup_social.js [--apply]
-const admin = require('firebase-admin');
+const {initializeApp} = require('firebase-admin/app');
+const {getFirestore} = require('firebase-admin/firestore');
+const {getStorage} = require('firebase-admin/storage');
 
 const BATCH = 400;
 const apply = process.argv.includes('--apply');
@@ -21,14 +23,14 @@ async function deleteGroup(db, name) {
 }
 
 async function main() {
-  admin.initializeApp();
-  const db = admin.firestore();
+  initializeApp();
+  const db = getFirestore();
   for (const name of ['comments', 'rastros']) {
     const n = await deleteGroup(db, name);
     console.log(`${name}: ${apply ? 'apagados' : 'encontrados (amostra)'} ${n}`);
   }
   if (apply) {
-    await admin.storage().bucket().deleteFiles({prefix: 'rastros/'});
+    await getStorage().bucket().deleteFiles({prefix: 'rastros/'});
     console.log('Arquivos rastros/ apagados do Storage.');
   } else {
     console.log('Dry-run: nada foi apagado. Use --apply.');
