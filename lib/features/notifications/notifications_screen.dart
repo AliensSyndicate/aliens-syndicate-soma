@@ -13,12 +13,16 @@ import '../../shared/widgets/app_avatar.dart';
 import '../../shared/widgets/app_list_tile.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
+import '../../shared/widgets/skeleton.dart';
 import '../../bootstrap/layout_samples.dart';
 import '../groups/group_controller.dart';
 import '../home/home_controller.dart';
 
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key, this.includeMockSamples = kLayoutSamples});
+  const NotificationsScreen({
+    super.key,
+    this.includeMockSamples = kLayoutSamples,
+  });
 
   /// Amostras fictícias só para validar layout (`--dart-define=LAYOUT_SAMPLES=true`).
   final bool includeMockSamples;
@@ -34,6 +38,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   String? _subscribedGroupId;
   List<GroupEvent> _liveEvents = const <GroupEvent>[];
 
+  /// Falso até a primeira resposta do grupo ativo (mostra skeleton).
+  bool _eventsLoaded = false;
+
   @override
   void dispose() {
     _eventsSub?.cancel();
@@ -46,6 +53,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _subscribedGroupId = groupId;
     _eventsSub?.cancel();
     _eventsSub = null;
+    _eventsLoaded = false;
     if (groupId == null) {
       if (_liveEvents.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -54,12 +62,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       }
       return;
     }
-    _eventsSub = groups.recentEvents(_window).listen((
-      List<GroupEvent> events,
-    ) {
-      if (!mounted) return;
-      setState(() => _liveEvents = events);
-    });
+    _eventsSub = groups
+        .recentEvents(_window)
+        .listen(
+          (List<GroupEvent> events) {
+            if (!mounted) return;
+            setState(() {
+              _liveEvents = events;
+              _eventsLoaded = true;
+            });
+          },
+          onError: (Object _) {
+            if (mounted) setState(() => _eventsLoaded = true);
+          },
+        );
   }
 
   List<GroupEvent> _notificationsFor(GroupController groups, DateTime now) {
@@ -85,7 +101,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
       }
     }
-    items.sort((GroupEvent a, GroupEvent b) => b.createdAt.compareTo(a.createdAt));
+    items.sort(
+      (GroupEvent a, GroupEvent b) => b.createdAt.compareTo(a.createdAt),
+    );
     return items;
   }
 
@@ -237,7 +255,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (groups.memberById(e.actorUid) != null) {
       home.selectMember(e.actorUid);
     }
-    Navigator.of(context).pop();
   }
 
   @override
@@ -253,76 +270,77 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
     return Scaffold(
       backgroundColor: BackgroundColors.screen,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            AppScreenHeader(
-              title: l10n.notificationsTitle,
-              backKey: const ValueKey<String>('notifications-back'),
-              onBack: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(
-              child: ListenableBuilder(
-                listenable: Listenable.merge(<Listenable>[groups, home]),
-                builder: (BuildContext context, _) {
-                  _syncStream(groups);
-                  final DateTime now = DateTime.now();
-                  final List<GroupEvent> items = _notificationsFor(
-                    groups,
-                    now,
-                  );
-                  if (items.isEmpty) {
-                    return Center(
-                      child: EmptyState(
-                        icon: AppIcons.notifications,
-                        title: l10n.notificationsEmptyTitle,
-                        message: l10n.notificationsEmptyBody,
-                      ),
-                    );
-                  }
-                  final String fallbackGroup = groups.activeGroup?.name ?? '';
-                  return ListView.builder(
-                    key: const ValueKey<String>('notifications-list'),
-                    itemCount: items.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final GroupEvent e = items[index];
-                      final GroupMember? member = groups.memberById(
-                        e.actorUid,
-                      );
-                      final (String title, String? subtitle) = _copyFor(
-                        e,
-                        texts,
-                        fallbackGroup,
-                      );
-                      final bool unread = !home.isNotificationRead(e.id);
-                      return AppListTile(
-                        key: ValueKey<String>('notification-${e.id}'),
-                        backgroundColor: unread
-                            ? BackgroundColors.unread
-                            : null,
-                        showDivider: false,
-                        leading: AppAvatar(
-                          seed: e.actorUid,
-                          initials: member?.initials ?? _initialsOf(e.actorName),
-                          photoUrl: e.actorPhotoUrl ?? member?.photoUrl,
-                          size: Sizes.avatarMd,
-                        ),
-                        title: title,
-                        subtitle: subtitle,
-                        trailing: Text(
-                          fmt.relative(e.createdAt, now),
-                          style: TextStyles.caption,
-                        ),
-                        onTap: () => _onTapNotification(e, home, groups),
-                      );
-                    },
-                  );
-                },
+      appBar: AppTopBar(
+        title: l10n.notificationsTitle,
+        showBack: false,
+        centerTitle: false,
+        divider: false,
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge(<Listenable>[groups, home]),
+        builder: (BuildContext context, _) {
+          _syncStream(groups);
+          final DateTime now = DateTime.now();
+          final List<GroupEvent> items = _notificationsFor(groups, now);
+          final bool loading = groups.activeGroup == null
+              ? !groups.groupsLoaded
+              : !_eventsLoaded;
+          if (items.isEmpty && loading) {
+            return SkeletonList(
+              count: 7,
+              trailing: const SkeletonBox(width: 28, height: 12),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom,
               ),
+            );
+          }
+          if (items.isEmpty) {
+            return Center(
+              child: EmptyState(
+                icon: AppIcons.notifications,
+                title: l10n.notificationsEmptyTitle,
+                message: l10n.notificationsEmptyBody,
+              ),
+            );
+          }
+          final String fallbackGroup = groups.activeGroup?.name ?? '';
+          return ListView.builder(
+            key: const ValueKey<String>('notifications-list'),
+            // Já inclui o menu flutuante (extendBody no shell) e a área segura.
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
             ),
-          ],
-        ),
+            itemCount: items.length,
+            itemBuilder: (BuildContext context, int index) {
+              final GroupEvent e = items[index];
+              final GroupMember? member = groups.memberById(e.actorUid);
+              final (String title, String? subtitle) = _copyFor(
+                e,
+                texts,
+                fallbackGroup,
+              );
+              final bool unread = !home.isNotificationRead(e.id);
+              return AppListTile(
+                key: ValueKey<String>('notification-${e.id}'),
+                backgroundColor: unread ? BackgroundColors.unread : null,
+                showDivider: false,
+                leading: AppAvatar(
+                  seed: e.actorUid,
+                  initials: member?.initials ?? _initialsOf(e.actorName),
+                  photoUrl: e.actorPhotoUrl ?? member?.photoUrl,
+                  size: Sizes.avatarMd,
+                ),
+                title: title,
+                subtitle: subtitle,
+                trailing: Text(
+                  fmt.relative(e.createdAt, now),
+                  style: TextStyles.caption,
+                ),
+                onTap: () => _onTapNotification(e, home, groups),
+              );
+            },
+          );
+        },
       ),
     );
   }

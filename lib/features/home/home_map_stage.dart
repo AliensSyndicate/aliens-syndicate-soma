@@ -32,7 +32,6 @@ class MapLayerSpec {
     this.initialCenter,
     this.initialZoom = MapTokens.defaultZoom,
     this.onLongPress,
-    this.attributionBottom = 2,
   });
 
   final List<AppMapMarker> markers;
@@ -46,7 +45,6 @@ class MapLayerSpec {
   final GeoCoordinate? initialCenter;
   final double initialZoom;
   final ValueChanged<GeoCoordinate>? onLongPress;
-  final double attributionBottom;
 }
 
 class SharedMapHandle {
@@ -177,7 +175,7 @@ class _HomeMapStageState extends State<HomeMapStage>
                 cameraTick: _cameraTick,
                 onSelectedPinTick: layer.onSelectedPinTick,
                 onLongPress: layer.onLongPress,
-                attributionBottom: layer.attributionBottom,
+                showAttribution: false,
                 onManualGesture: _overlays.gesture,
               );
             },

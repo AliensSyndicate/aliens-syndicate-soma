@@ -66,6 +66,7 @@ class AppMap extends StatefulWidget {
     this.onManualGesture,
     this.onLongPress,
     this.attributionBottom = 2,
+    this.showAttribution = true,
     this.layerResolver = const MapLayerResolver(),
   });
 
@@ -98,6 +99,9 @@ class AppMap extends StatefulWidget {
 
   /// Distância da atribuição obrigatória até a borda inferior (acima do sheet).
   final double attributionBottom;
+
+  /// Falso oculta o texto de atribuição (a Home não o exibe).
+  final bool showAttribution;
 
   /// Pressão longa em um ponto qualquer do mapa.
   final ValueChanged<GeoCoordinate>? onLongPress;
@@ -314,9 +318,9 @@ class _AppMapState extends State<AppMap> with SingleTickerProviderStateMixin {
               edgeInsets: w.edgeInsets,
               onSelectedPinTick: w.onSelectedPinTick,
             ),
-          // Atribuição obrigatória do Mapbox/OpenStreetMap: nunca é ocultada
-          // pelo fade de gestos e fica fora do conteúdo auto-ocultável.
-          _MapAttribution(bottom: w.attributionBottom),
+          // Atribuição do Mapbox/OpenStreetMap: não some com o fade de gestos
+          // e fica fora do conteúdo auto-ocultável.
+          if (w.showAttribution) _MapAttribution(bottom: w.attributionBottom),
         ],
       ),
     );

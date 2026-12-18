@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../app/app_scope.dart';
 import '../../core/design/tokens.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/navigation/app_routes.dart';
 import '../../data/models/app_user.dart';
 import '../../domain/map/overlay_visibility.dart';
 import '../../shared/widgets/app_avatar.dart';
@@ -12,6 +11,7 @@ import '../../shared/widgets/auto_hide_overlay.dart';
 import '../../shared/widgets/system_bars.dart';
 import '../connections/connections_screen.dart';
 import '../groups/groups_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../settings/settings_screen.dart';
 import 'home_controller.dart';
 import 'home_map_stage.dart';
@@ -29,44 +29,11 @@ class _HomeShellState extends State<HomeShell> {
   /// Some durante gestos no mapa; vale para as telas do mapa e para o menu.
   final OverlayVisibility _overlays = OverlayVisibility();
 
-  /// Posição do item de notificações no menu (a 4ª); não é uma aba.
-  static const int _notificationsNavIndex = 3;
-
   @override
   void dispose() {
     _overlays.dispose();
     super.dispose();
   }
-
-  int _navIndexFor(HomeTab tab) => switch (tab) {
-    HomeTab.home => 0,
-    HomeTab.connections => 1,
-    HomeTab.groups => 2,
-    HomeTab.profile => 4,
-  };
-
-  void _onNavTap(HomeController home, int index) {
-    switch (index) {
-      case 0:
-        home.selectTab(HomeTab.home);
-      case 1:
-        home.selectTab(HomeTab.connections);
-      case 2:
-        home.selectTab(HomeTab.groups);
-      case _notificationsNavIndex:
-        home.setHasUnreadNotifications(false);
-        Navigator.of(context).pushNamed(AppRoutes.notifications);
-      default:
-        home.selectTab(HomeTab.profile);
-    }
-  }
-
-  int _stackIndexFor(HomeTab tab) => switch (tab) {
-    HomeTab.home => 0,
-    HomeTab.connections => 1,
-    HomeTab.groups => 2,
-    HomeTab.profile => 3,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +47,7 @@ class _HomeShellState extends State<HomeShell> {
         ]),
         builder: (BuildContext context, _) {
           final AppUser? user = context.services.groups.user;
-          final int stackIndex = _stackIndexFor(home.tab);
+          final int stackIndex = home.tab.index;
           _mountedTabs.add(stackIndex);
           return PopScope(
             // Botão voltar: volta à Home ou limpa a seleção antes de fechar o app.
@@ -107,6 +74,9 @@ class _HomeShellState extends State<HomeShell> {
                       ? const GroupsScreen()
                       : const SizedBox.shrink(),
                   _mountedTabs.contains(3)
+                      ? const NotificationsScreen()
+                      : const SizedBox.shrink(),
+                  _mountedTabs.contains(4)
                       ? const SettingsScreen()
                       : const SizedBox.shrink(),
                 ],
@@ -115,8 +85,8 @@ class _HomeShellState extends State<HomeShell> {
                 visibility: _overlays,
                 enabled: home.tab == HomeTab.home,
                 child: AppNavigation(
-                  currentIndex: _navIndexFor(home.tab),
-                  onTap: (int i) => _onNavTap(home, i),
+                  currentIndex: home.tab.index,
+                  onTap: (int i) => home.selectTab(HomeTab.values[i]),
                   items: <AppNavigationItem>[
                     AppNavigationItem(
                       key: const ValueKey<String>('nav-home'),

@@ -21,11 +21,11 @@ class SessionController extends ChangeNotifier {
     required GroupRepository groups,
     required CacheRepository cache,
     required SettingsController settings,
-  })  : _auth = auth,
-        _users = users,
-        _groups = groups,
-        _cache = cache,
-        _settings = settings {
+  }) : _auth = auth,
+       _users = users,
+       _groups = groups,
+       _cache = cache,
+       _settings = settings {
     _settings.addListener(notifyListeners);
     _session = _auth.currentSession;
     if (_session != null) {
@@ -50,6 +50,7 @@ class SessionController extends ChangeNotifier {
   AppUser? _user;
   List<Group> _groupList = const <Group>[];
   bool _userResolved = false;
+  bool _groupsResolved = false;
   bool _busy = false;
   AuthProvider? _busyProvider;
   AppException? _error;
@@ -58,6 +59,10 @@ class SessionController extends ChangeNotifier {
   AuthSession? get session => _session;
   AppUser? get user => _user;
   List<Group> get groups => _groupList;
+
+  /// Falso só até a primeira resposta da lista de grupos (ou erro) e sem cache
+  /// para mostrar: é quando as telas exibem skeleton em vez de "sem grupos".
+  bool get groupsLoaded => _groupsResolved || _groupList.isNotEmpty;
   bool get busy => _busy;
   AuthProvider? get busyProvider => _busyProvider;
   AppException? get error => _error;
@@ -103,6 +108,7 @@ class SessionController extends ChangeNotifier {
     _groupsSub?.cancel();
     _groupsSub = null;
     _userResolved = false;
+    _groupsResolved = false;
     if (session == null) {
       _user = null;
       _groupList = const <Group>[];
@@ -114,29 +120,37 @@ class SessionController extends ChangeNotifier {
         _user ??= _cache.user(session.uid);
         if (_groupList.isEmpty) _groupList = _cache.groups(session.uid);
       }
-      _userSub = _users.watchUser(session.uid).listen(
-        (AppUser? user) {
-          _user = user;
-          _userResolved = true;
-          if (user != null) unawaited(_cache.saveUser(user));
-          notifyListeners();
-        },
-        onError: (Object e) {
-          _userResolved = true;
-          _error = e is AppException ? e : const AppException(AppErrorCode.network);
-          notifyListeners();
-        },
-      );
-      _groupsSub = _groups.watchGroups(session.uid).listen(
-        (List<Group> groups) {
-          _groupList = groups;
-          unawaited(_cache.saveGroups(session.uid, groups));
-          notifyListeners();
-        },
-        onError: (Object e) {
-          notifyListeners();
-        },
-      );
+      _userSub = _users
+          .watchUser(session.uid)
+          .listen(
+            (AppUser? user) {
+              _user = user;
+              _userResolved = true;
+              if (user != null) unawaited(_cache.saveUser(user));
+              notifyListeners();
+            },
+            onError: (Object e) {
+              _userResolved = true;
+              _error = e is AppException
+                  ? e
+                  : const AppException(AppErrorCode.network);
+              notifyListeners();
+            },
+          );
+      _groupsSub = _groups
+          .watchGroups(session.uid)
+          .listen(
+            (List<Group> groups) {
+              _groupList = groups;
+              _groupsResolved = true;
+              unawaited(_cache.saveGroups(session.uid, groups));
+              notifyListeners();
+            },
+            onError: (Object e) {
+              _groupsResolved = true;
+              notifyListeners();
+            },
+          );
     }
     notifyListeners();
   }
@@ -176,8 +190,7 @@ class SessionController extends ChangeNotifier {
   Future<bool> sendPasswordResetEmail(String email) =>
       _runBool(() => _auth.sendPasswordResetEmail(email));
 
-  Future<bool> sendEmailVerification() =>
-      _runBool(_auth.sendEmailVerification);
+  Future<bool> sendEmailVerification() => _runBool(_auth.sendEmailVerification);
 
   Future<bool> checkEmailVerified() async {
     if (_busy) return false;
@@ -265,24 +278,33 @@ class SessionController extends ChangeNotifier {
     }
   }
 
-  (String, String) get suggestedName =>
-      _user != null ? (_user!.firstName, _user!.lastName) : (_session?.splitName ?? ('', ''));
+  (String, String) get suggestedName => _user != null
+      ? (_user!.firstName, _user!.lastName)
+      : (_session?.splitName ?? ('', ''));
 
-  Future<bool> saveProfile({required String firstName, required String lastName}) async {
+  Future<bool> saveProfile({
+    required String firstName,
+    required String lastName,
+  }) async {
     final AuthSession? s = _session;
     if (s == null) return false;
     final DateTime now = DateTime.now();
-    final AppUser updated = (_user ??
-            AppUser(
-              uid: s.uid,
-              firstName: '',
-              lastName: '',
-              email: s.email ?? '',
-              photoUrl: s.photoUrl,
-              createdAt: now,
+    final AppUser updated =
+        (_user ??
+                AppUser(
+                  uid: s.uid,
+                  firstName: '',
+                  lastName: '',
+                  email: s.email ?? '',
+                  photoUrl: s.photoUrl,
+                  createdAt: now,
+                  updatedAt: now,
+                ))
+            .copyWith(
+              firstName: firstName.trim(),
+              lastName: lastName.trim(),
               updatedAt: now,
-            ))
-        .copyWith(firstName: firstName.trim(), lastName: lastName.trim(), updatedAt: now);
+            );
     final bool ok = await _guard(() => _users.saveUser(updated));
     if (ok) {
       _user = updated;
@@ -298,7 +320,10 @@ class SessionController extends ChangeNotifier {
     if (current == null) return false;
     return _guard(() async {
       final String url = await _users.uploadPhoto(current.uid, bytes);
-      final AppUser updated = current.copyWith(photoUrl: url, updatedAt: DateTime.now());
+      final AppUser updated = current.copyWith(
+        photoUrl: url,
+        updatedAt: DateTime.now(),
+      );
       await _users.saveUser(updated);
       _user = updated;
       unawaited(_cache.saveUser(updated));

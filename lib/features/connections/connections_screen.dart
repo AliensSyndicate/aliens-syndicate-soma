@@ -14,6 +14,7 @@ import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
 import '../../shared/widgets/loading_indicator.dart';
 import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/segmented_tabs.dart';
 import 'connections_controller.dart';
 import 'widgets/connection_list_item.dart';
@@ -112,11 +113,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     final ConnectionsController? controller = _controller;
     if (controller == null) return;
     FocusScope.of(context).unfocus();
-    await showConnectionUserSheet(
-      context,
-      user: user,
-      controller: controller,
-    );
+    await showConnectionUserSheet(context, user: user, controller: controller);
     if (mounted) {
       await controller.refresh();
     }
@@ -201,7 +198,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
         ],
       ),
       body: controller == null
-          ? const Center(child: LoadingIndicator())
+          ? const SkeletonList(count: 7, trailing: _ActionSkeleton())
           : Column(
               children: <Widget>[
                 Padding(
@@ -219,7 +216,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                     onChanged: _onSearchChanged,
                     onSubmitted: (_) => FocusScope.of(context).unfocus(),
                     onClear: _clearSearch,
-                    clearKey: const ValueKey<String>('connections-search-clear'),
+                    clearKey: const ValueKey<String>(
+                      'connections-search-clear',
+                    ),
                     clearTooltip: l10n.actionCancel,
                   ),
                 ),
@@ -272,11 +271,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                                 children: <Widget>[
                                   if (controller.loading &&
                                       controller.users.isEmpty)
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: Spacings.xxxl,
-                                      ),
-                                      child: Center(child: LoadingIndicator()),
+                                    const SkeletonList(
+                                      count: 7,
+                                      trailing: _ActionSkeleton(),
                                     )
                                   else if (controller.error != null &&
                                       controller.users.isEmpty)
@@ -298,9 +295,8 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                                           AppButton(
                                             label: l10n.connectionsRetry,
                                             expand: false,
-                                            onPressed: () => controller.refresh(
-                                              force: true,
-                                            ),
+                                            onPressed: () =>
+                                                controller.refresh(force: true),
                                           ),
                                         ],
                                       ),
@@ -362,8 +358,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                                               : null,
                                         ),
                                     ],
-                                    if (connections.isNotEmpty &&
-                                        !searching)
+                                    if (connections.isNotEmpty && !searching)
                                       SectionHeader(
                                         isFollowers
                                             ? l10n.connectionsTabFollowers
@@ -441,8 +436,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
       );
     }
 
-    final bool removeFollower =
-        isFollowers && (user.follower || !searching);
+    final bool removeFollower = isFollowers && (user.follower || !searching);
     final bool removeFollowing = !isFollowers && user.following;
     final String? actionLabel = (removeFollower || removeFollowing)
         ? l10n.connectionsRemove
@@ -461,4 +455,13 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
       onAction: () => _update(user, action),
     );
   }
+}
+
+/// Botão de ação (seguir/remover) das linhas de conexão, em esqueleto.
+class _ActionSkeleton extends StatelessWidget {
+  const _ActionSkeleton();
+
+  @override
+  Widget build(BuildContext context) =>
+      const SkeletonBox(width: 76, height: 32, radius: Radii.pill);
 }

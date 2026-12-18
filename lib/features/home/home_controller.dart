@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// Abas da barra principal, na ordem exibida.
-enum HomeTab { home, connections, groups, profile }
+enum HomeTab { home, connections, groups, notifications, profile }
 
 enum SheetTab { people, places }
 
@@ -33,6 +33,8 @@ class HomeController extends ChangeNotifier {
   void selectTab(HomeTab tab) {
     if (_tab == tab) return;
     _tab = tab;
+    // Abrir a aba de notificações equivale a ver o que chegou.
+    if (tab == HomeTab.notifications) _hasUnreadNotifications = false;
     notifyListeners();
   }
 
@@ -47,6 +49,8 @@ class HomeController extends ChangeNotifier {
   }
 
   void setHasUnreadNotifications(bool value) {
+    // Com a aba aberta, o que chega já aparece na lista: sem bolinha.
+    if (value && _tab == HomeTab.notifications) return;
     if (_hasUnreadNotifications == value) return;
     _hasUnreadNotifications = value;
     notifyListeners();

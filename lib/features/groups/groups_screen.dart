@@ -8,6 +8,7 @@ import '../../data/models/group.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/feedback_views.dart';
+import '../../shared/widgets/skeleton.dart';
 import '../groups/group_controller.dart';
 import 'group_tile.dart';
 
@@ -37,7 +38,16 @@ class GroupsScreen extends StatelessWidget {
           final List<Group> groupList = groups.groups;
           return Stack(
             children: <Widget>[
-              if (groupList.isEmpty)
+              if (groupList.isEmpty && !groups.groupsLoaded)
+                SkeletonGrid(
+                  padding: EdgeInsets.fromLTRB(
+                    Spacings.lg,
+                    Spacings.md,
+                    Spacings.lg,
+                    bottom + _createButtonSpace,
+                  ),
+                )
+              else if (groupList.isEmpty)
                 Center(
                   child: EmptyState(
                     icon: AppIcons.tabGroups,
@@ -87,9 +97,9 @@ class GroupsScreen extends StatelessWidget {
                       icon: AppIcons.qrCode,
                       variant: AppButtonVariant.secondary,
                       expand: false,
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).pushNamed(AppRoutes.joinWithInvite),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pushNamed(AppRoutes.joinWithInvite),
                     ),
                     const SizedBox(width: Spacings.sm),
                     AppButton(
@@ -97,9 +107,9 @@ class GroupsScreen extends StatelessWidget {
                       label: l10n.actionCreate,
                       icon: AppIcons.add,
                       expand: false,
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).pushNamed(AppRoutes.createGroup),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pushNamed(AppRoutes.createGroup),
                     ),
                   ],
                 ),

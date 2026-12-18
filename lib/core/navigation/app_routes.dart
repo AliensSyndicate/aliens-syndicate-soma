@@ -4,7 +4,6 @@ import '../utils/geo.dart';
 /// pelo estágio da sessão, não por rota.
 abstract final class AppRoutes {
   static const String settings = '/settings';
-  static const String notifications = '/notifications';
   static const String account = '/settings/account';
   static const String groupManagement = '/settings/group';
   static const String locationSharing = '/settings/location-sharing';

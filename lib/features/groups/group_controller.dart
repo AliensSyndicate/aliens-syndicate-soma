@@ -124,6 +124,9 @@ class GroupController extends ChangeNotifier {
   AppUser? get user => _session.user;
   List<Group> get groups => _session.groups;
 
+  /// Falso enquanto a lista de grupos ainda não chegou (mostrar skeleton).
+  bool get groupsLoaded => _session.groupsLoaded;
+
   Group? get activeGroup {
     final List<Group> all = groups;
     if (all.isEmpty) return null;

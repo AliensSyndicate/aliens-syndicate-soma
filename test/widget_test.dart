@@ -9,6 +9,7 @@ import 'package:bruci/data/models/auth_session.dart';
 import 'package:bruci/data/models/group.dart';
 import 'package:bruci/data/models/group_event.dart';
 import 'package:bruci/features/home/home_controller.dart';
+import 'package:bruci/shared/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -86,6 +87,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Family'), findsWidgets);
+      // A Home não exibe o selo de atribuição do Mapbox.
+      expect(
+        find.byKey(const ValueKey<String>('map-attribution')),
+        findsNothing,
+      );
 
       await tester.tap(find.byKey(const ValueKey<String>('home-search')));
       await tester.pump();
@@ -109,6 +115,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Notifications'), findsWidgets);
+      // Notificações é uma aba: o menu principal continua na tela.
+      expect(app.home.tab, HomeTab.notifications);
+      expect(find.byType(AppNavigation), findsOneWidget);
+      expect(app.home.hasUnreadNotifications, isFalse);
       expect(
         find.byKey(const ValueKey<String>('notifications-list')),
         findsOneWidget,

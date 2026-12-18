@@ -742,8 +742,6 @@ class _LocationTabState extends State<LocationTab>
                   : _locationOf(located.first, groups)!.coordinate),
           onTap: (_) => home.selectMember(null),
           onLongPress: (GeoCoordinate c) => unawaited(_showTempPin(c)),
-          // Atribuição obrigatória fica logo acima do sheet recolhido.
-          attributionBottom: sheetTop + Spacings.lg + Sizes.floatingButton + 4,
           circles: <AppMapCircle>[
             for (final Place p in groups.places)
               AppMapCircle(center: p.center, radiusMeters: p.radiusMeters),
@@ -817,6 +815,7 @@ class _LocationTabState extends State<LocationTab>
                   cameraTick: _cameraTick,
                   onSelectedPinTick: mapSpec.onSelectedPinTick,
                   onClusterTap: mapSpec.onClusterTap,
+                  showAttribution: false,
                 ),
               ),
             Positioned.fill(
