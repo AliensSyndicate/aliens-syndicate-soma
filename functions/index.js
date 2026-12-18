@@ -15,10 +15,11 @@ exports.onGroupDeleted = require('./invites').onGroupDeleted;
 exports.arrivedSafe = require('./push').arrivedSafeCall;
 exports.onJoinRequestCreated = require('./push').onJoinRequestCreated;
 
-// Grupos Plus: webhook de cobrança (RevenueCat) e varredura agendada que exclui
-// grupos DELETADOS com revalidação transacional. Ver billing.js e group_cleanup.js.
-// O webhook usa o segredo REVENUECAT_WEBHOOK_AUTH (Secret Manager); ver docs/PLANO_IMPLEMENTACAO.md.
-exports.billingWebhook = require('./revenuecat').billingWebhook;
+// Grupos Plus: cobrança direta pelo Google Play (validação na API do Google e
+// notificações em tempo real) e varredura agendada que exclui grupos DELETADOS
+// com revalidação transacional. Ver play_billing.js, billing.js e group_cleanup.js.
+exports.claimPlayPurchase = require('./play_billing').claimPlayPurchase;
+exports.onPlayNotification = require('./play_billing').onPlayNotification;
 
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {getFirestore} = require('firebase-admin/firestore');

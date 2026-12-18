@@ -7,8 +7,8 @@ class PlusTier {
   final int maxMembers;
   final int monthlyPriceCents;
 
-  /// Produto na loja (RevenueCat): `bruci_plus_<capacidade>`. O servidor lê a
-  /// capacidade desse mesmo padrão (`functions/revenuecat.js`).
+  /// Produto na loja (Google Play): `bruci_plus_<capacidade>`. O servidor lê a
+  /// capacidade desse mesmo padrão (`functions/play_billing.js`).
   String get productId => 'bruci_plus_$maxMembers';
 }
 

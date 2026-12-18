@@ -18,7 +18,7 @@ import '../data/firebase/firestore_subscription_repository.dart';
 import '../data/memory/memory_subscription_repository.dart';
 import '../services/links/incoming_links.dart';
 import '../services/billing/billing_service.dart';
-import '../services/billing/revenuecat_billing_service.dart';
+import '../services/billing/google_play_billing_service.dart';
 import '../services/push/fcm_push_service.dart';
 import '../services/push/push_service.dart';
 import '../data/firebase/firestore_place_repository.dart';
@@ -75,16 +75,10 @@ abstract final class ProductionBootstrap {
       },
     );
 
-    const String androidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
-    const String iosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
-    final String billingKey = defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
-    // Sem a chave pública do RevenueCat neste build, não há compra (só leitura).
-    final BillingService billing = billingKey.isEmpty
-        ? const UnavailableBillingService()
-        : RevenueCatBillingService(
-            apiKey: billingKey,
-            actions: const PlatformExternalActions(),
-          );
+    // Compra direta pelo Google Play (Android). Fora dele não há compra (só leitura).
+    final BillingService billing = defaultTargetPlatform == TargetPlatform.android && !kIsWeb
+        ? GooglePlayBillingService(actions: const PlatformExternalActions())
+        : const UnavailableBillingService();
 
     final PlatformGeocodingService geocodingService = PlatformGeocodingService();
     final AppBackends backends = AppBackends(

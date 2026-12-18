@@ -147,12 +147,12 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 | Links de convite (App Link) | FEITO no Android; iOS pendente de conta Apple | `https://bruci-edc57.web.app/invite/<token>` no Firebase Hosting (`firebase/hosting`), `assetlinks.json` publicado (assinatura de debug; trocar pela de release), filtro `autoVerify` no manifesto, pacote `app_links`; verificado no Galaxy S10 (`pm get-app-links` = verified e o link abre a tela de convite preenchida; nunca entra sozinho). Página de aterrissagem com link da Play e botão copiar. `Runner.entitlements` (`applinks:` e `aps-environment`) criado e ligado ao projeto. **Falta:** `apple-app-site-association` (precisa do Team ID da Apple) e o deferred deep link de quem ainda não tem o app (precisa da ficha nas lojas) |
 | Push FCM: pedido de entrada, "Cheguei bem", chegada/saída e eventos do Modo Destino | FEITO no Android; iOS pendente de chave APNs | `push.test.js`, `event_push.test.js` (Emulator), `push_test.dart`. Função `onEventCreated` (implantada) envia chegada/saída (só a quem tem alerta no lugar) e eventos de viagem; texto localizado no servidor, sem coordenadas, evento com mais de 10 min é ignorado. Sem duplicar: o app usa o id do evento como `tag` (Android) e `apns-collapse-id` (iOS), e ignora a cópia em primeiro plano. Verificado no Galaxy S10: evento gravado → notificação "Ana Teste chegou em Escola" com `tag=<eventId>`. Toque abre o grupo (onde estão Aprovar/Recusar). **Falta:** botões Aprovar/Recusar dentro da notificação, chave APNs e capability Push no Xcode (o `.entitlements` já existe), prova em iPhone real |
 | Faixas Plus, capacidade e upsell (regra) | FEITO | `plus_domain_test`, `rules.test.js` (vaga extra recusada no servidor) |
-| Compra do Plus no app (RevenueCat), upsell, virar Plus, criar grupo Plus, assinaturas | FEITO no código, DESLIGADO sem chaves | `plus_purchase_test`. `purchases_flutter` com `--dart-define=REVENUECAT_ANDROID_KEY/REVENUECAT_IOS_KEY`; sem chave o app não vende (esconde "Tornar Plus"). O app espera o webhook gravar `groupSubscriptions` antes de dizer "pronto" (90 s, depois "ainda confirmando"). Preço exibido é o da loja, nunca o da proposta |
+| Compra do Plus no app (Google Play Billing direto), upsell, virar Plus, criar grupo Plus, assinaturas | FEITO no código (Android); iOS fora do escopo por ora | `plus_purchase_test`, `google_play_billing_test`. Pacote `in_app_purchase`; a compra leva uid do pagante (`obfuscatedAccountId`) e id do grupo (`obfuscatedProfileId`). O app entrega o token a `claimPlayPurchase`, só confirma (acknowledge) se o servidor aceitar (senão o Google devolve o dinheiro em 3 dias) e espera `groupSubscriptions` antes de dizer "pronto" (90 s, depois "ainda confirmando"). Preço exibido é o da loja, nunca o da proposta. Fora do Android não vende |
 | Titular como administrador exclusivo do grupo Plus | FEITO | Regras (`canManageMembers`), `invites.js` (`not-admin`), telas escondem adicionar/remover/convidar para não titulares. `rules.test.js`, `invites.test.js` |
 | Link em grupo Plus entra direto, sem aprovação | FEITO | `invites.test.js`; grupo comum continua com aprovação de qualquer membro |
-| Webhook: compra só vale para grupo existente do qual o pagante é membro; só o titular altera depois; renovação segue o `original_transaction_id` | FEITO | `revenuecat.test.js`. O atributo `groupId` do cliente só vale na compra inicial |
+| Servidor lê pagante, grupo, produto e vencimento da API do Google (`subscriptionsv2`), não do app: compra só vale para grupo existente do qual o pagante é membro; só o titular altera depois; eventos de token antigo (upgrade) não encurtam o período | FEITO | `play_billing.test.js` (9 casos) |
 | Ciclo 7+7 dias, restauração, limpeza agendada com revalidação | FEITO | `billing.test.js`, `group_cleanup.test.js` (Emulator). Não implantado |
-| Webhook RevenueCat | FEITO no servidor | `revenuecat.test.js`; implantado, 401 sem segredo e `applied` com o segredo (verificado). Falta a conta RevenueCat, os produtos `bruci_plus_<n>` e colar o segredo no painel |
+| Cobrança no servidor: `claimPlayPurchase` (callable) e `onPlayNotification` (Pub/Sub `play-rtdn`) | FEITO no código | `play_billing.test.js`. Precisa de: conta de serviço das Functions com permissão no Play Console e o tópico `play-rtdn` ligado em Monetização (ver "Troca de RevenueCat por Google Play direto") |
 | Acesso por status (inativo/deletado bloqueado) | FEITO | `rules.test.js` |
 | Histórico Plus de 30 dias (regras, retenção, limpeza ao sair) | FEITO | Só grava e lê com Plus ativo; só quem vê a localização exata do dono lê; `purgeOldHistory` diário e `onMemberDeleted` |
 | Relatórios de deslocamento (distância, tempo, lugares visitados) | FEITO | Resumo do dia e relatório de 7/30 dias na tela de histórico |
@@ -207,7 +207,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 - **Troca de faixa.** No Android usa `StoreProductChangeInfo` com cobrança proporcional; no iOS depende de as faixas estarem no mesmo grupo de assinaturas (upgrade nativo). Configurar no painel das lojas e no RevenueCat; não foi testado.
 - **Titular que sai.** A spec diz que o grupo Plus é encerrado e não há transferência. Atualização: resolvido no módulo "Agenda e titular" (abaixo).
 - **Grupo inativo.** O titular o vê em "Assinaturas Plus" (Configurações) mesmo oculto, com data de exclusão; regularizar o pagamento restaura sozinho. Demais membros não veem nada (grupo oculto), como manda a spec.
-- **Pendências de configuração:** conta RevenueCat, produtos `bruci_plus_5/10/20/50/100`, segredo `REVENUECAT_WEBHOOK_AUTH`, URL do webhook no painel, Stripe/Play/Apple e revisão de preços.
+- **Pendências de configuração:** permissão da conta de serviço no Play Console, notificações em tempo real (tópico `play-rtdn`), envio da versão ao Google e revisão de preços (iOS/Apple fora do escopo por ora).
 
 
 ## Observações do módulo "Histórico e Modo Destino"
@@ -234,7 +234,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 ## Implantação em bruci-edc57 (2026-12-18)
 
 - Implantados: regras e índices do Firestore; Functions `connections`, `onUserWritten`, `invites`, `onGroupDeleted`, `arrivedSafe`, `onJoinRequestCreated`, `cleanupDeletedGroups`, `purgeOldHistory`, `onMemberDeleted`, `onFollowCreated`.
-- `billingWebhook` implantado (https://us-central1-bruci-edc57.cloudfunctions.net/billingWebhook). O segredo `REVENUECAT_WEBHOOK_AUTH` foi gerado e guardado no Secret Manager (ler com `firebase functions:secrets:access REVENUECAT_WEBHOOK_AUTH`); cole esse valor no cabeçalho `Authorization` do webhook no painel do RevenueCat. Ainda falta a conta RevenueCat, os produtos `bruci_plus_*` e as chaves nas lojas.
+- (Histórico) `billingWebhook` do RevenueCat foi implantado e depois substituído pela cobrança direta do Google Play; ver a seção "Troca de RevenueCat por Google Play direto".
 - Migração `circles → groups` aplicada em cópia (2 grupos, 107 documentos). Origem `circles` e Feed/Rastro (Firestore e Storage `rastros/`) apagados depois de conferir que `groups` contém tudo. `places_to_owners`: 0 locais, nada a migrar.
 - Divergência de regras (limitação do Firestore): consultas de lista não conseguem checar a assinatura de cada grupo nem `createdBy` de cada cópia de local. Por isso `groups` e `placeShares` têm `list` só por pertencimento; `get` e o conteúdo (membros, posições, histórico, eventos) continuam bloqueados em grupo inativo. Cópias de locais de quem saiu são apagadas por `purgeMemberData`.
 - Verificado no Galaxy S10 (Android 12): app abre logado, lista o grupo migrado, abre detalhes, cria e revoga link de convite (Function `invites`), token de push registrado, posição atualizando; sem `PERMISSION_DENIED`. Não testado: fluxos Plus (exigem assinatura real) e Modo Destino/Acompanhar em movimento.
@@ -253,7 +253,7 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 
 ### O que NÃO está fechado (depende de algo fora do código)
 
-1. Conta RevenueCat, produtos `bruci_plus_5/10/20/50/100`, webhook apontando para a URL acima com o segredo, produtos nas lojas. Sem isso o app não vende (por desenho).
+1. Cobrança: ver a seção "Troca de RevenueCat por Google Play direto" (permissão no Play Console, tópico `play-rtdn`, envio da versão).
 2. iOS: Team ID da Apple (para `apple-app-site-association`), chave APNs, capability Push no Xcode, build assinado e teste em iPhone.
 3. SHA-256 da chave de release (Play) para o `assetlinks.json`; hoje só a de debug está publicada.
 4. Logotipo oficial do Mapbox (asset a ser fornecido).
@@ -261,3 +261,21 @@ spec; PENDENTE = não iniciado. Nada abaixo é alegado como pronto sem teste.
 6. Deferred deep link para quem ainda não tem o app (precisa da ficha nas lojas).
 7. Provas com movimento real e duas contas (Acompanhar, chegada/saída ao deslocar-se, push entre aparelhos) e compras reais.
 
+
+
+## Troca de RevenueCat por Google Play direto (2026-12-18)
+
+Decisão: sem RevenueCat. A cobrança usa o Google Play Billing direto e o servidor valida na API do Google.
+
+**Código (feito e testado)**
+- App: `lib/services/billing/google_play_billing_service.dart` (pacote `in_app_purchase`). `purchases_flutter` e as chaves `REVENUECAT_*` saíram; o build não precisa de nenhuma chave. Só vende no Android.
+- Servidor: `functions/play_billing.js` — `claimPlayPurchase` (o app entrega o token após comprar) e `onPlayNotification` (Pub/Sub `play-rtdn`: renovação, cancelamento, falha de cobrança, expiração, reembolso). Em ambos o estado é buscado na API (`purchases.subscriptionsv2.get`), nunca derivado do texto da notificação. `revenuecat.js` e o segredo `REVENUECAT_WEBHOOK_AUTH` não são mais usados.
+- Ciclo de cobrança inalterado (`billing.js`: 7 dias de carência + 7 de retenção).
+- Play Console: 5 assinaturas `bruci_plus_5/10/20/50/100`, plano base `monthly` (mensal, renova sozinho), só no Brasil, ativas. Preços de partida R$ 9,90 / 14,90 / 24,90 / 49,90 / 89,90 (não validados).
+- Testes: `flutter test` 200, `flutter analyze` limpo, `cd functions && npm test` 82. Android e iOS (simulador) compilam.
+
+**Falta (depende de permissões/ações no Play Console e no Google Cloud)**
+1. Conta de serviço das Functions (`bruci-edc57@appspot.gserviceaccount.com`) convidada em Usuários e permissões do Play Console com "Ver dados financeiros" e "Gerenciar pedidos e assinaturas"; API Google Play Android Developer ativada no projeto `bruci-edc57`.
+2. Tópico Pub/Sub `play-rtdn` criado, com `google-play-developer-notifications@system.gserviceaccount.com` como publicador, e ligado em Play Console > Monetização > Configuração de monetização.
+3. Implantar as Functions (`claimPlayPurchase`, `onPlayNotification`) e remover `billingWebhook`.
+4. Enviar a versão ao Google, instalar pelo Play como testador de licença e fazer uma compra real; sem isso a cobrança não foi provada ponta a ponta.

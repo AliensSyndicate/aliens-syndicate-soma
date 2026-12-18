@@ -16,9 +16,9 @@ class PlusOffer {
 
 enum PurchaseOutcome { purchased, cancelled }
 
-/// Compra de grupos Plus pela loja (Google Play/App Store), via RevenueCat.
+/// Compra de grupos Plus pela loja (hoje, Google Play Billing direto).
 /// O app nunca decide a capacidade: depois de comprar, espera o servidor
-/// (webhook) gravar a assinatura.
+/// (validação na API do Google) gravar a assinatura.
 abstract interface class BillingService {
   /// `false` quando a cobrança não está configurada neste build.
   bool get available;
@@ -42,7 +42,7 @@ abstract interface class BillingService {
   Future<bool> openManagement();
 }
 
-/// Cobrança desligada: sem chaves do RevenueCat o app não vende nada.
+/// Cobrança desligada (fora do Android): o app não vende nada.
 class UnavailableBillingService implements BillingService {
   const UnavailableBillingService();
 
@@ -67,7 +67,7 @@ class UnavailableBillingService implements BillingService {
   Future<bool> openManagement() async => false;
 }
 
-/// Para testes: faz o papel da loja + webhook gravando a assinatura em memória.
+/// Para testes: faz o papel da loja + servidor gravando a assinatura em memória.
 class MemoryBillingService implements BillingService {
   MemoryBillingService(this.subscriptions);
 
