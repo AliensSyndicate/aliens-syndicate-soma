@@ -145,6 +145,9 @@ class _PlusSheetState extends State<_PlusSheet> {
           for (final String b in <String>[
             l10n.plusBenefitAdmin,
             l10n.plusBenefitLink,
+            l10n.plusBenefitHistory,
+            l10n.plusBenefitTrips,
+            l10n.plusBenefitSchedule,
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: Spacings.xs),

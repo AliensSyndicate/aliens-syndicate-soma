@@ -54,6 +54,10 @@ class SubscriptionsScreen extends StatelessWidget {
                       s.maxMembers,
                       dates.formatMediumDate(s.paidThrough),
                     ),
+                    GroupAccessStatus.inactive when s.ended =>
+                      l10n.subscriptionEnded(
+                        dates.formatMediumDate(s.deleteAfter),
+                      ),
                     GroupAccessStatus.inactive => l10n.subscriptionInactive(
                       dates.formatMediumDate(s.deleteAfter),
                     ),

@@ -6,6 +6,7 @@
 //   do grupo, para nada ficar órfão e ilegível no banco.
 const {onDocumentDeleted} = require('firebase-functions/v2/firestore');
 const {getFirestore} = require('firebase-admin/firestore');
+const {endGroupIfPayerLeft} = require('./payer_left');
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Parâmetro configurável (spec: "até 30 dias"). */
@@ -45,8 +46,11 @@ async function purgeMemberData(db, groupId, uid) {
   }
 }
 
-const onMemberDeleted = onDocumentDeleted('groups/{groupId}/members/{uid}', (event) =>
-  purgeMemberData(getFirestore(), event.params.groupId, event.params.uid),
-);
+const onMemberDeleted = onDocumentDeleted('groups/{groupId}/members/{uid}', async (event) => {
+  const db = getFirestore();
+  await purgeMemberData(db, event.params.groupId, event.params.uid);
+  // Se quem saiu era o titular do Plus, o grupo é encerrado (ver payer_left.js).
+  await endGroupIfPayerLeft({db, groupId: event.params.groupId, uid: event.params.uid, now: Date.now()});
+});
 
 module.exports = {RETENTION_MS, purgeOldHistory, purgeMemberData, onMemberDeleted};

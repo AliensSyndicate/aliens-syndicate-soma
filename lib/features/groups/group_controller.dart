@@ -655,6 +655,9 @@ class GroupController extends ChangeNotifier {
       groups.isNotEmpty &&
       groups.every((Group c) => _members.containsKey(c.id));
 
+  /// Há uma janela de compartilhamento temporário em andamento.
+  bool get hasTemporarySharing => _prefs.temporary != null;
+
   bool get sharingAnywhere => groups.any((Group c) => sharingIn(c.id));
 
   Future<void> setSharingEverywhere(bool enabled) async {

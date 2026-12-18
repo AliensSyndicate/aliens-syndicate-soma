@@ -12,6 +12,7 @@ class GroupSubscription {
     required this.deleteAfter,
     this.cancelledVoluntarily = false,
     this.billingIssue = false,
+    this.ended = false,
     this.groupName,
   });
 
@@ -31,6 +32,9 @@ class GroupSubscription {
   final DateTime deleteAfter;
   final bool cancelledVoluntarily;
   final bool billingIssue;
+
+  /// O titular saiu: o grupo foi encerrado (e nenhuma renovação o reativa).
+  final bool ended;
   final String? groupName;
 
   bool isPayer(String? uid) => uid != null && uid == ownerUid;
@@ -70,6 +74,7 @@ class GroupSubscription {
       deleteAfter: del,
       cancelledVoluntarily: m['cancelledVoluntarily'] == true,
       billingIssue: m['billingIssue'] == true,
+      ended: m['ended'] == true,
       groupName: m['groupName'] as String?,
     );
   }

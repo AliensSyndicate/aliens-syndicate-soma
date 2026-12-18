@@ -105,5 +105,12 @@ class HiveCacheRepository implements CacheRepository {
       : _box.put(_tripKey(uid), jsonEncode(trip));
 
   @override
+  List<Map<String, dynamic>> schedules(String uid) => _read('schedules:$uid');
+
+  @override
+  Future<void> saveSchedules(String uid, List<Map<String, dynamic>> schedules) =>
+      _box.put('schedules:$uid', jsonEncode(schedules));
+
+  @override
   Future<void> clear() => _box.clear();
 }

@@ -2689,7 +2689,7 @@ abstract class AppLocalizations {
   /// No description provided for @plusComingSoon.
   ///
   /// In en, this message translates to:
-  /// **'Coming soon to Plus groups: 30-day location history and reports, smart alerts, trip follow, Destination mode and recurring sharing.'**
+  /// **'Coming soon to Plus groups: delay alerts and unusual-pattern alerts.'**
   String get plusComingSoon;
 
   /// No description provided for @plusTierPeople.
@@ -3195,6 +3195,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} has been stopped for a while on the way to {place}'**
   String notifDestStopped(String name, String place);
+
+  /// No description provided for @scheduleOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing schedule'**
+  String get scheduleOpen;
+
+  /// No description provided for @scheduleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location with this group only on chosen days and times. Outside them it is turned off. It runs on this phone, so it needs the app to be running to switch at the right time.'**
+  String get scheduleIntro;
+
+  /// No description provided for @scheduleToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a schedule'**
+  String get scheduleToggle;
+
+  /// No description provided for @scheduleStart.
+  ///
+  /// In en, this message translates to:
+  /// **'From {time}'**
+  String scheduleStart(String time);
+
+  /// No description provided for @scheduleEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String scheduleEnd(String time);
+
+  /// No description provided for @scheduleOvernight.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends the next day'**
+  String get scheduleOvernight;
+
+  /// No description provided for @scheduleSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save schedule'**
+  String get scheduleSave;
+
+  /// No description provided for @scheduleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule saved'**
+  String get scheduleSaved;
+
+  /// No description provided for @scheduleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove schedule'**
+  String get scheduleRemove;
+
+  /// No description provided for @scheduleRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule removed'**
+  String get scheduleRemoved;
+
+  /// No description provided for @scheduleNeedsPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule is a Plus feature. It is paused while this group is not on an active Plus plan.'**
+  String get scheduleNeedsPlus;
+
+  /// No description provided for @scheduleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing on a schedule'**
+  String get scheduleSummary;
+
+  /// No description provided for @leavePlusPayerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave, this Plus group ends: it becomes inactive for everyone now and is deleted on its usual retention schedule. Ownership cannot be transferred. Leaving does NOT cancel your subscription in the store; cancel it there to stop charges.'**
+  String get leavePlusPayerBody;
+
+  /// No description provided for @leavePlusPayerManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get leavePlusPayerManage;
+
+  /// No description provided for @subscriptionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended because you left · deleted on {date}'**
+  String subscriptionEnded(String date);
+
+  /// No description provided for @plusBenefitHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'30-day location history and travel reports'**
+  String get plusBenefitHistory;
+
+  /// No description provided for @plusBenefitTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination mode, trip follow (with the person\'s consent) and long-stop notices'**
+  String get plusBenefitTrips;
+
+  /// No description provided for @plusBenefitSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring sharing schedule by day and time'**
+  String get plusBenefitSchedule;
 }
 
 class _AppLocalizationsDelegate

@@ -69,6 +69,15 @@ class MemoryCacheRepository implements CacheRepository {
     MemberLocation location,
   ) async => _ownLocations[groupId] = location;
 
+  final Map<String, List<Map<String, dynamic>>> _schedules = <String, List<Map<String, dynamic>>>{};
+
+  @override
+  List<Map<String, dynamic>> schedules(String uid) => _schedules[uid] ?? const <Map<String, dynamic>>[];
+
+  @override
+  Future<void> saveSchedules(String uid, List<Map<String, dynamic>> schedules) async =>
+      _schedules[uid] = schedules;
+
   final Map<String, Map<String, dynamic>> _trips = <String, Map<String, dynamic>>{};
 
   @override
@@ -86,6 +95,7 @@ class MemoryCacheRepository implements CacheRepository {
   @override
   Future<void> clear() async {
     _trips.clear();
+    _schedules.clear();
     _users.clear();
     _groups.clear();
     _members.clear();

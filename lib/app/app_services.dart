@@ -37,6 +37,7 @@ import '../services/billing/billing_service.dart';
 import '../data/repositories/subscription_repository.dart';
 import '../features/plus/plus_controller.dart';
 import '../features/follow/follow_controller.dart';
+import '../features/schedule/schedule_controller.dart';
 import '../features/trips/trip_controller.dart';
 import '../data/repositories/follow_repository.dart';
 import '../services/push/push_service.dart';
@@ -157,6 +158,7 @@ class AppServices {
     );
     tracker.onFix = trips.onFix;
     follow = FollowController(groups: groups, repository: backends.follows);
+    schedule = ScheduleController(groups: groups, cache: backends.cache);
   }
 
   final AppBackends backends;
@@ -170,6 +172,7 @@ class AppServices {
   late final PlusController plus;
   late final TripController trips;
   late final FollowController follow;
+  late final ScheduleController schedule;
   final HomeController home = HomeController();
 
   /// Navegador do app: usado para abrir a tela certa ao tocar em uma notificação.
@@ -271,6 +274,8 @@ class AppServices {
     _pushSubs.clear();
     _tileSync?.dispose();
     home.dispose();
+    schedule.dispose();
+    follow.dispose();
     groups.dispose();
     session.dispose();
     tracker.dispose();

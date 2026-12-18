@@ -799,7 +799,7 @@
   "plusPayerNote": "You become the only administrator: you add and remove members. Anyone can leave on their own. The plan covers everyone in the group.",
   "plusBenefitAdmin": "One administrator manages who is in the group",
   "plusBenefitLink": "Invite links add people straight away, with no approval step",
-  "plusComingSoon": "Coming soon to Plus groups: 30-day location history and reports, smart alerts, trip follow, Destination mode and recurring sharing.",
+  "plusComingSoon": "Coming soon to Plus groups: delay alerts and unusual-pattern alerts.",
   "plusTierPeople": "Up to {count} people",
   "@plusTierPeople": {
     "placeholders": {
@@ -1060,5 +1060,44 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scheduleOpen": "Sharing schedule",
+  "scheduleIntro": "Share your location with this group only on chosen days and times. Outside them it is turned off. It runs on this phone, so it needs the app to be running to switch at the right time.",
+  "scheduleToggle": "Use a schedule",
+  "scheduleStart": "From {time}",
+  "@scheduleStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleEnd": "Until {time}",
+  "@scheduleEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleOvernight": "Ends the next day",
+  "scheduleSave": "Save schedule",
+  "scheduleSaved": "Schedule saved",
+  "scheduleRemove": "Remove schedule",
+  "scheduleRemoved": "Schedule removed",
+  "scheduleNeedsPlus": "The schedule is a Plus feature. It is paused while this group is not on an active Plus plan.",
+  "scheduleSummary": "Sharing on a schedule",
+  "leavePlusPayerBody": "If you leave, this Plus group ends: it becomes inactive for everyone now and is deleted on its usual retention schedule. Ownership cannot be transferred. Leaving does NOT cancel your subscription in the store; cancel it there to stop charges.",
+  "leavePlusPayerManage": "Manage subscription",
+  "subscriptionEnded": "Ended because you left · deleted on {date}",
+  "@subscriptionEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plusBenefitHistory": "30-day location history and travel reports",
+  "plusBenefitTrips": "Destination mode, trip follow (with the person's consent) and long-stop notices",
+  "plusBenefitSchedule": "Recurring sharing schedule by day and time"
 }

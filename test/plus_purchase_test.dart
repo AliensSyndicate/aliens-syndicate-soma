@@ -272,6 +272,21 @@ void main() {
       app.dispose();
     });
 
+    testWidgets('the payer leaving is warned that the group ends', (WidgetTester tester) async {
+      final (AppServices app, MemoryBackends mem, Group g) = await pumpApp(
+        tester,
+        before: (MemoryBackends m, Group g) => m.subscriptions.grant(_sub(g.id, max: 10)),
+      );
+      expect(find.byKey(const ValueKey<String>('group-schedule')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('group-trip')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey<String>('group-leave')));
+      await tester.tap(find.byKey(const ValueKey<String>('group-leave')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('this Plus group ends'), findsOneWidget);
+      expect(find.textContaining('does NOT cancel your subscription'), findsOneWidget);
+      app.dispose();
+    });
+
     testWidgets('creating a Plus group asks for a plan and buys it after the group exists', (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(1500, 2800));
       addTearDown(() => tester.binding.setSurfaceSize(null));

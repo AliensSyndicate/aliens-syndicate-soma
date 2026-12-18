@@ -49,3 +49,26 @@ test('who leaves a group takes their history and positions with them, nobody els
   assert.equal((await db.doc('groups/hist-g3/members/hist-cai/locations/exact').get()).exists, false);
   assert.equal((await db.doc('groups/hist-g3/members/hist-dan/history/b').get()).exists, true);
 });
+
+const {endGroupIfPayerLeft} = require('./payer_left');
+const {applyBillingEvent, statusAt} = require('./billing');
+
+test('when the payer leaves, the Plus group ends: inactive now, deleted after the retention, never revived by a renewal', async () => {
+  const ref = db.doc('groupSubscriptions/hist-g5');
+  await ref.set({ownerUid: 'hist-payer', maxMembers: 10, paidThrough: NOW + 20 * DAY, activeUntil: NOW + 27 * DAY, deleteAfter: NOW + 34 * DAY, lastEventAt: NOW - DAY});
+  assert.equal(await endGroupIfPayerLeft({db, groupId: 'hist-g5', uid: 'hist-other', now: NOW}), 'not-payer');
+  assert.equal(await endGroupIfPayerLeft({db, groupId: 'hist-nope', uid: 'hist-payer', now: NOW}), 'no-subscription');
+  assert.equal((await ref.get()).data().activeUntil, NOW + 27 * DAY, 'someone else leaving changes nothing');
+
+  assert.equal(await endGroupIfPayerLeft({db, groupId: 'hist-g5', uid: 'hist-payer', now: NOW}), 'ended');
+  const sub = (await ref.get()).data();
+  assert.equal(sub.ended, true);
+  assert.equal(statusAt(sub, NOW + 1000), 'inactive', 'hidden right away, data kept');
+  assert.equal(statusAt(sub, NOW + 8 * DAY), 'deleted', 'deletion follows the usual retention');
+  assert.equal(sub.deleteAfter, NOW + 7 * DAY);
+  assert.equal(await endGroupIfPayerLeft({db, groupId: 'hist-g5', uid: 'hist-payer', now: NOW + DAY}), 'already');
+
+  const renewal = applyBillingEvent(sub, {id: 'ev-x', at: NOW + 2 * DAY, type: 'RENEWAL', expiresAt: NOW + 40 * DAY});
+  assert.equal(renewal.changed, false);
+  assert.equal(renewal.reason, 'ended');
+});

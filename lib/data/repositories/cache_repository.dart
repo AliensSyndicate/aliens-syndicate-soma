@@ -26,5 +26,10 @@ abstract interface class CacheRepository {
 
   Future<void> saveActiveTrip(String uid, Map<String, dynamic>? trip);
 
+  /// Agendas de compartilhamento (só neste aparelho, por pessoa).
+  List<Map<String, dynamic>> schedules(String uid);
+
+  Future<void> saveSchedules(String uid, List<Map<String, dynamic>> schedules);
+
   Future<void> clear();
 }

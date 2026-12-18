@@ -58,10 +58,16 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
 
   Future<void> _leave(Group group) async {
     final AppLocalizations l10n = context.l10n;
+    // Titular de um grupo Plus ativo: sair encerra o grupo (sem transferência).
+    final GroupSubscription? sub = context.services.groups.subscriptionOf(group.id);
+    final bool payerLeaving =
+        sub != null && sub.isPayer(context.services.groups.uid);
     final bool ok = await showConfirmDialog(
       context,
       title: l10n.leaveGroupTitle(group.name),
-      message: group.memberIds.length <= 1
+      message: payerLeaving
+          ? l10n.leavePlusPayerBody
+          : group.memberIds.length <= 1
           ? l10n.groupLeaveLastBody
           : l10n.leaveGroupBody,
       confirmLabel: l10n.leaveGroup,

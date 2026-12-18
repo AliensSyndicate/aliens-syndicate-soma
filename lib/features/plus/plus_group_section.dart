@@ -106,6 +106,17 @@ class PlusGroupSection extends StatelessWidget {
                   onPressed: () =>
                       Navigator.of(context).pushNamed(AppRoutes.trip),
                 ),
+              if (s.statusAt(now) == GroupAccessStatus.active)
+                AppButton(
+                  key: const ValueKey<String>('group-schedule'),
+                  label: l10n.scheduleOpen,
+                  variant: AppButtonVariant.text,
+                  small: true,
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    AppRoutes.schedule,
+                    arguments: group.id,
+                  ),
+                ),
               if (!payer)
                 Padding(
                   padding: const EdgeInsets.only(top: Spacings.xs),

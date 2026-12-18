@@ -1531,7 +1531,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plusComingSoon =>
-      'Próximamente en los grupos Plus: historial de 30 días e informes, alertas inteligentes, seguir viaje, Modo Destino y uso compartido recurrente.';
+      'Próximamente en los grupos Plus: alertas de retraso y de patrones inusuales.';
 
   @override
   String plusTierPeople(int count) {
@@ -1845,4 +1845,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String notifDestStopped(String name, String place) {
     return '$name lleva un rato detenido(a) de camino a $place';
   }
+
+  @override
+  String get scheduleOpen => 'Agenda de uso compartido';
+
+  @override
+  String get scheduleIntro =>
+      'Comparte tu ubicación con este grupo solo en los días y horarios elegidos. Fuera de ellos se desactiva. Funciona en este teléfono, así que la app debe estar en ejecución para cambiar a la hora correcta.';
+
+  @override
+  String get scheduleToggle => 'Usar agenda';
+
+  @override
+  String scheduleStart(String time) {
+    return 'Desde $time';
+  }
+
+  @override
+  String scheduleEnd(String time) {
+    return 'Hasta $time';
+  }
+
+  @override
+  String get scheduleOvernight => 'Termina al día siguiente';
+
+  @override
+  String get scheduleSave => 'Guardar agenda';
+
+  @override
+  String get scheduleSaved => 'Agenda guardada';
+
+  @override
+  String get scheduleRemove => 'Quitar agenda';
+
+  @override
+  String get scheduleRemoved => 'Agenda quitada';
+
+  @override
+  String get scheduleNeedsPlus =>
+      'La agenda es un recurso Plus. Se pausa mientras este grupo no tenga Plus activo.';
+
+  @override
+  String get scheduleSummary => 'Compartiendo por agenda';
+
+  @override
+  String get leavePlusPayerBody =>
+      'Si sales, este grupo Plus termina: queda inactivo para todos ahora y se elimina según el plazo de retención habitual. No se puede transferir la titularidad. Salir NO cancela tu suscripción en la tienda; cancélala allí para dejar de pagar.';
+
+  @override
+  String get leavePlusPayerManage => 'Gestionar suscripción';
+
+  @override
+  String subscriptionEnded(String date) {
+    return 'Terminado porque saliste · se elimina el $date';
+  }
+
+  @override
+  String get plusBenefitHistory =>
+      'Historial de ubicación de 30 días e informes de desplazamiento';
+
+  @override
+  String get plusBenefitTrips =>
+      'Modo Destino, seguir viaje (con el consentimiento de la persona) y aviso de parada larga';
+
+  @override
+  String get plusBenefitSchedule =>
+      'Agenda recurrente de uso compartido por día y hora';
 }

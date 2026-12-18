@@ -54,6 +54,8 @@ function applyBillingEvent(sub, event, policy = POLICY) {
     return {sub: current, changed: false, reason: 'stale'};
   }
   if (current.purging) return {sub: current, changed: false, reason: 'purging'};
+  // O titular saiu: o grupo foi encerrado e renovações não o reativam.
+  if (current.ended) return {sub: current, changed: false, reason: 'ended'};
 
   const next = {...current, lastEventId: event.id, lastEventAt: event.at};
   switch (event.type) {
