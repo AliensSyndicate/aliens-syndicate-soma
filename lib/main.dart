@@ -13,6 +13,7 @@ import 'design/ui.dart';
 import 'features/auth/account.dart';
 import 'features/auth/firebase_boot.dart';
 import 'features/finance/data/store.dart';
+import 'features/notifications/background_settle.dart';
 import 'features/notifications/reminders.dart';
 
 Future<void> main() async {
@@ -69,6 +70,7 @@ class _RootState extends State<Root> {
           ? 'local'
           : 'uid_${sha256.convert(utf8.encode(user.uid))}';
       final box = await Hive.openBox<String>(key);
+      unawaited(rememberActiveBox(key));
       if (v != version || !mounted) return;
       final local = Store(box, reminders: widget.reminders);
       if (user != null) sync = Sync(user, local)..start();

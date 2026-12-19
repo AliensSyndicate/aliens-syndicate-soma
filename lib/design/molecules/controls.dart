@@ -157,6 +157,8 @@ void showMessage(
       SnackBar(
         content: Text(text),
         duration: undo == null ? Motion.message : Motion.undo,
+        // Com ação, o Flutter mantém a faixa até alguém dispensar e ignora a duração.
+        persist: false,
         action: undo == null
             ? null
             : SnackBarAction(label: S.undo, onPressed: undo),
@@ -182,11 +184,7 @@ class CreateButton extends StatelessWidget {
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: const Mark(
-        Symbols.add,
-        color: InkTone.canvas,
-        size: Dim.createIcon,
-      ),
+      icon: const Mark(Symbols.add, color: InkTone.canvas),
     ),
   );
 }

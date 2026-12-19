@@ -14,8 +14,8 @@ abstract final class Dim {
       captionWidth = 80,
       chart = 8,
       avatar = 40,
+      sealIcon = 16,
       avatarRadius = avatar / 2,
-      createIcon = 32,
       nav = tap,
       compact = 375;
 }

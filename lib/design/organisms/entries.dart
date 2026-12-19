@@ -20,6 +20,8 @@ class Entries extends StatelessWidget {
   final String? doneSeal;
   // Com este callback, a bolinha à esquerda conclui o lançamento.
   final Future<void> Function(Occurrence)? onComplete;
+  // Com este, a bolinha de um lançamento concluído o reabre.
+  final Future<void> Function(Occurrence)? onReopen;
   const Entries(
     this.title,
     this.entries,
@@ -31,6 +33,7 @@ class Entries extends StatelessWidget {
     this.registry = false,
     this.doneSeal,
     this.onComplete,
+    this.onReopen,
   });
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,7 @@ class Entries extends StatelessWidget {
                 doneSeal: doneSeal,
                 onTap: onTap,
                 onComplete: onComplete,
+                onReopen: onReopen,
               ),
             ),
         ]),
@@ -75,7 +79,7 @@ class _EntryTile extends StatefulWidget {
   final bool showDate, registry;
   final String? doneSeal;
   final void Function(Occurrence) onTap;
-  final Future<void> Function(Occurrence)? onComplete;
+  final Future<void> Function(Occurrence)? onComplete, onReopen;
   const _EntryTile({
     super.key,
     required this.item,
@@ -85,6 +89,7 @@ class _EntryTile extends StatefulWidget {
     required this.doneSeal,
     required this.onTap,
     required this.onComplete,
+    required this.onReopen,
   });
 
   @override
@@ -112,6 +117,21 @@ class _EntryTileState extends State<_EntryTile> {
       if (!mounted) return;
     }
     await widget.onComplete!(item);
+    if (mounted) setState(() => stage = _Stage.idle);
+  }
+
+  // Desmarca a bolinha e reabre. Fora da lista de planejados, o card some.
+  Future<void> reopen() async {
+    if (stage != _Stage.idle) return;
+    setState(() => stage = _Stage.marked);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    if (widget.doneSeal == null) {
+      setState(() => stage = _Stage.fading);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      if (!mounted) return;
+    }
+    await widget.onReopen!(item);
     if (mounted) setState(() => stage = _Stage.idle);
   }
 
@@ -167,7 +187,7 @@ class _EntryTileState extends State<_EntryTile> {
             child: Row(
               spacing: Gap.s,
               children: [
-                if (widget.onComplete != null)
+                if (widget.onComplete != null || widget.onReopen != null)
                   Padding(
                     padding: const EdgeInsets.only(left: Gap.xs, right: Gap.s),
                     child: _check(context, tone),
@@ -209,7 +229,19 @@ class _EntryTileState extends State<_EntryTile> {
                         runSpacing: Gap.xs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Seal(b.income ? S.income : S.expense, tone),
+                          IconSeal(
+                            b.income
+                                ? Symbols.entryIncome
+                                : Symbols.entryExpense,
+                            tone,
+                            b.income ? S.income : S.expense,
+                          ),
+                          if (b.reminder != null)
+                            IconSeal(
+                              Symbols.reminder,
+                              InkTone.blue,
+                              S.reminder,
+                            ),
                           if (!widget.registry)
                             Seal(statusLabel, _statusColor(context, status)),
                           if (!widget.registry &&
@@ -238,31 +270,34 @@ class _EntryTileState extends State<_EntryTile> {
   Widget _check(BuildContext context, Color tone) {
     final done = item.remaining == 0;
     final marked = stage != _Stage.idle;
+    final filled = done && !marked;
     return Tooltip(
-      message: S.conclude,
+      message: done ? S.undo : S.conclude,
       child: InkWell(
         customBorder: const CircleBorder(),
         enableFeedback: false,
-        onTap: done ? null : complete,
+        onTap: done
+            ? (widget.onReopen == null ? null : reopen)
+            : (widget.onComplete == null ? null : complete),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: 28,
           height: 28,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: done
+            color: filled
                 ? tone
-                : marked
+                : marked && !done
                 ? context.ink
                 : null,
-            border: done
+            border: filled
                 ? null
                 : Border.all(
                     color: marked ? context.ink : context.elementSecondary,
                     width: Lines.field,
                   ),
           ),
-          child: done
+          child: filled
               ? const Mark(Symbols.check, color: InkTone.canvas, size: 16)
               : null,
         ),

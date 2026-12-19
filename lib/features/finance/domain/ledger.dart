@@ -252,6 +252,23 @@ class Ledger {
   Series find(Occurrence item) =>
       series.singleWhere((s) => s.id == item.series.id);
 
+  /// Procura pelo id `série/índice`, o mesmo gravado no payload das notificações.
+  Occurrence? occurrence(String id) {
+    final cut = id.lastIndexOf('/');
+    final index = cut < 0 ? null : int.tryParse(id.substring(cut + 1));
+    if (index == null) return null;
+    final owner = id.substring(0, cut);
+    return series.where((s) => s.id == owner).firstOrNull?.at(index);
+  }
+
+  /// Quita o que falta da ocorrência; false se não existe ou já está quitada.
+  bool settle(String id, DateTime date) {
+    final item = occurrence(id);
+    if (item == null || item.remaining <= 0) return false;
+    pay(item, item.remaining, date);
+    return true;
+  }
+
   void create(
     Bill bill, {
     Frequency frequency = Frequency.once,

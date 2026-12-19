@@ -66,14 +66,12 @@ class Editor extends StatefulWidget {
   final Bill initial;
   final Frequency frequency;
   final Occurrence? item;
-  final Scope scope;
   const Editor(
     this.store,
     this.initial, {
     super.key,
     this.item,
     this.frequency = Frequency.monthly,
-    this.scope = Scope.current,
   });
   @override
   State<Editor> createState() => _EditorState();
@@ -117,8 +115,29 @@ class _EditorState extends State<Editor> {
 
   String? partsIssue(String text) =>
       InputRules.installments(text, parseCents(amount.text));
+  int? get reminder =>
+      notify ? time.hour * 60 + time.minute - advance * 1440 : null;
+
+  // Na edição, o salvar só vale se algum campo ou anexo mudou.
+  bool get changed =>
+      widget.item == null ||
+      name.text.trim() != b.name ||
+      parseCents(amount.text) != b.amount ||
+      bank.text.trim() != b.bank ||
+      notes.text.trim() != b.notes ||
+      income != b.income ||
+      date != b.due ||
+      currency != b.currency ||
+      category != b.category ||
+      method != b.method ||
+      card != b.card ||
+      account != b.account ||
+      reminder != b.reminder ||
+      pending.isNotEmpty ||
+      removed.isNotEmpty;
   bool get canSave =>
       !saving &&
+      changed &&
       name.text.trim().isNotEmpty &&
       InputRules.safeText(name.text) == null &&
       InputRules.safeText(bank.text) == null &&
@@ -149,6 +168,12 @@ class _EditorState extends State<Editor> {
         ? int.parse(everyText.text.trim())
         : 1;
     final cat = category;
+    var scope = Scope.current;
+    if (widget.item != null) {
+      final chosen = await chooseScope(context, widget.item!, false);
+      if (chosen == null || !mounted) return;
+      scope = chosen;
+    }
     setState(() {
       saving = true;
       error = null;
@@ -176,11 +201,11 @@ class _EditorState extends State<Editor> {
         description: b.description,
         notes: notes.text.trim(),
         attachments: [...attachments, ...stored],
-        reminder: notify ? time.hour * 60 + time.minute - advance * 1440 : null,
+        reminder: reminder,
       );
       await widget.store.write((book) {
         if (widget.item != null) {
-          book.change(widget.item!, widget.scope, bill);
+          book.change(widget.item!, scope, bill);
         } else {
           book.create(
             bill,
@@ -204,6 +229,36 @@ class _EditorState extends State<Editor> {
     }
   }
 
+  Future<void> remove() async {
+    final item = widget.item!;
+    final scope = await chooseScope(context, item, true);
+    if (scope == null || !mounted) return;
+    if (!await confirmMovement(context, S.remove, S.deleteWarning) ||
+        !mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      final undo = widget.store.removalUndo(item);
+      await widget.store.write((book) => book.change(item, scope, null));
+      navigator.pop(true);
+      showMessage(
+        messenger,
+        S.deleted,
+        undo: () async {
+          try {
+            await undo();
+          } catch (_) {
+            showMessage(messenger, S.restoreFailed);
+          }
+        },
+      );
+    } catch (_) {
+      if (mounted) setState(() => error = S.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -215,11 +270,20 @@ class _EditorState extends State<Editor> {
             spacing: Gap.s,
             children: [
               if (error != null) ErrorLabel(error!),
-              SaveButton(onPressed: canSave ? save : null),
+              SaveButton(
+                label: widget.item == null ? S.save : S.edit,
+                onPressed: canSave ? save : null,
+              ),
+              if (widget.item != null)
+                boxAction(
+                  onPressed: saving ? null : remove,
+                  title: S.remove,
+                  color: InkTone.blue,
+                ),
             ],
           );
           return PageFrame(
-            header: TitleHeader(widget.item == null ? S.newEntry : S.edit),
+            header: TitleHeader(widget.item == null ? S.newEntry : S.editEntry),
             footer: action,
             child: _form(context),
           );
@@ -632,153 +696,7 @@ Future<Scope?> chooseScope(
   );
 }
 
-// Linha de detalhe: rótulo em destaque à esquerda e valor à direita.
-Widget _detailRow(String label, String value, {Color? color}) => Row(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  spacing: Gap.m,
-  children: [
-    Text(label, style: Type.lead),
-    Expanded(
-      child: Text(
-        value,
-        textAlign: TextAlign.right,
-        style: Type.body.merge(Type.digits).copyWith(color: color),
-      ),
-    ),
-  ],
-);
-
-Widget _detailSection(BuildContext context, String title) =>
-    Text(title, style: Type.small.copyWith(color: context.secondary));
-
-/// Detalhes do lançamento. Em [registry] (aba Todos) mostra o cadastro, sem
-/// data, restante nem histórico, e só oferece editar e excluir.
-Future<void> details(
-  BuildContext context,
-  Store store,
-  Occurrence item, {
-  bool registry = false,
-}) async {
-  final b = registry ? item.series.base : item.bill;
-  final done = item.remaining == 0;
-  final result = await movementSheet<String>(
-    context,
-    title: b.name,
-    child: Theme(
-      data: formTheme(context, InkTone.blue),
-      child: Builder(
-        builder: (sheet) => stack([
-          _detailRow(
-            b.income ? S.income : S.expense,
-            money(b.amount, b.currency),
-            color: b.income ? context.success : context.error,
-          ),
-          if (!registry)
-            _detailRow(b.income ? S.entryDate : S.date, shortDate(b.due)),
-          if (b.category.isNotEmpty) _detailRow(S.category, b.category),
-          if (b.method.isNotEmpty) _detailRow(S.method, b.method),
-          if (b.card.isNotEmpty) _detailRow(S.cardField, b.card),
-          if (b.account.isNotEmpty) _detailRow(S.accountField, b.account),
-          if (b.bank.isNotEmpty) _detailRow(S.bank, b.bank),
-          if (item.series.frequency != Frequency.once)
-            _detailRow(
-              S.repeat,
-              item.series.frequency == Frequency.custom
-                  ? '${S.repeatEvery} ${item.series.every} ${unitName(item.series.unit)}'
-                  : S.frequencies[item.series.frequency.index],
-            ),
-          if (!registry)
-            _detailRow(S.remaining, money(item.remaining, b.currency)),
-          if (b.notes.isNotEmpty) _detailRow(S.notes, b.notes),
-          if (!registry && item.payments.isNotEmpty) ...[
-            const Divider(),
-            _detailSection(context, S.history),
-            for (final p in item.payments)
-              _detailRow(shortDate(p.date), money(p.amount, b.currency)),
-          ],
-          if (b.attachments.isNotEmpty) ...[
-            const Divider(),
-            _detailSection(context, S.attachments),
-            for (final a in b.attachments)
-              itemTile(
-                flush: true,
-                title: AppText(a.name),
-                onTap: () => openAttachment(context, a),
-              ),
-          ],
-          SaveButton(
-            label: registry
-                ? S.edit
-                : done
-                ? S.undo
-                : S.conclude,
-            onPressed: () => Navigator.pop(
-              sheet,
-              registry
-                  ? 'edit'
-                  : done
-                  ? 'undo'
-                  : 'complete',
-            ),
-          ),
-          if (!registry)
-            boxAction(
-              onPressed: () => Navigator.pop(sheet, 'edit'),
-              title: S.edit,
-              color: InkTone.blue,
-            ),
-          boxAction(
-            onPressed: () => Navigator.pop(sheet, 'delete'),
-            title: S.remove,
-            color: InkTone.blue,
-          ),
-        ]),
-      ),
-    ),
-  );
-  if (result == null || !context.mounted) return;
-  if (result == 'undo' || result == 'complete') {
-    try {
-      await store.write(
-        (book) => result == 'undo'
-            ? book.reopen(item)
-            : book.pay(item, item.remaining, DateTime.now()),
-      );
-    } catch (_) {
-      if (context.mounted) message(context, S.error);
-    }
-    return;
-  }
-  final scope = await chooseScope(context, item, result == 'delete');
-  if (scope == null || !context.mounted) return;
-  if (result == 'edit') {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => Editor(store, item.bill, item: item, scope: scope),
-      ),
+Future<void> openEntry(BuildContext context, Store store, Occurrence item) =>
+    Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => Editor(store, item.bill, item: item)),
     );
-    return;
-  }
-  if (!await confirmMovement(context, S.remove, S.deleteWarning) ||
-      !context.mounted) {
-    return;
-  }
-  try {
-    final undo = store.removalUndo(item);
-    await store.write((book) => book.change(item, scope, null));
-    if (!context.mounted) return;
-    showMessage(
-      ScaffoldMessenger.of(context),
-      S.deleted,
-      undo: () async {
-        try {
-          await undo();
-        } catch (_) {
-          if (context.mounted) message(context, S.restoreFailed);
-        }
-      },
-    );
-  } catch (_) {
-    if (context.mounted) message(context, S.error);
-  }
-}

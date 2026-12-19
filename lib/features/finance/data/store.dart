@@ -37,7 +37,16 @@ class Store extends ChangeNotifier {
 
   bool scheduleError = false;
   Store(this.box, {this.reminders})
-    : book = Ledger.decode(box.get('ledger', defaultValue: Ledger().encode())!);
+    : book = Ledger.decode(
+        box.get('ledger', defaultValue: Ledger().encode())!,
+      ) {
+    reminders?.onSettle = settle;
+  }
+
+  Future<void> settle(String id) async {
+    if ((book.occurrence(id)?.remaining ?? 0) <= 0) return;
+    await write((next) => next.settle(id, DateTime.now()));
+  }
 
   Future<void> write(void Function(Ledger) operation) async {
     if (writing) throw StateError('busy');
@@ -55,31 +64,18 @@ class Store extends ChangeNotifier {
     await schedule();
   }
 
-  Future<void> postpone(Occurrence item) async {
-    await box.put(
-      'later/${item.id}',
-      DateTime.now().add(const Duration(hours: 1)).toIso8601String(),
-    );
-    await schedule();
-  }
-
   Future<void> schedule() async {
     if (reminders == null) return;
     try {
-      final postponed = <String, DateTime>{};
+      // Sobras do antigo "Adiar 1 hora"; as chaves entram na sincronização.
       for (final key
           in box.keys
               .whereType<String>()
               .where((k) => k.startsWith('later/'))
               .toList()) {
-        final when = DateTime.tryParse(box.get(key) ?? '');
-        if (when != null && when.isAfter(DateTime.now())) {
-          postponed[key.substring(6)] = when;
-        } else {
-          await box.delete(key);
-        }
+        await box.delete(key);
       }
-      await reminders!.schedule(book, postponed);
+      await reminders!.schedule(book);
       scheduleError = false;
     } catch (_) {
       scheduleError = true;

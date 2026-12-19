@@ -35,14 +35,21 @@ class Management extends StatefulWidget {
 class _ManagementState extends State<Management> {
   int filter = 0;
 
-  void open(Occurrence o) =>
-      details(context, widget.store, o, registry: filter == 2);
+  void open(Occurrence o) => openEntry(context, widget.store, o);
 
   Future<void> complete(Occurrence o) async {
     try {
       await widget.store.write(
         (book) => book.pay(o, o.remaining, DateTime.now()),
       );
+    } catch (_) {
+      if (mounted) showMessage(ScaffoldMessenger.of(context), S.error);
+    }
+  }
+
+  Future<void> reopen(Occurrence o) async {
+    try {
+      await widget.store.write((book) => book.reopen(o));
     } catch (_) {
       if (mounted) showMessage(ScaffoldMessenger.of(context), S.error);
     }
@@ -98,6 +105,7 @@ class _ManagementState extends State<Management> {
         registry: registry,
         doneSeal: planned ? S.done : null,
         onComplete: registry ? null : complete,
+        onReopen: registry ? null : reopen,
       ),
     );
 

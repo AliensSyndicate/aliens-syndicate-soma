@@ -4,7 +4,6 @@ import '../design/ui.dart';
 import '../features/calendar/calendar.dart';
 import '../features/finance/data/store.dart';
 import '../features/finance/domain/ledger.dart';
-import '../features/finance/domain/money.dart';
 import '../features/finance/domain/dates.dart';
 import '../features/finance/presentation/editor.dart';
 import '../features/finance/presentation/management.dart';
@@ -13,6 +12,7 @@ import '../features/shopping/cart.dart';
 import '../features/shopping/page.dart';
 import '../features/calculators/page.dart';
 import '../features/auth/account.dart';
+import '../features/notifications/background_settle.dart';
 import '../features/settings/settings.dart';
 
 class Shell extends StatefulWidget {
@@ -60,29 +60,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final response = store.reminders?.action.value;
     if (response == null) return;
     store.reminders?.action.value = null;
-    final parts = response.payload?.split('/');
-    if (parts == null || parts.length != 2) return;
-    final series = store.book.series
-        .where((s) => s.id == parts.first)
-        .firstOrNull;
-    final item = series?.at(int.tryParse(parts.last) ?? -1);
-    if (item == null || item.remaining <= 0) return;
     try {
-      if (response.actionId == 'later') {
-        await store.postpone(item);
-        if (mounted && !store.scheduleError) message(context, S.snoozed);
-      } else if (response.actionId == 'settle') {
-        final amount = money(item.remaining, item.bill.currency);
-        if (await confirmMovement(
-              context,
-              S.settle,
-              '${item.bill.name} · $amount\n${S.settleQuestion}',
-            ) &&
-            mounted) {
-          await store.write((l) => l.pay(item, item.remaining, DateTime.now()));
-        }
-      } else {
-        open(item);
+      final id = response.payload;
+      if (response.actionId == settleAction && id != null) {
+        await store.settle(id);
+      } else if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        setState(() => tab = 2);
       }
     } catch (_) {
       if (mounted) message(context, S.error);
@@ -114,7 +98,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   void choose(DateTime d) => setState(() => date = d);
-  void open(Occurrence o) => details(context, store, o);
+  void open(Occurrence o) => openEntry(context, store, o);
   Widget page() {
     final book = store.book;
     final start = mode == 1 ? weekStart(date) : date;

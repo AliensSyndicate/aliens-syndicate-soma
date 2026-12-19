@@ -77,6 +77,9 @@ abstract final class Symbols {
   static const bank = HugeIcons.strokeRoundedBank;
   static const money = HugeIcons.strokeRoundedMoney03;
   static const bell = HugeIcons.strokeRoundedNotification02;
+  static const entryExpense = HugeIcons.strokeRoundedArrowDown04;
+  static const entryIncome = HugeIcons.strokeRoundedArrowUp04;
+  static const reminder = HugeIcons.strokeRoundedBell;
   static const tabs = [home, calendar, wallet, cart, tools],
       categories = [home, bag, car, health, money, tag, bank, receipt];
 }
