@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../ui.dart';
+import '../foundation.dart';
+import '../molecules/content.dart';
 import '../../features/finance/domain/ledger.dart';
 import '../../features/finance/domain/money.dart';
-import '../../features/calendar/calendar.dart';
+import '../date_formats.dart';
 
 class Entries extends StatelessWidget {
   final String title, empty;
@@ -40,7 +41,7 @@ class Entries extends StatelessWidget {
             children: [
               CircleAvatar(
                 backgroundColor: context.base,
-                radius: Dim.avatar / 2,
+                radius: Dim.avatarRadius,
                 child: Mark(
                   icon >= 0
                       ? Symbols.categories[icon]

@@ -37,7 +37,7 @@ class Settings extends StatelessWidget {
         }
       } catch (_) {
         if (messenger.mounted) {
-          messenger.showSnackBar(const SnackBar(content: Text(S.loginError)));
+          showMessage(messenger, S.loginError);
         }
       }
     }
@@ -64,12 +64,9 @@ class Settings extends StatelessWidget {
         label(context, S.authHint),
         primary(S.loginGoogle, () => auth(false)),
         if (const bool.fromEnvironment("APPLE_LOGIN"))
-          OutlinedButton(
-            onPressed: () => auth(true),
-            child: const Text(S.loginApple),
-          ),
+          outlineAction(onPressed: () => auth(true), title: S.loginApple),
       ] else
-        TextButton(onPressed: () => auth(null), child: const Text(S.logout)),
+        textAction(onPressed: () => auth(null), title: S.logout),
     ]);
   }
 }
@@ -78,12 +75,12 @@ Future<void> resolve(BuildContext context, Sync sync) async {
   final choice = await sheet<Resolution>(
     context,
     stack(S.sync.last, [
-      const Text(S.chooseVersion),
+      const AppText(S.chooseVersion),
       for (final r in Resolution.values)
         if (const bool.fromEnvironment("APPLE_LOGIN"))
-          OutlinedButton(
+          outlineAction(
             onPressed: () => Navigator.pop(context, r),
-            child: Text(r == Resolution.device ? S.device : S.remote),
+            title: r == Resolution.device ? S.device : S.remote,
           ),
     ]),
   );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-import '../ui.dart';
+import '../tokens/tokens.dart';
 
 class Mark extends StatelessWidget {
   final Glyph glyph;
@@ -33,105 +33,55 @@ Widget digits(String value, {TextStyle style = Type.lead, Color? color}) =>
         ),
       ),
     );
-Widget panel(
-  BuildContext context,
-  List<Widget> children, {
-  Color? color,
-  EdgeInsets padding = Pad.panel,
-}) => Container(
-  width: double.infinity,
-  padding: padding,
-  decoration: BoxDecoration(
-    color: color ?? context.surface,
-    borderRadius: Corners.panel,
-  ),
-  child: Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    spacing: Gap.s,
-    children: children,
-  ),
-);
-Widget heading(String title, [Widget? trailing]) => Row(
-  children: [
-    Expanded(child: Text(title, style: Type.lead)),
-    ?trailing,
-  ],
-);
-Widget pair(String title, String value, {Color? color}) => Row(
-  spacing: Gap.s,
-  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  children: [
-    Flexible(child: Text(title)),
-    Flexible(child: digits(value, color: color)),
-  ],
-);
-Widget primary(String title, VoidCallback? onTap, {Glyph? glyph}) =>
-    FilledButton(
-      onPressed: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: Gap.s,
-        children: [
-          if (glyph != null) Mark(glyph, color: InkTone.black),
-          Flexible(child: Text(title)),
-        ],
-      ),
-    );
-void message(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+
+class ErrorLabel extends StatelessWidget {
+  final String text;
+  const ErrorLabel(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: Type.error(context.error));
 }
 
-ThemeData appTheme(bool dark) {
-  final surface = dark ? InkTone.coal : InkTone.white;
-  final ink = dark ? InkTone.white : InkTone.black;
-  final base = dark ? InkTone.night : InkTone.canvas;
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: InkTone.lime,
-        brightness: dark ? Brightness.dark : Brightness.light,
-      ).copyWith(
-        primary: dark ? InkTone.lime : InkTone.success,
-        onPrimary: dark ? InkTone.black : InkTone.white,
-        surface: surface,
-        onSurface: ink,
-        surfaceContainerHigh: surface,
-        surfaceContainerLow: base,
-        secondaryContainer: InkTone.lime,
-        onSecondaryContainer: InkTone.black,
-        error: dark ? InkTone.pink : InkTone.error,
-      );
-  return ThemeData(
-    colorScheme: scheme,
-    scaffoldBackgroundColor: base,
-    visualDensity: VisualDensity.standard,
-    dividerTheme: DividerThemeData(
-      color: ink.withValues(alpha: Alpha.tint),
-      thickness: Lines.thin,
+class StatusMark extends StatelessWidget {
+  final bool round;
+  final Color color;
+  const StatusMark({super.key, required this.round, required this.color});
+  @override
+  Widget build(BuildContext context) => Container(
+    width: Dim.mark,
+    height: Dim.mark,
+    decoration: BoxDecoration(
+      color: color,
+      shape: round ? BoxShape.circle : BoxShape.rectangle,
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: InkTone.lime,
-        foregroundColor: InkTone.black,
-        minimumSize: const Size(0, Dim.tap),
-        textStyle: Type.lead,
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: base,
-      border: OutlineInputBorder(
-        borderSide: BorderSide.none,
-        borderRadius: Corners.field,
-      ),
-    ),
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: surface,
-      showDragHandle: true,
-    ),
-    iconTheme: IconThemeData(color: ink, size: Dim.icon),
   );
+}
+
+class AppText extends StatelessWidget {
+  final String value;
+  final TextStyle style;
+  final TextAlign? textAlign;
+  final bool muted;
+  const AppText(
+    this.value, {
+    super.key,
+    this.style = Type.body,
+    this.textAlign,
+    this.muted = false,
+  });
+  @override
+  Widget build(BuildContext context) => Text(
+    value,
+    style: muted ? style.copyWith(color: context.secondary) : style,
+    textAlign: textAlign,
+  );
+}
+
+class LoadingIndicator extends StatelessWidget {
+  final bool linear;
+  const LoadingIndicator({super.key, this.linear = false});
+  @override
+  Widget build(BuildContext context) => linear
+      ? const LinearProgressIndicator()
+      : const CircularProgressIndicator();
 }

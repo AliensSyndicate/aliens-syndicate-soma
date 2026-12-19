@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../ui.dart';
+import '../foundation.dart';
 
 Widget field(
   String name,
@@ -35,6 +35,7 @@ Widget select<T>(
 ) => DropdownButtonFormField<T>(
   key: ValueKey((label, value)),
   initialValue: value,
+  icon: const Mark(Symbols.down),
   isExpanded: true,
   decoration: InputDecoration(labelText: label),
   items: [

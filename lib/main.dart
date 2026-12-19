@@ -96,7 +96,7 @@ class _RootState extends State<Root> {
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(S.loadError),
+                      const AppText(S.loadError),
                       primary(
                         S.retry,
                         () => open(
@@ -107,7 +107,7 @@ class _RootState extends State<Root> {
                       ),
                     ],
                   )
-                : const CircularProgressIndicator(),
+                : const LoadingIndicator(),
           ),
         ),
       );

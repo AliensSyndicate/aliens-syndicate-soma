@@ -179,7 +179,7 @@ class _CalculatorsState extends State<Calculators> {
       input(S.charges),
     ],
     primary(S.calculate, run),
-    if (error != null) Text(error!, style: TextStyle(color: context.error)),
+    if (error != null) ErrorLabel(error!),
     for (final v in result.entries) pair(v.key, v.value),
   ]);
 }

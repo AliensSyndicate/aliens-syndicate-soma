@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../design/ui.dart';
-import '../design/organisms/entries.dart';
 import '../features/calendar/calendar.dart';
 import '../features/finance/data/store.dart';
 import '../features/finance/domain/ledger.dart';
@@ -144,174 +143,55 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
-      final compact =
-          MediaQuery.sizeOf(context).width < Dim.compact ||
-          MediaQuery.textScalerOf(context).scale(TypeSize.body) > TypeSize.lead;
       final user = widget.sync?.user;
       final name = user?.displayName ?? user?.email ?? '';
       final photo = user?.photoURL;
-      return Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Dim.rail),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: Pad.page,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
-                            style: Type.heading,
-                          ),
-                        ),
-                        if (tab < 3)
-                          action(
-                            S.assistant,
-                            Symbols.assistant,
-                            () => sheet(
-                              context,
-                              Assistant(store.book, currency, edit),
-                            ),
-                          ),
-                        IconButton(
-                          tooltip: S.settings,
-                          onPressed: () => sheet(
-                            context,
-                            Settings(
-                              store,
-                              widget.sync,
-                              widget.account,
-                              widget.theme,
-                              currency,
-                              (v) {
-                                store.box.put('currency', v);
-                                setState(() => currency = v);
-                              },
-                              widget.changeTheme,
-                            ),
-                          ),
-                          icon: name.isEmpty
-                              ? const Mark(Symbols.settings)
-                              : CircleAvatar(
-                                  radius: Dim.avatar / 2,
-                                  foregroundImage: photo == null
-                                      ? null
-                                      : NetworkImage(photo),
-                                  child: Text(
-                                    name.characters.first.toUpperCase(),
-                                  ),
-                                ),
-                        ),
-                        if (tab < 3)
-                          if (compact)
-                            IconButton.filled(
-                              tooltip: S.newEntry,
-                              style: IconButton.styleFrom(
-                                backgroundColor: InkTone.lime,
-                              ),
-                              onPressed: add,
-                              icon: const Mark(
-                                Symbols.add,
-                                color: InkTone.black,
-                              ),
-                            )
-                          else
-                            primary(S.newButton, add, glyph: Symbols.add),
-                      ],
-                    ),
-                  ),
-                  if (store.scheduleError)
-                    Text(
-                      S.scheduleError,
-                      style: TextStyle(color: context.error),
-                    ),
-                  if (store.status == SyncState.offline ||
-                      store.status == SyncState.conflict)
-                    TextButton(
-                      onPressed: () => store.status == SyncState.conflict
-                          ? resolve(context, widget.sync!)
-                          : widget.sync?.run(),
-                      child: Text(
-                        S.sync[store.status.index],
-                        style: TextStyle(color: context.error),
-                      ),
-                    ),
-                  Expanded(
-                    child: tab == 3
-                        ? Padding(padding: Pad.page, child: page())
-                        : ListView(
-                            key: ValueKey(tab),
-                            padding: Pad.page,
-                            children: [page()],
-                          ),
-                  ),
-                ],
-              ),
+      return PageFrame(
+        header: PageHeader(
+          title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
+          name: name,
+          photo: photo,
+          settings: () => sheet(
+            context,
+            Settings(
+              store,
+              widget.sync,
+              widget.account,
+              widget.theme,
+              currency,
+              (v) {
+                store.box.put('currency', v);
+                setState(() => currency = v);
+              },
+              widget.changeTheme,
             ),
           ),
+          assistant: tab < 3
+              ? () => sheet(context, Assistant(store.book, currency, edit))
+              : null,
+          add: tab < 3 ? add : null,
         ),
-        bottomNavigationBar: Material(
-          color: context.surface,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: Pad.tile,
-              child: Row(
-                children: [
-                  for (final e in S.tabs.indexed)
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: e.$1 == tab,
-                        label: e.$2,
-                        child: InkWell(
-                          onTap: () => setState(() => tab = e.$1),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: Gap.xs,
-                            children: [
-                              Container(
-                                width: Dim.tap,
-                                height: Gap.wide,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  borderRadius: Corners.pill,
-                                  color: tab == e.$1 ? InkTone.lime : null,
-                                ),
-                                child: Mark(
-                                  Symbols.tabs[e.$1],
-                                  color: tab == e.$1
-                                      ? InkTone.black
-                                      : context.secondary,
-                                ),
-                              ),
-                              ExcludeSemantics(
-                                child: Text(
-                                  e.$2,
-                                  style: Type.small.copyWith(
-                                    color: tab == e.$1
-                                        ? context.ink
-                                        : context.secondary,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+        alerts: [
+          if (store.scheduleError) ErrorLabel(S.scheduleError),
+          if (store.status == SyncState.offline ||
+              store.status == SyncState.conflict)
+            textAction(
+              onPressed: () => store.status == SyncState.conflict
+                  ? resolve(context, widget.sync!)
+                  : widget.sync?.run(),
+              title: S.sync[store.status.index],
+              destructive: true,
             ),
-          ),
+        ],
+        navigation: TabBarMenu(
+          labels: S.tabs,
+          icons: Symbols.tabs,
+          tab: tab,
+          onSelect: (index) => setState(() => tab = index),
         ),
+        scrollable: tab != 3,
+        pageKey: ValueKey(tab),
+        child: page(),
       );
     },
   );

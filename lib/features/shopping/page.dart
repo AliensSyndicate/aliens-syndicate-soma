@@ -34,7 +34,7 @@ class _ShoppingState extends State<Shopping> {
           [
             if (!budget) field(S.quantity, quantity, integer: true),
             field(budget ? S.available : S.unitPrice, amount, number: true),
-            if (error != null) Text(error!, style: TextStyle(color: c.error)),
+            if (error != null) ErrorLabel(error!),
             primary(S.save, () {
               final value = parseCents(amount.text);
               final n = int.tryParse(quantity.text) ?? 0;
@@ -91,10 +91,7 @@ class _ShoppingState extends State<Shopping> {
                   : context.success,
             ),
           ] else
-            TextButton(
-              onPressed: () => edit(budget: true),
-              child: const Text(S.noBudget),
-            ),
+            textAction(onPressed: () => edit(budget: true), title: S.noBudget),
         ]),
         primary(S.addItem, () => edit(), glyph: Symbols.add),
         Expanded(
@@ -103,10 +100,10 @@ class _ShoppingState extends State<Shopping> {
               if (cart.items.isEmpty)
                 Center(child: label(context, S.emptyCart)),
               for (final e in cart.items.indexed)
-                ListTile(
+                itemTile(
                   onTap: () => edit(index: e.$1),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${e.$2.quantity} × ${money(e.$2.price)}'),
+                  flush: true,
+                  title: AppText('${e.$2.quantity} × ${money(e.$2.price)}'),
                   subtitle: digits(money(e.$2.subtotal)),
                   trailing: action(
                     S.remove,
@@ -121,13 +118,13 @@ class _ShoppingState extends State<Shopping> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton(
+              textAction(
                 onPressed: () async {
                   if (await confirm(context, S.clearQuestion) && mounted) {
                     setState(cart.clear);
                   }
                 },
-                child: const Text(S.clear),
+                title: S.clear,
               ),
               primary(S.finish, () async {
                 if (await widget.save(cart.total) && mounted) {

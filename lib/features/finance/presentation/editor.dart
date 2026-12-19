@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../design/ui.dart';
-import '../../calendar/calendar.dart';
 import '../data/store.dart';
 import '../domain/dates.dart';
 import '../domain/ledger.dart';
@@ -129,11 +128,11 @@ class _EditorState extends State<Editor> {
         ),
         field(S.name, name, required: true),
         field(S.amount, amount, number: true, required: true),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
+        itemTile(
+          flush: true,
           leading: const Mark(Symbols.calendar),
-          title: Text(income ? S.entryDate : S.date),
-          trailing: Text(shortDate(date), style: Type.lead),
+          title: AppText(income ? S.entryDate : S.date),
+          trailing: AppText(shortDate(date), style: Type.lead),
           onTap: () async {
             final picked = await pickDate(context, date);
             if (picked != null) setState(() => date = picked);
@@ -145,9 +144,8 @@ class _EditorState extends State<Editor> {
               for (final v in Frequency.values) v: S.frequencies[v.index],
             }, (v) => setState(() => repeat = v)),
           if (!income && repeat == Frequency.once)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(S.installments),
+            toggleTile(
+              title: S.installments,
               value: split,
               onChanged: (v) => setState(() {
                 split = v;
@@ -156,9 +154,8 @@ class _EditorState extends State<Editor> {
             ),
           if (split) field(S.parts, parts, integer: true, required: true),
           if (!split)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(income ? S.collected : S.settled),
+            toggleTile(
+              title: income ? S.collected : S.settled,
               value: paid,
               onChanged: (v) => setState(() => paid = v),
             ),
@@ -173,24 +170,14 @@ class _EditorState extends State<Editor> {
         }, (v) => setState(() => category = v)),
         if (category == S.customCategory) ...[
           field(S.customCategory, custom, required: true),
-          Wrap(
-            children: [
-              for (final e in Symbols.categories.indexed)
-                IconButton(
-                  isSelected: e.$1 == icon,
-                  style: IconButton.styleFrom(
-                    backgroundColor: e.$1 == icon ? InkTone.lime : null,
-                  ),
-                  onPressed: () => setState(() => icon = e.$1),
-                  tooltip: '${S.icon} ${e.$1 + 1}',
-                  icon: Mark(e.$2, color: e.$1 == icon ? InkTone.black : null),
-                ),
-            ],
+          glyphPicker(
+            Symbols.categories,
+            icon,
+            (index) => setState(() => icon = index),
           ),
         ],
-        ExpansionTile(
-          title: const Text(S.optional),
-          tilePadding: EdgeInsets.zero,
+        ExpandableSection(
+          title: S.optional,
           initiallyExpanded:
               notify ||
               currency != 'BRL' ||
@@ -211,18 +198,17 @@ class _EditorState extends State<Editor> {
                   '': S.methods.first,
                   ...choices(S.methods.skip(1)),
                 }, (v) => setState(() => method = v)),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(S.reminder),
+                toggleTile(
+                  title: S.reminder,
                   value: notify,
                   onChanged: (v) => setState(() => notify = v),
                 ),
                 if (notify) ...[
                   label(context, S.reminderHint),
                   field(S.daysBefore, days, integer: true),
-                  ListTile(
-                    title: const Text(S.time),
-                    trailing: Text(time.format(context)),
+                  itemTile(
+                    title: const AppText(S.time),
+                    trailing: AppText(time.format(context)),
                     onTap: () async {
                       final picked = await showTimePicker(
                         context: context,
@@ -236,7 +222,7 @@ class _EditorState extends State<Editor> {
             ),
           ],
         ),
-        if (error != null) Text(error!, style: TextStyle(color: context.error)),
+        if (error != null) ErrorLabel(error!),
         primary(S.save, saving ? null : save, glyph: Symbols.check),
       ]),
     );
@@ -256,8 +242,8 @@ Future<Scope?> chooseScope(
         if (deletion ||
             s == Scope.current ||
             s == Scope.future && o.series.end == null)
-          ListTile(
-            title: Text(S.scope[s.index]),
+          itemTile(
+            title: AppText(S.scope[s.index]),
             onTap: () => Navigator.pop(context, s),
           ),
     ]),
@@ -290,13 +276,14 @@ Future<void> details(BuildContext context, Store store, Occurrence item) async {
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextButton(
+          textAction(
             onPressed: () => Navigator.pop(context, 'edit'),
-            child: const Text(S.edit),
+            title: S.edit,
           ),
-          TextButton(
+          textAction(
             onPressed: () => Navigator.pop(context, 'delete'),
-            child: Text(S.remove, style: TextStyle(color: context.error)),
+            title: S.remove,
+            destructive: true,
           ),
         ],
       ),
@@ -314,15 +301,15 @@ Future<void> details(BuildContext context, Store store, Occurrence item) async {
         builder: (c, update) => stack(b.income ? S.collect : S.partial, [
           pair(S.remaining, money(item.remaining, b.currency)),
           field(S.amount, input, number: true),
-          ListTile(
-            title: Text(b.income ? S.collectionDate : S.paymentDate),
-            subtitle: Text(shortDate(date)),
+          itemTile(
+            title: AppText(b.income ? S.collectionDate : S.paymentDate),
+            subtitle: AppText(shortDate(date)),
             onTap: () async {
               final value = await pickDate(c, date, last: DateTime.now());
               if (value != null) update(() => date = value);
             },
           ),
-          if (error != null) Text(error!, style: TextStyle(color: c.error)),
+          if (error != null) ErrorLabel(error!),
           primary(
             S.confirm,
             saving
@@ -363,24 +350,17 @@ Future<void> details(BuildContext context, Store store, Occurrence item) async {
     final undo = store.removalUndo(item);
     await store.write((book) => book.change(item, scope, null));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text(S.deleted),
-          duration: Motion.undo,
-          action: SnackBarAction(
-            label: S.undo,
-            onPressed: () async {
-              try {
-                await undo();
-              } catch (_) {
-                if (context.mounted) message(context, S.restoreFailed);
-              }
-            },
-          ),
-        ),
-      );
+    showMessage(
+      ScaffoldMessenger.of(context),
+      S.deleted,
+      undo: () async {
+        try {
+          await undo();
+        } catch (_) {
+          if (context.mounted) message(context, S.restoreFailed);
+        }
+      },
+    );
   } catch (_) {
     if (context.mounted) message(context, S.error);
   }

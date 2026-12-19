@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../ui.dart';
+import '../foundation.dart';
+import '../molecules/controls.dart';
 
 Future<T?> sheet<T>(BuildContext context, Widget content) =>
     showModalBottomSheet<T>(
@@ -32,10 +33,7 @@ Future<bool> confirm(BuildContext context, String prompt) => showDialog<bool>(
   builder: (c) => AlertDialog(
     title: Text(prompt, style: Type.lead),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(c, false),
-        child: const Text(S.cancel),
-      ),
+      textAction(onPressed: () => Navigator.pop(c, false), title: S.cancel),
       primary(S.confirm, () => Navigator.pop(c, true)),
     ],
   ),

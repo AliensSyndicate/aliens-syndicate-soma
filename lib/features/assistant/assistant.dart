@@ -170,15 +170,15 @@ class _AssistantState extends State<Assistant> {
     field(S.question, input, hint: S.hint),
     Wrap(
       children: [
-        TextButton(
+        textAction(
           onPressed: busy ? null : dictate,
-          child: Text(listening ? S.close : S.voice),
+          title: listening ? S.close : S.voice,
         ),
-        TextButton(onPressed: busy ? null : image, child: const Text(S.image)),
+        textAction(onPressed: busy ? null : image, title: S.image),
       ],
     ),
-    if (busy) const LinearProgressIndicator(),
-    if (result.isNotEmpty) Text(result, style: Type.lead),
+    if (busy) const LoadingIndicator(linear: true),
+    if (result.isNotEmpty) AppText(result, style: Type.lead),
     primary(S.ask, busy ? null : ask),
   ]);
 }

@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 typedef Glyph = List<List<dynamic>>;
 
 abstract final class Symbols {
+  static const down = HugeIcons.strokeRoundedArrowDown01;
   static const home = HugeIcons.strokeRoundedHome01;
   static const calendar = HugeIcons.strokeRoundedCalendar03;
   static const wallet = HugeIcons.strokeRoundedWallet02;

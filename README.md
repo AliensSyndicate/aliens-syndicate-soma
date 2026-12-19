@@ -1,3 +1,3 @@
-# soma
+# Soma
 
 A new Flutter project.

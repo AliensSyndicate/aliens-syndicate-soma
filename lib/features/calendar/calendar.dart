@@ -1,15 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
 
-String shortDate(DateTime d) => DateFormat('dd/MM/yyyy', 'pt_BR').format(d);
-String monthName(DateTime d) =>
-    toBeginningOfSentenceCase(DateFormat('MMMM yyyy', 'pt_BR').format(d));
 DateTime weekStart(DateTime d) => addDays(d, -(d.weekday % 7));
 DateTime moveDate(DateTime d, int mode, int delta) => switch (mode) {
   0 => addDays(d, delta),
@@ -50,82 +46,17 @@ class Calendar extends StatelessWidget {
       MediaQuery.textScalerOf(context).scale(TypeSize.body) + Gap.xxl,
     );
     Widget cell(DateTime d) {
-      final isSelected = d == selected;
-      final outside = d.month != selected.month;
       final items = marks[d] ?? [];
-      final overdue = items.any((o) => o.overdue(today));
-      final text = isSelected
-          ? InkTone.black
-          : outside
-          ? context.secondary
-          : context.ink;
       return Expanded(
-        child: Semantics(
-          button: true,
-          selected: isSelected,
-          label: MaterialLocalizations.of(context).formatFullDate(d),
-          value: items.isEmpty ? null : '${items.length} ${S.accounts}',
-          child: InkWell(
-            borderRadius: Corners.field,
-            onTap: () => onSelect(d),
-            child: Center(
-              child: AnimatedContainer(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : Motion.quick,
-                height: height,
-                width: height,
-                decoration: BoxDecoration(
-                  color: isSelected ? InkTone.lime : null,
-                  shape: BoxShape.circle,
-                  border: d == today && !isSelected
-                      ? Border.all(color: context.ink, width: Lines.thin)
-                      : null,
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ExcludeSemantics(
-                      child: Text(
-                        '${d.day}',
-                        style: Type.body
-                            .merge(Type.digits)
-                            .copyWith(
-                              fontWeight: isSelected || d == today
-                                  ? Weight.bold
-                                  : Weight.medium,
-                              color: text,
-                            ),
-                      ),
-                    ),
-                    if (items.isNotEmpty)
-                      Positioned(
-                        bottom: Gap.xs,
-                        child: Row(
-                          spacing: Gap.xs,
-                          children: [
-                            for (final income
-                                in items.map((o) => o.bill.income).toSet())
-                              Container(
-                                width: Dim.mark,
-                                height: Dim.mark,
-                                decoration: BoxDecoration(
-                                  color: overdue && !isSelected
-                                      ? context.error
-                                      : text,
-                                  shape: income
-                                      ? BoxShape.circle
-                                      : BoxShape.rectangle,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        child: CalendarCell(
+          d: d,
+          selected: selected,
+          today: today,
+          count: items.length,
+          overdue: items.any((o) => o.overdue(today)),
+          markers: items.map((o) => o.bill.income).toSet(),
+          height: height,
+          onSelect: onSelect,
         ),
       );
     }
@@ -140,17 +71,14 @@ class Calendar extends StatelessWidget {
                 final date = await pickDate(context, selected);
                 if (date != null) onSelect(date);
               },
-              child: Text(
+              child: AppText(
                 mode == 0 ? shortDate(selected) : monthName(selected),
                 style: Type.heading,
               ),
             ),
           ),
           if (selected != today)
-            TextButton(
-              onPressed: () => onSelect(today),
-              child: const Text(S.today),
-            ),
+            textAction(onPressed: () => onSelect(today), title: S.today),
           action(
             S.previous,
             Symbols.prev,
@@ -169,10 +97,7 @@ class Calendar extends StatelessWidget {
             for (final name in S.week)
               Expanded(
                 child: Center(
-                  child: Text(
-                    name,
-                    style: Type.small.copyWith(color: context.secondary),
-                  ),
+                  child: AppText(name, style: Type.small, muted: true),
                 ),
               ),
           ],
@@ -188,6 +113,6 @@ class Calendar extends StatelessWidget {
           ],
         ),
       ],
-    ], padding: const EdgeInsets.fromLTRB(Gap.m, Gap.s, Gap.m, Gap.m));
+    ], padding: Pad.calendar);
   }
 }

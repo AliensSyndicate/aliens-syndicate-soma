@@ -22,8 +22,9 @@ class Reminders {
       ),
     );
     final launch = await plugin.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp == true)
+    if (launch?.didNotificationLaunchApp == true) {
       action.value = launch?.notificationResponse;
+    }
   }
 
   Future<bool> request() async {

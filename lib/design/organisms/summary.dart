@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../ui.dart';
+import '../foundation.dart';
+import '../molecules/content.dart';
 import '../../features/finance/domain/ledger.dart';
 import '../../features/finance/domain/money.dart';
 

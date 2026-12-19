@@ -33,7 +33,7 @@ abstract final class S {
       incomes = "Receitas",
       expenses = "Despesas",
       period = "Período";
-  static const title = 'Calendário de Contas',
+  static const title = 'Soma',
       tabs = ['Início', 'Calendário', 'Gestão', 'Carrinho', 'Cálculos'],
       views = ['Dia', 'Semana', 'Mês'],
       week = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'],

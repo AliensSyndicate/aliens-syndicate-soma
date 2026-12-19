@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../design/ui.dart';
-import '../../design/organisms/entries.dart';
-import '../../design/organisms/summary.dart';
 import '../calendar/calendar.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';

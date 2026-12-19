@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../design/ui.dart';
-import '../../../design/organisms/summary.dart';
-import '../../../design/organisms/entries.dart';
-import '../../calendar/calendar.dart';
 import '../data/store.dart';
 import '../domain/dates.dart';
 import '../domain/ledger.dart';
@@ -56,7 +53,7 @@ class _ManagementState extends State<Management> {
               number: e.$1 == 3 || e.$1 >= 5,
               maxLength: e.$1 == 5 ? 4 : null,
             ),
-          if (error != null) Text(error!, style: TextStyle(color: c.error)),
+          if (error != null) ErrorLabel(error!),
           primary(
             S.save,
             busy
@@ -118,18 +115,11 @@ class _ManagementState extends State<Management> {
     final book = widget.store.book;
     final r = Report(book, date, widget.currency);
     final sum = r.expectedIncome + r.expectedExpense;
-    Widget bar(String name, int value, int total) => Column(
-      spacing: Gap.s,
-      children: [
-        pair(name, money(value, widget.currency)),
-        LinearProgressIndicator(
-          value: total == 0 ? 0 : value / total,
-          minHeight: Dim.chart,
-          borderRadius: Corners.pill,
-          backgroundColor: context.base,
-          color: context.success,
-        ),
-      ],
+    Widget bar(String name, int value, int total) => progressPair(
+      context,
+      name,
+      money(value, widget.currency),
+      total == 0 ? 0 : value / total,
     );
     return Column(
       spacing: Gap.m,
@@ -142,7 +132,7 @@ class _ManagementState extends State<Management> {
               () => widget.change(addMonths(date, -1)),
             ),
             Expanded(
-              child: Text(
+              child: AppText(
                 monthName(date),
                 style: Type.lead,
                 textAlign: TextAlign.center,
@@ -188,11 +178,11 @@ class _ManagementState extends State<Management> {
           heading(S.cards, action(S.card, Symbols.add, card)),
           label(context, S.manual),
           for (final card in book.cards)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
+            itemTile(
+              flush: true,
               leading: const Mark(Symbols.card),
-              title: Text("${card['name']} • ${card['last']}"),
-              subtitle: Text("${S.due} ${card['due']}"),
+              title: AppText("${card['name']} • ${card['last']}"),
+              subtitle: AppText("${S.due} ${card['due']}"),
               trailing: action(S.invoice, Symbols.add, () {
                 final title = "${S.invoice} ${card['name']} • ${card['last']}";
                 if (r.entries.any((o) => o.bill.name == title)) {
