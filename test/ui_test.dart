@@ -146,7 +146,16 @@ void main() {
       matching: find.byType(TextButton),
     );
     expect(create.width, create.height);
-    expect(create.height, t.getSize(pill.first).height);
+    expect(
+      create.height,
+      t
+          .getSize(
+            find
+                .descendant(of: pill.first, matching: find.byType(Material))
+                .first,
+          )
+          .height,
+    );
     await t.tap(find.byType(CreateButton));
     await t.pumpAndSettle();
     expect(find.byType(TitleHeader), findsOneWidget);

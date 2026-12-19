@@ -179,6 +179,8 @@ class CreateButton extends StatelessWidget {
         shape: const CircleBorder(),
         backgroundColor: InkTone.blue,
         padding: Pad.none,
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       icon: const Mark(
         Symbols.add,

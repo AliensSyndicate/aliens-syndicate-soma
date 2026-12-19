@@ -8,7 +8,16 @@ class OptionButtons<T extends Object> extends StatelessWidget {
   final Map<T, String> options;
   final T value;
   final ValueChanged<T> onChanged;
-  const OptionButtons(this.options, this.value, this.onChanged, {super.key});
+
+  /// Sem a área de toque extra do Material, para a altura ser a do botão visível.
+  final bool snug;
+  const OptionButtons(
+    this.options,
+    this.value,
+    this.onChanged, {
+    super.key,
+    this.snug = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +31,7 @@ class OptionButtons<T extends Object> extends StatelessWidget {
             selected: option.key == value,
             child: TextButton(
               style: TextButton.styleFrom(
+                tapTargetSize: snug ? MaterialTapTargetSize.shrinkWrap : null,
                 padding: Pad.page,
                 foregroundColor: option.key == value
                     ? InkTone.canvas

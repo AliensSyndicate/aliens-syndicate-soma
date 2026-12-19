@@ -131,6 +131,7 @@ class _ManagementState extends State<Management> {
                   {0: S.scheduled, 1: S.concluded, 2: S.all},
                   filter,
                   (v) => setState(() => filter = v),
+                  snug: true,
                 ),
               ),
               CreateButton(label: widget.createLabel, onTap: widget.onCreate),
