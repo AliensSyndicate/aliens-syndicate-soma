@@ -29,6 +29,8 @@ void main() {
   ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[2]));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
 
@@ -76,6 +78,8 @@ void main() {
     t,
   ) async {
     await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();

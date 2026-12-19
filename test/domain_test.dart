@@ -6,12 +6,10 @@ import 'package:soma/features/finance/domain/money.dart';
 import 'package:soma/features/finance/domain/ledger.dart';
 import 'package:soma/features/finance/domain/dates.dart';
 import 'package:soma/features/finance/data/store.dart';
-import 'package:soma/features/assistant/interpret.dart';
 import 'package:soma/features/calculators/engine.dart';
 import 'package:soma/features/shopping/cart.dart';
 import 'package:soma/features/home/home.dart';
 import 'package:soma/features/auth/account.dart';
-import 'package:soma/design/tokens/strings.dart';
 
 void main() {
   final d = DateTime(2028, 1, 31);
@@ -120,29 +118,6 @@ void main() {
     expect(c.remaining, -20);
     c.clear();
     expect(c.total, 0);
-  });
-  test('Assistente interpreta sem persistir', () {
-    final l = Ledger();
-    final r = answer(
-      'Adiciona uma conta de internet de 120 reais, todo mês, vencendo dia 10, e me lembra dia 8 às 9 horas.',
-      '',
-      l,
-      d,
-      'BRL',
-    );
-    expect(r.bill?.amount, 12000);
-    expect(r.bill?.name, 'internet');
-    expect(r.frequency, Frequency.monthly);
-    expect(r.bill?.due, DateTime(2028, 2, 10));
-    expect(r.bill?.reminder, 540 - 2880);
-    expect(l.series, isEmpty);
-    for (final q in ['Quanto gastei este mês?', 'Quanto paguei?']) {
-      expect(answer(q, 'adicionar', l, d, 'BRL').text, startsWith(S.paid));
-    }
-    expect(answer('Abra meu e-mail', 'gasto', l, d, 'BRL').text, S.unknown);
-    expect(answer('Adiciona internet', '', l, d, 'BRL').bill, isNull);
-    expect(parseDate('amanhã', d), DateTime(2028, 2, 1));
-    expect(parseDate('31/02/2028', d), isNull);
   });
   test('Alteração remota impede salvar edição antiga', () {
     final a = Ledger()..create(bill);

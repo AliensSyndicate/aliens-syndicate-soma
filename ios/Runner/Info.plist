@@ -35,12 +35,6 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Dite uma pergunta sobre suas contas.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Selecione um comprovante para leitura local.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Converta sua voz em texto para revisão.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

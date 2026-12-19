@@ -12,7 +12,7 @@ O diretório inicial não contém aplicativo ou APK. O aparelho identificado é 
 - Dinheiro em centavos inteiros, por moeda. Série com data de origem, periodicidade, limite opcional e exceções por ocorrência. Identidade estável por série e índice. Movimentos parciais datados, independentes. Parcelas com resto distribuído em ordem. Resultado realizado pela data do movimento, projeção pelo realizado mais o restante previsto no mês. Calendário por vencimento.
 - Repositório local com gravação antes da atualização da tela. Carrinho em memória. Calculadoras independentes. Confirmação editável antes de gravar. Cálculos determinísticos.
 - A futura integração Firebase deve isolar dados por UID, manter perfil em users/{uid}, restringir as regras ao proprietário e registrar versões, exclusões e operações idempotentes. Antes de ativar a sincronização definir como resolver conflitos e migrar dados locais. Nenhum envio automático nesta validação.
-- Assistente atrás de um contrato de interpretação sem acesso de escrita. Definir versão, quantização, distribuição e orçamento de memória do Qwen com benchmarks. Decidir voz, leitura local de documentos, respostas faladas, anexos e perfis antes de ativá-los.
+- Sem assistente de IA no app: nada de interpretação por modelo, voz ou leitura de comprovantes.
 
 ### Propostas a validar
 

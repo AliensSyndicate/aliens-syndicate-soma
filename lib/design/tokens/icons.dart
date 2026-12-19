@@ -69,7 +69,6 @@ abstract final class Symbols {
   static const card = HugeIcons.strokeRoundedCreditCard;
   static const chart = HugeIcons.strokeRoundedChartBarLine;
   static const settings = HugeIcons.strokeRoundedSettings02;
-  static const assistant = HugeIcons.strokeRoundedAiChat02;
   static const receipt = HugeIcons.strokeRoundedInvoice01;
   static const tag = HugeIcons.strokeRoundedTag01;
   static const car = HugeIcons.strokeRoundedCar01;

@@ -14,7 +14,6 @@ import '../features/shopping/page.dart';
 import '../features/calculators/page.dart';
 import '../features/auth/account.dart';
 import '../features/settings/settings.dart';
-import '../features/assistant/assistant.dart';
 
 class Shell extends StatefulWidget {
   final Store store;
@@ -173,22 +172,22 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
           name: name,
           photo: photo,
-          settings: () => sheet(
-            context,
-            title: S.settings,
-            child: Settings(store, widget.sync, widget.account, currency, (v) {
-              store.box.put('currency', v);
-              setState(() => currency = v);
-            }),
-          ),
-          assistant: tab < 3
-              ? () => sheet(
+          settings: tab == 2
+              ? null
+              : () => sheet(
                   context,
-                  title: S.assistant,
-                  size: SheetSize.full,
-                  child: Assistant(store.book, currency, edit),
-                )
-              : null,
+                  title: S.settings,
+                  child: Settings(
+                    store,
+                    widget.sync,
+                    widget.account,
+                    currency,
+                    (v) {
+                      store.box.put('currency', v);
+                      setState(() => currency = v);
+                    },
+                  ),
+                ),
         ),
         alerts: [
           if (store.scheduleError) ErrorLabel(S.scheduleError),

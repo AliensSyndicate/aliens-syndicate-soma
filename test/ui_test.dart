@@ -81,11 +81,6 @@ void main() {
         Theme.of(t.element(find.byType(Scaffold).first)).brightness,
         Brightness.dark,
       );
-      await t.tap(find.byTooltip(S.tabs.first));
-      await t.pumpAndSettle();
-      await t.tap(find.byTooltip(S.assistant));
-      await t.pumpAndSettle();
-      expect(find.text(S.question), findsOneWidget);
     });
   }
   testWidgets('Menu centralizado com espaçamento de 16 e criação em Gestão', (
