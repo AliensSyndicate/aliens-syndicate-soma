@@ -3,15 +3,15 @@ const creditCardMethod = 'Cartão de crédito';
 
 /// Formas que saem de uma conta bancária cadastrada.
 const accountMethods = <String>{
-  'Cartão de débito',
-  'Débito automático',
   'Pix',
-  'Boleto bancário',
+  'Débito automático',
   'Transferência bancária',
+  'Boleto bancário',
   'Cheque',
+  'Cashback',
+  'Pontos e milhas',
 };
 
-/// Formas de pagamento disponíveis no lançamento.
 const paymentMethods = <String>[
   'Dinheiro',
   'Pix',

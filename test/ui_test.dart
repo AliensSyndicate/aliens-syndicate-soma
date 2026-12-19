@@ -301,11 +301,11 @@ void main() {
       );
       Color accent() =>
           Theme.of(t.element(find.text(S.save))).colorScheme.primary;
-      expect(accent(), InkTone.red);
+      expect(accent(), InkTone.blue);
       await t.enterText(find.byKey(const ValueKey(S.name)), 'Exemplo');
       await t.tap(find.text(S.income));
       await t.pumpAndSettle();
-      expect(accent(), InkTone.green);
+      expect(accent(), InkTone.blue);
       expect(find.text('Exemplo'), findsOneWidget);
       await t.tap(find.text(S.frequencies[5]));
       await t.pumpAndSettle();

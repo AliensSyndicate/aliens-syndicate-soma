@@ -49,7 +49,7 @@ Widget boxAction({
         top: BorderSide(color: InkTone.border, width: Lines.thin),
         left: BorderSide(color: InkTone.border, width: Lines.thin),
         right: BorderSide(color: InkTone.border, width: Lines.thin),
-        bottom: BorderSide(color: InkTone.border, width: Lines.field),
+        bottom: BorderSide(color: InkTone.border, width: Gap.xs),
       ),
     ),
     child: Material(
@@ -177,7 +177,7 @@ class CreateButton extends StatelessWidget {
       onPressed: onTap,
       style: IconButton.styleFrom(
         shape: const CircleBorder(),
-        backgroundColor: InkTone.green,
+        backgroundColor: InkTone.blue,
         padding: Pad.none,
       ),
       icon: const Mark(
@@ -235,7 +235,8 @@ class NavigationItem extends StatelessWidget {
 
 class SaveButton extends StatelessWidget {
   final VoidCallback? onPressed;
-  const SaveButton({super.key, required this.onPressed});
+  final String label;
+  const SaveButton({super.key, required this.onPressed, this.label = S.save});
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +260,7 @@ class SaveButton extends StatelessWidget {
             disabledForegroundColor: InkTone.muted,
             shape: RoundedRectangleBorder(borderRadius: Corners.field),
           ),
-          child: const Text(S.save),
+          child: Text(label),
         ),
       ),
     );

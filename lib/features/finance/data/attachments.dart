@@ -6,7 +6,6 @@ import 'package:uuid/uuid.dart';
 
 import '../domain/ledger.dart';
 
-/// Tipos aceitos como anexo: PDF, Word e fotos.
 const attachmentTypes = [
   'pdf',
   'doc',
@@ -35,7 +34,6 @@ Future<List<PlatformFile>> pickAttachments() => FilePicker.pickFiles(
   allowedExtensions: attachmentTypes,
 );
 
-/// Copia o arquivo para a pasta do app e devolve a referência gravada na conta.
 Future<Attachment> storeAttachment(String sourcePath, String name) async {
   final dir = await _folder();
   final id = const Uuid().v4();

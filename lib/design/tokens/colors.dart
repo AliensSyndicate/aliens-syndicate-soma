@@ -12,6 +12,7 @@ abstract final class InkTone {
       green = Color(0xFF93D333),
       deepGreen = Color(0xFF79B933),
       blue = Color(0xFF49C0F8),
+      deepBlue = Color(0xFF3A8FC8),
       purple = Color(0xFF9069CD),
       lilac = Color(0xFFCE82FF),
       red = Color(0xFFEE5555),
@@ -25,6 +26,7 @@ extension Palette on BuildContext {
   Color get surface => InkTone.panel;
   Color get base => InkTone.canvas;
   Color get secondary => InkTone.muted;
+  Color get elementSecondary => InkTone.border;
   Color get error => InkTone.red;
   Color get success => InkTone.green;
   Color get warning => InkTone.yellow;

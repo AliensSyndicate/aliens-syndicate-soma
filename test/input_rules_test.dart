@@ -41,8 +41,14 @@ void main() {
     }
     expect(InputRules.expiry('12/30'), isNull);
     expect(InputRules.expiry('13/30'), isNotNull);
-    expect(InputRules.lastDigits('0012'), isNull);
-    expect(InputRules.lastDigits('123'), isNotNull);
+    expect(InputRules.day('05'), isNull);
+    expect(InputRules.day('5'), isNotNull);
+    expect(InputRules.day('32'), isNotNull);
+    expect(InputRules.cardNumber('4111 1111 1111 1111'), isNull);
+    expect(InputRules.cardNumber('4111 1111 1111 1112'), isNotNull);
+    expect(InputRules.cardNumber('4111 1111'), isNotNull);
+    expect(InputRules.holderName('MARIA S SILVA'), isNull);
+    expect(InputRules.holderName('1234'), isNotNull);
     expect(InputRules.integer('32', max: 31), isNotNull);
     expect(InputRules.safeText('1234 5678 9012 3456'), isNotNull);
   });

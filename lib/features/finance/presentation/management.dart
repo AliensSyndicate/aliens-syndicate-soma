@@ -5,7 +5,8 @@ import '../data/store.dart';
 import '../domain/dates.dart';
 import '../domain/ledger.dart';
 import '../domain/money.dart';
-import 'validation.dart';
+import 'editor.dart';
+import 'registry.dart';
 
 class Management extends StatefulWidget {
   final Store store;
@@ -29,95 +30,140 @@ class Management extends StatefulWidget {
 
 class _ManagementState extends State<Management> {
   int filter = 0;
-  Future<void> card() async {
-    final fields = [
-      S.nickname,
-      S.bank,
-      S.brand,
-      S.limit,
-      S.expiry,
-      S.last,
-      S.closing,
-      S.due,
-    ];
-    final inputs = List.generate(fields.length, (_) => TextEditingController());
-    final form = GlobalKey<FormState>();
-    String? error;
-    var busy = false;
-    await sheet(
-      context,
-      title: S.card,
-      size: SheetSize.full,
-      child: Form(
-        key: form,
-        child: StatefulBuilder(
-          builder: (c, update) => stack([
-            for (final e in fields.indexed)
-              field(
-                e.$2,
-                inputs[e.$1],
-                currency: e.$1 == 3 ? widget.currency : null,
-                integer: e.$1 >= 5,
-                required: e.$1 == 0 || e.$1 >= 3,
-                validate: switch (e.$1) {
-                  3 => (text) => InputRules.amount(text, allowZero: true),
-                  4 => InputRules.expiry,
-                  5 => InputRules.lastDigits,
-                  6 || 7 => (text) => InputRules.integer(text, max: 31),
-                  _ => InputRules.safeText,
-                },
-                maxLength: e.$1 == 5 ? 4 : null,
-              ),
-            if (error != null) ErrorLabel(error!),
-            primary(
-              S.save,
-              busy
-                  ? null
-                  : () async {
-                      if (!form.currentState!.validate()) return;
-                      final v = inputs.map((c) => c.text.trim()).toList();
-                      final limit = parseCents(v[3])!;
-                      update(() => busy = true);
-                      try {
-                        await widget.store.write(
-                          (book) => book.cards.add({
-                            'name': v[0],
-                            'bank': v[1],
-                            'brand': v[2],
-                            'limit': limit,
-                            'expiry': v[4],
-                            'last': v[5],
-                            'closing': int.parse(v[6]),
-                            'due': int.parse(v[7]),
-                          }),
-                        );
-                        if (c.mounted) Navigator.pop(c);
-                      } catch (_) {
-                        if (c.mounted) {
-                          update(() {
-                            busy = false;
-                            error = S.error;
-                          });
-                        }
-                      }
-                    },
-            ),
-          ]),
-        ),
-      ),
-    );
+
+  void open(Occurrence o) =>
+      details(context, widget.store, o, registry: filter == 2);
+
+  Future<void> complete(Occurrence o) async {
+    try {
+      await widget.store.write(
+        (book) => book.pay(o, o.remaining, DateTime.now()),
+      );
+    } catch (_) {
+      if (mounted) showMessage(ScaffoldMessenger.of(context), S.error);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final date = widget.date;
     final book = widget.store.book;
-    final r = Report(book, date, widget.currency);
+    final now = DateTime.now();
+    final today = day(now);
+    final all = book.range(
+      DateTime(2000),
+      addMonths(today, 12),
+      currency: widget.currency,
+    );
+    final planned = all
+        .where((o) => o.remaining > 0 || day(o.bill.due).isAfter(today))
+        .toList();
+    final late = planned.where((o) => o.overdue(now)).toList();
+    final days = <DateTime, List<Occurrence>>{};
+    for (final o in planned) {
+      if (!o.overdue(now)) (days[day(o.bill.due)] ??= []).add(o);
+    }
+    final done = all.where((o) => o.remaining == 0).toList()
+      ..sort((a, b) => b.bill.due.compareTo(a.bill.due));
+    // Um item por cadastro: o próximo em aberto ou, sem ele, o último.
+    final bySeries = <String, Occurrence>{};
+    for (final o in all) {
+      final current = bySeries[o.series.id];
+      if (current == null || current.remaining == 0) bySeries[o.series.id] = o;
+    }
+    final names = bySeries.values.toList()
+      ..sort(
+        (a, b) => a.series.base.name.toLowerCase().compareTo(
+          b.series.base.name.toLowerCase(),
+        ),
+      );
+
+    AnimatedItem list(
+      Object key,
+      List<Occurrence> items,
+      String title, {
+      bool showDate = true,
+      bool registry = false,
+      bool planned = false,
+    }) => AnimatedItem(
+      key,
+      Entries(
+        title,
+        items,
+        open,
+        showDate: showDate,
+        registry: registry,
+        doneSeal: planned ? S.done : null,
+        onComplete: registry ? null : complete,
+      ),
+    );
+
+    final body = switch (filter) {
+      0 => [
+        if (late.isNotEmpty) list('late', late, S.statuses[3], planned: true),
+        for (final e in days.entries)
+          list(
+            e.key,
+            e.value,
+            relativeDate(e.key, now),
+            showDate: false,
+            planned: true,
+          ),
+        if (late.isEmpty && days.isEmpty) list('empty', const [], S.scheduled),
+      ],
+      1 => [list('done', done, S.concluded)],
+      _ => [list('all', names, '', registry: true)],
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OptionButtons<int>(
+          {0: S.scheduled, 1: S.concluded, 2: S.all},
+          filter,
+          (v) => setState(() => filter = v),
+        ),
+        AnimatedItems(body, key: ValueKey(filter), gap: Gap.m),
+      ],
+    );
+  }
+}
+
+// Visão do mês (previstos, resultado, cartões e contas), fora da tela de lançamentos por enquanto.
+class Overview extends StatelessWidget {
+  final Store store;
+  final DateTime date;
+  final String currency;
+  final ValueChanged<DateTime> change;
+  final Future<bool> Function(Bill) edit;
+  const Overview(
+    this.store,
+    this.date,
+    this.currency,
+    this.change,
+    this.edit, {
+    super.key,
+  });
+
+  Future<void> card(BuildContext context) async {
+    await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => NewCardPage(store, currency)),
+    );
+  }
+
+  Future<void> account(BuildContext context) async {
+    await Navigator.of(context)
+        .push<String>(MaterialPageRoute(builder: (_) => NewAccountPage(store)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final book = store.book;
+    final r = Report(book, date, currency);
     final sum = r.expectedIncome + r.expectedExpense;
     Widget bar(String name, int value, int total) => progressPair(
       context,
       name,
-      money(value, widget.currency),
+      money(value, currency),
       total == 0 ? 0 : value / total,
     );
     return Column(
@@ -125,11 +171,7 @@ class _ManagementState extends State<Management> {
       children: [
         Row(
           children: [
-            action(
-              S.previous,
-              Symbols.prev,
-              () => widget.change(addMonths(date, -1)),
-            ),
+            action(S.previous, Symbols.prev, () => change(addMonths(date, -1))),
             Expanded(
               child: AppText(
                 monthName(date),
@@ -137,14 +179,10 @@ class _ManagementState extends State<Management> {
                 textAlign: TextAlign.center,
               ),
             ),
-            action(
-              S.next,
-              Symbols.next,
-              () => widget.change(addMonths(date, 1)),
-            ),
+            action(S.next, Symbols.next, () => change(addMonths(date, 1))),
           ],
         ),
-        Summary(r, widget.currency),
+        Summary(r, currency),
         panel(context, [
           heading(S.expected),
           bar(S.incomes, r.expectedIncome, sum),
@@ -156,25 +194,8 @@ class _ManagementState extends State<Management> {
               bar(e.key.isEmpty ? S.none : e.key, e.value, r.expectedExpense),
           ],
         ]),
-        picker(
-          [S.all, S.pending, S.late],
-          filter,
-          (v) => setState(() => filter = v),
-        ),
-        Entries(
-          S.accounts,
-          r.entries
-              .where(
-                (o) =>
-                    filter == 0 ||
-                    (filter == 1 ? o.remaining > 0 : o.overdue(DateTime.now())),
-              )
-              .toList(),
-          widget.open,
-          categories: book.categories,
-        ),
         panel(context, [
-          heading(S.cards, action(S.card, Symbols.add, card)),
+          heading(S.cards, action(S.card, Symbols.add, () => card(context))),
           label(context, S.manual),
           for (final card in book.cards)
             itemTile(
@@ -196,16 +217,23 @@ class _ManagementState extends State<Management> {
                     DateTime(date.year, date.month + 1, 0).day,
                   ),
                 );
-                widget.edit(
-                  Bill(
-                    title,
-                    0,
-                    due,
-                    bank: card['bank'],
-                    currency: widget.currency,
-                  ),
+                edit(
+                  Bill(title, 0, due, bank: card['bank'], currency: currency),
                 );
               }),
+            ),
+        ]),
+        panel(context, [
+          heading(
+            S.bankAccount,
+            action(S.newAccount, Symbols.add, () => account(context)),
+          ),
+          for (final a in book.accounts)
+            itemTile(
+              flush: true,
+              leading: const Mark(Symbols.bank),
+              title: AppText("${a['name']}"),
+              subtitle: AppText("${a['bank']}"),
             ),
         ]),
       ],

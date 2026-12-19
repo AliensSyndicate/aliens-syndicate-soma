@@ -1,11 +1,6 @@
-// users/{uid}: uid, nome, e-mail, foto e provedor são strings limitadas.
-// createdAt é imutável. updatedAt corresponde à hora do servidor.
-// entries/{id}: um documento por atividade (ou por configurações: {uid}_settings).
-// Campos: uid (dono), deleted (bool; registro removido não é apagado, fica vazio),
-// payload (JSON privado), revision (inteiro), operation (UUID) e updatedAt.
-// Só o dono lê e grava, e a gravação é transacional.
-// users/{uid}/data/ledger é o caminho antigo, só leitura, usado para migrar.
-// O conteúdo financeiro é validado pelo app, não é consultado pelo servidor.
+// Registro removido fica vazio, porque as regras não permitem apagar documentos.
+// O conteúdo financeiro é validado pelo app, não pelo servidor.
+// users/{uid}/data/ledger é o caminho antigo, só leitura, usado na migração.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -41,6 +36,33 @@ service cloud.firestore {
       match /data/ledger {
         allow get: if isOwner(uid);
       }
+    }
+    function validCard(d, uid) {
+      return d.keys().hasOnly(['uid','name','holder','bank','brand','limit','expiry','last','closing','due','numberEnc'])
+        && d.uid == uid && bounded(d.name,150) && bounded(d.get('holder',''),150)
+        && bounded(d.get('bank',''),150) && bounded(d.get('brand',''),60)
+        && d.get('limit',0) is int && d.get('limit',0) >= 0
+        && bounded(d.get('expiry',''),5) && bounded(d.get('last',''),4)
+        && d.get('closing',0) is int && d.get('due',0) is int
+        && (!d.keys().hasAny(['numberEnc']) || bounded(d.numberEnc,512));
+    }
+    function validAccount(d, uid) {
+      return d.keys().hasOnly(['uid','name','bank','type','agency','numberEnc'])
+        && d.uid == uid && bounded(d.name,150) && bounded(d.get('bank',''),150)
+        && d.get('type',0) is int && bounded(d.get('agency',''),40)
+        && (!d.keys().hasAny(['numberEnc']) || bounded(d.numberEnc,512));
+    }
+    match /creditCards/{id} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && validCard(request.resource.data, request.auth.uid);
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
+        && validCard(request.resource.data, request.auth.uid);
+    }
+    match /accounts/{id} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && validAccount(request.resource.data, request.auth.uid);
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
+        && validAccount(request.resource.data, request.auth.uid);
     }
     match /entries/{id} {
       allow read: if isAuthenticated() && (resource == null || resource.data.uid == request.auth.uid);

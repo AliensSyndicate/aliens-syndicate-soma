@@ -8,8 +8,7 @@ import '../molecules/controls.dart';
 /// fecha ao arrastar somente pelo header.
 enum SheetSize { fit, full }
 
-/// Painel sem cantos arredondados ou alça, com fechamento pelo cabeçalho.
-/// O toque no fundo escurecido fecha o painel.
+/// Fecha pelo cabeçalho ou pelo toque no fundo escurecido.
 Future<T?> sheet<T>(
   BuildContext context, {
   required String title,

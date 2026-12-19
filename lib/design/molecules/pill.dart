@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 
-/// Botão em pílula usado nos sheets de escolha. O selecionado fica preenchido.
 class Pill extends StatelessWidget {
   final String label;
   final bool selected;

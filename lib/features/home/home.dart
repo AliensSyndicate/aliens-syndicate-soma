@@ -67,24 +67,12 @@ class Home extends StatelessWidget {
       children: [
         Calendar(book, date, choose),
         Summary(Report(book, date, currency), currency),
-        Entries(
-          shortDate(date),
-          book.range(date, addDays(date, 1)),
-          open,
-          categories: book.categories,
-        ),
-        Entries(
-          S.late,
-          closestBills(book, now, true),
-          open,
-          categories: book.categories,
-          empty: S.noLate,
-        ),
+        Entries(shortDate(date), book.range(date, addDays(date, 1)), open),
+        Entries(S.late, closestBills(book, now, true), open, empty: S.noLate),
         Entries(
           S.upcoming,
           closestBills(book, now, false),
           open,
-          categories: book.categories,
           empty: S.noNext,
         ),
       ],

@@ -12,6 +12,6 @@ abstract final class Pad {
       calendar = EdgeInsets.fromLTRB(Gap.m, Gap.s, Gap.m, Gap.m),
       page = EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
       panel = EdgeInsets.all(Gap.l),
-      tile = EdgeInsets.symmetric(vertical: Gap.s),
+      tile = EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.m),
       compact = EdgeInsets.all(Gap.xs);
 }

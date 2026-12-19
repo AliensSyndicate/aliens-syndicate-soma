@@ -1,0 +1,2104 @@
+{
+  "metadata": {
+    "version": 1,
+    "reviewedOn": "2026-12-19",
+    "brandCount": 61,
+    "additionalCount": 126,
+    "notes": [
+      "Catálogo mundial não exaustivo para identificação manual. A presença de uma marca não confirma emissão ou aceitação atual.",
+      "referenceMarkets usa códigos ISO 3166-1 alfa-2 para mercados de referência. Não é uma lista de países de aceitação.",
+      "Os IDs são internos ao catálogo. Cartões com duas bandeiras podem guardar dois IDs.",
+      "additionalEntries reúne redes e marcas complementares. As marcas brasileiras listadas por adquirentes podem usar bandeiras de terceiros. As categorias são editoriais."
+    ]
+  },
+  "categories": {
+    "international": "Bandeiras internacionais",
+    "brand": "Bandeiras nacionais e regionais, inclusive com uso internacional",
+    "subBrand": "Submarcas de cartão",
+    "network": "Redes de débito ou processamento",
+    "local": "Marcas de cartões locais, convênios e redes privadas",
+    "benefit": "Benefícios e vales",
+    "fleet": "Frota e combustível",
+    "atm": "Redes de saque",
+    "historical": "Histórico de cartões"
+  },
+  "brands": [
+    {
+      "id": "amex",
+      "name": "American Express",
+      "aliases": [
+        "Amex"
+      ],
+      "category": "international",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "diners_club",
+      "name": "Diners Club International",
+      "aliases": [
+        "Diners Club",
+        "Diners"
+      ],
+      "category": "international",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "discover",
+      "name": "Discover",
+      "aliases": [
+        "Discover Card"
+      ],
+      "category": "international",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "jcb",
+      "name": "JCB",
+      "aliases": [
+        "Japan Credit Bureau"
+      ],
+      "category": "international",
+      "referenceMarkets": [
+        "JP"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "mastercard",
+      "name": "Mastercard",
+      "aliases": [
+        "Master Card"
+      ],
+      "category": "international",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "unionpay",
+      "name": "UnionPay",
+      "aliases": [
+        "China UnionPay",
+        "CUP",
+        "Union Pay",
+        "银联"
+      ],
+      "category": "international",
+      "referenceMarkets": [
+        "CN"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "visa",
+      "name": "Visa",
+      "aliases": [],
+      "category": "international",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "afrigo",
+      "name": "AfriGO",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "NG"
+      ],
+      "sourceId": "ref_5"
+    },
+    {
+      "id": "arca",
+      "name": "ArCa",
+      "aliases": [
+        "Armenian Card"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "AM"
+      ],
+      "sourceId": "ref_15"
+    },
+    {
+      "id": "bancomat",
+      "name": "BANCOMAT",
+      "aliases": [
+        "PagoBANCOMAT"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "IT"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "bancontact",
+      "name": "Bancontact",
+      "aliases": [
+        "Mister Cash"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "BE"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "bankaxept",
+      "name": "BankAxept",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "NO"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "bc_card",
+      "name": "BC Card",
+      "aliases": [
+        "BC카드"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "KR"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "bcard",
+      "name": "Bcard",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "BG"
+      ],
+      "sourceId": "ref_12",
+      "note": "Bandeira da Bulgária, distinta de BCARD Banpará."
+    },
+    {
+      "id": "belkart",
+      "name": "BELKART",
+      "aliases": [
+        "БЕЛКАРТ",
+        "Belcard"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "BY"
+      ],
+      "sourceId": "ref_16"
+    },
+    {
+      "id": "cabal",
+      "name": "Cabal",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "AR",
+        "BR"
+      ],
+      "sourceId": "ref_1",
+      "note": "Também presente no Brasil."
+    },
+    {
+      "id": "carnet",
+      "name": "Carnet",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "MX"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "cb",
+      "name": "Cartes Bancaires",
+      "aliases": [
+        "CB",
+        "CB Carte Bancaire"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "FR"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "cib_algerie",
+      "name": "CIB Algérie",
+      "aliases": [
+        "Carte Interbancaire Algérie"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "DZ"
+      ],
+      "sourceId": "ref_9"
+    },
+    {
+      "id": "cib_tunisie",
+      "name": "CIB Tunisie",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "TN"
+      ],
+      "sourceId": "ref_11"
+    },
+    {
+      "id": "clave",
+      "name": "Clave",
+      "aliases": [
+        "Sistema Clave"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "PA"
+      ],
+      "sourceId": "ref_25"
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "aliases": [
+        "Cambodian Shared Switch"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "KH"
+      ],
+      "sourceId": "ref_23"
+    },
+    {
+      "id": "dankort",
+      "name": "Dankort",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "DK"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "dinacard",
+      "name": "DinaCard",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "RS"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "eftpos",
+      "name": "eftpos",
+      "aliases": [
+        "eftpos Australia"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "AU"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "elcard",
+      "name": "Elcard",
+      "aliases": [
+        "Элкарт",
+        "Elkart"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "KG"
+      ],
+      "sourceId": "ref_14"
+    },
+    {
+      "id": "elo",
+      "name": "Elo",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "ethiopay",
+      "name": "EthioPay",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "ET"
+      ],
+      "sourceId": "ref_7"
+    },
+    {
+      "id": "gh_link",
+      "name": "gh-link",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "GH"
+      ],
+      "sourceId": "ref_6"
+    },
+    {
+      "id": "gim_uemoa",
+      "name": "GIM-UEMOA",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "BJ",
+        "BF",
+        "CI",
+        "GW",
+        "ML",
+        "NE",
+        "SN",
+        "TG"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "gimac",
+      "name": "GIMAC",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "CM",
+        "CF",
+        "CG",
+        "GA",
+        "GQ",
+        "TD"
+      ],
+      "sourceId": "ref_8"
+    },
+    {
+      "id": "girocard",
+      "name": "girocard",
+      "aliases": [
+        "EC-Karte"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "DE"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "gpn",
+      "name": "GPN",
+      "aliases": [
+        "Gerbang Pembayaran Nasional"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "ID"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "himyan",
+      "name": "Himyan",
+      "aliases": [
+        "هميان"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "QA"
+      ],
+      "sourceId": "ref_4"
+    },
+    {
+      "id": "humo",
+      "name": "HUMO",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "UZ"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "infonet",
+      "name": "Infonet",
+      "aliases": [
+        "Bancard Infonet"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "PY"
+      ],
+      "sourceId": "ref_26"
+    },
+    {
+      "id": "interac",
+      "name": "Interac",
+      "aliases": [
+        "Interac Debit"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "CA"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "jaywan",
+      "name": "Jaywan",
+      "aliases": [
+        "جيوان"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "AE"
+      ],
+      "sourceId": "ref_3"
+    },
+    {
+      "id": "korti_milli",
+      "name": "Korti Milli",
+      "aliases": [
+        "Корти Миллӣ"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "TJ"
+      ],
+      "sourceId": "ref_17"
+    },
+    {
+      "id": "lankapay",
+      "name": "LankaPay",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "LK"
+      ],
+      "sourceId": "ref_21"
+    },
+    {
+      "id": "mada",
+      "name": "mada",
+      "aliases": [
+        "مدى"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "SA"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "meeza",
+      "name": "Meeza",
+      "aliases": [
+        "ميزة"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "EG"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "AE"
+      ],
+      "sourceId": "ref_3"
+    },
+    {
+      "id": "mir",
+      "name": "Mir",
+      "aliases": [
+        "Мир"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "RU"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "mpu",
+      "name": "MPU",
+      "aliases": [
+        "Myanmar Payment Union"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "MM"
+      ],
+      "sourceId": "ref_20"
+    },
+    {
+      "id": "multicaixa",
+      "name": "MULTICAIXA",
+      "aliases": [
+        "MCX"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "AO"
+      ],
+      "sourceId": "ref_10"
+    },
+    {
+      "id": "mydebit",
+      "name": "MyDebit",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "MY"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "napas",
+      "name": "NAPAS",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "VN"
+      ],
+      "sourceId": "ref_19"
+    },
+    {
+      "id": "nepalpay_card",
+      "name": "NEPALPAY Card",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "NP"
+      ],
+      "sourceId": "ref_24"
+    },
+    {
+      "id": "nets",
+      "name": "NETS",
+      "aliases": [
+        "NETS Debit"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "SG"
+      ],
+      "sourceId": "ref_3"
+    },
+    {
+      "id": "paypak",
+      "name": "PayPak",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "PK"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "prostir",
+      "name": "PROSTIR",
+      "aliases": [
+        "ПРОСТІР"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "UA"
+      ],
+      "sourceId": "ref_13"
+    },
+    {
+      "id": "redcompra",
+      "name": "Redcompra",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "CL"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "rupay",
+      "name": "RuPay",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "IN"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "takapay",
+      "name": "TakaPay",
+      "aliases": [
+        "Taka Pay"
+      ],
+      "category": "brand",
+      "referenceMarkets": [
+        "BD"
+      ],
+      "sourceId": "ref_22"
+    },
+    {
+      "id": "troy",
+      "name": "TROY",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "TR"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "uzcard",
+      "name": "UZCARD",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "UZ"
+      ],
+      "sourceId": "ref_18"
+    },
+    {
+      "id": "verve",
+      "name": "Verve",
+      "aliases": [],
+      "category": "brand",
+      "referenceMarkets": [
+        "NG"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "maestro",
+      "name": "Maestro",
+      "aliases": [],
+      "category": "subBrand",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_27",
+      "note": "A Mastercard anunciou o fim de novas emissões na Europa a partir de julho de 2023. O alcance dessa mudança é regional.",
+      "parentBrandId": "mastercard"
+    },
+    {
+      "id": "v_pay",
+      "name": "V PAY",
+      "aliases": [
+        "VPay"
+      ],
+      "category": "subBrand",
+      "referenceMarkets": [],
+      "sourceId": "ref_28",
+      "parentBrandId": "visa"
+    },
+    {
+      "id": "visa_electron",
+      "name": "Visa Electron",
+      "aliases": [
+        "Electron"
+      ],
+      "category": "subBrand",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_28",
+      "parentBrandId": "visa"
+    }
+  ],
+  "additionalEntries": [
+    {
+      "id": "accel",
+      "name": "Accel",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "affn",
+      "name": "AFFN",
+      "aliases": [
+        "Armed Forces Financial Network"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "alto",
+      "name": "ALTO",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "ID"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "ath",
+      "name": "ATH",
+      "aliases": [
+        "A Toda Hora"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "PR"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "atm_bersama",
+      "name": "ATM Bersama",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "ID"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "bancnet",
+      "name": "BancNet",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "PH"
+      ],
+      "sourceId": "ref_34"
+    },
+    {
+      "id": "benefit",
+      "name": "BENEFIT",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "BH"
+      ],
+      "sourceId": "ref_31"
+    },
+    {
+      "id": "cmi",
+      "name": "CMI",
+      "aliases": [
+        "Centre Monétique Interbancaire"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "MA"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "culiance",
+      "name": "Culiance",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "eftpos_nz",
+      "name": "EFTPOS NZ",
+      "aliases": [
+        "EFTPOS New Zealand"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "NZ"
+      ],
+      "sourceId": "ref_37"
+    },
+    {
+      "id": "eps",
+      "name": "EPS",
+      "aliases": [
+        "Electronic Payment Services"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "HK"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "interlink",
+      "name": "Interlink",
+      "aliases": [
+        "Visa Interlink"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "j_debit",
+      "name": "J-Debit",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "JP"
+      ],
+      "sourceId": "ref_35"
+    },
+    {
+      "id": "jalin",
+      "name": "Jalin",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "ID"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "jeanie",
+      "name": "Jeanie",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "jetco",
+      "name": "JETCO",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "HK"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "knet",
+      "name": "KNET",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "KW"
+      ],
+      "sourceId": "ref_30"
+    },
+    {
+      "id": "linx",
+      "name": "LINX",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "TT"
+      ],
+      "sourceId": "ref_39"
+    },
+    {
+      "id": "multibanco",
+      "name": "MULTIBANCO",
+      "aliases": [
+        "MB"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "PT"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "multilink",
+      "name": "MultiLink",
+      "aliases": [
+        "JETS"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "JM"
+      ],
+      "sourceId": "ref_38"
+    },
+    {
+      "id": "naps",
+      "name": "NAPS",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "QA"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "nitmx",
+      "name": "NITMX",
+      "aliases": [
+        "National ITMX"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "TH"
+      ],
+      "sourceId": "ref_33"
+    },
+    {
+      "id": "nyce",
+      "name": "NYCE",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "omannet",
+      "name": "OmanNet",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "OM"
+      ],
+      "sourceId": "ref_29"
+    },
+    {
+      "id": "presto",
+      "name": "Presto!",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "prima",
+      "name": "PRIMA",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "ID"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "pulse",
+      "name": "PULSE",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "shazam",
+      "name": "SHAZAM",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "shetab",
+      "name": "Shetab",
+      "aliases": [
+        "شتاب"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "IR"
+      ],
+      "sourceId": "ref_32"
+    },
+    {
+      "id": "smart_pay",
+      "name": "Smart Pay",
+      "aliases": [
+        "SmartPay"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "TW"
+      ],
+      "sourceId": "ref_36"
+    },
+    {
+      "id": "star",
+      "name": "STAR",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "tpn",
+      "name": "TPN",
+      "aliases": [
+        "Thai Payment Network"
+      ],
+      "category": "network",
+      "referenceMarkets": [
+        "TH"
+      ],
+      "sourceId": "ref_33"
+    },
+    {
+      "id": "zimswitch",
+      "name": "Zimswitch",
+      "aliases": [],
+      "category": "network",
+      "referenceMarkets": [
+        "ZW"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "ais",
+      "name": "AIS",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "CU"
+      ],
+      "sourceId": "ref_42"
+    },
+    {
+      "id": "aura",
+      "name": "Aura",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "avancard",
+      "name": "Avancard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "banescard",
+      "name": "Banescard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_43"
+    },
+    {
+      "id": "bcard_banpara",
+      "name": "BCARD Banpará",
+      "aliases": [
+        "Banpará Bcard"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "bigcard",
+      "name": "BigCard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "bnb_clube",
+      "name": "BNB Clube",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "bonus_cred",
+      "name": "Bônus Cred",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "brasilcard",
+      "name": "BrasilCard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "calcard",
+      "name": "Calcard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "comprocard",
+      "name": "Comprocard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "convcard",
+      "name": "Convcard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "convenios_card",
+      "name": "Convênios Card",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "coopercred",
+      "name": "Coopercred",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "credifarma",
+      "name": "Credifarma",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "credpar",
+      "name": "Credpar",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "credprev",
+      "name": "Credprev",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "credz",
+      "name": "Credz",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "crosscard",
+      "name": "Crosscard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "customs_card",
+      "name": "Customs Card",
+      "aliases": [
+        "Таможенная карта"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "RU"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "diamante_card",
+      "name": "Diamante Card",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "e_dinar_smart",
+      "name": "e-DINAR SMART",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "TN"
+      ],
+      "sourceId": "ref_41"
+    },
+    {
+      "id": "eucred",
+      "name": "Eucred",
+      "aliases": [
+        "Grupo Eucatur"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "facecard",
+      "name": "Facecard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "fortbrasil",
+      "name": "FortBrasil",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "goiascard",
+      "name": "GoiásCard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "gold_platinum",
+      "name": "Gold Platinum",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "golden_crown",
+      "name": "Golden Crown",
+      "aliases": [
+        "Золотая Корона",
+        "Zolotaya Korona"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "RU"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "goodcard",
+      "name": "GoodCard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "idealcard",
+      "name": "IDEALCARD",
+      "aliases": [
+        "Grupos Rovema"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "jetpar",
+      "name": "JetPar",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "libercard",
+      "name": "Libercard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "livrecard",
+      "name": "Livrecard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "magna",
+      "name": "Magna",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "CL"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "mais",
+      "name": "Mais!",
+      "aliases": [
+        "Credsystem",
+        "Cartão Mais!"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "maxxcard",
+      "name": "Maxxcard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "maxxvan",
+      "name": "Maxxvan",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "naranja",
+      "name": "Naranja",
+      "aliases": [
+        "Tarjeta Naranja"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "AR"
+      ],
+      "sourceId": "ref_40"
+    },
+    {
+      "id": "nativa",
+      "name": "Nativa",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "AR"
+      ],
+      "sourceId": "ref_40"
+    },
+    {
+      "id": "ngv_cred",
+      "name": "NGV Cred",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "oca",
+      "name": "OCA",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "UY"
+      ],
+      "sourceId": "ref_2"
+    },
+    {
+      "id": "octopus",
+      "name": "Octopus",
+      "aliases": [
+        "八達通"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "HK"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "onecard",
+      "name": "Onecard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "payhd",
+      "name": "PAYHD",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "RU"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "personalcard",
+      "name": "PersonalCard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "plan",
+      "name": "Plan",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "postfinance_card",
+      "name": "PostFinance Card",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "CH"
+      ],
+      "sourceId": "ref_1"
+    },
+    {
+      "id": "rede_compras",
+      "name": "Rede Compras",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "rede_ponto_certo",
+      "name": "Rede Ponto Certo",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "romcard",
+      "name": "ROMCARD",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "senff",
+      "name": "Senff",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "simec",
+      "name": "SIMEC",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "sincard",
+      "name": "Sincard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "sindplus",
+      "name": "SindPlus",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "soma_digital",
+      "name": "Soma Digital",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "sorocred",
+      "name": "Sorocred",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "supermercado_lopes",
+      "name": "Supermercado Lopes",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "systemfarma",
+      "name": "Systemfarma",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "tarjeta_shopping",
+      "name": "Tarjeta Shopping",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "AR"
+      ],
+      "sourceId": "ref_40"
+    },
+    {
+      "id": "tercred",
+      "name": "Tercred",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "triocard",
+      "name": "Triocard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "usecred",
+      "name": "Usecred",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "vale_mais",
+      "name": "Vale Mais",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "valecard",
+      "name": "Valecard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "vegascard",
+      "name": "Vegascard",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "verdecard",
+      "name": "Verdecard",
+      "aliases": [
+        "Quero-Quero"
+      ],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "vscard",
+      "name": "VSCARD",
+      "aliases": [],
+      "category": "local",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "abrapetite",
+      "name": "Abrapetite",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "alelo",
+      "name": "Alelo",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "ben_visa_vale",
+      "name": "Ben Visa Vale",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "biq_beneficios",
+      "name": "Biq Benefícios",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "credialimentacao",
+      "name": "Credialimentação",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "greencard",
+      "name": "GreenCard",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "lecard",
+      "name": "LECARD",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "nutricard",
+      "name": "Nutricard",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "nutricash",
+      "name": "Nutricash",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "planvale",
+      "name": "Planvale",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "pluxee",
+      "name": "Pluxee",
+      "aliases": [
+        "Sodexo"
+      ],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "ticket",
+      "name": "Ticket",
+      "aliases": [
+        "Ticket Restaurante",
+        "Ticket Alimentação"
+      ],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "up_brasil",
+      "name": "Up Brasil",
+      "aliases": [
+        "Policard",
+        "Up Policard"
+      ],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "valeshop",
+      "name": "ValeShop",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "verocheque",
+      "name": "Verocheque",
+      "aliases": [],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "vr",
+      "name": "VR",
+      "aliases": [
+        "VR Benefícios"
+      ],
+      "category": "benefit",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "comdata",
+      "name": "Comdata",
+      "aliases": [],
+      "category": "fleet",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_47"
+    },
+    {
+      "id": "efs",
+      "name": "EFS",
+      "aliases": [],
+      "category": "fleet",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_45"
+    },
+    {
+      "id": "fleetcard",
+      "name": "Fleetcard",
+      "aliases": [],
+      "category": "fleet",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_44"
+    },
+    {
+      "id": "wex",
+      "name": "WEX",
+      "aliases": [],
+      "category": "fleet",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_46"
+    },
+    {
+      "id": "cirrus",
+      "name": "Cirrus",
+      "aliases": [],
+      "category": "atm",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_51"
+    },
+    {
+      "id": "co_op_atm",
+      "name": "CO-OP ATM",
+      "aliases": [],
+      "category": "atm",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_53"
+    },
+    {
+      "id": "link",
+      "name": "LINK",
+      "aliases": [],
+      "category": "atm",
+      "referenceMarkets": [
+        "GB"
+      ],
+      "sourceId": "ref_52"
+    },
+    {
+      "id": "plus",
+      "name": "Plus",
+      "aliases": [
+        "Visa Plus"
+      ],
+      "category": "atm",
+      "referenceMarkets": [
+        "US"
+      ],
+      "sourceId": "ref_50"
+    },
+    {
+      "id": "hiper",
+      "name": "Hiper",
+      "aliases": [],
+      "category": "historical",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_49",
+      "note": "Marca histórica distinta de Hipercard. Situação atual não confirmada."
+    },
+    {
+      "id": "hipercard",
+      "name": "Hipercard",
+      "aliases": [],
+      "category": "historical",
+      "referenceMarkets": [
+        "BR"
+      ],
+      "sourceId": "ref_48",
+      "note": "A Cielo informa descontinuação em 30/06/2025."
+    }
+  ],
+  "sources": {
+    "ref_1": "https://www.bis.org/pages/statistics/rb-qual-inf-table-cs.pdf",
+    "ref_2": "https://www.norbr.com/insights-blog/understanding-card-networks",
+    "ref_3": "https://www.fime.com/credentials/accreditations/",
+    "ref_4": "https://www.qcb.gov.qa/en/News/pages/10june24.aspx",
+    "ref_5": "https://afrigopay.com.ng/about-us/",
+    "ref_6": "https://ghipss.net/our-services/cards-verified-payments/gh-link-card/",
+    "ref_7": "https://ethswitch.com/ethiopay/",
+    "ref_8": "https://gimac-afr.com/wp-content/uploads/2026/04/La-carte-GIMAC.pdf#page=1",
+    "ref_9": "https://www.satim.dz/index.php/fr/services-cib/carte-cib",
+    "ref_10": "https://www.emis.co.ao/media/rfrhcrv1/mar%C3%A7o-2023_relatorio_sintetico_mensal_mcx.pdf#page=13",
+    "ref_11": "https://tsb.com.tn/fr/particuliers/cartes/carte-cib",
+    "ref_12": "https://www.bcard.bg/en/clients/faq",
+    "ref_13": "https://prostir.gov.ua/ua/cards",
+    "ref_14": "https://ipc.kg/about/company-info/",
+    "ref_15": "https://old.cba.am/EN/SitePages/pspspaymentcardsystems.aspx",
+    "ref_16": "https://visionbankgateway.com/payment-methods/belcard",
+    "ref_17": "https://npm.tj/en/about",
+    "ref_18": "https://www.uzcard.uz/en",
+    "ref_19": "https://en.napas.com.vn/napas-domestic-card",
+    "ref_20": "https://www.mpu.com.mm/about_mpu",
+    "ref_21": "https://www.lankapay.net/en/for-business/national-card",
+    "ref_22": "https://www.midlandbankbd.net/midland-bank-launched-blind-notch-taka-pay-card/",
+    "ref_23": "https://www.bridgebank.com.kh/en/bridge-css-card/",
+    "ref_24": "https://nchl.com.np/nepal-clearing-house-ltd-announces-global-acceptance-for-nepalpay-national-card-scheme-in-collaboration-with-discover-network/",
+    "ref_25": "https://www.banistmo.com/personas/tarjetas-debito/clave",
+    "ref_26": "https://www.bancard.com.py/entidades",
+    "ref_27": "https://www.mastercard.com/news/europe/en/perspectives/en/2021/blog-from-valerie-nowak-why-this-maestro-is-retiring-after-30-years",
+    "ref_28": "https://usa.visa.com/content/dam/VCOM/regional/na/us/partner-with-us/documents/transaction-acceptance-device-guide.pdf#page=51",
+    "ref_29": "https://cbo.gov.om/sites/assets/Documents/English/Publications/PaymentSystems/Book1GeneralRules.pdf#page=12",
+    "ref_30": "https://www.adyen.com/en_AE/payment-methods/knet",
+    "ref_31": "https://benefit.bh/others/point-of-sale/",
+    "ref_32": "https://www.tasnimnews.ir/en/news/2024/07/06/3117680/iran-russia-s-local-payment-systems-interconnected",
+    "ref_33": "https://www.tba.or.th/en/pso-tb-cert/thai-bank-chip-card-scheme/local-card-brand-scheme/",
+    "ref_34": "https://www.bancnetonline.com/",
+    "ref_35": "https://jeppo.jp/jdebit/",
+    "ref_36": "https://www.fisc.com.tw/TC/OPENDATA/Comm1_MEMBER.pdf#page=25",
+    "ref_37": "https://www.paymentsnz.co.nz/resources/payment-methods/eftpos-cards/",
+    "ref_38": "https://powertranz.com/media-and-blog/powertranz-and-bluefin-add-support-for-multilink-j-e-t-s-debit-card-in-jamaica-2?hs_amp=true",
+    "ref_39": "https://infolink.co.tt/linx/",
+    "ref_40": "https://www.dlocal.com/es/procesadores-pagos-latinoamerica/argentina-metodos-de-pago-procesadores-e-comercio-mercado-dlocal/",
+    "ref_41": "https://www.idaraty.tn/fr/public/fr/public/index.php/fr/procedures/obtention-de-la-carte-prepayee-e-dinar-smart",
+    "ref_42": "https://cubatramite.com/envio-de-remesa-a-cuba-a-traves-de-tarjetas-ais/",
+    "ref_43": "https://www.banestes.com.br/cliente-valores/ajax/valores-banescard-caracteristicas.html",
+    "ref_44": "https://blog.cielo.com.br/produtos-e-servicos/quais-bandeiras-de-cartao-passam-na-maquina-da-cielo/",
+    "ref_45": "https://www.wexinc.com/products/fuel-cards-fleet/select/business-gas-card/efs-fuel-card/",
+    "ref_46": "https://www.wexinc.com/products/fuel-cards-fleet/select/business-gas-card/wex-fleet-card/",
+    "ref_47": "https://investor.corpay.com/node/14101/pdf#page=1",
+    "ref_48": "https://docs.cielo.com.br/link/changelog/encerramento-da-bandeira-hipercard",
+    "ref_49": "https://www.museudocartao.com.br/novidade_interna.php?id=152",
+    "ref_50": "https://www.visa.com/en-us/personal/resources/atm-banking-services",
+    "ref_51": "https://www.mastercard.com/brandcenter/us/en/brand-requirements.html",
+    "ref_52": "https://www.link.co.uk/data-research/the-atm-network",
+    "ref_53": "https://info.co-opfs.org/rs/582-ILL-550/images/CO-OP_ATM_Slipsheet.pdf#page=1"
+  }
+}

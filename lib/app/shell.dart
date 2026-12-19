@@ -137,7 +137,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 : shortDate(date),
             book.range(start, addDays(start, mode == 1 ? 7 : 1)),
             open,
-            categories: book.categories,
           ),
         ],
       ),

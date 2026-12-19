@@ -2,14 +2,18 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:soma/design/ui.dart';
+import 'package:soma/features/finance/data/card_secret.dart';
+import 'package:soma/features/finance/data/catalog.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/main.dart';
 
 void main() {
   late Store store;
   setUp(() async {
+    CardSecret.keyLoader = () => AesGcm.with256bits().newSecretKey();
     store = Store(await Hive.openBox<String>('source', bytes: Uint8List(0)));
     await store.write((l) {
       l.cards.add({'name': 'Nubank'});
@@ -54,17 +58,103 @@ void main() {
     await choose(S.noMethod, 'Cartão de crédito');
     expect(find.text(S.cardField), findsOneWidget);
     expect(find.text(S.accountField), findsNothing);
-    await t.tap(find.text('Nubank'));
-    await t.pumpAndSettle();
+    await choose(S.cardField, 'Nubank');
+    expect(find.text('Nubank'), findsOneWidget);
 
     await choose('Cartão de crédito', 'Pix');
     expect(find.text(S.cardField), findsNothing);
     expect(find.text(S.accountField), findsOneWidget);
-    await t.tap(find.text('Conta corrente'));
-    await t.pumpAndSettle();
+    await choose(S.accountField, 'Conta corrente');
+    expect(find.text('Conta corrente'), findsOneWidget);
 
     await choose('Pix', 'Dinheiro');
     expect(find.text(S.cardField), findsNothing);
     expect(find.text(S.accountField), findsNothing);
+  });
+
+  testWidgets('Novo cartão a partir do lançamento é cadastrado e selecionado', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text(S.noMethod));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.noMethod));
+    await t.pumpAndSettle();
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('sheet')),
+        matching: find.text('Cartão de crédito'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text(S.cardField));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.cardField));
+    await t.pumpAndSettle();
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('sheet')),
+        matching: find.text(S.newCard),
+      ),
+    );
+    await t.pumpAndSettle();
+
+    Future<void> type(String key, String text) async {
+      await t.enterText(find.byKey(ValueKey(key)), text);
+      await t.pumpAndSettle();
+    }
+
+    await type(S.nickname, 'Visa Ouro');
+    await type(S.cardNumber, '4111111111111111');
+    await type(S.holderName, 'MARIA S SILVA');
+    await t.runAsync(() async {
+      await loadCatalog(institutionsAsset);
+      await loadCatalog(brandsAsset);
+    });
+    await t.tap(find.byKey(ValueKey(S.bank)));
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('sheet')),
+        matching: find.byType(TextField),
+      ),
+      'itau unibanco',
+    );
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('341 - Itaú Unibanco'));
+    await t.pumpAndSettle();
+    expect(find.text('341 - Itaú Unibanco'), findsOneWidget);
+    await t.tap(find.byKey(ValueKey(S.brand)));
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('sheet')),
+        matching: find.byType(TextField),
+      ),
+      'visa',
+    );
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('sheet')),
+        matching: find.text('Visa'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await type(S.limit, '5000,00');
+    await type(S.expiry, '1230');
+    await type(S.closing, '05');
+    await type(S.due, '12');
+    await t.ensureVisible(find.text(S.save));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.save));
+    await t.pumpAndSettle();
+
+    expect(store.book.cards.any((c) => c['name'] == 'Visa Ouro'), isTrue);
+    expect(find.text('Visa Ouro'), findsWidgets);
+    expect(find.text(S.newEntry), findsOneWidget);
   });
 }

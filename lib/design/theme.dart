@@ -24,10 +24,10 @@ ThemeData appTheme() {
   const base = InkTone.canvas;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: InkTone.green,
+        seedColor: InkTone.blue,
         brightness: Brightness.dark,
       ).copyWith(
-        primary: InkTone.green,
+        primary: InkTone.blue,
         onPrimary: InkTone.canvas,
         surface: base,
         onSurface: ink,
@@ -41,7 +41,7 @@ ThemeData appTheme() {
         tertiaryContainer: InkTone.purple,
         outline: InkTone.border,
         outlineVariant: InkTone.border,
-        primaryContainer: InkTone.deepGreen,
+        primaryContainer: InkTone.deepBlue,
         onPrimaryContainer: base,
         surfaceContainer: InkTone.panel,
         surfaceContainerHighest: InkTone.border,
@@ -81,7 +81,7 @@ ThemeData appTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: _silentButton.merge(
         FilledButton.styleFrom(
-          backgroundColor: InkTone.green,
+          backgroundColor: InkTone.blue,
           foregroundColor: InkTone.canvas,
           minimumSize: const Size(0, Dim.tap),
           textStyle: Type.lead,
@@ -94,7 +94,7 @@ ThemeData appTheme() {
       contentPadding: Pad.input,
       border: _inputBorder(InkTone.border),
       enabledBorder: _inputBorder(InkTone.border),
-      focusedBorder: _inputBorder(InkTone.green),
+      focusedBorder: _inputBorder(InkTone.blue),
       errorBorder: _inputBorder(InkTone.red),
       focusedErrorBorder: _inputBorder(InkTone.red),
     ),

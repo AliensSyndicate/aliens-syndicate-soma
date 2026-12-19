@@ -67,7 +67,6 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    // Despesa parcelada: valor, forma, categoria, método, banco e notas aleatórios.
     final expenseName = '${pick(_words)} ${random.nextInt(900) + 100}';
     final expenseTotal = 1000 + random.nextInt(90000);
     final expenseParts = 2 + random.nextInt(11);
@@ -113,7 +112,6 @@ void main() {
     ];
     expect(paid.reduce((a, b) => a + b), expenseTotal);
 
-    // Receita mensal com valor, categoria, forma, banco e notas aleatórios.
     final incomeName = '${pick(_words)} ${random.nextInt(900) + 100}';
     final incomeAmount = 1000 + random.nextInt(900000);
     final incomeCategory = pick(

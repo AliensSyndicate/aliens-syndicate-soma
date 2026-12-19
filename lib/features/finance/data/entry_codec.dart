@@ -2,10 +2,8 @@ import 'dart:convert';
 
 import '../domain/ledger.dart';
 
-/// Chave do registro de configurações (categorias, cartões e contas).
 const settingsKey = 'settings';
 
-/// Divide o livro em registros: uma atividade (série) por ID, mais as configurações.
 Map<String, String> splitLedger(Ledger book) => {
   for (final s in book.series) s.id: jsonEncode(s),
   settingsKey: jsonEncode({
@@ -15,7 +13,6 @@ Map<String, String> splitLedger(Ledger book) => {
   }),
 };
 
-/// Remonta o livro a partir dos registros de [splitLedger].
 Ledger joinLedger(Map<String, String> parts) {
   final settings = parts[settingsKey] == null
       ? const <String, dynamic>{}

@@ -3,6 +3,42 @@ import 'package:flutter/material.dart';
 import '../foundation.dart';
 import '../templates/sheet.dart';
 
+/// Botões lado a lado, usados nas abas do Novo lançamento e de Lançamentos.
+class OptionButtons<T extends Object> extends StatelessWidget {
+  final Map<T, String> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+  const OptionButtons(this.options, this.value, this.onChanged, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Wrap(
+      spacing: Gap.s,
+      runSpacing: Gap.xs,
+      children: [
+        for (final option in options.entries)
+          Semantics(
+            selected: option.key == value,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: Pad.page,
+                foregroundColor: option.key == value
+                    ? InkTone.canvas
+                    : context.ink,
+                backgroundColor: option.key == value ? accent : context.surface,
+                overlayColor: InkTone.transparent,
+                textStyle: Type.lead,
+              ),
+              onPressed: () => onChanged(option.key),
+              child: Text(option.value),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class ChoiceField<T extends Object> extends StatelessWidget {
   final String label;
   final T value;
@@ -16,8 +52,11 @@ class ChoiceField<T extends Object> extends StatelessWidget {
   /// sem título. Sem `sections`, todas as opções ficam em um único grupo.
   final Map<String, List<T>>? sections;
 
-  /// Mostra o ícone da opção selecionada também no campo fechado.
   final bool iconInField;
+
+  /// Botão extra na última posição do sheet, para cadastrar um novo item.
+  final String? createLabel;
+  final VoidCallback? onCreate;
 
   const ChoiceField(
     this.label,
@@ -29,43 +68,21 @@ class ChoiceField<T extends Object> extends StatelessWidget {
     this.sections,
     this.iconInField = true,
     this.isRequired = false,
+    this.createLabel,
+    this.onCreate,
     this.barrierColor = InkTone.scrim,
   });
 
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
-    if (options.length == 2) {
+    if (options.length == 2 && onCreate == null) {
       return Semantics(
         label: label,
         child: LabeledInput(
           label,
           isRequired: isRequired,
-          child: Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.xs,
-            children: [
-              for (final option in options.entries)
-                Semantics(
-                  selected: option.key == value,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      padding: Pad.page,
-                      foregroundColor: option.key == value
-                          ? InkTone.canvas
-                          : context.ink,
-                      backgroundColor: option.key == value
-                          ? accent
-                          : context.surface,
-                      overlayColor: InkTone.transparent,
-                      textStyle: Type.lead,
-                    ),
-                    onPressed: () => onChanged(option.key),
-                    child: Text(option.value),
-                  ),
-                ),
-            ],
-          ),
+          child: OptionButtons<T>(options, value, onChanged),
         ),
       );
     }
@@ -74,6 +91,7 @@ class ChoiceField<T extends Object> extends StatelessWidget {
       borderRadius: Corners.field,
       onTap: () async {
         FocusScope.of(context).unfocus();
+        var creating = false;
         final selected = await sheet<T>(
           context,
           title: label,
@@ -123,6 +141,22 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                 );
               }
 
+              Widget createPill() => TextButton(
+                style: TextButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  padding: Pad.page,
+                  side: BorderSide(color: accent, width: Lines.field),
+                  foregroundColor: accent,
+                  overlayColor: InkTone.transparent,
+                  textStyle: Type.lead,
+                ),
+                onPressed: () {
+                  creating = true;
+                  Navigator.pop(sheetContext);
+                },
+                child: Text(createLabel ?? ''),
+              );
+
               final groups = sections ?? {'': options.keys.toList()};
               return Column(
                 mainAxisSize: MainAxisSize.min,
@@ -143,7 +177,12 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                         Wrap(
                           spacing: Gap.s,
                           runSpacing: Gap.s,
-                          children: [for (final key in group.value) pill(key)],
+                          children: [
+                            for (final key in group.value) pill(key),
+                            if (onCreate != null &&
+                                group.key == groups.keys.last)
+                              createPill(),
+                          ],
                         ),
                       ],
                     ),
@@ -152,7 +191,10 @@ class ChoiceField<T extends Object> extends StatelessWidget {
             },
           ),
         );
-        if (context.mounted && selected != null && selected != value) {
+        if (!context.mounted) return;
+        if (creating) {
+          onCreate?.call();
+        } else if (selected != null && selected != value) {
           onChanged(selected);
         }
       },

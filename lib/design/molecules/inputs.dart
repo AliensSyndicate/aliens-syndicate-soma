@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../foundation.dart';
 import '../../features/finance/domain/money.dart';
@@ -18,6 +19,7 @@ Widget field(
   String? hint,
   int? maxLength,
   int? maxLines,
+  List<TextInputFormatter>? formatters,
 }) {
   final mask = currency == null ? null : MoneyFormatter(currency);
   return LabeledInput(
@@ -31,7 +33,7 @@ Widget field(
       key: ValueKey(name),
       controller: mask == null ? controller : null,
       initialValue: mask?.display(controller.text),
-      inputFormatters: mask == null ? null : [mask],
+      inputFormatters: mask == null ? formatters : [mask],
       selectAllOnFocus: mask == null ? null : true,
       keyboardType: mask != null
           ? TextInputType.number
@@ -123,7 +125,7 @@ Widget picker(
                     overlayColor: InkTone.transparent,
                     minimumSize: const Size(0, Dim.avatar),
                     padding: Pad.compact,
-                    backgroundColor: pair.$1 == selected ? InkTone.green : null,
+                    backgroundColor: pair.$1 == selected ? InkTone.blue : null,
                     foregroundColor: pair.$1 == selected
                         ? InkTone.canvas
                         : context.ink,

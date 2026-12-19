@@ -12,8 +12,56 @@ abstract final class Symbols {
   static const add = HugeIcons.strokeRoundedAdd01;
   static const prev = HugeIcons.strokeRoundedArrowLeft01;
   static const next = HugeIcons.strokeRoundedArrowRight01;
-  static const income = HugeIcons.strokeRoundedArrowDownLeft01;
-  static const expense = HugeIcons.strokeRoundedArrowUpRight01;
+  static const arrowDown = <List<dynamic>>[
+    [
+      'path',
+      {
+        'key': '0',
+        'd': 'M12 4V20',
+        'stroke': 'currentColor',
+        'strokeWidth': '1.5',
+        'strokeLinecap': 'round',
+        'strokeLinejoin': 'round',
+      },
+    ],
+    [
+      'path',
+      {
+        'key': '1',
+        'd': 'M6 14L12 20L18 14',
+        'stroke': 'currentColor',
+        'strokeWidth': '1.5',
+        'strokeLinecap': 'round',
+        'strokeLinejoin': 'round',
+      },
+    ],
+  ];
+  static const arrowUp = <List<dynamic>>[
+    [
+      'path',
+      {
+        'key': '0',
+        'd': 'M12 20V4',
+        'stroke': 'currentColor',
+        'strokeWidth': '1.5',
+        'strokeLinecap': 'round',
+        'strokeLinejoin': 'round',
+      },
+    ],
+    [
+      'path',
+      {
+        'key': '1',
+        'd': 'M6 10L12 4L18 10',
+        'stroke': 'currentColor',
+        'strokeWidth': '1.5',
+        'strokeLinecap': 'round',
+        'strokeLinejoin': 'round',
+      },
+    ],
+  ];
+  static const income = arrowDown;
+  static const expense = arrowUp;
   static const remove = HugeIcons.strokeRoundedDelete02;
   static const edit = HugeIcons.strokeRoundedEdit02;
   static const check = HugeIcons.strokeRoundedTick02;

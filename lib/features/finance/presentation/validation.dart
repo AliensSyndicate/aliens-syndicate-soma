@@ -46,6 +46,34 @@ abstract final class InputRules {
       RegExp(r'^(0[1-9]|1[0-2])/\d{2}$').hasMatch(value)
       ? null
       : S.invalidExpiry;
-  static String? lastDigits(String value) =>
-      RegExp(r'^\d{4}$').hasMatch(value) ? null : S.invalidLast;
+  static String? cardNumber(String value) {
+    final digits = value.replaceAll(' ', '');
+    return RegExp(r'^\d{13,19}$').hasMatch(digits) && _luhn(digits)
+        ? null
+        : S.invalidCardNumber;
+  }
+
+  /// Algoritmo de Luhn: detecta número de cartão digitado errado.
+  static bool _luhn(String digits) {
+    var sum = 0;
+    var double = false;
+    for (final c in digits.split('').reversed) {
+      var n = int.parse(c);
+      if (double) {
+        n *= 2;
+        if (n > 9) n -= 9;
+      }
+      sum += n;
+      double = !double;
+    }
+    return sum % 10 == 0;
+  }
+
+  static String? holderName(String value) =>
+      RegExp(r"^[A-Za-zÀ-ÿ' .-]{2,}$").hasMatch(value.trim())
+      ? null
+      : S.invalidHolder;
+
+  static String? day(String value) =>
+      RegExp(r'^(0[1-9]|[12]\d|3[01])$').hasMatch(value) ? null : S.invalidDay;
 }

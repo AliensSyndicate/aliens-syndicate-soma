@@ -305,6 +305,10 @@ class Ledger {
     (s.history[item.index] ??= []).add(Payment(value, day(date)));
   }
 
+  void reopen(Occurrence item) {
+    _unchanged(item).history.remove(item.index);
+  }
+
   void change(Occurrence item, Scope scope, Bill? replacement) {
     final s = _unchanged(item);
     final i = item.index;

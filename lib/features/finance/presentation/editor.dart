@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 
 import '../data/attachments.dart';
+import 'registry.dart';
 import '../data/store.dart';
 import '../domain/dates.dart';
 import '../domain/ledger.dart';
@@ -206,7 +207,7 @@ class _EditorState extends State<Editor> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: formTheme(context, income ? context.success : context.error),
+      data: formTheme(context, InkTone.blue),
       child: Builder(
         builder: (context) {
           final action = Column(
@@ -217,9 +218,8 @@ class _EditorState extends State<Editor> {
               SaveButton(onPressed: canSave ? save : null),
             ],
           );
-          if (widget.item != null) return stack([_form(context), action]);
           return PageFrame(
-            header: const TitleHeader(S.newEntry),
+            header: TitleHeader(widget.item == null ? S.newEntry : S.edit),
             footer: action,
             child: _form(context),
           );
@@ -234,7 +234,6 @@ class _EditorState extends State<Editor> {
     Map<T, String> options,
     ValueChanged<T> changed,
   ) {
-    if (widget.item != null) return select(title, value, options, changed);
     return ChoiceField<T>(
       title,
       value,
@@ -271,6 +270,20 @@ class _EditorState extends State<Editor> {
     '': S.noMethod,
     for (final m in paymentMethods) m: m,
   };
+  Future<void> addCard() async {
+    final name = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => NewCardPage(widget.store, currency)),
+    );
+    if (name != null && mounted) setState(() => card = name);
+  }
+
+  Future<void> addAccount() async {
+    final name = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => NewAccountPage(widget.store)),
+    );
+    if (name != null && mounted) setState(() => account = name);
+  }
+
   Map<String, String> get cardOptions => {
     '': S.noCard,
     for (final c in widget.store.book.cards)
@@ -313,13 +326,13 @@ class _EditorState extends State<Editor> {
     return Form(
       key: key,
       child: stack([
-        if (widget.item != null)
-          picker([S.expense, S.income], income ? 1 : 0, changeType)
-        else
-          choice(S.type, income ? 1 : 0, {
+        Theme(
+          data: formTheme(context, income ? context.success : context.error),
+          child: choice(S.type, income ? 1 : 0, {
             0: S.expense,
             1: S.income,
           }, changeType),
+        ),
         field(
           S.name,
           name,
@@ -336,51 +349,33 @@ class _EditorState extends State<Editor> {
           required: true,
           onChanged: refresh,
         ),
-        if (widget.item == null)
-          ChoiceField<String>(
-            S.method,
-            method,
-            methodOptions,
-            (v) => setState(() => method = v),
-            barrierColor: InkTone.movementScrim,
-          )
-        else
-          select(
-            S.method,
-            method,
-            methodOptions,
-            (v) => setState(() => method = v),
-          ),
+        ChoiceField<String>(
+          S.method,
+          method,
+          methodOptions,
+          (v) => setState(() => method = v),
+          barrierColor: InkTone.movementScrim,
+        ),
         if (method == creditCardMethod)
-          widget.item == null
-              ? ChoiceField<String>(
-                  S.cardField,
-                  card,
-                  cardOptions,
-                  (v) => setState(() => card = v),
-                  barrierColor: InkTone.movementScrim,
-                )
-              : select(
-                  S.cardField,
-                  card,
-                  cardOptions,
-                  (v) => setState(() => card = v),
-                ),
+          ChoiceField<String>(
+            S.cardField,
+            card,
+            cardOptions,
+            (v) => setState(() => card = v),
+            createLabel: S.newCard,
+            onCreate: addCard,
+            barrierColor: InkTone.movementScrim,
+          ),
         if (accountMethods.contains(method))
-          widget.item == null
-              ? ChoiceField<String>(
-                  S.accountField,
-                  account,
-                  accountOptions,
-                  (v) => setState(() => account = v),
-                  barrierColor: InkTone.movementScrim,
-                )
-              : select(
-                  S.accountField,
-                  account,
-                  accountOptions,
-                  (v) => setState(() => account = v),
-                ),
+          ChoiceField<String>(
+            S.accountField,
+            account,
+            accountOptions,
+            (v) => setState(() => account = v),
+            createLabel: S.newAccount,
+            onCreate: addAccount,
+            barrierColor: InkTone.movementScrim,
+          ),
         if (widget.item == null)
           ChoiceField<Frequency>(
             S.repeat,
@@ -434,24 +429,16 @@ class _EditorState extends State<Editor> {
           () => pickReminder(context),
         ),
         if (notify) label(context, S.reminderHint),
-        if (widget.item == null)
-          ChoiceField<String>(
-            S.category,
-            category,
-            categoryOptions,
-            (v) => setState(() => category = v),
-            icons: categoryIcons,
-            iconInField: false,
-            sections: categorySections,
-            barrierColor: InkTone.movementScrim,
-          )
-        else
-          select(
-            S.category,
-            category,
-            categoryOptions,
-            (v) => setState(() => category = v),
-          ),
+        ChoiceField<String>(
+          S.category,
+          category,
+          categoryOptions,
+          (v) => setState(() => category = v),
+          icons: categoryIcons,
+          iconInField: false,
+          sections: categorySections,
+          barrierColor: InkTone.movementScrim,
+        ),
         choice(
           S.currency,
           currency,
@@ -493,14 +480,13 @@ class _EditorState extends State<Editor> {
         boxAction(
           onPressed: addAttachments,
           title: S.addAttachment,
-          color: income ? context.success : context.error,
+          color: InkTone.blue,
         ),
       ]),
     );
   }
 }
 
-/// Sheet do lembrete: opções de antecedência e, abaixo, o horário.
 Future<(int, TimeOfDay)?> reminderSheet(
   BuildContext context,
   int advance,
@@ -626,148 +612,150 @@ Future<Scope?> chooseScope(
     context,
     title: S.changeScope,
     child: stack([
-      for (final s in Scope.values)
-        if (deletion ||
-            s == Scope.current ||
-            s == Scope.future && o.series.end == null)
-          itemTile(
-            title: AppText(S.scope[s.index]),
-            onTap: () => Navigator.pop(context, s),
-          ),
-    ]),
-  );
-}
-
-Future<void> details(BuildContext context, Store store, Occurrence item) async {
-  final b = item.bill;
-  final result = await movementSheet<String>(
-    context,
-    title: b.name,
-    child: stack([
-      pair(b.income ? S.income : S.expense, money(b.amount, b.currency)),
-      pair(b.income ? S.entryDate : S.date, shortDate(b.due)),
-      if (b.category.isNotEmpty) pair(S.category, b.category),
-      if (b.method.isNotEmpty) pair(S.method, b.method),
-      if (b.card.isNotEmpty) pair(S.cardField, b.card),
-      if (b.account.isNotEmpty) pair(S.accountField, b.account),
-      if (b.bank.isNotEmpty) pair(S.bank, b.bank),
-      if (b.notes.isNotEmpty) ...[heading(S.notes), AppText(b.notes)],
-      if (b.attachments.isNotEmpty) ...[
-        heading(S.attachments),
-        for (final a in b.attachments)
-          itemTile(
-            flush: true,
-            title: AppText(a.name),
-            onTap: () => openAttachment(context, a),
-          ),
-      ],
-      if (item.series.frequency != Frequency.once)
-        pair(
-          S.repeat,
-          item.series.frequency == Frequency.custom
-              ? '${S.repeatEvery} ${item.series.every} ${unitName(item.series.unit)}'
-              : S.frequencies[item.series.frequency.index],
-        ),
-      if (item.payments.isNotEmpty) ...[
-        heading(S.history),
-        for (final p in item.payments)
-          pair(shortDate(p.date), money(p.amount, b.currency)),
-      ],
-      pair(S.remaining, money(item.remaining, b.currency)),
-      if (item.remaining > 0)
-        primary(
-          b.income ? S.collect : S.partial,
-          () => Navigator.pop(context, 'pay'),
-        ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      AppText(deletion ? S.scopeDelete : S.scopeEdit),
+      Wrap(
+        spacing: Gap.s,
+        runSpacing: Gap.s,
         children: [
-          textAction(
-            onPressed: () => Navigator.pop(context, 'edit'),
-            title: S.edit,
-          ),
-          textAction(
-            onPressed: () => Navigator.pop(context, 'delete'),
-            title: S.remove,
-            destructive: true,
-          ),
+          for (final s in Scope.values)
+            if (deletion ||
+                s == Scope.current ||
+                s == Scope.future && o.series.end == null)
+              Pill(
+                S.scope[s.index],
+                selected: false,
+                onPressed: () => Navigator.pop(context, s),
+              ),
         ],
       ),
     ]),
   );
-  if (result == null || !context.mounted) return;
-  if (result == 'pay') {
-    final input = TextEditingController(text: decimal(item.remaining));
-    final paymentForm = GlobalKey<FormState>();
-    var date = day(DateTime.now());
-    String? error;
-    bool saving = false;
-    await movementSheet<void>(
-      context,
-      title: b.income ? S.collect : S.partial,
-      child: StatefulBuilder(
-        builder: (c, update) => stack([
-          pair(S.remaining, money(item.remaining, b.currency)),
-          Form(
-            key: paymentForm,
-            child: stack([
-              field(
-                S.amount,
-                input,
-                currency: b.currency,
-                number: true,
-                required: true,
-                validate: (text) =>
-                    InputRules.amount(text, maximum: item.remaining),
-              ),
-              DateField(
-                b.income ? S.collectionDate : S.paymentDate,
-                initial: date,
-                last: DateTime.now(),
-                onSaved: (value) => date = value,
-              ),
-            ]),
+}
+
+// Linha de detalhe: rótulo em destaque à esquerda e valor à direita.
+Widget _detailRow(String label, String value, {Color? color}) => Row(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: Gap.m,
+  children: [
+    Text(label, style: Type.lead),
+    Expanded(
+      child: Text(
+        value,
+        textAlign: TextAlign.right,
+        style: Type.body.merge(Type.digits).copyWith(color: color),
+      ),
+    ),
+  ],
+);
+
+Widget _detailSection(BuildContext context, String title) =>
+    Text(title, style: Type.small.copyWith(color: context.secondary));
+
+/// Detalhes do lançamento. Em [registry] (aba Todos) mostra o cadastro, sem
+/// data, restante nem histórico, e só oferece editar e excluir.
+Future<void> details(
+  BuildContext context,
+  Store store,
+  Occurrence item, {
+  bool registry = false,
+}) async {
+  final b = registry ? item.series.base : item.bill;
+  final done = item.remaining == 0;
+  final result = await movementSheet<String>(
+    context,
+    title: b.name,
+    child: Theme(
+      data: formTheme(context, InkTone.blue),
+      child: Builder(
+        builder: (sheet) => stack([
+          _detailRow(
+            b.income ? S.income : S.expense,
+            money(b.amount, b.currency),
+            color: b.income ? context.success : context.error,
           ),
-          if (error != null) ErrorLabel(error!),
-          primary(
-            S.confirm,
-            saving
-                ? null
-                : () async {
-                    if (!paymentForm.currentState!.validate()) return;
-                    paymentForm.currentState!.save();
-                    final amount = parseCents(input.text) ?? 0;
-                    if (amount <= 0 || amount > item.remaining) {
-                      update(() => error = S.invalid);
-                      return;
-                    }
-                    update(() => saving = true);
-                    try {
-                      await store.write((book) => book.pay(item, amount, date));
-                      if (c.mounted) Navigator.pop(c);
-                    } catch (_) {
-                      if (c.mounted) {
-                        update(() {
-                          error = S.error;
-                          saving = false;
-                        });
-                      }
-                    }
-                  },
+          if (!registry)
+            _detailRow(b.income ? S.entryDate : S.date, shortDate(b.due)),
+          if (b.category.isNotEmpty) _detailRow(S.category, b.category),
+          if (b.method.isNotEmpty) _detailRow(S.method, b.method),
+          if (b.card.isNotEmpty) _detailRow(S.cardField, b.card),
+          if (b.account.isNotEmpty) _detailRow(S.accountField, b.account),
+          if (b.bank.isNotEmpty) _detailRow(S.bank, b.bank),
+          if (item.series.frequency != Frequency.once)
+            _detailRow(
+              S.repeat,
+              item.series.frequency == Frequency.custom
+                  ? '${S.repeatEvery} ${item.series.every} ${unitName(item.series.unit)}'
+                  : S.frequencies[item.series.frequency.index],
+            ),
+          if (!registry)
+            _detailRow(S.remaining, money(item.remaining, b.currency)),
+          if (b.notes.isNotEmpty) _detailRow(S.notes, b.notes),
+          if (!registry && item.payments.isNotEmpty) ...[
+            const Divider(),
+            _detailSection(context, S.history),
+            for (final p in item.payments)
+              _detailRow(shortDate(p.date), money(p.amount, b.currency)),
+          ],
+          if (b.attachments.isNotEmpty) ...[
+            const Divider(),
+            _detailSection(context, S.attachments),
+            for (final a in b.attachments)
+              itemTile(
+                flush: true,
+                title: AppText(a.name),
+                onTap: () => openAttachment(context, a),
+              ),
+          ],
+          SaveButton(
+            label: registry
+                ? S.edit
+                : done
+                ? S.undo
+                : S.conclude,
+            onPressed: () => Navigator.pop(
+              sheet,
+              registry
+                  ? 'edit'
+                  : done
+                  ? 'undo'
+                  : 'complete',
+            ),
+          ),
+          if (!registry)
+            boxAction(
+              onPressed: () => Navigator.pop(sheet, 'edit'),
+              title: S.edit,
+              color: InkTone.blue,
+            ),
+          boxAction(
+            onPressed: () => Navigator.pop(sheet, 'delete'),
+            title: S.remove,
+            color: InkTone.blue,
           ),
         ]),
       ),
-    );
+    ),
+  );
+  if (result == null || !context.mounted) return;
+  if (result == 'undo' || result == 'complete') {
+    try {
+      await store.write(
+        (book) => result == 'undo'
+            ? book.reopen(item)
+            : book.pay(item, item.remaining, DateTime.now()),
+      );
+    } catch (_) {
+      if (context.mounted) message(context, S.error);
+    }
     return;
   }
   final scope = await chooseScope(context, item, result == 'delete');
   if (scope == null || !context.mounted) return;
   if (result == 'edit') {
-    await movementSheet(
-      context,
-      title: S.edit,
-      size: SheetSize.full,
-      child: Editor(store, b, item: item, scope: scope),
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => Editor(store, item.bill, item: item, scope: scope),
+      ),
     );
     return;
   }

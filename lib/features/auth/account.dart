@@ -47,9 +47,7 @@ Direction compare(String base, String local, String remote) {
   return Direction.conflict;
 }
 
-/// Sincroniza um registro por atividade em `entries`, com ID do registro
-/// como ID do documento e `uid` como vínculo com o usuário.
-/// Vazio significa registro removido (tombstone), pois as regras não permitem apagar.
+/// Remoção grava registro vazio, porque as regras não permitem apagar documentos.
 class Sync {
   final User user;
   final Store store;
@@ -64,15 +62,15 @@ class Sync {
   Timer? timer;
   bool busy = false, again = false, closed = false, profileDone = false;
   String? conflictRemote, conflictLocal;
+  final Set<String> _published = {};
   Sync(this.user, this.store);
 
-  String docId(String key) =>
-      key == settingsKey ? '${user.uid}_settings' : key;
-  String keyOf(String id) =>
-      id == '${user.uid}_settings' ? settingsKey : id;
+  String docId(String key) => key == settingsKey ? '${user.uid}_settings' : key;
+  String keyOf(String id) => id == '${user.uid}_settings' ? settingsKey : id;
 
   void start() {
     store.afterSave = run;
+    unawaited(_assignIds());
     subscription = mine.snapshots().listen((snap) {
       if (!snap.metadata.isFromCache && !snap.metadata.hasPendingWrites) run();
     }, onError: (Object _) => store.status = SyncState.offline);
@@ -87,6 +85,62 @@ class Sync {
     timer?.cancel();
     subscription?.cancel();
     store.afterSave = null;
+  }
+
+  /// Cartões e contas antigos ainda não têm id, que vira o nome do documento.
+  Future<void> _assignIds() async {
+    bool missing(Json r) => r['id'] == null;
+    if (!store.book.cards.any(missing) && !store.book.accounts.any(missing)) {
+      return;
+    }
+    await store.write((book) {
+      for (final r in [...book.cards, ...book.accounts]) {
+        r.putIfAbsent('id', () => const Uuid().v4());
+      }
+    });
+  }
+
+  /// Envia cada cartão e conta para sua coleção, associado ao uid. Sem esperar
+  /// a confirmação: o Firestore guarda a escrita e envia quando houver rede.
+  void _publishRecords() {
+    for (final card in store.book.cards) {
+      _send('creditCards', card, _cardFields);
+    }
+    for (final account in store.book.accounts) {
+      _send('accounts', account, _accountFields);
+    }
+  }
+
+  static const _cardFields = [
+    'name',
+    'holder',
+    'bank',
+    'brand',
+    'limit',
+    'expiry',
+    'last',
+    'closing',
+    'due',
+    'numberEnc',
+  ];
+  static const _accountFields = ['name', 'bank', 'type', 'agency', 'numberEnc'];
+
+  void _send(String collection, Json record, List<String> fields) {
+    final id = record['id'] as String?;
+    if (id == null || !_published.add('$collection/$id')) return;
+    final data = {
+      for (final f in fields)
+        if (record[f] != null) f: record[f],
+      'uid': user.uid,
+    };
+    FirebaseFirestore.instance
+        .collection(collection)
+        .doc(id)
+        .set(data, SetOptions(merge: true))
+        .then<void>(
+          (_) {},
+          onError: (Object _) => _published.remove('$collection/$id'),
+        );
   }
 
   Future<void> _cacheProfile() async {
@@ -197,6 +251,7 @@ class Sync {
       store.status = SyncState.working;
       if (!profileDone) await _cacheProfile();
       if (closed) return;
+      _publishRecords();
       final book = store.book;
       final localRaw = book.encode();
       final local = splitLedger(book);
