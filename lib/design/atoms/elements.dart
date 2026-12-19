@@ -11,7 +11,7 @@ class Mark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HugeIcon(
     icon: glyph,
-    color: color ?? IconTheme.of(context).color ?? context.ink,
+    color: color ?? IconTheme.of(context).color ?? InkTone.inputArrow,
     size: size,
     strokeWidth: Lines.icon,
   );
@@ -84,4 +84,38 @@ class LoadingIndicator extends StatelessWidget {
   Widget build(BuildContext context) => linear
       ? const LinearProgressIndicator()
       : const CircularProgressIndicator();
+}
+
+class LabeledInput extends StatelessWidget {
+  final String label;
+  final Widget child;
+  final bool isRequired;
+  const LabeledInput(
+    this.label, {
+    super.key,
+    required this.child,
+    this.isRequired = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Gap.xs,
+    children: [
+      ExcludeSemantics(
+        child: AppText(isRequired ? '$label *' : label, style: Type.lead),
+      ),
+      Semantics(
+        label: isRequired ? '$label, ${S.required}' : label,
+        child: child,
+      ),
+    ],
+  );
+}
+
+class InputArrow extends StatelessWidget {
+  const InputArrow({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      const Mark(Symbols.down, size: Dim.inputArrow, color: InkTone.inputArrow);
 }

@@ -11,8 +11,18 @@ enum Scope { current, future, all }
 
 enum Status { paid, received, partial, overdue, pending }
 
+/// Arquivo anexado a uma conta. O conteúdo fica no aparelho, em [id].
+class Attachment {
+  final String id, name;
+  const Attachment(this.id, this.name);
+  Json toJson() => {'id': id, 'name': name};
+  factory Attachment.read(Json j) => Attachment(j['id'], j['name']);
+}
+
 class Bill {
   final String name, currency, category, bank, method;
+  final String description, notes;
+  final List<Attachment> attachments;
   final int amount;
   final bool income;
   final DateTime due;
@@ -26,6 +36,9 @@ class Bill {
     this.category = '',
     this.bank = '',
     this.method = '',
+    this.description = '',
+    this.notes = '',
+    this.attachments = const [],
     this.reminder,
   });
 
@@ -38,6 +51,9 @@ class Bill {
     category: category,
     bank: bank,
     method: method,
+    description: description,
+    notes: notes,
+    attachments: attachments,
     reminder: reminder,
   );
   void validate() {
@@ -55,6 +71,9 @@ class Bill {
     'category': category,
     'bank': bank,
     'method': method,
+    'description': description,
+    'notes': notes,
+    'attachments': [for (final a in attachments) a.toJson()],
     'reminder': reminder,
   };
   factory Bill.read(Json j) => Bill(
@@ -66,6 +85,12 @@ class Bill {
     category: j['category'],
     bank: j['bank'],
     method: j['method'],
+    description: j['description'] ?? '',
+    notes: j['notes'] ?? '',
+    attachments: [
+      for (final a in (j['attachments'] as List? ?? const []))
+        Attachment.read(a as Json),
+    ],
     reminder: j['reminder'],
   );
 }
@@ -84,12 +109,16 @@ class Series {
   final String id;
   final Bill base;
   final Frequency frequency;
+  final int every;
+  final Frequency unit;
   final int? end;
   final Map<int, Bill?> exceptions;
   final Map<int, List<Payment>> history;
   Series(
     this.base, {
     this.frequency = Frequency.once,
+    this.every = 1,
+    this.unit = Frequency.monthly,
     String? id,
     int? end,
     Map<int, Bill?>? exceptions,
@@ -105,17 +134,17 @@ class Series {
     if (i < 0 || (end != null && i >= end!)) return null;
     final bill = exceptions.containsKey(i)
         ? exceptions[i]
-        : base.dated(frequency.at(base.due, i));
+        : base.dated(frequency.at(base.due, i, every: every, unit: unit));
     return bill == null ? null : Occurrence(this, i, bill);
   }
 
   Iterable<Occurrence> between(DateTime from, DateTime until) sync* {
     for (
-      var i = frequency.firstIndex(base.due, from);
+      var i = frequency.firstIndex(base.due, from, every: every, unit: unit);
       end == null || i < end!;
       i++
     ) {
-      final date = frequency.at(base.due, i);
+      final date = frequency.at(base.due, i, every: every, unit: unit);
       if (!date.isBefore(until)) break;
       if (!date.isBefore(from) && !exceptions.containsKey(i)) yield at(i)!;
     }
@@ -133,6 +162,8 @@ class Series {
     'id': id,
     'base': base,
     'frequency': frequency.name,
+    'every': every,
+    'unit': unit.name,
     'end': end,
     'exceptions': exceptions.map((i, b) => MapEntry('$i', b)),
     'history': history.map((i, p) => MapEntry('$i', p)),
@@ -142,6 +173,8 @@ class Series {
     id: j['id'],
     end: j['end'],
     frequency: Frequency.values.byName(j['frequency']),
+    every: j['every'] ?? 1,
+    unit: Frequency.values.byName(j['unit'] ?? 'monthly'),
     exceptions: (j['exceptions'] as Json).map(
       (i, b) => MapEntry(int.parse(i), b == null ? null : Bill.read(b)),
     ),
@@ -210,12 +243,14 @@ class Ledger {
   void create(
     Bill bill, {
     Frequency frequency = Frequency.once,
+    int every = 1,
+    Frequency unit = Frequency.monthly,
     int parts = 1,
     bool settled = false,
     DateTime? today,
   }) {
     bill.validate();
-    if (parts != 1 && (bill.income || frequency != Frequency.once)) {
+    if (parts != 1 && (bill.income || frequency == Frequency.once)) {
       throw ArgumentError();
     }
     final amounts = parts == 1
@@ -223,13 +258,15 @@ class Ledger {
         : splitAmount(bill.amount, parts);
     final s = Series(
       bill,
-      frequency: parts == 1 ? frequency : Frequency.monthly,
+      frequency: frequency,
+      every: every,
+      unit: unit,
       end: parts == 1 ? null : parts,
     );
     if (parts > 1) {
       for (int i = 0; i < parts; i++) {
         s.exceptions[i] = bill.dated(
-          addMonths(bill.due, i),
+          frequency.at(bill.due, i, every: every, unit: unit),
           value: amounts[i],
           title: '${bill.name} · ${i + 1}/$parts',
         );
@@ -275,7 +312,12 @@ class Ledger {
       if (s.end != null || s.history.keys.any((k) => k > i)) {
         throw ArgumentError();
       }
-      final next = Series(replacement, frequency: s.frequency);
+      final next = Series(
+        replacement,
+        frequency: s.frequency,
+        every: s.every,
+        unit: s.unit,
+      );
       if (s.history.containsKey(i)) next.history[0] = s.history[i]!;
       for (final e in s.exceptions.entries) {
         if (e.key > i && e.value == null) next.exceptions[e.key - i] = null;
@@ -294,6 +336,8 @@ class Ledger {
           s.base,
           id: s.id,
           frequency: s.frequency,
+          every: s.every,
+          unit: s.unit,
           end: i,
           exceptions: Map.of(s.exceptions)..removeWhere((k, v) => k >= i),
           history: Map.of(s.history)..removeWhere((k, v) => k >= i),

@@ -36,6 +36,40 @@ Widget outlineAction({
   required VoidCallback? onPressed,
   required String title,
 }) => OutlinedButton(onPressed: onPressed, child: Text(title));
+Widget boxAction({
+  required VoidCallback? onPressed,
+  required String title,
+  required Color color,
+}) => Align(
+  alignment: Alignment.centerLeft,
+  child: DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: Corners.field,
+      border: const Border(
+        top: BorderSide(color: InkTone.border, width: Lines.thin),
+        left: BorderSide(color: InkTone.border, width: Lines.thin),
+        right: BorderSide(color: InkTone.border, width: Lines.thin),
+        bottom: BorderSide(color: InkTone.border, width: Lines.field),
+      ),
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: Corners.field,
+        onTap: onPressed,
+        child: SizedBox(
+          height: Dim.tap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+            child: Center(
+              child: Text(title, style: Type.lead.copyWith(color: color)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
 Widget itemTile({
   Widget? leading,
   required Widget title,
@@ -197,4 +231,37 @@ class NavigationItem extends StatelessWidget {
       ),
     ),
   );
+}
+
+class SaveButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const SaveButton({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final enabled = onPressed != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: enabled
+            ? Color.alphaBlend(InkTone.buttonShade, accent)
+            : InkTone.panel,
+        borderRadius: Corners.field,
+      ),
+      child: Padding(
+        padding: Pad.buttonEdge,
+        child: FilledButton(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(double.infinity, Dim.tap),
+            backgroundColor: accent,
+            disabledBackgroundColor: InkTone.border,
+            disabledForegroundColor: InkTone.muted,
+            shape: RoundedRectangleBorder(borderRadius: Corners.field),
+          ),
+          child: const Text(S.save),
+        ),
+      ),
+    );
+  }
 }

@@ -109,6 +109,8 @@ class Store extends ChangeNotifier {
           original.base,
           id: original.id,
           frequency: original.frequency,
+          every: original.every,
+          unit: original.unit,
           end: original.end,
           exceptions: {...original.exceptions, ...latest.exceptions},
           history: {...original.history, ...latest.history},

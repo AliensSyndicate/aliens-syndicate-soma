@@ -39,11 +39,20 @@ void main() {
       Frequency.yearly.at(DateTime(2028, 2, 29), 1),
       DateTime(2029, 2, 28),
     );
-    for (final f in Frequency.values.skip(1)) {
+    for (final f
+        in Frequency.values.skip(1).where((f) => f != Frequency.custom)) {
       final s = Series(bill, frequency: f);
       final date = f.at(d, 100);
       expect(s.between(date, addDays(date, 1)).single.index, 100);
     }
+    final quinzenal = Series(
+      bill,
+      frequency: Frequency.custom,
+      every: 2,
+      unit: Frequency.weekly,
+    );
+    expect(quinzenal.at(1)!.bill.due, addDays(d, 14));
+    expect(quinzenal.between(addDays(d, 14), addDays(d, 15)).single.index, 1);
   });
   test('Parciais, moedas e projeção independentes', () {
     final l = Ledger()

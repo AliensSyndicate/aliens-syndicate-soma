@@ -1,54 +1,102 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import '../../features/finance/domain/money.dart';
+import 'money_formatter.dart';
 
 Widget field(
   String name,
   TextEditingController controller, {
   bool number = false,
+  String? currency,
   bool integer = false,
   bool required = false,
+  bool enabled = true,
+  bool obscure = false,
+  String? Function(String)? validate,
   ValueChanged<String>? onChanged,
   String? hint,
   int? maxLength,
-}) => TextFormField(
-  key: ValueKey(name),
-  controller: controller,
-  keyboardType: number || integer
-      ? TextInputType.numberWithOptions(decimal: !integer)
-      : TextInputType.text,
-  textCapitalization: number || integer
-      ? TextCapitalization.none
-      : TextCapitalization.sentences,
-  textInputAction: TextInputAction.next,
-  maxLength: maxLength,
-  onChanged: onChanged,
-  validator: (s) =>
-      required && (s == null || s.trim().isEmpty) ? S.required : null,
-  decoration: InputDecoration(labelText: name, hintText: hint),
-);
+  int? maxLines,
+}) {
+  final mask = currency == null ? null : MoneyFormatter(currency);
+  return LabeledInput(
+    name,
+    key: mask == null ? null : ValueKey((controller, currency)),
+    isRequired: required,
+    child: TextFormField(
+      enabled: enabled,
+      obscureText: obscure,
+      style: Type.input,
+      key: ValueKey(name),
+      controller: mask == null ? controller : null,
+      initialValue: mask?.display(controller.text),
+      inputFormatters: mask == null ? null : [mask],
+      selectAllOnFocus: mask == null ? null : true,
+      keyboardType: mask != null
+          ? TextInputType.number
+          : number || integer
+          ? TextInputType.numberWithOptions(decimal: !integer)
+          : TextInputType.text,
+      textCapitalization: number || integer
+          ? TextCapitalization.none
+          : TextCapitalization.sentences,
+      textInputAction: TextInputAction.next,
+      maxLength: maxLength,
+      maxLines: maxLines,
+      onChanged: mask == null
+          ? onChanged
+          : (value) {
+              controller.text = mask.canonical(value);
+              onChanged?.call(controller.text);
+            },
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (raw) {
+        if (!enabled) return null;
+        final text = mask?.canonical(raw ?? '') ?? raw?.trim() ?? '';
+        if (text.isEmpty) return required ? S.required : null;
+        return validate?.call(text);
+      },
+      decoration: InputDecoration(
+        prefixIcon: currency == null
+            ? null
+            : Padding(
+                padding: Pad.input,
+                child: Text(currencySymbol(currency), style: Type.lead),
+              ),
+        hintText: mask?.display('0') ?? hint,
+        errorMaxLines: 3,
+      ),
+    ),
+  );
+}
+
 Widget select<T>(
   String label,
   T value,
   Map<T, String> options,
   ValueChanged<T> changed,
-) => DropdownButtonFormField<T>(
-  enableFeedback: false,
-  key: ValueKey((label, value)),
-  initialValue: value,
-  icon: const Mark(Symbols.down),
-  isExpanded: true,
-  decoration: InputDecoration(labelText: label),
-  items: [
-    for (final e in options.entries)
-      DropdownMenuItem(
-        value: e.key,
-        child: Text(e.value, overflow: TextOverflow.ellipsis),
-      ),
-  ],
-  onChanged: (v) {
-    if (v != null) changed(v);
-  },
+) => LabeledInput(
+  label,
+  child: DropdownButtonFormField<T>(
+    style: Type.input,
+    enableFeedback: false,
+    key: ValueKey((label, value)),
+    initialValue: value,
+    icon: const InputArrow(),
+    isExpanded: true,
+    decoration: const InputDecoration(),
+    items: [
+      for (final e in options.entries)
+        DropdownMenuItem(
+          value: e.key,
+          child: Text(e.value, overflow: TextOverflow.ellipsis),
+        ),
+    ],
+    onChanged: (v) {
+      if (v != null) changed(v);
+    },
+  ),
 );
 Map<String, String> choices(Iterable<String> values) => {
   for (final v in values) v: v,

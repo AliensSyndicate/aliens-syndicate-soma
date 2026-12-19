@@ -5,6 +5,7 @@ import '../data/store.dart';
 import '../domain/dates.dart';
 import '../domain/ledger.dart';
 import '../domain/money.dart';
+import 'validation.dart';
 
 class Management extends StatefulWidget {
   final Store store;
@@ -40,71 +41,69 @@ class _ManagementState extends State<Management> {
       S.due,
     ];
     final inputs = List.generate(fields.length, (_) => TextEditingController());
+    final form = GlobalKey<FormState>();
     String? error;
     var busy = false;
     await sheet(
       context,
-      StatefulBuilder(
-        builder: (c, update) => stack(S.card, [
-          for (final e in fields.indexed)
-            field(
-              e.$2,
-              inputs[e.$1],
-              number: e.$1 == 3 || e.$1 >= 5,
-              maxLength: e.$1 == 5 ? 4 : null,
-            ),
-          if (error != null) ErrorLabel(error!),
-          primary(
-            S.save,
-            busy
-                ? null
-                : () async {
-                    final v = inputs.map((c) => c.text.trim()).toList();
-                    final limit = parseCents(v[3]);
-                    bool validDay(String d) =>
-                        int.tryParse(d) != null &&
-                        int.parse(d) >= 1 &&
-                        int.parse(d) <= 31;
-                    if (v[0].isEmpty ||
-                        v
-                            .take(3)
-                            .any(
-                              (s) => RegExp(r'(?:\d[ -]?){13,}').hasMatch(s),
-                            ) ||
-                        limit == null ||
-                        !RegExp(r'^(0[1-9]|1[012])/\d{2}$').hasMatch(v[4]) ||
-                        !RegExp(r'^\d{4}$').hasMatch(v[5]) ||
-                        !validDay(v[6]) ||
-                        !validDay(v[7])) {
-                      update(() => error = S.invalid);
-                      return;
-                    }
-                    update(() => busy = true);
-                    try {
-                      await widget.store.write(
-                        (book) => book.cards.add({
-                          'name': v[0],
-                          'bank': v[1],
-                          'brand': v[2],
-                          'limit': limit,
-                          'expiry': v[4],
-                          'last': v[5],
-                          'closing': int.parse(v[6]),
-                          'due': int.parse(v[7]),
-                        }),
-                      );
-                      if (c.mounted) Navigator.pop(c);
-                    } catch (_) {
-                      if (c.mounted) {
-                        update(() {
-                          busy = false;
-                          error = S.error;
-                        });
+      title: S.card,
+      size: SheetSize.full,
+      child: Form(
+        key: form,
+        child: StatefulBuilder(
+          builder: (c, update) => stack([
+            for (final e in fields.indexed)
+              field(
+                e.$2,
+                inputs[e.$1],
+                currency: e.$1 == 3 ? widget.currency : null,
+                integer: e.$1 >= 5,
+                required: e.$1 == 0 || e.$1 >= 3,
+                validate: switch (e.$1) {
+                  3 => (text) => InputRules.amount(text, allowZero: true),
+                  4 => InputRules.expiry,
+                  5 => InputRules.lastDigits,
+                  6 || 7 => (text) => InputRules.integer(text, max: 31),
+                  _ => InputRules.safeText,
+                },
+                maxLength: e.$1 == 5 ? 4 : null,
+              ),
+            if (error != null) ErrorLabel(error!),
+            primary(
+              S.save,
+              busy
+                  ? null
+                  : () async {
+                      if (!form.currentState!.validate()) return;
+                      final v = inputs.map((c) => c.text.trim()).toList();
+                      final limit = parseCents(v[3])!;
+                      update(() => busy = true);
+                      try {
+                        await widget.store.write(
+                          (book) => book.cards.add({
+                            'name': v[0],
+                            'bank': v[1],
+                            'brand': v[2],
+                            'limit': limit,
+                            'expiry': v[4],
+                            'last': v[5],
+                            'closing': int.parse(v[6]),
+                            'due': int.parse(v[7]),
+                          }),
+                        );
+                        if (c.mounted) Navigator.pop(c);
+                      } catch (_) {
+                        if (c.mounted) {
+                          update(() {
+                            busy = false;
+                            error = S.error;
+                          });
+                        }
                       }
-                    }
-                  },
-          ),
-        ]),
+                    },
+            ),
+          ]),
+        ),
       ),
     );
   }

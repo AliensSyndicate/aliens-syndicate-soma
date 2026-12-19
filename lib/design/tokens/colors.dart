@@ -5,6 +5,8 @@ abstract final class InkTone {
       canvas = Color(0xFF131F24),
       panel = Color(0xFF202F36),
       border = Color(0xFF37464F),
+      inputArrow = Color(0xFF78909C),
+      buttonShade = Color(0x40000000),
       text = Color(0xFFF1F7FB),
       muted = Color(0xFFDCE6EC),
       green = Color(0xFF93D333),
@@ -13,7 +15,9 @@ abstract final class InkTone {
       purple = Color(0xFF9069CD),
       lilac = Color(0xFFCE82FF),
       red = Color(0xFFEE5555),
-      yellow = Color(0xFFFFC800);
+      yellow = Color(0xFFFFC800),
+      scrim = Color(0x99000000),
+      movementScrim = Color(0xCC000000);
 }
 
 extension Palette on BuildContext {

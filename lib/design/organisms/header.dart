@@ -42,3 +42,19 @@ class PageHeader extends StatelessWidget {
     );
   }
 }
+
+class TitleHeader extends StatelessWidget {
+  final String title;
+  const TitleHeader(this.title, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: Pad.page,
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Semantics(
+        header: true,
+        child: AppText(title, style: Type.heading),
+      ),
+    ),
+  );
+}

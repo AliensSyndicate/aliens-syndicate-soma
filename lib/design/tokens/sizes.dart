@@ -1,9 +1,16 @@
 abstract final class Dim {
+  static const int fitOptions = 8;
   static const double icon = 22,
+          // A seta ocupa 12 das 24 unidades do ícone, mais o traço.
+          inputArrow =
+          28,
       mark = 5,
       cell = 44,
+      timePicker = 216,
       tap = 48,
       rail = 680,
+      dismiss = 96,
+      dragSlop = 8,
       captionWidth = 80,
       chart = 8,
       avatar = 40,

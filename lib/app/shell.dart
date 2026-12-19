@@ -74,8 +74,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         if (mounted && !store.scheduleError) message(context, S.snoozed);
       } else if (response.actionId == 'settle') {
         final amount = money(item.remaining, item.bill.currency);
-        if (await confirm(
+        if (await confirmMovement(
               context,
+              S.settle,
               '${item.bill.name} · $amount\n${S.settleQuestion}',
             ) &&
             mounted) {
@@ -89,18 +90,27 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
   }
 
-  Future<bool> edit(Bill b, [Frequency frequency = Frequency.once]) async =>
-      await sheet<bool>(context, Editor(store, b, frequency: frequency)) ??
+  Future<bool> edit(Bill b, [Frequency frequency = Frequency.monthly]) async =>
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => Editor(store, b, frequency: frequency),
+        ),
+      ) ??
       false;
   Future<void> create() async {
     switch (tab) {
       case 3:
-        final changed = await editCart(context, cart);
+        final changed = await editCart(context, cart, currency: currency);
         if (changed && mounted) setState(() {});
       case 4:
-        await sheet(context, stack(S.newCalculation, [const Calculators()]));
+        await sheet(
+          context,
+          title: S.newCalculation,
+          size: SheetSize.full,
+          child: Calculators(currency: currency),
+        );
       default:
-        await edit(Bill('', 0, date, currency: currency));
+        await edit(Bill('', 0, day(DateTime.now()), currency: currency));
     }
   }
 
@@ -134,9 +144,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       2 => Management(store, date, currency, choose, open, edit),
       3 => Shopping(
         cart,
-        (total) => edit(Bill(S.purchase, total, day(DateTime.now()))),
+        (total) => edit(
+          Bill(S.purchase, total, day(DateTime.now()), currency: currency),
+        ),
+        currency: currency,
       ),
-      _ => const Calculators(),
+      _ => Calculators(currency: currency),
     };
   }
 
@@ -154,13 +167,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           photo: photo,
           settings: () => sheet(
             context,
-            Settings(store, widget.sync, widget.account, currency, (v) {
+            title: S.settings,
+            child: Settings(store, widget.sync, widget.account, currency, (v) {
               store.box.put('currency', v);
               setState(() => currency = v);
             }),
           ),
           assistant: tab < 3
-              ? () => sheet(context, Assistant(store.book, currency, edit))
+              ? () => sheet(
+                  context,
+                  title: S.assistant,
+                  size: SheetSize.full,
+                  child: Assistant(store.book, currency, edit),
+                )
               : null,
         ),
         alerts: [

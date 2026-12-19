@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'colors.dart';
 import 'font_sizes.dart';
 import 'font_weights.dart';
 
@@ -9,6 +10,11 @@ abstract final class Type {
   static const small = TextStyle(
         fontSize: TypeSize.small,
         fontWeight: Weight.medium,
+      ),
+      input = TextStyle(
+        fontSize: TypeSize.lead,
+        fontWeight: Weight.regular,
+        color: InkTone.text,
       ),
       body = TextStyle(fontSize: TypeSize.body, fontWeight: Weight.regular),
       lead = TextStyle(fontSize: TypeSize.lead, fontWeight: Weight.bold),

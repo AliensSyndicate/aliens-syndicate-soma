@@ -12,3 +12,5 @@ export 'typography.dart';
 export 'colors.dart';
 export 'icons.dart';
 export 'strings.dart';
+export 'categories.dart';
+export 'payments.dart';

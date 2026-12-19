@@ -162,6 +162,20 @@ void main() {
         }
         await t.tap(find.byType(CreateButton));
         await t.pumpAndSettle();
+        if (index < 3) {
+          expect(find.byType(TitleHeader), findsOneWidget);
+          expect(find.text(S.newEntry), findsOneWidget);
+          expect(find.byKey(const ValueKey('sheet')), findsNothing);
+          expect(find.byType(TabBarMenu), findsNothing);
+        } else {
+          final barriers = t.widgetList<ModalBarrier>(
+            find.byType(ModalBarrier),
+          );
+          expect(
+            barriers.map((b) => b.color),
+            contains(const Color(0x99000000)),
+          );
+        }
         if (index == 4) {
           expect(find.text(S.newCalculation), findsOneWidget);
         } else {
@@ -173,9 +187,181 @@ void main() {
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
         if (index == 4) {
-          expect(find.text('42'), findsOneWidget);
+          expect(find.text('0,42'), findsOneWidget);
         }
       }
+    },
+  );
+  testWidgets('Parcelas opcionais e campos abertos sem ativar lembrete', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
+    await t.pumpAndSettle();
+    for (final name in [S.name, S.amount, S.date]) {
+      expect(find.text('$name *'), findsOneWidget);
+    }
+    final frequency = find.text('${S.repeat} *');
+    expect(frequency, findsOneWidget);
+    expect(
+      t.getTopLeft(frequency).dy,
+      lessThan(t.getTopLeft(find.text('${S.date} *')).dy),
+    );
+    expect(find.text(S.parts), findsOneWidget);
+    expect(find.text(S.bank), findsOneWidget);
+    expect(find.text(S.noReminder), findsOneWidget);
+    expect(find.text(S.reminder), findsOneWidget);
+    expect(find.byType(ExpansionTile), findsNothing);
+    final save = find.byType(SaveButton);
+    final position = t.getRect(save);
+    expect(t.widget<SaveButton>(save).onPressed, isNull);
+    expect(find.byType(SwitchListTile), findsNothing);
+    await t.enterText(find.byKey(const ValueKey(S.name)), 'Compra');
+    await t.enterText(find.byKey(const ValueKey(S.amount)), '0,00');
+    await t.pumpAndSettle();
+    expect(t.widget<SaveButton>(save).onPressed, isNull);
+    expect(find.text(S.positiveMoney), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey(S.amount)), '30,00');
+    await t.enterText(find.byKey(const ValueKey(S.parts)), '121');
+    await t.pumpAndSettle();
+    expect(t.widget<SaveButton>(save).onPressed, isNull);
+    await t.enterText(find.byKey(const ValueKey(S.parts)), '3');
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text(S.noReminder));
+    await t.pumpAndSettle();
+    expect(t.getRect(save), position);
+    expect(t.widget<SaveButton>(save).onPressed, isNotNull);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text(S.save));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.save));
+    await t.pumpAndSettle();
+    final series = store.book.series.single;
+    expect(series.end, 3);
+    expect(series.at(0)!.bill.amount, 1000);
+    expect(series.base.reminder, isNull);
+  });
+
+  testWidgets('Salvar na página de lançamento retorna à aba de origem', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[1]));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey(S.name)), 'Transporte');
+    await t.enterText(find.byKey(const ValueKey(S.amount)), '12,50');
+    final dateField = find.descendant(
+      of: find.byType(DateField),
+      matching: find.byType(TextFormField),
+    );
+    await t.enterText(dateField, '29022027');
+    await t.pumpAndSettle();
+    expect(t.widget<SaveButton>(find.byType(SaveButton)).onPressed, isNull);
+    expect(find.text(S.invalidDate), findsOneWidget);
+    expect(store.book.series, isEmpty);
+    await t.enterText(dateField, '29/02/2028');
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text(S.save));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.save));
+    await t.pumpAndSettle();
+    expect(store.book.series.single.base.amount, 1250);
+    expect(store.book.series.single.base.due, DateTime(2028, 2, 29));
+    expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, 1);
+  });
+
+  testWidgets(
+    'Novo lançamento mantém os dados ao trocar de tipo e escolher opções',
+    (t) async {
+      await t.pumpWidget(Soma(store));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip(S.newEntry));
+      await t.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(TitleHeader),
+          matching: find.byType(IconButton),
+        ),
+        findsNothing,
+      );
+      Color accent() =>
+          Theme.of(t.element(find.text(S.save))).colorScheme.primary;
+      expect(accent(), InkTone.red);
+      await t.enterText(find.byKey(const ValueKey(S.name)), 'Exemplo');
+      await t.tap(find.text(S.income));
+      await t.pumpAndSettle();
+      expect(accent(), InkTone.green);
+      expect(find.text('Exemplo'), findsOneWidget);
+      await t.tap(find.text(S.frequencies[5]));
+      await t.pumpAndSettle();
+      final panel = find.byKey(const ValueKey('sheet'));
+      for (final option in S.frequencies) {
+        expect(
+          find.descendant(of: panel, matching: find.text(option)),
+          findsOneWidget,
+        );
+      }
+      await t.tap(
+        find.descendant(of: panel, matching: find.text(S.frequencies[1])),
+      );
+      await t.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(find.text(S.frequencies[1]), findsOneWidget);
+      await t.ensureVisible(find.text(S.none));
+      await t.pumpAndSettle();
+      await t.tap(find.text(S.none));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Salário'));
+      await t.pumpAndSettle();
+      expect(find.text('Salário'), findsOneWidget);
+      final dateField = find.descendant(
+        of: find.byType(DateField),
+        matching: find.byType(TextFormField),
+      );
+      await t.ensureVisible(dateField);
+      await t.pumpAndSettle();
+      await t.tap(dateField);
+      await t.pumpAndSettle();
+      expect(find.byType(CalendarDatePicker), findsNothing);
+      expect(panel, findsNothing);
+      await t.enterText(dateField, '29022028');
+      await t.pumpAndSettle();
+      expect(find.text('29/02/2028'), findsOneWidget);
+      await t.ensureVisible(find.text(S.expense));
+      await t.pumpAndSettle();
+      await t.tap(find.text(S.expense));
+      await t.pumpAndSettle();
+      expect(find.text('29/02/2028'), findsOneWidget);
+      await t.ensureVisible(find.text(S.income));
+      await t.pumpAndSettle();
+      await t.tap(find.text(S.income));
+      await t.pumpAndSettle();
+      Future<void> tapVisible(String value) async {
+        final target = find.text(value);
+        await t.ensureVisible(target);
+        await t.pumpAndSettle();
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      expect(find.byType(ExpandableSection), findsNothing);
+      expect(find.text(S.reminder), findsOneWidget);
+      expect(find.text(S.noReminder), findsOneWidget);
+      await tapVisible('BRL Brasil');
+      await tapVisible('USD Estados Unidos');
+      expect(find.text('USD Estados Unidos'), findsOneWidget);
+      expect(find.text(S.method), findsOneWidget);
+      await tapVisible(S.noReminder);
+      expect(panel, findsOneWidget);
+      await tapVisible(S.previousDay);
+      await tapVisible(S.confirm);
+      expect(panel, findsNothing);
+      expect(find.text(S.noReminder), findsNothing);
+      expect(find.text('Exemplo'), findsOneWidget);
     },
   );
   testWidgets('Cancelar lançamento e carrinho sem gravar', (t) async {

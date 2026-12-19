@@ -14,6 +14,11 @@ final _silentButton = ButtonStyle(
   overlayColor: _pressOverlay,
 );
 
+OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
+  borderSide: BorderSide(color: color, width: Lines.field),
+  borderRadius: Corners.field,
+);
+
 ThemeData appTheme() {
   const ink = InkTone.text;
   const base = InkTone.canvas;
@@ -85,11 +90,13 @@ ThemeData appTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: base,
-      border: OutlineInputBorder(
-        borderSide: BorderSide.none,
-        borderRadius: Corners.field,
-      ),
+      fillColor: InkTone.panel,
+      contentPadding: Pad.input,
+      border: _inputBorder(InkTone.border),
+      enabledBorder: _inputBorder(InkTone.border),
+      focusedBorder: _inputBorder(InkTone.green),
+      errorBorder: _inputBorder(InkTone.red),
+      focusedErrorBorder: _inputBorder(InkTone.red),
     ),
     dialogTheme: const DialogThemeData(
       backgroundColor: base,
@@ -104,7 +111,8 @@ ThemeData appTheme() {
       backgroundColor: base,
       modalBackgroundColor: base,
       surfaceTintColor: InkTone.transparent,
-      showDragHandle: true,
+      showDragHandle: false,
+      shape: RoundedRectangleBorder(),
     ),
     iconTheme: IconThemeData(color: ink, size: Dim.icon),
   );
@@ -131,4 +139,39 @@ class SystemBars extends StatelessWidget {
       child: ColoredBox(color: theme.scaffoldBackgroundColor, child: child),
     );
   }
+}
+
+ThemeData formTheme(BuildContext context, Color accent) {
+  final theme = Theme.of(context);
+  return theme.copyWith(
+    colorScheme: theme.colorScheme.copyWith(
+      primary: accent,
+      secondary: accent,
+      primaryContainer: accent,
+    ),
+    iconTheme: theme.iconTheme.copyWith(color: accent),
+    inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+      focusedBorder: _inputBorder(accent),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: accent,
+      selectionHandleColor: accent,
+      selectionColor: accent.withValues(alpha: Alpha.tint),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: theme.filledButtonTheme.style!.copyWith(
+        backgroundColor: WidgetStatePropertyAll(accent),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: theme.textButtonTheme.style!.copyWith(
+        foregroundColor: WidgetStatePropertyAll(accent),
+      ),
+    ),
+    listTileTheme: theme.listTileTheme.copyWith(iconColor: accent),
+    expansionTileTheme: theme.expansionTileTheme.copyWith(
+      iconColor: accent,
+      collapsedIconColor: accent,
+    ),
+  );
 }

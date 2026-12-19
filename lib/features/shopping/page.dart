@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../../design/ui.dart';
 import '../finance/domain/money.dart';
 import 'cart.dart';
+import '../finance/presentation/validation.dart';
 
 class Shopping extends StatefulWidget {
   final Cart cart;
   final Future<bool> Function(int) save;
-  const Shopping(this.cart, this.save, {super.key});
+  final String currency;
+  const Shopping(this.cart, this.save, {super.key, required this.currency});
   @override
   State<Shopping> createState() => _ShoppingState();
 }
@@ -15,7 +17,13 @@ class Shopping extends StatefulWidget {
 class _ShoppingState extends State<Shopping> {
   Cart get cart => widget.cart;
   Future<void> edit({int? index, bool budget = false}) async {
-    final changed = await editCart(context, cart, index: index, budget: budget);
+    final changed = await editCart(
+      context,
+      cart,
+      currency: widget.currency,
+      index: index,
+      budget: budget,
+    );
     if (changed && mounted) setState(() {});
   }
 
@@ -34,16 +42,16 @@ class _ShoppingState extends State<Shopping> {
               () => edit(budget: true),
             ),
           ),
-          digits(money(cart.total), style: Type.large),
+          digits(money(cart.total, widget.currency), style: Type.large),
           if (left != null) ...[
-            pair(S.available, money(cart.budget!)),
+            pair(S.available, money(cart.budget!, widget.currency)),
             pair(
               left < 0
                   ? S.excess
                   : left == 0
                   ? S.reached
                   : S.remaining,
-              money(left.abs()),
+              money(left.abs(), widget.currency),
               color: left < 0
                   ? context.error
                   : left == 0
@@ -62,8 +70,10 @@ class _ShoppingState extends State<Shopping> {
                 itemTile(
                   onTap: () => edit(index: e.$1),
                   flush: true,
-                  title: AppText('${e.$2.quantity} × ${money(e.$2.price)}'),
-                  subtitle: digits(money(e.$2.subtotal)),
+                  title: AppText(
+                    '${e.$2.quantity} × ${money(e.$2.price, widget.currency)}',
+                  ),
+                  subtitle: digits(money(e.$2.subtotal, widget.currency)),
                   trailing: action(
                     S.remove,
                     Symbols.remove,
@@ -100,6 +110,7 @@ class _ShoppingState extends State<Shopping> {
 Future<bool> editCart(
   BuildContext context,
   Cart cart, {
+  required String currency,
   int? index,
   bool budget = false,
 }) async {
@@ -109,38 +120,47 @@ Future<bool> editCart(
     text: price == null ? '' : decimal(price),
   );
   final quantity = TextEditingController(text: '${line?.quantity ?? 1}');
-  String? error;
+  final form = GlobalKey<FormState>();
   return await sheet<bool>(
         context,
-        StatefulBuilder(
-          builder: (c, update) => stack(
-            budget
-                ? S.budget
-                : index == null
-                ? S.addItem
-                : S.editItem,
-            [
-              if (!budget) field(S.quantity, quantity, integer: true),
-              field(budget ? S.available : S.unitPrice, amount, number: true),
-              if (error != null) ErrorLabel(error!),
+        title: budget
+            ? S.budget
+            : index == null
+            ? S.addItem
+            : S.editItem,
+        child: Form(
+          key: form,
+          child: Builder(
+            builder: (c) => stack([
+              if (!budget)
+                field(
+                  S.quantity,
+                  quantity,
+                  integer: true,
+                  required: true,
+                  validate: (v) => InputRules.integer(v, max: 99999),
+                ),
+              field(
+                budget ? S.available : S.unitPrice,
+                amount,
+                currency: currency,
+                required: !budget,
+                validate: InputRules.amount,
+              ),
               primary(S.save, () {
+                if (!form.currentState!.validate()) return;
                 final value = parseCents(amount.text);
-                final n = int.tryParse(quantity.text) ?? 0;
-                if (budget && amount.text.isEmpty) {
-                  cart.budget = null;
-                } else if (value == null || value <= 0 || n < 1 || n > 99999) {
-                  update(() => error = S.invalid);
-                  return;
-                } else if (budget) {
+                final n = int.parse(quantity.text.trim());
+                if (budget) {
                   cart.budget = value;
                 } else if (index == null) {
-                  cart.items.add(CartLine(n, value));
+                  cart.items.add(CartLine(n, value!));
                 } else {
-                  cart.items[index] = CartLine(n, value);
+                  cart.items[index] = CartLine(n, value!);
                 }
                 Navigator.pop(c, true);
               }),
-            ],
+            ]),
           ),
         ),
       ) ??

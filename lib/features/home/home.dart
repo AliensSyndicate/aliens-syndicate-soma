@@ -10,7 +10,12 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
   final results = <Occurrence>[];
   for (final s in book.series) {
     // Busca limitada ao número de exceções e pagamentos para séries longas.
-    final start = s.frequency.firstIndex(s.base.due, today);
+    final start = s.frequency.firstIndex(
+      s.base.due,
+      today,
+      every: s.every,
+      unit: s.unit,
+    );
     final exceptions = s.exceptions.keys.toSet();
     final step = late ? -1 : 1;
     final initial = late && s.end != null && s.end! <= start

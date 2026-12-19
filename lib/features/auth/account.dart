@@ -88,7 +88,9 @@ class Sync {
         'email': user.email ?? '',
         'name': user.displayName ?? '',
         'photo': user.photoURL ?? '',
-        'provider': user.providerData.first.providerId,
+        'provider': user.providerData.isEmpty
+            ? 'anonymous'
+            : user.providerData.first.providerId,
       };
       tx.set(profile, {
         ...fields,

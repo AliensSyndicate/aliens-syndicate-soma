@@ -1,3 +1,4 @@
+import '../../design/tokens/categories.dart';
 import '../../design/tokens/strings.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
@@ -7,7 +8,7 @@ class Reply {
   final String text;
   final Bill? bill;
   final Frequency frequency;
-  const Reply(this.text, {this.bill, this.frequency = Frequency.once});
+  const Reply(this.text, {this.bill, this.frequency = Frequency.monthly});
 }
 
 DateTime? parseDate(String input, DateTime today) {
@@ -81,7 +82,7 @@ Reply draft(String text, DateTime now) {
       ? Frequency.yearly
       : text.contains('trimestr')
       ? Frequency.quarterly
-      : Frequency.once;
+      : Frequency.monthly;
   int? reminder;
   if (text.contains('lembr')) {
     final m = RegExp(r'lembr.*dia (\d+) [àa]s (\d+)(?::(\d+))?')
@@ -188,10 +189,14 @@ Reply answer(
       : RegExp('gast|paguei|despes').hasMatch(text)
       ? 'gasto'
       : intent;
-  final category = [
-    ...S.categories,
-    ...book.categories.keys,
-  ].where((name) => text.contains(name.toLowerCase())).firstOrNull;
+  final category =
+      ([
+            for (final g in [...expenseGroups, ...incomeGroups])
+              for (final c in g.$2) c.$1,
+            ...book.categories.keys,
+          ]..sort((a, b) => b.length.compareTo(a.length)))
+          .where((name) => text.contains(name.toLowerCase()))
+          .firstOrNull;
   if (kind == 'gasto' && category != null) {
     int total = 0;
     for (final s in book.series) {

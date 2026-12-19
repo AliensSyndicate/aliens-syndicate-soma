@@ -26,7 +26,10 @@ class Entries extends StatelessWidget {
     final today = DateTime.now();
     Widget row(Occurrence item) {
       final b = item.bill;
-      final icon = categories[b.category] ?? S.categories.indexOf(b.category);
+      final custom = categories[b.category];
+      final glyph =
+          categoryGlyph(b.category) ??
+          (custom == null ? null : Symbols.categories[custom]);
       final status = item.status(today);
       final extra = status == Status.partial && item.overdue(today)
           ? ' · ${S.late}'
@@ -44,11 +47,7 @@ class Entries extends StatelessWidget {
                 backgroundColor: context.base,
                 radius: Dim.avatarRadius,
                 child: Mark(
-                  icon >= 0
-                      ? Symbols.categories[icon]
-                      : b.income
-                      ? Symbols.income
-                      : Symbols.expense,
+                  glyph ?? (b.income ? Symbols.income : Symbols.expense),
                   color: context.ink,
                 ),
               ),

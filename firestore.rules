@@ -17,7 +17,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['uid','name','email','photo','provider','createdAt','updatedAt'])
         && d.uid == uid && bounded(d.uid,128) && bounded(d.name,150)
         && bounded(d.email,320) && bounded(d.photo,2048)
-        && d.provider in ['google.com','apple.com']
+        && d.provider in ['google.com','apple.com','password']
         && d.createdAt is timestamp && d.updatedAt == request.time;
     }
     function isValidLedger(d, uid) {

@@ -155,7 +155,7 @@ class _AssistantState extends State<Assistant> {
       setState(() => result = S.reviewImage);
       await widget.edit(
         Bill('', value ?? 0, reviewedDate, currency: widget.currency),
-        Frequency.once,
+        Frequency.monthly,
       );
     } catch (_) {
       if (mounted) setState(() => result = S.imageError);
@@ -165,7 +165,7 @@ class _AssistantState extends State<Assistant> {
   }
 
   @override
-  Widget build(BuildContext context) => stack(S.assistant, [
+  Widget build(BuildContext context) => stack([
     label(context, available ? S.modelOn : S.modelOff),
     field(S.question, input, hint: S.hint),
     Wrap(

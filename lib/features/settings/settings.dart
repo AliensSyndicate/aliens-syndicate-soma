@@ -38,13 +38,13 @@ class Settings extends StatelessWidget {
       }
     }
 
-    return stack(S.settings, [
+    return stack([
       if (user != null) ...[
         heading(user.displayName ?? user.email ?? S.settings),
         label(context, user.email ?? ''),
         label(context, S.sync[store.status.index]),
       ],
-      select(S.currency, currency, choices(currencies), (v) {
+      select(S.currency, currency, currencyOptions, (v) {
         changeCurrency(v);
         Navigator.pop(context);
       }),
@@ -65,7 +65,8 @@ class Settings extends StatelessWidget {
 Future<void> resolve(BuildContext context, Sync sync) async {
   final choice = await sheet<Resolution>(
     context,
-    stack(S.sync.last, [
+    title: S.sync.last,
+    child: stack([
       const AppText(S.chooseVersion),
       for (final r in Resolution.values)
         if (const bool.fromEnvironment("APPLE_LOGIN"))
