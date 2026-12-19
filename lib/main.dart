@@ -112,7 +112,7 @@ class _RootState extends State<Root> {
         ),
       );
     }
-    return Bruci(
+    return Soma(
       local,
       key: ValueKey(version),
       sync: sync,
@@ -121,16 +121,16 @@ class _RootState extends State<Root> {
   }
 }
 
-class Bruci extends StatefulWidget {
+class Soma extends StatefulWidget {
   final Store store;
   final Account? account;
   final Sync? sync;
-  const Bruci(this.store, {super.key, this.account, this.sync});
+  const Soma(this.store, {super.key, this.account, this.sync});
   @override
-  State<Bruci> createState() => _BruciState();
+  State<Soma> createState() => _SomaState();
 }
 
-class _BruciState extends State<Bruci> {
+class _SomaState extends State<Soma> {
   late ThemeMode theme = ThemeMode.values.byName(
     widget.store.box.get('theme') ?? 'system',
   );

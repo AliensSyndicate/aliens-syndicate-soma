@@ -8,9 +8,9 @@
   "auth": {
     "providers": {
       "googleSignIn": {
-        "oAuthBrandDisplayName": "Bruci",
+        "oAuthBrandDisplayName": "Soma",
         "supportEmail": "alienssyndicate@gmail.com",
-        "authorizedRedirectUris": ["https://bruci-edc57.firebaseapp.com/__/auth/handler"]
+        "authorizedRedirectUris": ["https://soma-2817e.firebaseapp.com/__/auth/handler"]
       }
     }
   }

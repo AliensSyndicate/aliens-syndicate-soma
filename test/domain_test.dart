@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:bruci/features/finance/domain/money.dart';
-import 'package:bruci/features/finance/domain/ledger.dart';
-import 'package:bruci/features/finance/domain/dates.dart';
-import 'package:bruci/features/finance/data/store.dart';
-import 'package:bruci/features/assistant/interpret.dart';
-import 'package:bruci/features/calculators/engine.dart';
-import 'package:bruci/features/shopping/cart.dart';
-import 'package:bruci/features/home/home.dart';
-import 'package:bruci/features/auth/account.dart';
-import 'package:bruci/design/tokens/strings.dart';
+import 'package:soma/features/finance/domain/money.dart';
+import 'package:soma/features/finance/domain/ledger.dart';
+import 'package:soma/features/finance/domain/dates.dart';
+import 'package:soma/features/finance/data/store.dart';
+import 'package:soma/features/assistant/interpret.dart';
+import 'package:soma/features/calculators/engine.dart';
+import 'package:soma/features/shopping/cart.dart';
+import 'package:soma/features/home/home.dart';
+import 'package:soma/features/auth/account.dart';
+import 'package:soma/design/tokens/strings.dart';
 
 void main() {
   final d = DateTime(2028, 1, 31);
@@ -152,7 +152,7 @@ void main() {
     expect(compare('a', 'b', 'a'), Direction.upload);
   });
   test('Hive reabre, desfaz e isola perfis', () async {
-    final tmp = await Directory.systemTemp.createTemp('bruci_test');
+    final tmp = await Directory.systemTemp.createTemp('soma_test');
     Hive.init(tmp.path);
     try {
       final store = Store(await Hive.openBox<String>('a'));

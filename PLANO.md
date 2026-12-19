@@ -16,7 +16,7 @@ O diretório inicial não contém aplicativo ou APK. O aparelho identificado é 
 
 ### Propostas a validar
 
-Identificador de teste com.alienssyndicate.bruci, cinco destinos compactos, fonte do sistema, calendário do mês com marcadores e resumo na Home. Validar tokens e disposição no celular. Para financiamento exigir seleção explícita do sistema, sem assumir um padrão.
+Identificador de teste com.alienssyndicate.soma, cinco destinos compactos, fonte do sistema, calendário do mês com marcadores e resumo na Home. Validar tokens e disposição no celular. Para financiamento exigir seleção explícita do sistema, sem assumir um padrão.
 
 ### Critérios de verificação
 

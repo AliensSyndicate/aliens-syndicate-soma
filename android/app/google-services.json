@@ -1,51 +1,26 @@
 {
   "project_info": {
-    "project_number": "721493156271",
-    "project_id": "bruci-edc57",
-    "storage_bucket": "bruci-edc57.firebasestorage.app"
+    "project_number": "343999995436",
+    "project_id": "soma-2817e",
+    "storage_bucket": "soma-2817e.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:721493156271:android:e7a2634833ab05ca054f5a",
+        "mobilesdk_app_id": "1:343999995436:android:4f3303ce0b8409af50fb89",
         "android_client_info": {
-          "package_name": "com.alienssyndicate.bruci"
+          "package_name": "com.alienssyndicate.soma"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "721493156271-89s7vc6p0udtj20g7bbum5i08b0r4dcb.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.alienssyndicate.bruci",
-            "certificate_hash": "a6ed3cfedb5727ed7f0d96ef1d79583d6807a1ec"
-          }
-        },
-        {
-          "client_id": "721493156271-jk60j4md10h7rocq1c05s3mhf5m17tno.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDpp3uM5DygvdctlcpsZmdEXcW5fJEDqWA"
+          "current_key": "AIzaSyC5fda3zoeamu8MMI5xE_25BmmWsMBxA6Q"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "721493156271-jk60j4md10h7rocq1c05s3mhf5m17tno.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "721493156271-5eba4ec6o8q5o106c5q2gf07qddmq7s8.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.alienssyndicate.bruci"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

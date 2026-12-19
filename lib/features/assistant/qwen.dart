@@ -9,7 +9,7 @@ abstract interface class Interpreter {
 }
 
 class Qwen implements Interpreter {
-  static const filename = 'bruci-qwen.gguf';
+  static const filename = 'soma-qwen.gguf';
   LlamaEngine? _engine;
   static Future<File> file() async =>
       File('${(await getApplicationSupportDirectory()).path}/$filename');

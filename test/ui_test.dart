@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:bruci/main.dart';
-import 'package:bruci/design/ui.dart';
-import 'package:bruci/features/finance/data/store.dart';
+import 'package:soma/main.dart';
+import 'package:soma/design/ui.dart';
+import 'package:soma/features/finance/data/store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -27,7 +27,7 @@ void main() {
         t.view.resetDevicePixelRatio();
         t.platformDispatcher.clearTextScaleFactorTestValue();
       });
-      await t.pumpWidget(Bruci(store));
+      await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
       expect(find.text(S.realized), findsOneWidget);
       for (final name in S.tabs.skip(1)) {
@@ -50,7 +50,7 @@ void main() {
     });
   }
   testWidgets('Cancelar lançamento e carrinho sem gravar', (t) async {
-    await t.pumpWidget(Bruci(store));
+    await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     await t.tap(find.text(S.newButton));
     await t.pumpAndSettle();

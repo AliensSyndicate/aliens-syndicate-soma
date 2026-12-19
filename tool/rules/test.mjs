@@ -3,7 +3,7 @@ import {doc,serverTimestamp,getDoc,setDoc,updateDoc,collection,getDocs,deleteDoc
 import {randomUUID} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 setLogLevel('silent')
-const env=await initializeTestEnvironment({projectId:'demo-bruci',firestore:{rules:await readFile('../../firestore.rules','utf8')}})
+const env=await initializeTestEnvironment({projectId:'demo-soma',firestore:{rules:await readFile('../../firestore.rules','utf8')}})
 try{
  const a=env.authenticatedContext('a').firestore()
  const b=env.authenticatedContext('b').firestore()

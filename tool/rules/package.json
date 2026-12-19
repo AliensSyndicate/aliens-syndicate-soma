@@ -1,1 +1,1 @@
-{"name":"bruci-rules","private":true,"type":"module","scripts":{"test":"node test.mjs"},"devDependencies":{"@firebase/rules-unit-testing":"^6.0.0","firebase":"^13.5.0"}}
+{"name":"soma-rules","private":true,"type":"module","scripts":{"test":"node test.mjs"},"devDependencies":{"@firebase/rules-unit-testing":"^6.0.0","firebase":"^13.5.0"}}

@@ -96,7 +96,7 @@ class _AssistantState extends State<Assistant> {
     }
     try {
       if (Platform.isAndroid &&
-          await const MethodChannel('bruci/speech')
+          await const MethodChannel('soma/speech')
                   .invokeMethod<bool>('local') !=
               true) {
         throw StateError('offline');
