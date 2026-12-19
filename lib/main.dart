@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -16,6 +17,7 @@ import 'features/notifications/reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await Hive.initFlutter();
   final reminders = Reminders();
   try {
@@ -88,8 +90,7 @@ class _RootState extends State<Root> {
   Widget build(BuildContext context) {
     final local = store;
     if (local == null) {
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
+      return SomaApp(
         home: Scaffold(
           body: Center(
             child: failed
@@ -135,18 +136,35 @@ class _SomaState extends State<Soma> {
     widget.store.box.get('theme') ?? 'system',
   );
   @override
+  Widget build(BuildContext context) => SomaApp(
+    themeMode: theme,
+    home: Shell(widget.store, widget.account, widget.sync, theme, (v) {
+      widget.store.box.put('theme', v.name);
+      setState(() => theme = v);
+    }),
+  );
+}
+
+class SomaApp extends StatelessWidget {
+  final ThemeMode themeMode;
+  final Widget home;
+  const SomaApp({
+    super.key,
+    required this.home,
+    this.themeMode = ThemeMode.system,
+  });
+
+  @override
   Widget build(BuildContext context) => MaterialApp(
     title: S.title,
     debugShowCheckedModeBanner: false,
     theme: appTheme(false),
     darkTheme: appTheme(true),
-    themeMode: theme,
+    themeMode: themeMode,
     locale: const Locale('pt', 'BR'),
     supportedLocales: const [Locale('pt', 'BR')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    home: Shell(widget.store, widget.account, widget.sync, theme, (v) {
-      widget.store.box.put('theme', v.name);
-      setState(() => theme = v);
-    }),
+    builder: (context, child) => SystemBars(child: child!),
+    home: home,
   );
 }

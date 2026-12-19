@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 abstract final class InkTone {
-  static const lime = Color(0xFFDFFF88),
+  static const transparent = Colors.transparent,
+      lime = Color(0xFFDFFF88),
       black = Color(0xff171717),
       white = Colors.white;
   static const canvas = Color(0xfff4f5f3),

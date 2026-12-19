@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter/services.dart';
+
 import 'tokens/tokens.dart';
 
 ThemeData appTheme(bool dark) {
@@ -51,4 +53,30 @@ ThemeData appTheme(bool dark) {
     ),
     iconTheme: IconThemeData(color: ink, size: Dim.icon),
   );
+}
+
+class SystemBars extends StatelessWidget {
+  final Widget child;
+  const SystemBars({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final icons = theme.brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: InkTone.transparent,
+        statusBarBrightness: theme.brightness,
+        statusBarIconBrightness: icons,
+        systemStatusBarContrastEnforced: false,
+        systemNavigationBarColor: InkTone.transparent,
+        systemNavigationBarDividerColor: InkTone.transparent,
+        systemNavigationBarIconBrightness: icons,
+        systemNavigationBarContrastEnforced: false,
+      ),
+      child: ColoredBox(color: theme.scaffoldBackgroundColor, child: child),
+    );
+  }
 }

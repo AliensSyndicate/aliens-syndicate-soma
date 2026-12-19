@@ -1,4 +1,5 @@
-import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
 
 import 'package:soma/main.dart';
 import 'package:soma/design/ui.dart';
@@ -14,6 +15,30 @@ void main() {
   });
   tearDown(() async {
     await Hive.close();
+  });
+  testWidgets('Barras acompanham o fundo e o contraste do tema', (t) async {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      await store.box.put('theme', mode.name);
+      await t.pumpWidget(Soma(store, key: ValueKey(mode)));
+      await t.pumpAndSettle();
+      final dark = mode == ThemeMode.dark;
+      final icons = dark ? Brightness.light : Brightness.dark;
+      final style = SystemChrome.latestStyle!;
+      expect(style.statusBarIconBrightness, icons);
+      expect(style.systemNavigationBarIconBrightness, icons);
+      expect(style.systemNavigationBarColor, InkTone.transparent);
+      expect(style.statusBarColor, InkTone.transparent);
+      expect(style.systemNavigationBarContrastEnforced, false);
+      final menu = t.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(TabBarMenu),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(menu.color, dark ? InkTone.night : InkTone.canvas);
+    }
   });
   for (final size in [const Size(320, 640), const Size(720, 1000)]) {
     testWidgets('Abas e temas em $size', (t) async {

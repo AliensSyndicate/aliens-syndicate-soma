@@ -16,7 +16,7 @@ class TabBarMenu extends StatelessWidget {
   }) : assert(labels.length == icons.length);
   @override
   Widget build(BuildContext context) => Material(
-    color: context.surface,
+    color: Theme.of(context).scaffoldBackgroundColor,
     child: SafeArea(
       top: false,
       child: Padding(
