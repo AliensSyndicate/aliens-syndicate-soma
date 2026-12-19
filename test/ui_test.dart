@@ -64,12 +64,8 @@ void main() {
       expect(find.text(S.realized), findsOneWidget);
       for (var i = 0; i < S.tabs.length; i++) {
         final rect = t.getRect(find.byType(NavigationItem).at(i));
-        expect(rect.size, t.getSize(find.byType(CreateButton)));
+        expect(rect.size, Size.square(Dim.nav));
         expect(rect.left, greaterThanOrEqualTo(0));
-        expect(
-          rect.right,
-          lessThanOrEqualTo(t.getRect(find.byType(CreateButton)).left),
-        );
       }
       for (final name in S.tabs.skip(1)) {
         await t.tap(find.byTooltip(name));
@@ -92,111 +88,80 @@ void main() {
       expect(find.text(S.question), findsOneWidget);
     });
   }
-  testWidgets(
-    'Menu centralizado com espaçamento de 16 e criação contextual nas cinco abas',
-    (t) async {
-      await t.pumpWidget(Soma(store));
-      await t.pumpAndSettle();
-      final screen = t.getRect(find.byType(Scaffold).first);
-      final button = t.getRect(find.byType(CreateButton));
-      expect(screen.right - button.right, greaterThanOrEqualTo(16));
-      expect(button.width, button.height);
-      final capsule = find.descendant(
-        of: find.byType(TabBarMenu),
-        matching: find.byWidgetPredicate(
-          (w) =>
-              w is Material &&
-              w.color == InkTone.panel &&
-              w.borderRadius == Corners.pill,
-        ),
+  testWidgets('Menu centralizado com espaçamento de 16 e criação em Gestão', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    final screen = t.getRect(find.byType(Scaffold).first);
+    final capsule = find.descendant(
+      of: find.byType(TabBarMenu),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Material &&
+            w.color == InkTone.panel &&
+            w.borderRadius == Corners.pill,
+      ),
+    );
+    expect(
+      t.getRect(capsule).left - screen.left,
+      screen.right - t.getRect(capsule).right,
+    );
+    final indicators = find.byType(NavigationItem);
+    expect(indicators, findsNWidgets(S.tabs.length));
+    for (var i = 0; i < S.tabs.length; i++) {
+      expect(t.getSize(indicators.at(i)), Size.square(Dim.nav));
+      final circle = t.widget<Container>(
+        find
+            .descendant(of: indicators.at(i), matching: find.byType(Container))
+            .first,
       );
+      expect((circle.decoration! as BoxDecoration).shape, BoxShape.circle);
+    }
+    for (var i = 1; i < S.tabs.length; i++) {
       expect(
-        t.getRect(capsule).left - screen.left,
-        screen.right - button.right,
+        t.getRect(indicators.at(i)).left -
+            t.getRect(indicators.at(i - 1)).right,
+        16,
       );
-      final indicators = find.byType(NavigationItem);
-      expect(indicators, findsNWidgets(S.tabs.length));
-      for (var i = 0; i < S.tabs.length; i++) {
-        expect(t.getSize(indicators.at(i)), button.size);
-        final circle = t.widget<Container>(
-          find
-              .descendant(
-                of: indicators.at(i),
-                matching: find.byType(Container),
-              )
-              .first,
-        );
-        expect((circle.decoration! as BoxDecoration).shape, BoxShape.circle);
-      }
-      for (var i = 1; i < S.tabs.length; i++) {
-        expect(
-          t.getRect(indicators.at(i)).left -
-              t.getRect(indicators.at(i - 1)).right,
-          16,
-        );
-      }
-      expect(button.left, t.getRect(capsule).right + Gap.l);
-      final group = t.getRect(capsule);
-      expect(screen.bottom - group.bottom, 16);
-      expect(group.center.dy, button.center.dy);
-      expect(button.top - group.top, 4);
-      expect(group.bottom - button.bottom, 4);
-      expect(t.getRect(indicators.first).left - group.left, 4);
-      expect(group.right - t.getRect(indicators.last).right, 4);
-      expect(
-        t.widget<Scaffold>(find.byType(Scaffold).first).extendBody,
-        isTrue,
-      );
-      for (final item in t.renderObjectList<RenderBox>(
-        find.byType(NavigationItem),
-      )) {
-        final bounds = item.localToGlobal(Offset.zero) & item.size;
-        expect(bounds.top, button.top);
-        expect(bounds.bottom, button.bottom);
-      }
-      for (final (index, label) in S.tabs.indexed) {
-        await t.tap(find.byTooltip(label));
-        await t.pumpAndSettle();
-        if (index == 4) {
-          await t.enterText(find.byKey(const ValueKey(S.price)).first, '42');
-          await t.pumpAndSettle();
-        }
-        await t.tap(find.byType(CreateButton));
-        await t.pumpAndSettle();
-        if (index < 3) {
-          expect(find.byType(TitleHeader), findsOneWidget);
-          expect(find.text(S.newEntry), findsOneWidget);
-          expect(find.byKey(const ValueKey('sheet')), findsNothing);
-          expect(find.byType(TabBarMenu), findsNothing);
-        } else {
-          final barriers = t.widgetList<ModalBarrier>(
-            find.byType(ModalBarrier),
-          );
-          expect(
-            barriers.map((b) => b.color),
-            contains(const Color(0x99000000)),
-          );
-        }
-        if (index == 4) {
-          expect(find.text(S.newCalculation), findsOneWidget);
-        } else {
-          expect(
-            find.byKey(ValueKey(index == 3 ? S.unitPrice : S.name)),
-            findsOneWidget,
-          );
-        }
-        await t.binding.handlePopRoute();
-        await t.pumpAndSettle();
-        if (index == 4) {
-          expect(find.text('0,42'), findsOneWidget);
-        }
-      }
-    },
-  );
+    }
+    final group = t.getRect(capsule);
+    expect(screen.bottom - group.bottom, 16);
+    expect(t.getRect(indicators.first).left - group.left, 4);
+    expect(group.right - t.getRect(indicators.last).right, 4);
+    expect(t.widget<Scaffold>(find.byType(Scaffold).first).extendBody, isTrue);
+    for (final item in t.renderObjectList<RenderBox>(
+      find.byType(NavigationItem),
+    )) {
+      final bounds = item.localToGlobal(Offset.zero) & item.size;
+      expect(bounds.top, group.top + 4);
+      expect(bounds.bottom, group.bottom - 4);
+    }
+    await t.tap(find.byTooltip(S.tabs[2]));
+    await t.pumpAndSettle();
+    expect(find.byType(CreateButton), findsOneWidget);
+    final create = t.getSize(find.byType(CreateButton));
+    final pill = find.descendant(
+      of: find.byType(OptionButtons<int>),
+      matching: find.byType(TextButton),
+    );
+    expect(create.width, create.height);
+    expect(create.height, t.getSize(pill.first).height);
+    await t.tap(find.byType(CreateButton));
+    await t.pumpAndSettle();
+    expect(find.byType(TitleHeader), findsOneWidget);
+    expect(find.text(S.newEntry), findsOneWidget);
+    expect(find.byKey(const ValueKey('sheet')), findsNothing);
+    expect(find.byType(TabBarMenu), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+  });
   testWidgets('Parcelas opcionais e campos abertos sem ativar lembrete', (
     t,
   ) async {
     await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
@@ -261,6 +226,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[1]));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[2]));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Transporte');
@@ -282,13 +249,15 @@ void main() {
     await t.pumpAndSettle();
     expect(store.book.series.single.base.amount, 1250);
     expect(store.book.series.single.base.due, DateTime(2028, 2, 29));
-    expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, 1);
+    expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, 2);
   });
 
   testWidgets(
     'Novo lançamento mantém os dados ao trocar de tipo e escolher opções',
     (t) async {
       await t.pumpWidget(Soma(store));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip(S.tabs[2]));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip(S.newEntry));
       await t.pumpAndSettle();
@@ -378,6 +347,8 @@ void main() {
   );
   testWidgets('Cancelar lançamento e carrinho sem gravar', (t) async {
     await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();

@@ -170,8 +170,8 @@ class CreateButton extends StatelessWidget {
   const CreateButton({super.key, required this.label, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: Dim.nav,
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 1,
     child: IconButton.filled(
       tooltip: label,
       onPressed: onTap,

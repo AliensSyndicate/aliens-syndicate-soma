@@ -15,6 +15,8 @@ class Management extends StatefulWidget {
   final ValueChanged<DateTime> change;
   final ValueChanged<Occurrence> open;
   final Future<bool> Function(Bill) edit;
+  final String createLabel;
+  final VoidCallback onCreate;
   const Management(
     this.store,
     this.date,
@@ -23,6 +25,8 @@ class Management extends StatefulWidget {
     this.open,
     this.edit, {
     super.key,
+    required this.createLabel,
+    required this.onCreate,
   });
   @override
   State<Management> createState() => _ManagementState();
@@ -117,10 +121,21 @@ class _ManagementState extends State<Management> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OptionButtons<int>(
-          {0: S.scheduled, 1: S.concluded, 2: S.all},
-          filter,
-          (v) => setState(() => filter = v),
+        IntrinsicHeight(
+          child: Row(
+            spacing: Gap.s,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: OptionButtons<int>(
+                  {0: S.scheduled, 1: S.concluded, 2: S.all},
+                  filter,
+                  (v) => setState(() => filter = v),
+                ),
+              ),
+              CreateButton(label: widget.createLabel, onTap: widget.onCreate),
+            ],
+          ),
         ),
         AnimatedItems(body, key: ValueKey(filter), gap: Gap.m),
       ],

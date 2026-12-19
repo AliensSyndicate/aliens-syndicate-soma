@@ -140,7 +140,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ),
         ],
       ),
-      2 => Management(store, date, currency, choose, open, edit),
+      2 => Management(
+        store,
+        date,
+        currency,
+        choose,
+        open,
+        edit,
+        createLabel: S.newEntry,
+        onCreate: create,
+      ),
       3 => Shopping(
         cart,
         (total) => edit(
@@ -194,12 +203,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             ),
         ],
         navigation: TabBarMenu(
-          createLabel: switch (tab) {
-            3 => S.addItem,
-            4 => S.newCalculation,
-            _ => S.newEntry,
-          },
-          onCreate: create,
           labels: S.tabs,
           icons: Symbols.tabs,
           tab: tab,

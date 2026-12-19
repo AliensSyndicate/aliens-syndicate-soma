@@ -8,8 +8,6 @@ class TabBarMenu extends StatelessWidget {
   final List<Glyph> icons;
   final int tab;
   final ValueChanged<int> onSelect;
-  final String createLabel;
-  final VoidCallback onCreate;
 
   const TabBarMenu({
     super.key,
@@ -17,8 +15,6 @@ class TabBarMenu extends StatelessWidget {
     required this.icons,
     required this.tab,
     required this.onSelect,
-    required this.createLabel,
-    required this.onCreate,
   }) : assert(labels.length == icons.length);
 
   @override
@@ -30,8 +26,7 @@ class TabBarMenu extends StatelessWidget {
         builder: (context, constraints) {
           final available =
               constraints.maxWidth -
-              (labels.length + 1) * Dim.nav -
-              Gap.l -
+              labels.length * Dim.nav -
               Pad.compact.horizontal;
           final inset = (available / 2).clamp(0.0, Gap.l);
           final spacing = labels.length < 2
@@ -46,7 +41,6 @@ class TabBarMenu extends StatelessWidget {
               height: Dim.nav + Pad.compact.vertical,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: Gap.l,
                 children: [
                   Flexible(
                     child: Material(
@@ -72,7 +66,6 @@ class TabBarMenu extends StatelessWidget {
                       ),
                     ),
                   ),
-                  CreateButton(label: createLabel, onTap: onCreate),
                 ],
               ),
             ),
