@@ -15,48 +15,8 @@ class Shopping extends StatefulWidget {
 class _ShoppingState extends State<Shopping> {
   Cart get cart => widget.cart;
   Future<void> edit({int? index, bool budget = false}) async {
-    final line = index == null ? null : cart.items[index];
-    final price = budget ? cart.budget : line?.price;
-    final amount = TextEditingController(
-      text: price == null ? '' : decimal(price),
-    );
-    final quantity = TextEditingController(text: '${line?.quantity ?? 1}');
-    String? error;
-    await sheet(
-      context,
-      StatefulBuilder(
-        builder: (c, update) => stack(
-          budget
-              ? S.budget
-              : index == null
-              ? S.addItem
-              : S.editItem,
-          [
-            if (!budget) field(S.quantity, quantity, integer: true),
-            field(budget ? S.available : S.unitPrice, amount, number: true),
-            if (error != null) ErrorLabel(error!),
-            primary(S.save, () {
-              final value = parseCents(amount.text);
-              final n = int.tryParse(quantity.text) ?? 0;
-              if (budget && amount.text.isEmpty) {
-                cart.budget = null;
-              } else if (value == null || value <= 0 || n < 1 || n > 99999) {
-                update(() => error = S.invalid);
-                return;
-              } else if (budget) {
-                cart.budget = value;
-              } else if (index == null) {
-                cart.items.add(CartLine(n, value));
-              } else {
-                cart.items[index] = CartLine(n, value);
-              }
-              Navigator.pop(c);
-              setState(() {});
-            }),
-          ],
-        ),
-      ),
-    );
+    final changed = await editCart(context, cart, index: index, budget: budget);
+    if (changed && mounted) setState(() {});
   }
 
   @override
@@ -93,7 +53,6 @@ class _ShoppingState extends State<Shopping> {
           ] else
             textAction(onPressed: () => edit(budget: true), title: S.noBudget),
         ]),
-        primary(S.addItem, () => edit(), glyph: Symbols.add),
         Expanded(
           child: ListView(
             children: [
@@ -136,4 +95,54 @@ class _ShoppingState extends State<Shopping> {
       ],
     );
   }
+}
+
+Future<bool> editCart(
+  BuildContext context,
+  Cart cart, {
+  int? index,
+  bool budget = false,
+}) async {
+  final line = index == null ? null : cart.items[index];
+  final price = budget ? cart.budget : line?.price;
+  final amount = TextEditingController(
+    text: price == null ? '' : decimal(price),
+  );
+  final quantity = TextEditingController(text: '${line?.quantity ?? 1}');
+  String? error;
+  return await sheet<bool>(
+        context,
+        StatefulBuilder(
+          builder: (c, update) => stack(
+            budget
+                ? S.budget
+                : index == null
+                ? S.addItem
+                : S.editItem,
+            [
+              if (!budget) field(S.quantity, quantity, integer: true),
+              field(budget ? S.available : S.unitPrice, amount, number: true),
+              if (error != null) ErrorLabel(error!),
+              primary(S.save, () {
+                final value = parseCents(amount.text);
+                final n = int.tryParse(quantity.text) ?? 0;
+                if (budget && amount.text.isEmpty) {
+                  cart.budget = null;
+                } else if (value == null || value <= 0 || n < 1 || n > 99999) {
+                  update(() => error = S.invalid);
+                  return;
+                } else if (budget) {
+                  cart.budget = value;
+                } else if (index == null) {
+                  cart.items.add(CartLine(n, value));
+                } else {
+                  cart.items[index] = CartLine(n, value);
+                }
+                Navigator.pop(c, true);
+              }),
+            ],
+          ),
+        ),
+      ) ??
+      false;
 }

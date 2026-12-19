@@ -8,7 +8,7 @@ abstract final class Dim {
       chart = 8,
       avatar = 40,
       avatarRadius = avatar / 2,
-      indicatorHeight = 32,
-      nav = 64,
+      createIcon = 32,
+      nav = tap,
       compact = 375;
 }

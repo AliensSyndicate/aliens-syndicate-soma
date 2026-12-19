@@ -11,6 +11,6 @@ Antes de criar um componente, procure uma variante existente.
 
 Dentro do design system, importe as camadas inferiores diretamente para evitar ciclos. Use `foundation.dart` para tokens e átomos. Mantenha o estado de negócio nas funcionalidades e passe dados e callbacks aos componentes.
 
-Cadastre novos ícones HugeIcons em `tokens/icons.dart` e renderize com Mark. Defina as variações de tema em `theme.dart` e prefira as cores semânticas de Palette nos componentes.
+Cadastre novos ícones HugeIcons em `tokens/icons.dart` e renderize com Mark. Use o tema único de `theme.dart` com o fundo `InkTone.canvas` e prefira as cores semânticas de Palette nos componentes.
 
 Execute `flutter analyze` e `flutter test`. O teste em `test/design_test.dart` detecta alguns usos diretos de estilos e controles fora do design system.

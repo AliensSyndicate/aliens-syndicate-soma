@@ -19,6 +19,7 @@ class PageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -29,13 +30,24 @@ class PageFrame extends StatelessWidget {
                 header,
                 ...alerts,
                 Expanded(
-                  child: scrollable
-                      ? ListView(
-                          key: pageKey,
-                          padding: Pad.page,
-                          children: [child],
-                        )
-                      : Padding(padding: Pad.page, child: child),
+                  child: Builder(
+                    builder: (bodyContext) => scrollable
+                        ? ListView(
+                            key: pageKey,
+                            padding: Pad.page.copyWith(
+                              bottom:
+                                  Pad.page.bottom +
+                                  MediaQuery.paddingOf(bodyContext).bottom,
+                            ),
+                            children: [child],
+                          )
+                        : SafeArea(
+                            top: false,
+                            left: false,
+                            right: false,
+                            child: Padding(padding: Pad.page, child: child),
+                          ),
+                  ),
                 ),
               ],
             ),

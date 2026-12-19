@@ -4,6 +4,7 @@ import 'font_sizes.dart';
 import 'font_weights.dart';
 
 abstract final class Type {
+  static const family = 'Nunito';
   static TextStyle error(Color color) => TextStyle(color: color);
   static const small = TextStyle(
         fontSize: TypeSize.small,

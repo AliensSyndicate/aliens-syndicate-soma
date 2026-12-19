@@ -122,45 +122,25 @@ class _RootState extends State<Root> {
   }
 }
 
-class Soma extends StatefulWidget {
+class Soma extends StatelessWidget {
   final Store store;
   final Account? account;
   final Sync? sync;
   const Soma(this.store, {super.key, this.account, this.sync});
   @override
-  State<Soma> createState() => _SomaState();
-}
-
-class _SomaState extends State<Soma> {
-  late ThemeMode theme = ThemeMode.values.byName(
-    widget.store.box.get('theme') ?? 'system',
-  );
-  @override
-  Widget build(BuildContext context) => SomaApp(
-    themeMode: theme,
-    home: Shell(widget.store, widget.account, widget.sync, theme, (v) {
-      widget.store.box.put('theme', v.name);
-      setState(() => theme = v);
-    }),
-  );
+  Widget build(BuildContext context) =>
+      SomaApp(home: Shell(store, account, sync));
 }
 
 class SomaApp extends StatelessWidget {
-  final ThemeMode themeMode;
   final Widget home;
-  const SomaApp({
-    super.key,
-    required this.home,
-    this.themeMode = ThemeMode.system,
-  });
+  const SomaApp({super.key, required this.home});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: S.title,
     debugShowCheckedModeBanner: false,
-    theme: appTheme(false),
-    darkTheme: appTheme(true),
-    themeMode: themeMode,
+    theme: appTheme(),
     locale: const Locale('pt', 'BR'),
     supportedLocales: const [Locale('pt', 'BR')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

@@ -6,7 +6,7 @@ O diretório inicial não contém aplicativo ou APK. O aparelho identificado é 
 
 ### Decisões do documento v1
 
-- Flutter para Android e iOS, textos em português brasileiro, Hugeicons, destaque #DFFF88 e temas neutros claro e escuro.
+- Flutter para Android e iOS, textos em português brasileiro, Hugeicons, fonte Nunito, destaques #93D333, #49C0F8 e #CE82FF e tema único com fundo #131F24.
 - Hive como fonte da interface. Receita e despesa são previsões até que haja recebimento ou pagamento. Nunca exibir saldo bancário.
 - Dividir lib em app (composição e navegação), design (tokens, átomos, moléculas, organismos e modelos de página) e features (domínio, persistência e interfaces por área).
 - Dinheiro em centavos inteiros, por moeda. Série com data de origem, periodicidade, limite opcional e exceções por ocorrência. Identidade estável por série e índice. Movimentos parciais datados, independentes. Parcelas com resto distribuído em ordem. Resultado realizado pela data do movimento, projeção pelo realizado mais o restante previsto no mês. Calendário por vencimento.
@@ -16,7 +16,7 @@ O diretório inicial não contém aplicativo ou APK. O aparelho identificado é 
 
 ### Propostas a validar
 
-Identificador de teste com.alienssyndicate.soma, cinco destinos compactos, fonte do sistema, calendário do mês com marcadores e resumo na Home. Validar tokens e disposição no celular. Para financiamento exigir seleção explícita do sistema, sem assumir um padrão.
+Identificador de teste com.alienssyndicate.soma, cinco destinos compactos, fonte Nunito, calendário do mês com marcadores e resumo na Home. Validar tokens e disposição no celular. Para financiamento exigir seleção explícita do sistema, sem assumir um padrão.
 
 ### Critérios de verificação
 

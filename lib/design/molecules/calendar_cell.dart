@@ -26,7 +26,7 @@ class CalendarCell extends StatelessWidget {
     final outside = d.month != selected.month;
 
     final text = isSelected
-        ? InkTone.black
+        ? InkTone.canvas
         : outside
         ? context.secondary
         : context.ink;
@@ -36,6 +36,7 @@ class CalendarCell extends StatelessWidget {
       label: MaterialLocalizations.of(context).formatFullDate(d),
       value: count == 0 ? null : '$count ${S.accounts}',
       child: InkWell(
+        enableFeedback: false,
         borderRadius: Corners.field,
         onTap: () => onSelect(d),
         child: Center(
@@ -46,7 +47,7 @@ class CalendarCell extends StatelessWidget {
             height: height,
             width: height,
             decoration: BoxDecoration(
-              color: isSelected ? InkTone.lime : null,
+              color: isSelected ? InkTone.lilac : null,
               shape: BoxShape.circle,
               border: d == today && !isSelected
                   ? Border.all(color: context.ink, width: Lines.thin)

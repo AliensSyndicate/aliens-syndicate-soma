@@ -4,39 +4,83 @@ import 'package:flutter/services.dart';
 
 import 'tokens/tokens.dart';
 
-ThemeData appTheme(bool dark) {
-  final surface = dark ? InkTone.coal : InkTone.white;
-  final ink = dark ? InkTone.white : InkTone.black;
-  final base = dark ? InkTone.night : InkTone.canvas;
+final _pressOverlay = WidgetStateProperty.resolveWith<Color?>(
+  (states) => states.contains(WidgetState.pressed) ? InkTone.transparent : null,
+);
+
+final _silentButton = ButtonStyle(
+  enableFeedback: false,
+  splashFactory: NoSplash.splashFactory,
+  overlayColor: _pressOverlay,
+);
+
+ThemeData appTheme() {
+  const ink = InkTone.text;
+  const base = InkTone.canvas;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: InkTone.lime,
-        brightness: dark ? Brightness.dark : Brightness.light,
+        seedColor: InkTone.green,
+        brightness: Brightness.dark,
       ).copyWith(
-        primary: dark ? InkTone.lime : InkTone.success,
-        onPrimary: dark ? InkTone.black : InkTone.white,
-        surface: surface,
+        primary: InkTone.green,
+        onPrimary: InkTone.canvas,
+        surface: base,
         onSurface: ink,
-        surfaceContainerHigh: surface,
+        surfaceContainerHigh: base,
         surfaceContainerLow: base,
-        secondaryContainer: InkTone.lime,
-        onSecondaryContainer: InkTone.black,
-        error: dark ? InkTone.pink : InkTone.error,
+        secondary: InkTone.blue,
+        onSecondary: base,
+        secondaryContainer: InkTone.blue,
+        tertiary: InkTone.lilac,
+        onTertiary: base,
+        tertiaryContainer: InkTone.purple,
+        outline: InkTone.border,
+        outlineVariant: InkTone.border,
+        primaryContainer: InkTone.deepGreen,
+        onPrimaryContainer: base,
+        surfaceContainer: InkTone.panel,
+        surfaceContainerHighest: InkTone.border,
+        onSecondaryContainer: InkTone.canvas,
+        error: InkTone.red,
       );
   return ThemeData(
+    fontFamily: Type.family,
     colorScheme: scheme,
     scaffoldBackgroundColor: base,
+    splashFactory: NoSplash.splashFactory,
+    splashColor: InkTone.transparent,
+    highlightColor: InkTone.transparent,
+    tooltipTheme: const TooltipThemeData(enableFeedback: false),
+    listTileTheme: const ListTileThemeData(enableFeedback: false),
+    switchTheme: SwitchThemeData(overlayColor: _pressOverlay),
+    textButtonTheme: TextButtonThemeData(
+      style: _silentButton.merge(
+        TextButton.styleFrom(foregroundColor: InkTone.blue),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: _silentButton.merge(
+        OutlinedButton.styleFrom(
+          foregroundColor: InkTone.lilac,
+          side: const BorderSide(color: InkTone.purple, width: Lines.thin),
+        ),
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(style: _silentButton),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: _silentButton),
     visualDensity: VisualDensity.standard,
     dividerTheme: DividerThemeData(
-      color: ink.withValues(alpha: Alpha.tint),
+      color: InkTone.border,
       thickness: Lines.thin,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: InkTone.lime,
-        foregroundColor: InkTone.black,
-        minimumSize: const Size(0, Dim.tap),
-        textStyle: Type.lead,
+      style: _silentButton.merge(
+        FilledButton.styleFrom(
+          backgroundColor: InkTone.green,
+          foregroundColor: InkTone.canvas,
+          minimumSize: const Size(0, Dim.tap),
+          textStyle: Type.lead,
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -47,8 +91,19 @@ ThemeData appTheme(bool dark) {
         borderRadius: Corners.field,
       ),
     ),
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: surface,
+    dialogTheme: const DialogThemeData(
+      backgroundColor: base,
+      surfaceTintColor: InkTone.transparent,
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: base,
+      surfaceTintColor: InkTone.transparent,
+    ),
+    timePickerTheme: const TimePickerThemeData(backgroundColor: base),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: base,
+      modalBackgroundColor: base,
+      surfaceTintColor: InkTone.transparent,
       showDragHandle: true,
     ),
     iconTheme: IconThemeData(color: ink, size: Dim.icon),
@@ -62,18 +117,15 @@ class SystemBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final icons = theme.brightness == Brightness.dark
-        ? Brightness.light
-        : Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
+      value: const SystemUiOverlayStyle(
         statusBarColor: InkTone.transparent,
-        statusBarBrightness: theme.brightness,
-        statusBarIconBrightness: icons,
+        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
         systemStatusBarContrastEnforced: false,
         systemNavigationBarColor: InkTone.transparent,
         systemNavigationBarDividerColor: InkTone.transparent,
-        systemNavigationBarIconBrightness: icons,
+        systemNavigationBarIconBrightness: Brightness.light,
         systemNavigationBarContrastEnforced: false,
       ),
       child: ColoredBox(color: theme.scaffoldBackgroundColor, child: child),

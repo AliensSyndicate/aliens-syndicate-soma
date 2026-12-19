@@ -31,6 +31,11 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    Future<void> tapMenu(String label) async {
+      await t.tap(find.byTooltip(label));
+      await t.pumpAndSettle();
+    }
+
     await bootFirebase();
     final token = await FirebaseAppCheck.instance.getToken(true);
     expect(token, isNotEmpty);
@@ -40,7 +45,7 @@ void main() {
     final store = Store(box);
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
-    await tap(S.newButton);
+    await tapMenu(S.newEntry);
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Teste USB');
     await t.enterText(find.byKey(const ValueKey(S.amount)), '500,00');
     await tap(S.save);
@@ -48,7 +53,7 @@ void main() {
     await t.pumpAndSettle();
     expect(store.book.series.single.base.amount, 50000);
     debugPrint('SOMA_USB salvar OK');
-    await tap(S.tabs[1]);
+    await tapMenu(S.tabs[1]);
     await tap('Teste USB');
     await tap(S.partial);
     await t.enterText(find.byKey(const ValueKey(S.amount)), '200,00');
@@ -57,9 +62,9 @@ void main() {
     await t.pumpAndSettle();
     expect(store.book.series.single.at(0)!.remaining, 30000);
     debugPrint('SOMA_USB parcial OK');
-    await tap(S.tabs[2]);
-    await tap(S.tabs[3]);
-    await tap(S.addItem);
+    await tapMenu(S.tabs[2]);
+    await tapMenu(S.tabs[3]);
+    await tapMenu(S.addItem);
     await t.enterText(find.byKey(const ValueKey(S.quantity)), '2');
     await t.enterText(find.byKey(const ValueKey(S.unitPrice)), '3,25');
     await tap(S.save);
@@ -69,7 +74,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
     expect(store.book.series.length, 2);
-    await tap(S.tabs[4]);
+    await tapMenu(S.tabs[4]);
     debugPrint('SOMA_USB carrinho e abas OK');
     await t.pumpWidget(const SizedBox.shrink());
     await box.close();

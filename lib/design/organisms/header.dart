@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 
-import '../molecules/controls.dart';
-
 class PageHeader extends StatelessWidget {
   final String title, name;
   final String? photo;
   final VoidCallback settings;
-  final VoidCallback? assistant, add;
+  final VoidCallback? assistant;
   const PageHeader({
     super.key,
     required this.title,
@@ -16,13 +14,9 @@ class PageHeader extends StatelessWidget {
     this.name = '',
     this.photo,
     this.assistant,
-    this.add,
   });
   @override
   Widget build(BuildContext context) {
-    final compact =
-        MediaQuery.sizeOf(context).width < Dim.compact ||
-        MediaQuery.textScalerOf(context).scale(TypeSize.body) > TypeSize.lead;
     return Padding(
       padding: Pad.page,
       child: Row(
@@ -43,16 +37,6 @@ class PageHeader extends StatelessWidget {
                     child: Text(name.characters.first.toUpperCase()),
                   ),
           ),
-          if (add != null)
-            if (compact)
-              IconButton.filled(
-                tooltip: S.newEntry,
-                style: IconButton.styleFrom(backgroundColor: InkTone.lime),
-                onPressed: add,
-                icon: const Mark(Symbols.add, color: InkTone.black),
-              )
-            else
-              primary(S.newButton, add, glyph: Symbols.add),
         ],
       ),
     );

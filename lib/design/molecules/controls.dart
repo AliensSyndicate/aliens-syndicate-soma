@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 
-Widget primary(String title, VoidCallback? onTap, {Glyph? glyph}) =>
-    FilledButton(
-      onPressed: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: Gap.s,
-        children: [
-          if (glyph != null) Mark(glyph, color: InkTone.black),
-          Flexible(child: Text(title)),
-        ],
-      ),
-    );
+Widget primary(
+  String title,
+  VoidCallback? onTap, {
+  Glyph? glyph,
+  bool accent = false,
+}) => FilledButton(
+  style: accent ? FilledButton.styleFrom(backgroundColor: InkTone.lilac) : null,
+  onPressed: onTap,
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: Gap.s,
+    children: [
+      if (glyph != null) Mark(glyph, color: InkTone.canvas),
+      Flexible(child: Text(title)),
+    ],
+  ),
+);
 void message(BuildContext context, String text) {
   showMessage(ScaffoldMessenger.of(context), text);
 }
@@ -66,11 +71,11 @@ Widget glyphPicker(
       IconButton(
         isSelected: index == selected,
         style: IconButton.styleFrom(
-          backgroundColor: index == selected ? InkTone.lime : null,
+          backgroundColor: index == selected ? InkTone.lilac : null,
         ),
         onPressed: () => onSelect(index),
         tooltip: '${S.icon} ${index + 1}',
-        icon: Mark(glyph, color: index == selected ? InkTone.black : null),
+        icon: Mark(glyph, color: index == selected ? InkTone.canvas : null),
       ),
   ],
 );
@@ -93,6 +98,7 @@ class _ExpandableSectionState extends State<ExpandableSection> {
   late bool expanded = widget.initiallyExpanded;
   @override
   Widget build(BuildContext context) => ExpansionTile(
+    enableFeedback: false,
     title: AppText(widget.title),
     tilePadding: Pad.none,
     initiallyExpanded: widget.initiallyExpanded,
@@ -122,4 +128,73 @@ void showMessage(
             : SnackBarAction(label: S.undo, onPressed: undo),
       ),
     );
+}
+
+class CreateButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const CreateButton({super.key, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: Dim.nav,
+    child: IconButton.filled(
+      tooltip: label,
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        shape: const CircleBorder(),
+        backgroundColor: InkTone.green,
+        padding: Pad.none,
+      ),
+      icon: const Mark(
+        Symbols.add,
+        color: InkTone.canvas,
+        size: Dim.createIcon,
+      ),
+    ),
+  );
+}
+
+class NavigationItem extends StatelessWidget {
+  final Glyph glyph;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const NavigationItem({
+    super.key,
+    required this.glyph,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    button: true,
+    label: label,
+    child: Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: InkWell(
+        enableFeedback: false,
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox.square(
+          dimension: Dim.nav,
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected ? InkTone.blue : null,
+            ),
+            child: Mark(
+              glyph,
+              color: selected ? InkTone.canvas : context.secondary,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

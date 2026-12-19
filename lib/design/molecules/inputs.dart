@@ -33,6 +33,7 @@ Widget select<T>(
   Map<T, String> options,
   ValueChanged<T> changed,
 ) => DropdownButtonFormField<T>(
+  enableFeedback: false,
   key: ValueKey((label, value)),
   initialValue: value,
   icon: const Mark(Symbols.down),
@@ -71,11 +72,12 @@ Widget picker(
                 child: TextButton(
                   onPressed: () => onTap(pair.$1),
                   style: TextButton.styleFrom(
+                    overlayColor: InkTone.transparent,
                     minimumSize: const Size(0, Dim.avatar),
                     padding: Pad.compact,
-                    backgroundColor: pair.$1 == selected ? InkTone.lime : null,
+                    backgroundColor: pair.$1 == selected ? InkTone.green : null,
                     foregroundColor: pair.$1 == selected
-                        ? InkTone.black
+                        ? InkTone.canvas
                         : context.ink,
                   ),
                   child: Text(pair.$2, textAlign: TextAlign.center),

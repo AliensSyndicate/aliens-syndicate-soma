@@ -46,14 +46,12 @@ class Home extends StatelessWidget {
   final String currency;
   final ValueChanged<Occurrence> open;
   final ValueChanged<DateTime> choose;
-  final VoidCallback add;
   const Home(
     this.book,
     this.date,
     this.currency,
     this.open,
-    this.choose,
-    this.add, {
+    this.choose, {
     super.key,
   });
   @override
@@ -69,7 +67,6 @@ class Home extends StatelessWidget {
           book.range(date, addDays(date, 1)),
           open,
           categories: book.categories,
-          trailing: action(S.newEntry, Symbols.add, add),
         ),
         Entries(
           S.late,

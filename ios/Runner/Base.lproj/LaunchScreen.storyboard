@@ -26,7 +26,7 @@
     </scenes>
     <resources>
         <namedColor name="ScreenBackground">
-            <color red="0.956863" green="0.960784" blue="0.952941" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.074509804" green="0.121568627" blue="0.141176471" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
     </resources>
 </document>

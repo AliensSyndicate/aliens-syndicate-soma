@@ -9,18 +9,14 @@ class Settings extends StatelessWidget {
   final Store store;
   final Sync? sync;
   final Account? account;
-  final ThemeMode theme;
   final String currency;
   final ValueChanged<String> changeCurrency;
-  final ValueChanged<ThemeMode> changeTheme;
   const Settings(
     this.store,
     this.sync,
     this.account,
-    this.theme,
     this.currency,
-    this.changeCurrency,
-    this.changeTheme, {
+    this.changeCurrency, {
     super.key,
   });
   @override
@@ -48,11 +44,6 @@ class Settings extends StatelessWidget {
         label(context, user.email ?? ''),
         label(context, S.sync[store.status.index]),
       ],
-      label(context, S.theme),
-      picker(S.themes, theme.index, (i) {
-        changeTheme(ThemeMode.values[i]);
-        Navigator.pop(context);
-      }),
       select(S.currency, currency, choices(currencies), (v) {
         changeCurrency(v);
         Navigator.pop(context);

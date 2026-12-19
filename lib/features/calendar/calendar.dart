@@ -67,6 +67,7 @@ class Calendar extends StatelessWidget {
         children: [
           Expanded(
             child: InkWell(
+              enableFeedback: false,
               onTap: () async {
                 final date = await pickDate(context, selected);
                 if (date != null) onSelect(date);

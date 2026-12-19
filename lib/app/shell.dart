@@ -20,16 +20,7 @@ class Shell extends StatefulWidget {
   final Store store;
   final Account? account;
   final Sync? sync;
-  final ThemeMode theme;
-  final ValueChanged<ThemeMode> changeTheme;
-  const Shell(
-    this.store,
-    this.account,
-    this.sync,
-    this.theme,
-    this.changeTheme, {
-    super.key,
-  });
+  const Shell(this.store, this.account, this.sync, {super.key});
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -101,14 +92,25 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Future<bool> edit(Bill b, [Frequency frequency = Frequency.once]) async =>
       await sheet<bool>(context, Editor(store, b, frequency: frequency)) ??
       false;
-  void add() => edit(Bill('', 0, date, currency: currency));
+  Future<void> create() async {
+    switch (tab) {
+      case 3:
+        final changed = await editCart(context, cart);
+        if (changed && mounted) setState(() {});
+      case 4:
+        await sheet(context, stack(S.newCalculation, [const Calculators()]));
+      default:
+        await edit(Bill('', 0, date, currency: currency));
+    }
+  }
+
   void choose(DateTime d) => setState(() => date = d);
   void open(Occurrence o) => details(context, store, o);
   Widget page() {
     final book = store.book;
     final start = mode == 1 ? weekStart(date) : date;
     return switch (tab) {
-      0 => Home(book, date, currency, open, choose, add),
+      0 => Home(book, date, currency, open, choose),
       1 => Column(
         spacing: Gap.m,
         children: [
@@ -126,7 +128,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             book.range(start, addDays(start, mode == 1 ? 7 : 1)),
             open,
             categories: book.categories,
-            trailing: action(S.newEntry, Symbols.add, add),
           ),
         ],
       ),
@@ -153,23 +154,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           photo: photo,
           settings: () => sheet(
             context,
-            Settings(
-              store,
-              widget.sync,
-              widget.account,
-              widget.theme,
-              currency,
-              (v) {
-                store.box.put('currency', v);
-                setState(() => currency = v);
-              },
-              widget.changeTheme,
-            ),
+            Settings(store, widget.sync, widget.account, currency, (v) {
+              store.box.put('currency', v);
+              setState(() => currency = v);
+            }),
           ),
           assistant: tab < 3
               ? () => sheet(context, Assistant(store.book, currency, edit))
               : null,
-          add: tab < 3 ? add : null,
         ),
         alerts: [
           if (store.scheduleError) ErrorLabel(S.scheduleError),
@@ -184,6 +176,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             ),
         ],
         navigation: TabBarMenu(
+          createLabel: switch (tab) {
+            3 => S.addItem,
+            4 => S.newCalculation,
+            _ => S.newEntry,
+          },
+          onCreate: create,
           labels: S.tabs,
           icons: Symbols.tabs,
           tab: tab,

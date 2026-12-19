@@ -2,30 +2,26 @@ import 'package:flutter/material.dart';
 
 abstract final class InkTone {
   static const transparent = Colors.transparent,
-      lime = Color(0xFFDFFF88),
-      black = Color(0xff171717),
-      white = Colors.white;
-  static const canvas = Color(0xfff4f5f3),
-      night = Color(0xff101010),
-      coal = Color(0xff212121);
-  static const muted = Color(0xff636560),
-      pale = Color(0xffbebfbb),
-      error = Color(0xffaf2f2f),
-      pink = Color(0xffffaaa7),
-      success = Color(0xff236648),
-      attention = Color(0xff875700),
-      amber = Color(0xffffcf63),
-      info = Color(0xff335e90),
-      disabled = Color(0xff909090);
+      canvas = Color(0xFF131F24),
+      panel = Color(0xFF202F36),
+      border = Color(0xFF37464F),
+      text = Color(0xFFF1F7FB),
+      muted = Color(0xFFDCE6EC),
+      green = Color(0xFF93D333),
+      deepGreen = Color(0xFF79B933),
+      blue = Color(0xFF49C0F8),
+      purple = Color(0xFF9069CD),
+      lilac = Color(0xFFCE82FF),
+      red = Color(0xFFEE5555),
+      yellow = Color(0xFFFFC800);
 }
 
 extension Palette on BuildContext {
-  bool get dark => Theme.of(this).brightness == Brightness.dark;
-  Color get ink => dark ? InkTone.white : InkTone.black;
-  Color get surface => dark ? InkTone.coal : InkTone.white;
-  Color get base => dark ? InkTone.night : InkTone.canvas;
-  Color get secondary => dark ? InkTone.pale : InkTone.muted;
-  Color get error => dark ? InkTone.pink : InkTone.error;
-  Color get success => dark ? InkTone.lime : InkTone.success;
-  Color get warning => dark ? InkTone.amber : InkTone.attention;
+  Color get ink => InkTone.text;
+  Color get surface => InkTone.panel;
+  Color get base => InkTone.canvas;
+  Color get secondary => InkTone.muted;
+  Color get error => InkTone.red;
+  Color get success => InkTone.green;
+  Color get warning => InkTone.yellow;
 }

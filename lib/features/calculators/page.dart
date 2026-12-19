@@ -178,7 +178,7 @@ class _CalculatorsState extends State<Calculators> {
       input(S.rate),
       input(S.charges),
     ],
-    primary(S.calculate, run),
+    primary(S.calculate, run, accent: true),
     if (error != null) ErrorLabel(error!),
     for (final v in result.entries) pair(v.key, v.value),
   ]);

@@ -179,6 +179,6 @@ class _AssistantState extends State<Assistant> {
     ),
     if (busy) const LoadingIndicator(linear: true),
     if (result.isNotEmpty) AppText(result, style: Type.lead),
-    primary(S.ask, busy ? null : ask),
+    primary(S.ask, busy ? null : ask, accent: true),
   ]);
 }

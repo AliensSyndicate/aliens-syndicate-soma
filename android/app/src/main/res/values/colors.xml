@@ -1,4 +1,4 @@
 <resources>
-    <color name="screen_background">#F4F5F3</color>
-    <bool name="light_system_bars">true</bool>
+    <color name="screen_background">#131F24</color>
+    <bool name="light_system_bars">false</bool>
 </resources>

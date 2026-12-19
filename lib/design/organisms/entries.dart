@@ -32,6 +32,7 @@ class Entries extends StatelessWidget {
           ? ' · ${S.late}'
           : '';
       return InkWell(
+        enableFeedback: false,
         onTap: () => onTap(item),
         borderRadius: Corners.field,
         child: Padding(
