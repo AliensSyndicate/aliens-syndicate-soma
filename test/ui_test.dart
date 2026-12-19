@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:soma/main.dart';
 import 'package:soma/design/ui.dart';
 import 'package:soma/features/finance/data/store.dart';
+import 'package:soma/features/finance/domain/dates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -208,7 +209,7 @@ void main() {
       t.getTopLeft(frequency).dy,
       lessThan(t.getTopLeft(find.text('${S.date} *')).dy),
     );
-    expect(find.text(S.parts), findsOneWidget);
+    expect(find.text(S.parts), findsNothing);
     expect(find.text(S.bank), findsOneWidget);
     expect(find.text(S.noReminder), findsOneWidget);
     expect(find.text(S.reminder), findsOneWidget);
@@ -223,6 +224,16 @@ void main() {
     expect(t.widget<SaveButton>(save).onPressed, isNull);
     expect(find.text(S.positiveMoney), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey(S.amount)), '30,00');
+    await t.tap(find.text(S.frequencies[Frequency.monthly.index]));
+    await t.pumpAndSettle();
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('sheet')),
+        matching: find.text(S.frequencies[Frequency.installment.index]),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text(S.parts), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey(S.parts)), '121');
     await t.pumpAndSettle();
     expect(t.widget<SaveButton>(save).onPressed, isNull);
@@ -300,6 +311,7 @@ void main() {
       await t.pumpAndSettle();
       final panel = find.byKey(const ValueKey('sheet'));
       for (final option in S.frequencies) {
+        if (option == S.frequencies[Frequency.installment.index]) continue;
         expect(
           find.descendant(of: panel, matching: find.text(option)),
           findsOneWidget,

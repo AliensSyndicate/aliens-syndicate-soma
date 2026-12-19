@@ -21,7 +21,7 @@ class Attachment {
 
 class Bill {
   final String name, currency, category, bank, method;
-  final String description, notes;
+  final String description, notes, card, account;
   final List<Attachment> attachments;
   final int amount;
   final bool income;
@@ -36,6 +36,8 @@ class Bill {
     this.category = '',
     this.bank = '',
     this.method = '',
+    this.card = '',
+    this.account = '',
     this.description = '',
     this.notes = '',
     this.attachments = const [],
@@ -51,6 +53,8 @@ class Bill {
     category: category,
     bank: bank,
     method: method,
+    card: card,
+    account: account,
     description: description,
     notes: notes,
     attachments: attachments,
@@ -71,6 +75,8 @@ class Bill {
     'category': category,
     'bank': bank,
     'method': method,
+    'card': card,
+    'account': account,
     'description': description,
     'notes': notes,
     'attachments': [for (final a in attachments) a.toJson()],
@@ -85,6 +91,8 @@ class Bill {
     category: j['category'],
     bank: j['bank'],
     method: j['method'],
+    card: j['card'] ?? '',
+    account: j['account'] ?? '',
     description: j['description'] ?? '',
     notes: j['notes'] ?? '',
     attachments: [
@@ -207,20 +215,23 @@ class Occurrence {
 class Ledger {
   final List<Series> series;
   final Map<String, int> categories;
-  final List<Json> cards;
+  final List<Json> cards, accounts;
   Ledger({
     List<Series>? series,
     Map<String, int>? categories,
     List<Json>? cards,
+    List<Json>? accounts,
   }) : series = series ?? [],
        categories = categories ?? {},
-       cards = cards ?? [];
+       cards = cards ?? [],
+       accounts = accounts ?? [];
 
   String encode() => jsonEncode({
     'version': 1,
     'series': series,
     'categories': categories,
     'cards': cards,
+    'accounts': accounts,
   });
   factory Ledger.decode(String data) {
     final j = jsonDecode(data) as Json;
@@ -228,7 +239,8 @@ class Ledger {
     return Ledger(
       series: [for (final s in j['series']) Series.read(s)],
       categories: Map<String, int>.from(j['categories']),
-      cards: List<Json>.from(j['cards']),
+      cards: List<Json>.from(j['cards'] ?? const []),
+      accounts: List<Json>.from(j['accounts'] ?? const []),
     );
   }
   List<Occurrence> range(DateTime start, DateTime end, {String? currency}) => [
@@ -250,7 +262,7 @@ class Ledger {
     DateTime? today,
   }) {
     bill.validate();
-    if (parts != 1 && (bill.income || frequency == Frequency.once)) {
+    if (parts != 1 && (bill.income || frequency != Frequency.installment)) {
       throw ArgumentError();
     }
     final amounts = parts == 1

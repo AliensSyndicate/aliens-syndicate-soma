@@ -42,6 +42,7 @@ enum Frequency {
   monthly,
   quarterly,
   yearly,
+  installment,
   custom;
 
   /// Data da ocorrência [index]. Em [custom], avança [every] passos de [unit].
@@ -57,6 +58,7 @@ enum Frequency {
       monthly => addMonths(start, index),
       quarterly => addMonths(start, index * 3),
       yearly => addMonths(start, index * 12),
+      installment => addMonths(start, index),
     };
   }
 
@@ -94,6 +96,7 @@ enum Frequency {
       monthly => months,
       quarterly => months ~/ 3,
       yearly => months ~/ 12,
+      installment => months,
     };
   }
 }

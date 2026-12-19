@@ -20,12 +20,11 @@ class Store extends ChangeNotifier {
   void Function()? afterSave;
   bool writing = false;
   int _remoteVersion = 0;
-  Future<bool> accept(String expected, String remote) async {
+  Future<bool> accept(String expected, Ledger incoming) async {
     if (writing || book.encode() != expected) return false;
     writing = true;
     try {
-      final incoming = Ledger.decode(remote);
-      await box.putAll({'ledger': remote, 'base': remote});
+      await box.put('ledger', incoming.encode());
       _remoteVersion++;
       book = incoming;
       notifyListeners();

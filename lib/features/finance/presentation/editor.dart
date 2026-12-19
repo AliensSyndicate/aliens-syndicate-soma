@@ -88,7 +88,6 @@ class _EditorState extends State<Editor> {
       bank = TextEditingController(text: b.bank),
       parts = TextEditingController(),
       everyText = TextEditingController(text: '1'),
-      description = TextEditingController(text: b.description),
       notes = TextEditingController(text: b.notes);
   late List<Attachment> attachments = [...b.attachments];
   final List<Attachment> removed = [];
@@ -98,7 +97,11 @@ class _EditorState extends State<Editor> {
   bool get notify => advance >= 0;
   bool validDate = true;
   late DateTime date = b.due;
-  late String currency = b.currency, category = b.category, method = b.method;
+  late String currency = b.currency,
+      category = b.category,
+      method = b.method,
+      card = b.card,
+      account = b.account;
   late Frequency repeat = widget.frequency;
   Frequency unit = Frequency.monthly;
   late TimeOfDay time = TimeOfDay(
@@ -124,19 +127,13 @@ class _EditorState extends State<Editor> {
       (repeat != Frequency.custom || everyIssue(everyText.text) == null);
   void refresh(String _) => setState(() => error = null);
   bool get split =>
-      !income && repeat != Frequency.once && parts.text.trim().isNotEmpty;
+      !income &&
+      repeat == Frequency.installment &&
+      parts.text.trim().isNotEmpty;
   String? error;
   @override
   void dispose() {
-    for (final c in [
-      name,
-      amount,
-      bank,
-      parts,
-      everyText,
-      description,
-      notes,
-    ]) {
+    for (final c in [name, amount, bank, parts, everyText, notes]) {
       c.dispose();
     }
     super.dispose();
@@ -172,8 +169,10 @@ class _EditorState extends State<Editor> {
         income: income,
         category: cat,
         method: method,
+        card: method == creditCardMethod ? card : '',
+        account: accountMethods.contains(method) ? account : '',
         bank: bank.text.trim(),
-        description: description.text.trim(),
+        description: b.description,
         notes: notes.text.trim(),
         attachments: [...attachments, ...stored],
         reminder: notify ? time.hour * 60 + time.minute - advance * 1440 : null,
@@ -265,11 +264,22 @@ class _EditorState extends State<Editor> {
   void changeType(int index) => setState(() {
     income = index == 1;
     category = '';
+    if (income && repeat == Frequency.installment) repeat = Frequency.monthly;
   });
 
   Map<String, String> get methodOptions => {
     '': S.noMethod,
     for (final m in paymentMethods) m: m,
+  };
+  Map<String, String> get cardOptions => {
+    '': S.noCard,
+    for (final c in widget.store.book.cards)
+      c['name'] as String: c['name'] as String,
+  };
+  Map<String, String> get accountOptions => {
+    '': S.noAccount,
+    for (final a in widget.store.book.accounts)
+      a['name'] as String: a['name'] as String,
   };
 
   List<CategoryGroup> get categoryGroups =>
@@ -341,11 +351,45 @@ class _EditorState extends State<Editor> {
             methodOptions,
             (v) => setState(() => method = v),
           ),
+        if (method == creditCardMethod)
+          widget.item == null
+              ? ChoiceField<String>(
+                  S.cardField,
+                  card,
+                  cardOptions,
+                  (v) => setState(() => card = v),
+                  barrierColor: InkTone.movementScrim,
+                )
+              : select(
+                  S.cardField,
+                  card,
+                  cardOptions,
+                  (v) => setState(() => card = v),
+                ),
+        if (accountMethods.contains(method))
+          widget.item == null
+              ? ChoiceField<String>(
+                  S.accountField,
+                  account,
+                  accountOptions,
+                  (v) => setState(() => account = v),
+                  barrierColor: InkTone.movementScrim,
+                )
+              : select(
+                  S.accountField,
+                  account,
+                  accountOptions,
+                  (v) => setState(() => account = v),
+                ),
         if (widget.item == null)
           ChoiceField<Frequency>(
             S.repeat,
             repeat,
-            {for (final v in Frequency.values) v: S.frequencies[v.index]},
+            {
+              for (final v in Frequency.values)
+                if (!(income && v == Frequency.installment))
+                  v: S.frequencies[v.index],
+            },
             (value) => setState(() => repeat = value),
             isRequired: true,
             barrierColor: InkTone.movementScrim,
@@ -367,7 +411,7 @@ class _EditorState extends State<Editor> {
           ),
         ],
         if (widget.item == null) ...[
-          if (!income && repeat != Frequency.once)
+          if (!income && repeat == Frequency.installment)
             field(
               S.parts,
               parts,
@@ -415,12 +459,6 @@ class _EditorState extends State<Editor> {
           (v) => setState(() => currency = v),
         ),
         field(S.bank, bank, validate: InputRules.safeText, onChanged: refresh),
-        field(
-          S.description,
-          description,
-          validate: InputRules.safeText,
-          onChanged: refresh,
-        ),
         field(
           S.notes,
           notes,
@@ -610,11 +648,9 @@ Future<void> details(BuildContext context, Store store, Occurrence item) async {
       pair(b.income ? S.entryDate : S.date, shortDate(b.due)),
       if (b.category.isNotEmpty) pair(S.category, b.category),
       if (b.method.isNotEmpty) pair(S.method, b.method),
+      if (b.card.isNotEmpty) pair(S.cardField, b.card),
+      if (b.account.isNotEmpty) pair(S.accountField, b.account),
       if (b.bank.isNotEmpty) pair(S.bank, b.bank),
-      if (b.description.isNotEmpty) ...[
-        heading(S.description),
-        AppText(b.description),
-      ],
       if (b.notes.isNotEmpty) ...[heading(S.notes), AppText(b.notes)],
       if (b.attachments.isNotEmpty) ...[
         heading(S.attachments),

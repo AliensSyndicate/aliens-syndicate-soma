@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:uuid/uuid.dart';
 
+import '../finance/data/entry_codec.dart';
 import '../finance/data/store.dart';
 import '../finance/domain/ledger.dart';
 
@@ -46,21 +47,33 @@ Direction compare(String base, String local, String remote) {
   return Direction.conflict;
 }
 
+/// Sincroniza um registro por atividade em `entries`, com ID do registro
+/// como ID do documento e `uid` como vínculo com o usuário.
+/// Vazio significa registro removido (tombstone), pois as regras não permitem apagar.
 class Sync {
   final User user;
   final Store store;
   late final profile = FirebaseFirestore.instance
       .collection('users')
       .doc(user.uid);
-  late final ref = profile.collection('data').doc('ledger');
-  StreamSubscription<DocumentSnapshot<Json>>? subscription;
+  late final entries = FirebaseFirestore.instance.collection('entries');
+  late final mine = entries.where('uid', isEqualTo: user.uid);
+  // Caminho antigo (livro inteiro), lido só para migrar.
+  late final legacyRef = profile.collection('data').doc('ledger');
+  StreamSubscription<QuerySnapshot<Json>>? subscription;
   Timer? timer;
   bool busy = false, again = false, closed = false, profileDone = false;
-  String? conflictPayload, conflictLocal;
+  String? conflictRemote, conflictLocal;
   Sync(this.user, this.store);
+
+  String docId(String key) =>
+      key == settingsKey ? '${user.uid}_settings' : key;
+  String keyOf(String id) =>
+      id == '${user.uid}_settings' ? settingsKey : id;
+
   void start() {
     store.afterSave = run;
-    subscription = ref.snapshots().listen((snap) {
+    subscription = mine.snapshots().listen((snap) {
       if (!snap.metadata.isFromCache && !snap.metadata.hasPendingWrites) run();
     }, onError: (Object _) => store.status = SyncState.offline);
     timer = Timer.periodic(const Duration(minutes: 1), (_) {
@@ -105,6 +118,71 @@ class Sync {
     profileDone = true;
   }
 
+  /// Última versão sincronizada de cada registro. Formato antigo: livro inteiro.
+  Map<String, String> _base() {
+    final raw = store.box.get('base');
+    if (raw == null) return {};
+    if (raw.startsWith('{"version":')) return splitLedger(Ledger.decode(raw));
+    return Map<String, String>.from(jsonDecode(raw) as Json);
+  }
+
+  void _setBase(Map<String, String> base, String key, String value) {
+    if (value.isEmpty) {
+      base.remove(key);
+    } else {
+      base[key] = value;
+    }
+  }
+
+  /// Registros vivos na nuvem. Se não há nenhum registro, migra o livro antigo.
+  Future<Map<String, String>> _remote() async {
+    final snap = await mine.get();
+    if (snap.docs.isEmpty) {
+      final legacy = (await legacyRef.get()).data()?['payload'] as String?;
+      if (legacy == null) return {};
+      final parts = splitLedger(Ledger.decode(legacy));
+      final batch = FirebaseFirestore.instance.batch();
+      for (final e in parts.entries) {
+        batch.set(entries.doc(docId(e.key)), {
+          'uid': user.uid,
+          'deleted': false,
+          'payload': e.value,
+          'operation': const Uuid().v4(),
+          'revision': 1,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      return parts;
+    }
+    return {
+      for (final d in snap.docs)
+        if (d.data()['deleted'] != true)
+          keyOf(d.id): d.data()['payload'] as String,
+    };
+  }
+
+  /// Grava um registro se ele não mudou na nuvem desde [seen].
+  Future<void> _upload(String key, String payload, String seen) async {
+    final ref = entries.doc(docId(key));
+    final op = const Uuid().v4();
+    await FirebaseFirestore.instance.runTransaction((tx) async {
+      final data = (await tx.get(ref)).data();
+      final now = data == null || data['deleted'] == true
+          ? ''
+          : data['payload'] as String;
+      if (now != seen) throw StateError('changed');
+      tx.set(ref, {
+        'uid': user.uid,
+        'deleted': payload.isEmpty,
+        'payload': payload,
+        'operation': op,
+        'revision': ((data?['revision'] as int?) ?? 0) + 1,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
   Future<void> run([Resolution? resolution]) async {
     if (closed) return;
     if (busy) {
@@ -112,60 +190,82 @@ class Sync {
       return;
     }
     busy = true;
+    var next = <String, String>{};
     try {
+      final base = _base();
+      next = Map.of(base);
       store.status = SyncState.working;
       if (!profileDone) await _cacheProfile();
       if (closed) return;
-      final blank = Ledger().encode();
-      final base = store.box.get('base') ?? blank;
-      final local = store.book.encode();
-      final op = const Uuid().v4();
-      final result = await FirebaseFirestore.instance
-          .runTransaction<(Direction, String)>((tx) async {
-            final data = (await tx.get(ref)).data();
-            final remote = (data?['payload'] as String?) ?? blank;
-            var decision = compare(base, local, remote);
-            if (decision == Direction.conflict &&
-                resolution != null &&
-                remote == conflictPayload &&
-                local == conflictLocal) {
-              decision = resolution == Resolution.device
-                  ? Direction.upload
-                  : Direction.download;
-            }
-            if (closed) throw StateError('closed');
-            if (decision == Direction.upload) {
-              tx.set(ref, {
-                'uid': user.uid,
-                'operation': op,
-                'payload': local,
-                'revision': (data?['revision'] ?? 0) + 1,
-                'updatedAt': FieldValue.serverTimestamp(),
-              });
-            }
-            return (decision, remote);
-          });
+      final book = store.book;
+      final localRaw = book.encode();
+      final local = splitLedger(book);
+      final remote = await _remote();
       if (closed) return;
-      if (result.$1 == Direction.conflict) {
-        conflictPayload = result.$2;
-        conflictLocal = local;
-        store.status = SyncState.conflict;
-        return;
+      final keys = {...base.keys, ...local.keys, ...remote.keys};
+      final uploads = <String, String>{};
+      final downloads = <String, String>{};
+      final conflicts = <String>[];
+      for (final k in keys) {
+        final b = base[k] ?? '', l = local[k] ?? '', r = remote[k] ?? '';
+        switch (compare(b, l, r)) {
+          case Direction.none:
+            _setBase(next, k, l);
+          case Direction.upload:
+            uploads[k] = l;
+          case Direction.download:
+            downloads[k] = r;
+          case Direction.conflict:
+            conflicts.add(k);
+        }
       }
-      if (result.$1 == Direction.download) {
-        if (!await store.accept(local, result.$2)) {
+      if (conflicts.isNotEmpty) {
+        final remoteJson = jsonEncode(remote), localJson = jsonEncode(local);
+        final resolved =
+            resolution != null &&
+            remoteJson == conflictRemote &&
+            localJson == conflictLocal;
+        if (!resolved) {
+          conflictRemote = remoteJson;
+          conflictLocal = localJson;
+          store.status = SyncState.conflict;
+          return;
+        }
+        for (final k in conflicts) {
+          if (resolution == Resolution.device) {
+            uploads[k] = local[k] ?? '';
+          } else {
+            downloads[k] = remote[k] ?? '';
+          }
+        }
+      }
+      for (final e in uploads.entries) {
+        await _upload(e.key, e.value, remote[e.key] ?? '');
+        _setBase(next, e.key, e.value);
+      }
+      if (downloads.isNotEmpty) {
+        if (closed) return;
+        final merged = Map.of(local);
+        downloads.forEach((k, v) {
+          if (v.isEmpty) {
+            merged.remove(k);
+          } else {
+            merged[k] = v;
+          }
+        });
+        if (!await store.accept(localRaw, joinLedger(merged))) {
           again = true;
           return;
         }
-      } else {
-        await store.box.put('base', local);
+        downloads.forEach((k, v) => _setBase(next, k, v));
       }
-      conflictPayload = null;
+      conflictRemote = null;
       conflictLocal = null;
       store.status = SyncState.saved;
     } catch (_) {
       if (!closed) store.status = SyncState.offline;
     } finally {
+      await store.box.put('base', jsonEncode(next));
       busy = false;
       if (again && !closed) {
         again = false;

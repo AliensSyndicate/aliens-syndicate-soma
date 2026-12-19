@@ -1,7 +1,10 @@
 // users/{uid}: uid, nome, e-mail, foto e provedor são strings limitadas.
 // createdAt é imutável. updatedAt corresponde à hora do servidor.
-// users/{uid}/data/ledger: uid, revision (inteiro), payload (JSON privado),
-// operation (UUID) e updatedAt. Só há leitura direta e gravação transacional.
+// entries/{id}: um documento por atividade (ou por configurações: {uid}_settings).
+// Campos: uid (dono), deleted (bool; registro removido não é apagado, fica vazio),
+// payload (JSON privado), revision (inteiro), operation (UUID) e updatedAt.
+// Só o dono lê e grava, e a gravação é transacional.
+// users/{uid}/data/ledger é o caminho antigo, só leitura, usado para migrar.
 // O conteúdo financeiro é validado pelo app, não é consultado pelo servidor.
 rules_version = '2';
 service cloud.firestore {
@@ -20,11 +23,13 @@ service cloud.firestore {
         && d.provider in ['google.com','apple.com','password']
         && d.createdAt is timestamp && d.updatedAt == request.time;
     }
-    function isValidLedger(d, uid) {
-      return d.keys().hasOnly(['uid','revision','operation','payload','updatedAt'])
-        && d.uid == uid && bounded(d.uid,128) && d.revision is int
-        && bounded(d.operation,36) && d.operation.matches('[0-9a-f-]{36}')
-        && bounded(d.payload,900000) && d.payload.size() > 0 && d.updatedAt == request.time;
+    function isValidEntry(d, uid) {
+      return d.keys().hasOnly(['uid','deleted','payload','revision','operation','updatedAt'])
+        && d.uid == uid && bounded(d.uid,128) && d.deleted is bool
+        && bounded(d.payload,900000) && d.payload is string
+        && ((d.deleted && d.payload.size() == 0) || (!d.deleted && d.payload.size() > 0))
+        && d.revision is int && bounded(d.operation,36) && d.operation.matches('[0-9a-f-]{36}')
+        && d.updatedAt == request.time;
     }
     match /users/{uid} {
       allow get: if isOwner(uid);
@@ -35,13 +40,17 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
       match /data/ledger {
         allow get: if isOwner(uid);
-        allow create: if isOwner(uid) && isValidLedger(request.resource.data,uid)
-          && request.resource.data.revision == 1;
-        allow update: if isOwner(uid) && uidUnchanged() && uidNotModified()
-          && isValidLedger(request.resource.data,uid)
-          && request.resource.data.operation != resource.data.operation
-          && request.resource.data.revision == resource.data.revision + 1;
       }
+    }
+    match /entries/{id} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if isAuthenticated() && isValidEntry(request.resource.data, request.auth.uid)
+        && request.resource.data.revision == 1;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
+        && uidUnchanged() && uidNotModified()
+        && isValidEntry(request.resource.data, request.auth.uid)
+        && request.resource.data.operation != resource.data.operation
+        && request.resource.data.revision == resource.data.revision + 1;
     }
   }
 }

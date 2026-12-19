@@ -38,30 +38,34 @@ class ChoiceField<T extends Object> extends StatelessWidget {
     if (options.length == 2) {
       return Semantics(
         label: label,
-        child: Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.xs,
-          children: [
-            for (final option in options.entries)
-              Semantics(
-                selected: option.key == value,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: Pad.page,
-                    foregroundColor: option.key == value
-                        ? InkTone.canvas
-                        : context.ink,
-                    backgroundColor: option.key == value
-                        ? accent
-                        : context.surface,
-                    overlayColor: InkTone.transparent,
-                    textStyle: Type.lead,
+        child: LabeledInput(
+          label,
+          isRequired: isRequired,
+          child: Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.xs,
+            children: [
+              for (final option in options.entries)
+                Semantics(
+                  selected: option.key == value,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: Pad.page,
+                      foregroundColor: option.key == value
+                          ? InkTone.canvas
+                          : context.ink,
+                      backgroundColor: option.key == value
+                          ? accent
+                          : context.surface,
+                      overlayColor: InkTone.transparent,
+                      textStyle: Type.lead,
+                    ),
+                    onPressed: () => onChanged(option.key),
+                    child: Text(option.value),
                   ),
-                  onPressed: () => onChanged(option.key),
-                  child: Text(option.value),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     }
