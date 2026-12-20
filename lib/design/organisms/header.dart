@@ -6,10 +6,14 @@ class PageHeader extends StatelessWidget {
   final String title, name;
   final String? photo;
   final VoidCallback? settings;
+  final String? subtitle;
+  final Widget? trailing;
   const PageHeader({
     super.key,
     required this.title,
     this.settings,
+    this.subtitle,
+    this.trailing,
     this.name = '',
     this.photo,
   });
@@ -19,7 +23,20 @@ class PageHeader extends StatelessWidget {
       padding: Pad.page,
       child: Row(
         children: [
-          Expanded(child: Text(title, style: Type.heading)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Type.heading),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: Type.small.copyWith(color: context.secondary),
+                  ),
+              ],
+            ),
+          ),
+          ?trailing,
           if (settings != null)
             IconButton(
               tooltip: S.settings,

@@ -17,5 +17,7 @@ abstract final class Dim {
       sealIcon = 16,
       avatarRadius = avatar / 2,
       nav = tap,
-      compact = 375;
+      tabWidth = tap * 1.25,
+      compact = 375,
+      entriesHeader = 64;
 }

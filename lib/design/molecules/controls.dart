@@ -216,15 +216,14 @@ class NavigationItem extends StatelessWidget {
         customBorder: const CircleBorder(),
         child: SizedBox.square(
           dimension: Dim.nav,
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? InkTone.blue : null,
-            ),
-            child: Mark(
-              glyph,
-              color: selected ? InkTone.canvas : context.secondary,
+          // O círculo de seleção é desenhado pelo menu, para deslizar entre as abas.
+          child: Center(
+            child: TweenAnimationBuilder<Color?>(
+              duration: Motion.slide,
+              tween: ColorTween(
+                end: selected ? InkTone.canvas : context.secondary,
+              ),
+              builder: (_, color, _) => Mark(glyph, color: color),
             ),
           ),
         ),
@@ -265,4 +264,132 @@ class SaveButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Abas só de ícones numa cápsula, como o seletor de modo dos apps de entrega.
+class IconTabs extends StatelessWidget {
+  final List<Glyph> icons;
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  const IconTabs({
+    super.key,
+    required this.icons,
+    required this.labels,
+    required this.selected,
+    required this.onSelect,
+  }) : assert(icons.length == labels.length);
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: context.surface,
+    shape: const StadiumBorder(),
+    child: SizedBox(
+      width: Dim.tabWidth * icons.length,
+      height: Dim.nav,
+      child: Stack(
+        children: [
+          AnimatedPositioned(
+            duration: Motion.slide,
+            curve: Curves.easeOutCubic,
+            left: Dim.tabWidth * selected,
+            width: Dim.tabWidth,
+            height: Dim.nav,
+            child: const DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: StadiumBorder(),
+                color: InkTone.blueSoft,
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final (i, icon) in icons.indexed)
+                Semantics(
+                  selected: i == selected,
+                  button: true,
+                  label: labels[i],
+                  child: Tooltip(
+                    message: labels[i],
+                    excludeFromSemantics: true,
+                    child: InkWell(
+                      enableFeedback: false,
+                      customBorder: const StadiumBorder(),
+                      onTap: () => onSelect(i),
+                      child: SizedBox(
+                        width: Dim.tabWidth,
+                        height: Dim.nav,
+                        child: Center(
+                          child: TweenAnimationBuilder<Color?>(
+                            duration: Motion.slide,
+                            tween: ColorTween(
+                              end: i == selected
+                                  ? InkTone.canvas
+                                  : context.secondary,
+                            ),
+                            builder: (_, color, _) => Mark(icon, color: color),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Busca e botão de novo lançamento lado a lado; sem [controller] mostra só o botão.
+class SearchCreateBar extends StatelessWidget {
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+  final String hint, createLabel;
+  final VoidCallback onCreate;
+  const SearchCreateBar({
+    super.key,
+    this.controller,
+    this.onChanged,
+    required this.hint,
+    required this.createLabel,
+    required this.onCreate,
+  });
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Gap.s,
+    children: [
+      if (controller != null)
+        Expanded(
+          child: SizedBox(
+            height: Dim.tap,
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              style: Type.input,
+              textAlignVertical: TextAlignVertical.center,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: context.surface,
+                hintText: hint,
+                prefixIcon: Padding(
+                  padding: Pad.searchIcon,
+                  child: Mark(Symbols.search, color: context.secondary),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: Corners.pill,
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+        )
+      else
+        const Spacer(),
+      SizedBox(height: Dim.tap, child: primary(createLabel, onCreate)),
+    ],
+  );
 }

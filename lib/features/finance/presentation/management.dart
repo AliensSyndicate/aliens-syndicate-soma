@@ -15,8 +15,8 @@ class Management extends StatefulWidget {
   final ValueChanged<DateTime> change;
   final ValueChanged<Occurrence> open;
   final Future<bool> Function(Bill) edit;
-  final String createLabel;
-  final VoidCallback onCreate;
+  final String query;
+  final int filter;
   const Management(
     this.store,
     this.date,
@@ -25,15 +25,15 @@ class Management extends StatefulWidget {
     this.open,
     this.edit, {
     super.key,
-    required this.createLabel,
-    required this.onCreate,
+    this.query = '',
+    this.filter = 0,
   });
   @override
   State<Management> createState() => _ManagementState();
 }
 
 class _ManagementState extends State<Management> {
-  int filter = 0;
+  int get filter => widget.filter;
 
   void open(Occurrence o) => openEntry(context, widget.store, o);
 
@@ -60,11 +60,11 @@ class _ManagementState extends State<Management> {
     final book = widget.store.book;
     final now = DateTime.now();
     final today = day(now);
-    final all = book.range(
-      DateTime(2000),
-      addMonths(today, 12),
-      currency: widget.currency,
-    );
+    final q = widget.query.trim().toLowerCase();
+    final all = book
+        .range(DateTime(2000), addMonths(today, 12), currency: widget.currency)
+        .where((o) => q.isEmpty || o.bill.name.toLowerCase().contains(q))
+        .toList();
     final planned = all
         .where((o) => o.remaining > 0 || day(o.bill.due).isAfter(today))
         .toList();
@@ -128,26 +128,7 @@ class _ManagementState extends State<Management> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            spacing: Gap.s,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: OptionButtons<int>(
-                  {0: S.scheduled, 1: S.concluded, 2: S.all},
-                  filter,
-                  (v) => setState(() => filter = v),
-                  snug: true,
-                ),
-              ),
-              CreateButton(label: widget.createLabel, onTap: widget.onCreate),
-            ],
-          ),
-        ),
-        AnimatedItems(body, key: ValueKey(filter), gap: Gap.m),
-      ],
+      children: [AnimatedItems(body, key: ValueKey(filter), gap: Gap.m)],
     );
   }
 }

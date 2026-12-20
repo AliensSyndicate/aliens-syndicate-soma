@@ -13,6 +13,7 @@ import 'design/ui.dart';
 import 'features/auth/account.dart';
 import 'features/auth/firebase_boot.dart';
 import 'features/finance/data/store.dart';
+import 'features/shopping/cart.dart';
 import 'features/notifications/background_settle.dart';
 import 'features/notifications/reminders.dart';
 
@@ -30,13 +31,16 @@ Future<void> main() async {
   } catch (_) {
     cloud = false;
   }
-  runApp(Root(reminders, cloud));
+  // Box próprio e fora da conta: carrinhos nunca vão para o Firebase.
+  final carts = CartStore(await Hive.openBox<String>('carts'));
+  runApp(Root(reminders, cloud, carts));
 }
 
 class Root extends StatefulWidget {
   final Reminders reminders;
   final bool cloud;
-  const Root(this.reminders, this.cloud, {super.key});
+  final CartStore carts;
+  const Root(this.reminders, this.cloud, this.carts, {super.key});
   @override
   State<Root> createState() => _RootState();
 }
@@ -118,6 +122,7 @@ class _RootState extends State<Root> {
     return Soma(
       local,
       key: ValueKey(version),
+      carts: widget.carts,
       sync: sync,
       account: widget.cloud ? Account() : null,
     );
@@ -128,10 +133,11 @@ class Soma extends StatelessWidget {
   final Store store;
   final Account? account;
   final Sync? sync;
-  const Soma(this.store, {super.key, this.account, this.sync});
+  final CartStore? carts;
+  const Soma(this.store, {super.key, this.account, this.sync, this.carts});
   @override
   Widget build(BuildContext context) =>
-      SomaApp(home: Shell(store, account, sync));
+      SomaApp(home: Shell(store, account, sync, carts: carts));
 }
 
 class SomaApp extends StatelessWidget {

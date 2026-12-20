@@ -113,11 +113,12 @@ void main() {
     );
   });
   test('Carrinho não bloqueia excedente', () {
-    final c = Cart()..budget = 100;
-    c.items.add(CartLine(2, 60));
-    expect(c.remaining, -20);
-    c.clear();
-    expect(c.total, 0);
+    final c = Cart('Mercado', budget: 100);
+    c.items.add(CartLine('Arroz', 2, 60));
+    c.items.add(CartLine('Luz', 1, 10, expense: true));
+    expect(c.balance, -30);
+    expect(c.expenses, 10);
+    expect(Cart.read(c.toJson()).balance, -30);
   });
   test('Alteração remota impede salvar edição antiga', () {
     final a = Ledger()..create(bill);

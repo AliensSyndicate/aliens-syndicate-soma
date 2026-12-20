@@ -6,7 +6,7 @@ class PageFrame extends StatelessWidget {
   final Widget header, child;
   final Widget? navigation, footer;
   final List<Widget> alerts;
-  final bool scrollable;
+  final bool scrollable, bleed;
   final Key? pageKey;
   const PageFrame({
     super.key,
@@ -16,6 +16,7 @@ class PageFrame extends StatelessWidget {
     required this.child,
     this.alerts = const [],
     this.scrollable = true,
+    this.bleed = false,
     this.pageKey,
   });
   @override
@@ -33,7 +34,9 @@ class PageFrame extends StatelessWidget {
                 ...alerts,
                 Expanded(
                   child: Builder(
-                    builder: (bodyContext) => scrollable
+                    builder: (bodyContext) => bleed
+                        ? child
+                        : scrollable
                         ? ListView(
                             key: pageKey,
                             padding: Pad.page.copyWith(
@@ -66,4 +69,70 @@ class PageFrame extends StatelessWidget {
       bottomNavigationBar: navigation,
     );
   }
+}
+
+/// Páginas que acompanham o dedo na tela inteira, como o TabBarView do Material.
+/// Cada página rola sozinha; [index] muda por arrasto ou por código.
+class SwipePages extends StatefulWidget {
+  final int index;
+  final ValueChanged<int> onChanged;
+  final Widget Function(BuildContext context, int index) builder;
+  final int count;
+  final double topInset;
+  const SwipePages({
+    super.key,
+    required this.index,
+    required this.count,
+    required this.onChanged,
+    required this.builder,
+    this.topInset = 0,
+  });
+  @override
+  State<SwipePages> createState() => _SwipePagesState();
+}
+
+class _SwipePagesState extends State<SwipePages> {
+  late final controller = PageController(initialPage: widget.index);
+  bool animating = false;
+
+  @override
+  void didUpdateWidget(SwipePages old) {
+    super.didUpdateWidget(old);
+    final page = controller.page?.round();
+    if (page == null || page == widget.index) return;
+    animating = true;
+    controller
+        .animateToPage(
+          widget.index,
+          duration: Motion.slide,
+          curve: Curves.easeOutCubic,
+        )
+        .whenComplete(() => animating = false);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView.builder(
+    controller: controller,
+    itemCount: widget.count,
+    onPageChanged: (i) {
+      if (!animating) widget.onChanged(i);
+    },
+    itemBuilder: (context, i) => CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: Pad.page.copyWith(
+            top: Pad.page.top + widget.topInset,
+            bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
+          ),
+          sliver: SliverToBoxAdapter(child: widget.builder(context, i)),
+        ),
+      ],
+    ),
+  );
 }

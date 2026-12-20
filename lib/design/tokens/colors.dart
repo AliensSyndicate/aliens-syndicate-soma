@@ -12,6 +12,7 @@ abstract final class InkTone {
       green = Color(0xFF93D333),
       deepGreen = Color(0xFF79B933),
       blue = Color(0xFF49C0F8),
+      blueSoft = Color(0xBF49C0F8),
       deepBlue = Color(0xFF3A8FC8),
       purple = Color(0xFF9069CD),
       lilac = Color(0xFFCE82FF),

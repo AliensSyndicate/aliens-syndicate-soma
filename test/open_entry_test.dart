@@ -43,8 +43,6 @@ void main() {
                 (_) {},
                 (o) => openEntry(context, store, o),
                 (_) async => false,
-                createLabel: S.newEntry,
-                onCreate: () {},
               ),
             ),
           ),

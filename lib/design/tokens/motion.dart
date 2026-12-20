@@ -1,4 +1,5 @@
 abstract final class Motion {
+  static const slide = Duration(milliseconds: 280);
   static const quick = Duration(milliseconds: 160),
       sheet = Duration(milliseconds: 260),
       message = Duration(seconds: 4),

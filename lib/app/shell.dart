@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 
 import '../design/ui.dart';
@@ -19,15 +20,27 @@ class Shell extends StatefulWidget {
   final Store store;
   final Account? account;
   final Sync? sync;
-  const Shell(this.store, this.account, this.sync, {super.key});
+  final CartStore? carts;
+  const Shell(this.store, this.account, this.sync, {super.key, this.carts});
   @override
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> with WidgetsBindingObserver {
-  int tab = 0, mode = 2;
+class _ShellState extends State<Shell>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  int tab = 0, mode = 2, filter = 0;
+  final search = TextEditingController();
+  // 1 = cabeçalho inteiro à mostra, 0 = escondido.
+  late final reveal = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: Motion.slide,
+  );
+  bool revealing = false;
+  String query = '';
+
   DateTime date = day(DateTime.now());
-  final cart = Cart();
+  late final CartStore carts = widget.carts ?? CartStore();
   Store get store => widget.store;
   late String currency = store.box.get('currency') ?? 'BRL';
   @override
@@ -44,6 +57,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void dispose() {
     store.reminders?.action.removeListener(notification);
     WidgetsBinding.instance.removeObserver(this);
+    search.dispose();
+    reveal.dispose();
     super.dispose();
   }
 
@@ -82,9 +97,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       false;
   Future<void> create() async {
     switch (tab) {
-      case 3:
-        final changed = await editCart(context, cart, currency: currency);
-        if (changed && mounted) setState(() {});
       case 4:
         await sheet(
           context,
@@ -97,9 +109,59 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
   }
 
+  final entriesKey = GlobalKey();
+  double entriesExtent = Dim.entriesHeader;
+
+  // Mede a altura real do cabeçalho, que cresce com o texto ampliado.
+  void measureEntries() {
+    final height = entriesKey.currentContext?.size?.height;
+    if (mounted && height != null && height != entriesExtent) {
+      setState(() => entriesExtent = height);
+    }
+  }
+
+  Widget entriesHeader() => Column(
+    key: entriesKey,
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PageHeader(
+        title: S.accounts,
+        subtitle: S.filters[filter],
+        trailing: IconTabs(
+          icons: Symbols.filters,
+          labels: S.filters,
+          selected: filter,
+          onSelect: (v) => setState(() => filter = v),
+        ),
+      ),
+    ],
+  );
+
+  // O cabeçalho acompanha o dedo: esconde ao descer a lista, volta ao subir
+  // e, ao soltar, termina o movimento com animação.
+  bool collapse(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is ScrollUpdateNotification && n.scrollDelta != null) {
+      final delta = n.scrollDelta!;
+      if (n.metrics.pixels <= 0) {
+        reveal.value = 1;
+      } else if (!n.metrics.outOfRange && delta != 0) {
+        revealing = delta < 0;
+        reveal.value = (reveal.value - delta / entriesExtent).clamp(0.0, 1.0);
+      }
+    } else if (n is ScrollEndNotification && reveal.value % 1 != 0) {
+      reveal.animateTo(revealing ? 1 : 0, curve: Curves.easeOutCubic);
+    }
+    return false;
+  }
+
   void choose(DateTime d) => setState(() => date = d);
   void open(Occurrence o) => openEntry(context, store, o);
   Widget page() {
+    if (tab == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => measureEntries());
+    }
     final book = store.book;
     final start = mode == 1 ? weekStart(date) : date;
     return switch (tab) {
@@ -123,23 +185,65 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ),
         ],
       ),
-      2 => Management(
-        store,
-        date,
-        currency,
-        choose,
-        open,
-        edit,
-        createLabel: S.newEntry,
-        onCreate: create,
+      2 => Stack(
+        children: [
+          NotificationListener<ScrollNotification>(
+            onNotification: collapse,
+            child: SwipePages(
+              index: filter,
+              count: 3,
+              topInset: entriesExtent,
+              onChanged: (v) {
+                setState(() => filter = v);
+                reveal.animateTo(1, curve: Curves.easeOutCubic);
+              },
+              builder: (context, i) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Gap.m,
+                children: [
+                  SearchCreateBar(
+                    controller: i == 2 ? search : null,
+                    onChanged: (v) => setState(() => query = v),
+                    hint: S.searchEntries,
+                    createLabel: S.newShort,
+                    onCreate: create,
+                  ),
+                  Management(
+                    store,
+                    date,
+                    currency,
+                    choose,
+                    open,
+                    edit,
+                    filter: i,
+                    query: i == 2 ? query : '',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: AnimatedBuilder(
+              animation: reveal,
+              builder: (context, child) => Opacity(
+                opacity: reveal.value,
+                child: Transform.translate(
+                  offset: Offset(0, -(1 - reveal.value) * entriesExtent),
+                  child: child,
+                ),
+              ),
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: entriesHeader(),
+              ),
+            ),
+          ),
+        ],
       ),
-      3 => Shopping(
-        cart,
-        (total) => edit(
-          Bill(S.purchase, total, day(DateTime.now()), currency: currency),
-        ),
-        currency: currency,
-      ),
+      3 => Shopping(carts, store, currency: currency),
       _ => Calculators(currency: currency),
     };
   }
@@ -152,27 +256,29 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       final name = user?.displayName ?? user?.email ?? '';
       final photo = user?.photoURL;
       return PageFrame(
-        header: PageHeader(
-          title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
-          name: name,
-          photo: photo,
-          settings: tab == 2
-              ? null
-              : () => sheet(
-                  context,
-                  title: S.settings,
-                  child: Settings(
-                    store,
-                    widget.sync,
-                    widget.account,
-                    currency,
-                    (v) {
-                      store.box.put('currency', v);
-                      setState(() => currency = v);
-                    },
-                  ),
-                ),
-        ),
+        header: tab == 2
+            ? const SizedBox.shrink()
+            : PageHeader(
+                title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
+                name: name,
+                photo: photo,
+                settings: tab == 2 || tab == 3
+                    ? null
+                    : () => sheet(
+                        context,
+                        title: S.settings,
+                        child: Settings(
+                          store,
+                          widget.sync,
+                          widget.account,
+                          currency,
+                          (v) {
+                            store.box.put('currency', v);
+                            setState(() => currency = v);
+                          },
+                        ),
+                      ),
+              ),
         alerts: [
           if (store.scheduleError) ErrorLabel(S.scheduleError),
           if (store.status == SyncState.offline ||
@@ -191,7 +297,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           tab: tab,
           onSelect: (index) => setState(() => tab = index),
         ),
-        scrollable: tab != 3,
+        scrollable: tab != 3 && tab != 2,
+        bleed: tab == 2,
         pageKey: ValueKey(tab),
         child: page(),
       );

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
@@ -27,7 +29,7 @@ class TabBarMenu extends StatelessWidget {
           final available =
               constraints.maxWidth -
               labels.length * Dim.nav -
-              Pad.compact.horizontal;
+              Pad.menu.horizontal;
           final inset = (available / 2).clamp(0.0, Gap.l);
           final spacing = labels.length < 2
               ? 0.0
@@ -38,30 +40,59 @@ class TabBarMenu extends StatelessWidget {
           return Padding(
             padding: Pad.navigation.copyWith(left: inset, right: inset),
             child: SizedBox(
-              height: Dim.nav + Pad.compact.vertical,
+              height: Dim.nav + Pad.menu.vertical,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
-                    child: Material(
-                      color: context.surface,
+                    child: ClipRRect(
+                      key: const ValueKey('menuCapsule'),
                       borderRadius: Corners.pill,
-                      clipBehavior: Clip.antiAlias,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: Pad.compact,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: spacing,
-                          children: [
-                            for (final (index, label) in labels.indexed)
-                              NavigationItem(
-                                glyph: icons[index],
-                                label: label,
-                                selected: index == tab,
-                                onTap: () => onSelect(index),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        child: ColoredBox(
+                          color: context.surface.withValues(alpha: 0.6),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            padding: Pad.menu,
+                            child: SizedBox(
+                              width:
+                                  labels.length * Dim.nav +
+                                  (labels.length - 1) * spacing,
+                              height: Dim.nav,
+                              child: Stack(
+                                children: [
+                                  AnimatedPositioned(
+                                    duration: Motion.slide,
+                                    curve: Curves.easeOutCubic,
+                                    left: tab * (Dim.nav + spacing),
+                                    width: Dim.nav,
+                                    height: Dim.nav,
+                                    child: const DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: InkTone.blue,
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: spacing,
+                                    children: [
+                                      for (final (index, label)
+                                          in labels.indexed)
+                                        NavigationItem(
+                                          glyph: icons[index],
+                                          label: label,
+                                          selected: index == tab,
+                                          onTap: () => onSelect(index),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                          ],
+                            ),
+                          ),
                         ),
                       ),
                     ),

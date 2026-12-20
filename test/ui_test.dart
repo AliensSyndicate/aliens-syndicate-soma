@@ -5,6 +5,7 @@ import 'package:soma/design/ui.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/dates.dart';
 import 'package:flutter/material.dart';
+import 'package:soma/features/shopping/cart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -89,15 +90,7 @@ void main() {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     final screen = t.getRect(find.byType(Scaffold).first);
-    final capsule = find.descendant(
-      of: find.byType(TabBarMenu),
-      matching: find.byWidgetPredicate(
-        (w) =>
-            w is Material &&
-            w.color == InkTone.panel &&
-            w.borderRadius == Corners.pill,
-      ),
-    );
+    final capsule = find.byKey(const ValueKey('menuCapsule'));
     expect(
       t.getRect(capsule).left - screen.left,
       screen.right - t.getRect(capsule).right,
@@ -106,12 +99,7 @@ void main() {
     expect(indicators, findsNWidgets(S.tabs.length));
     for (var i = 0; i < S.tabs.length; i++) {
       expect(t.getSize(indicators.at(i)), Size.square(Dim.nav));
-      final circle = t.widget<Container>(
-        find
-            .descendant(of: indicators.at(i), matching: find.byType(Container))
-            .first,
-      );
-      expect((circle.decoration! as BoxDecoration).shape, BoxShape.circle);
+      expect(find.byType(AnimatedPositioned), findsOneWidget);
     }
     for (var i = 1; i < S.tabs.length; i++) {
       expect(
@@ -122,36 +110,20 @@ void main() {
     }
     final group = t.getRect(capsule);
     expect(screen.bottom - group.bottom, 16);
-    expect(t.getRect(indicators.first).left - group.left, 4);
-    expect(group.right - t.getRect(indicators.last).right, 4);
+    expect(t.getRect(indicators.first).left - group.left, 8);
+    expect(group.right - t.getRect(indicators.last).right, 8);
     expect(t.widget<Scaffold>(find.byType(Scaffold).first).extendBody, isTrue);
     for (final item in t.renderObjectList<RenderBox>(
       find.byType(NavigationItem),
     )) {
       final bounds = item.localToGlobal(Offset.zero) & item.size;
-      expect(bounds.top, group.top + 4);
-      expect(bounds.bottom, group.bottom - 4);
+      expect(bounds.top, group.top + 8);
+      expect(bounds.bottom, group.bottom - 8);
     }
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    expect(find.byType(CreateButton), findsOneWidget);
-    final create = t.getSize(find.byType(CreateButton));
-    final pill = find.descendant(
-      of: find.byType(OptionButtons<int>),
-      matching: find.byType(TextButton),
-    );
-    expect(create.width, create.height);
-    expect(
-      create.height,
-      t
-          .getSize(
-            find
-                .descendant(of: pill.first, matching: find.byType(Material))
-                .first,
-          )
-          .height,
-    );
-    await t.tap(find.byType(CreateButton));
+    expect(find.text(S.newShort), findsOneWidget);
+    await t.tap(find.text(S.newShort));
     await t.pumpAndSettle();
     expect(find.byType(TitleHeader), findsOneWidget);
     expect(find.text(S.newEntry), findsOneWidget);
@@ -167,7 +139,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.newEntry));
+    await t.tap(find.text(S.newShort));
     await t.pumpAndSettle();
     for (final name in [S.name, S.amount, S.date]) {
       expect(find.text('$name *'), findsOneWidget);
@@ -232,7 +204,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.newEntry));
+    await t.tap(find.text(S.newShort));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Transporte');
     await t.enterText(find.byKey(const ValueKey(S.amount)), '12,50');
@@ -263,7 +235,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byTooltip(S.tabs[2]));
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip(S.newEntry));
+      await t.tap(find.text(S.newShort));
       await t.pumpAndSettle();
       expect(
         find.descendant(
@@ -349,30 +321,40 @@ void main() {
       expect(find.text('Exemplo'), findsOneWidget);
     },
   );
-  testWidgets('Cancelar lançamento e carrinho sem gravar', (t) async {
+  testWidgets('Cancelar lançamento sem gravar', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.newEntry));
+    await t.tap(find.text(S.newShort));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Teste');
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(store.book.series, isEmpty);
+  });
+  testWidgets('Carrinho guarda itens e despesas só localmente', (t) async {
+    final carts = CartStore();
+    await t.pumpWidget(Soma(store, carts: carts));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[3]));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.addItem));
+    expect(find.byTooltip(S.settings), findsNothing);
+    await t.tap(find.byTooltip(S.newCart));
     await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey(S.cartName)), 'Mercado');
+    await t.enterText(find.byKey(const ValueKey(S.initialBudget)), '100,00');
+    await t.tap(find.text(S.save));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.addItem));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey(S.itemName)), 'Arroz');
+    await t.enterText(find.byKey(const ValueKey(S.quantity)), '2');
     await t.enterText(find.byKey(const ValueKey(S.unitPrice)), '3,50');
     await t.tap(find.text(S.save));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.finish));
-    await t.pumpAndSettle();
-    expect(find.text('3,50'), findsOneWidget);
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
-    expect(find.text(S.finish), findsOneWidget);
+    expect(find.text('Arroz'), findsOneWidget);
+    expect(carts.carts.single.balance, 9300);
     expect(store.book.series, isEmpty);
   });
 }

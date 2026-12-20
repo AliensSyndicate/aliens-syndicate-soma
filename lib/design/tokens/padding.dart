@@ -13,5 +13,7 @@ abstract final class Pad {
       page = EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
       panel = EdgeInsets.all(Gap.l),
       tile = EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.m),
-      compact = EdgeInsets.all(Gap.xs);
+      compact = EdgeInsets.all(Gap.xs),
+      menu = EdgeInsets.all(8),
+      searchIcon = EdgeInsets.only(left: Gap.m, right: Gap.s);
 }

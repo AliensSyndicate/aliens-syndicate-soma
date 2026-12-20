@@ -20,6 +20,7 @@ void main() {
     await Hive.close();
   });
 
+  var filter = 0;
   testWidgets('Check marca em Planejado e desmarca em Concluídos', (t) async {
     final today = day(DateTime.now());
     await store.write((b) => b.create(Bill('Aluguel', 1000, today)));
@@ -27,18 +28,29 @@ void main() {
       MaterialApp(
         theme: appTheme(),
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: ListenableBuilder(
-              listenable: store,
-              builder: (context, _) => Management(
-                store,
-                today,
-                'BRL',
-                (_) {},
-                (_) {},
-                (_) async => false,
-                createLabel: S.newEntry,
-                onCreate: () {},
+          body: StatefulBuilder(
+            builder: (context, setState) => SingleChildScrollView(
+              child: Column(
+                children: [
+                  IconTabs(
+                    icons: Symbols.filters,
+                    labels: S.filters,
+                    selected: filter,
+                    onSelect: (v) => setState(() => filter = v),
+                  ),
+                  ListenableBuilder(
+                    listenable: store,
+                    builder: (context, _) => Management(
+                      store,
+                      today,
+                      'BRL',
+                      (_) {},
+                      (_) {},
+                      (_) async => false,
+                      filter: filter,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -51,14 +63,14 @@ void main() {
     await t.tap(find.byTooltip(S.conclude));
     await t.pumpAndSettle(const Duration(seconds: 1));
     expect(remaining(), 0);
-    await t.tap(find.text(S.concluded));
+    await t.tap(find.byTooltip(S.filters[1]));
     await t.pumpAndSettle();
     expect(find.text('Aluguel'), findsOneWidget);
     await t.tap(find.byTooltip(S.undo));
     await t.pumpAndSettle(const Duration(seconds: 1));
     expect(remaining(), 1000);
     expect(find.text('Aluguel'), findsNothing);
-    await t.tap(find.text(S.scheduled));
+    await t.tap(find.byTooltip(S.filters[0]));
     await t.pumpAndSettle();
     expect(find.text('Aluguel'), findsOneWidget);
     expect(find.byTooltip(S.conclude), findsOneWidget);

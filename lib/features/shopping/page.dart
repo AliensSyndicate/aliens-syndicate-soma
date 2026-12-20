@@ -1,168 +1,368 @@
 import 'package:flutter/material.dart';
 
 import '../../design/ui.dart';
+import '../finance/data/store.dart';
+import '../finance/domain/dates.dart';
 import '../finance/domain/money.dart';
-import 'cart.dart';
 import '../finance/presentation/validation.dart';
+import 'cart.dart';
 
 class Shopping extends StatefulWidget {
-  final Cart cart;
-  final Future<bool> Function(int) save;
+  final CartStore carts;
+  final Store store;
   final String currency;
-  const Shopping(this.cart, this.save, {super.key, required this.currency});
+  const Shopping(this.carts, this.store, {super.key, required this.currency});
   @override
   State<Shopping> createState() => _ShoppingState();
 }
 
 class _ShoppingState extends State<Shopping> {
-  Cart get cart => widget.cart;
-  Future<void> edit({int? index, bool budget = false}) async {
-    final changed = await editCart(
+  String? selected;
+  CartStore get carts => widget.carts;
+
+  Cart? get current =>
+      carts.find(selected) ?? (carts.carts.isEmpty ? null : carts.carts.first);
+
+  Future<void> run(Future<void> Function() job) async {
+    try {
+      await job();
+    } catch (_) {
+      if (mounted) message(context, S.error);
+    }
+  }
+
+  Future<void> create() async {
+    final cart = await editCartInfo(context, null, widget.currency);
+    if (cart == null) return;
+    await run(() async {
+      await carts.save(cart);
+      if (mounted) setState(() => selected = cart.id);
+    });
+  }
+
+  Future<void> rename(Cart cart) async {
+    final next = await editCartInfo(context, cart, widget.currency);
+    if (next != null) await run(() => carts.save(next));
+  }
+
+  Future<void> remove(Cart cart) async {
+    if (!await confirm(context, S.deleteCartQuestion)) return;
+    await run(() async {
+      await carts.remove(cart.id);
+      if (mounted) setState(() => selected = null);
+    });
+  }
+
+  Future<void> editItem(Cart cart, {int? index}) async {
+    final line = await editCartLine(
       context,
-      cart,
-      currency: widget.currency,
-      index: index,
-      budget: budget,
+      widget.currency,
+      index == null ? null : cart.items[index],
     );
-    if (changed && mounted) setState(() {});
+    if (line == null) return;
+    if (index == null) {
+      cart.items.add(line);
+    } else {
+      cart.items[index] = line;
+    }
+    await run(() => carts.save(cart));
+  }
+
+  Future<void> addExpenses(Cart cart) async {
+    final now = DateTime.now();
+    final open = widget.store.book
+        .range(month(now), month(now, 1), currency: widget.currency)
+        .where((o) => !o.bill.income && o.remaining > 0)
+        .toList();
+    final chosen = await sheet<List<CartLine>>(
+      context,
+      title: S.monthExpenses,
+      child: _ExpensePicker(
+        open.map((o) => (o.bill.name, o.remaining)).toList(),
+        widget.currency,
+      ),
+    );
+    if (chosen == null || chosen.isEmpty) return;
+    cart.items.addAll(chosen);
+    await run(() => carts.save(cart));
   }
 
   @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: carts,
+    builder: (context, _) {
+      final cart = current;
+      return Column(
+        spacing: Gap.m,
+        children: [
+          IntrinsicHeight(
+            child: Row(
+              spacing: Gap.s,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      spacing: Gap.s,
+                      children: [
+                        for (final c in carts.carts)
+                          Pill(
+                            c.name,
+                            selected: c.id == cart?.id,
+                            onPressed: () => setState(() => selected = c.id),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                CreateButton(label: S.newCart, onTap: create),
+              ],
+            ),
+          ),
+          if (cart == null)
+            Expanded(child: Center(child: label(context, S.noCarts)))
+          else
+            Expanded(child: _CartView(cart, this)),
+        ],
+      );
+    },
+  );
+}
+
+class _CartView extends StatelessWidget {
+  final Cart cart;
+  final _ShoppingState page;
+  const _CartView(this.cart, this.page);
+
+  @override
   Widget build(BuildContext context) {
-    final left = cart.remaining;
-    return Column(
-      spacing: Gap.m,
+    final currency = page.widget.currency;
+    final balance = cart.balance;
+    return ListView(
       children: [
         panel(context, [
           heading(
-            S.total,
-            action(
-              cart.budget == null ? S.noBudget : S.budget,
-              Symbols.edit,
-              () => edit(budget: true),
-            ),
+            cart.name,
+            action(S.editCart, Symbols.edit, () => page.rename(cart)),
           ),
-          digits(money(cart.total, widget.currency), style: Type.large),
-          if (left != null) ...[
-            pair(S.available, money(cart.budget!, widget.currency)),
-            pair(
-              left < 0
-                  ? S.excess
-                  : left == 0
-                  ? S.reached
-                  : S.remaining,
-              money(left.abs(), widget.currency),
-              color: left < 0
-                  ? context.error
-                  : left == 0
-                  ? context.warning
-                  : context.success,
-            ),
-          ] else
-            textAction(onPressed: () => edit(budget: true), title: S.noBudget),
+          digits(
+            money(balance, currency),
+            style: Type.large,
+            color: balance < 0 ? context.error : context.success,
+          ),
+          label(context, S.balance),
+          pair(S.initialBudget, money(cart.budget, currency)),
+          pair(S.monthExpenses, money(cart.expenses, currency)),
+          pair(S.purchases, money(cart.purchases, currency)),
         ]),
-        Expanded(
-          child: ListView(
-            children: [
-              if (cart.items.isEmpty)
-                Center(child: label(context, S.emptyCart)),
-              for (final e in cart.items.indexed)
-                itemTile(
-                  onTap: () => edit(index: e.$1),
-                  flush: true,
-                  title: AppText(
-                    '${e.$2.quantity} × ${money(e.$2.price, widget.currency)}',
-                  ),
-                  subtitle: digits(money(e.$2.subtotal, widget.currency)),
-                  trailing: action(
-                    S.remove,
-                    Symbols.remove,
-                    () => setState(() => cart.items.removeAt(e.$1)),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (cart.items.isNotEmpty)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              textAction(
-                onPressed: () async {
-                  if (await confirm(context, S.clearQuestion) && mounted) {
-                    setState(cart.clear);
-                  }
-                },
-                title: S.clear,
+        const SizedBox(height: Gap.m),
+        Row(
+          spacing: Gap.s,
+          children: [
+            Expanded(child: primary(S.addItem, () => page.editItem(cart))),
+            Expanded(
+              child: outlineAction(
+                onPressed: () => page.addExpenses(cart),
+                title: S.addMonthExpenses,
               ),
-              primary(S.finish, () async {
-                if (await widget.save(cart.total) && mounted) {
-                  setState(cart.clear);
-                }
-              }),
-            ],
+            ),
+          ],
+        ),
+        if (cart.items.isEmpty)
+          Padding(
+            padding: Pad.tile,
+            child: Center(child: label(context, S.emptyCart)),
           ),
+        for (final e in cart.items.indexed)
+          itemTile(
+            onTap: () => page.editItem(cart, index: e.$1),
+            flush: true,
+            title: AppText(e.$2.name),
+            subtitle: AppText(
+              '${e.$2.quantity} × ${money(e.$2.price, currency)}',
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                digits(money(e.$2.subtotal, currency)),
+                action(S.remove, Symbols.remove, () {
+                  cart.items.removeAt(e.$1);
+                  page.run(() => page.carts.save(cart));
+                }),
+              ],
+            ),
+          ),
+        textAction(
+          onPressed: () => page.remove(cart),
+          title: S.deleteCart,
+          destructive: true,
+        ),
       ],
     );
   }
 }
 
-Future<bool> editCart(
-  BuildContext context,
-  Cart cart, {
-  required String currency,
-  int? index,
-  bool budget = false,
-}) async {
-  final line = index == null ? null : cart.items[index];
-  final price = budget ? cart.budget : line?.price;
-  final amount = TextEditingController(
-    text: price == null ? '' : decimal(price),
-  );
-  final quantity = TextEditingController(text: '${line?.quantity ?? 1}');
+class _ExpensePicker extends StatefulWidget {
+  final List<(String, int)> options;
+  final String currency;
+  const _ExpensePicker(this.options, this.currency);
+  @override
+  State<_ExpensePicker> createState() => _ExpensePickerState();
+}
+
+class _ExpensePickerState extends State<_ExpensePicker> {
+  late final marked = <int>{for (var i = 0; i < widget.options.length; i++) i};
+
+  @override
+  Widget build(BuildContext context) => stack([
+    if (widget.options.isEmpty) label(context, S.noMonthExpenses),
+    for (final (i, o) in widget.options.indexed)
+      CheckboxListTile(
+        contentPadding: Pad.none,
+        value: marked.contains(i),
+        onChanged: (v) => setState(() => v! ? marked.add(i) : marked.remove(i)),
+        title: Text(o.$1),
+        subtitle: Text(money(o.$2, widget.currency)),
+      ),
+    if (widget.options.isNotEmpty)
+      primary(
+        S.addMonthExpenses,
+        marked.isEmpty
+            ? null
+            : () => Navigator.pop(context, [
+                for (final i in marked.toList()..sort())
+                  CartLine(
+                    widget.options[i].$1,
+                    1,
+                    widget.options[i].$2,
+                    expense: true,
+                  ),
+              ]),
+      ),
+  ]);
+}
+
+Future<Cart?> editCartInfo(BuildContext context, Cart? cart, String currency) =>
+    sheet<Cart>(
+      context,
+      title: cart == null ? S.newCart : S.editCart,
+      child: _CartForm(cart, currency),
+    );
+
+class _CartForm extends StatefulWidget {
+  final Cart? cart;
+  final String currency;
+  const _CartForm(this.cart, this.currency);
+  @override
+  State<_CartForm> createState() => _CartFormState();
+}
+
+class _CartFormState extends State<_CartForm> {
   final form = GlobalKey<FormState>();
-  return await sheet<bool>(
-        context,
-        title: budget
-            ? S.budget
-            : index == null
-            ? S.addItem
-            : S.editItem,
-        child: Form(
-          key: form,
-          child: Builder(
-            builder: (c) => stack([
-              if (!budget)
-                field(
-                  S.quantity,
-                  quantity,
-                  integer: true,
-                  required: true,
-                  validate: (v) => InputRules.integer(v, max: 99999),
-                ),
-              field(
-                budget ? S.available : S.unitPrice,
-                amount,
-                currency: currency,
-                required: !budget,
-                validate: InputRules.amount,
-              ),
-              primary(S.save, () {
-                if (!form.currentState!.validate()) return;
-                final value = parseCents(amount.text);
-                final n = int.parse(quantity.text.trim());
-                if (budget) {
-                  cart.budget = value;
-                } else if (index == null) {
-                  cart.items.add(CartLine(n, value!));
-                } else {
-                  cart.items[index] = CartLine(n, value!);
-                }
-                Navigator.pop(c, true);
-              }),
-            ]),
+  late final name = TextEditingController(text: widget.cart?.name ?? '');
+  late final budget = TextEditingController(
+    text: widget.cart == null ? '' : decimal(widget.cart!.budget),
+  );
+
+  @override
+  void dispose() {
+    name.dispose();
+    budget.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: form,
+    child: stack([
+      field(S.cartName, name, required: true, maxLength: 40),
+      field(
+        S.initialBudget,
+        budget,
+        currency: widget.currency,
+        validate: (v) => InputRules.amount(v, allowZero: true),
+      ),
+      primary(S.save, () {
+        if (!form.currentState!.validate()) return;
+        final value = parseCents(budget.text) ?? 0;
+        final title = name.text.trim();
+        Navigator.pop(
+          context,
+          widget.cart?.renamed(title, value) ?? Cart(title, budget: value),
+        );
+      }),
+    ]),
+  );
+}
+
+Future<CartLine?> editCartLine(
+  BuildContext context,
+  String currency,
+  CartLine? line,
+) => sheet<CartLine>(
+  context,
+  title: line == null ? S.addItem : S.editItem,
+  child: _LineForm(line, currency),
+);
+
+class _LineForm extends StatefulWidget {
+  final CartLine? line;
+  final String currency;
+  const _LineForm(this.line, this.currency);
+  @override
+  State<_LineForm> createState() => _LineFormState();
+}
+
+class _LineFormState extends State<_LineForm> {
+  final form = GlobalKey<FormState>();
+  late final name = TextEditingController(text: widget.line?.name ?? '');
+  late final quantity = TextEditingController(
+    text: '${widget.line?.quantity ?? 1}',
+  );
+  late final price = TextEditingController(
+    text: widget.line == null ? '' : decimal(widget.line!.price),
+  );
+
+  @override
+  void dispose() {
+    name.dispose();
+    quantity.dispose();
+    price.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: form,
+    child: stack([
+      field(S.itemName, name, required: true, maxLength: 60),
+      field(
+        S.quantity,
+        quantity,
+        integer: true,
+        required: true,
+        validate: (v) => InputRules.integer(v, max: 99999),
+      ),
+      field(
+        S.unitPrice,
+        price,
+        currency: widget.currency,
+        required: true,
+        validate: InputRules.amount,
+      ),
+      primary(S.save, () {
+        if (!form.currentState!.validate()) return;
+        Navigator.pop(
+          context,
+          CartLine(
+            name.text.trim(),
+            int.parse(quantity.text.trim()),
+            parseCents(price.text)!,
+            expense: widget.line?.expense ?? false,
           ),
-        ),
-      ) ??
-      false;
+        );
+      }),
+    ]),
+  );
 }

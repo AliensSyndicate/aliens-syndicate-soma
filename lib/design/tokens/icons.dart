@@ -7,7 +7,7 @@ abstract final class Symbols {
   static const home = HugeIcons.strokeRoundedHome01;
   static const calendar = HugeIcons.strokeRoundedCalendar03;
   static const wallet = HugeIcons.strokeRoundedWallet02;
-  static const cart = HugeIcons.strokeRoundedShoppingCart01;
+  static const cart = HugeIcons.strokeRoundedShoppingCart02;
   static const tools = HugeIcons.strokeRoundedCalculator01;
   static const add = HugeIcons.strokeRoundedAdd01;
   static const prev = HugeIcons.strokeRoundedArrowLeft01;
@@ -80,6 +80,11 @@ abstract final class Symbols {
   static const entryExpense = HugeIcons.strokeRoundedArrowDown04;
   static const entryIncome = HugeIcons.strokeRoundedArrowUp04;
   static const reminder = HugeIcons.strokeRoundedBell;
+  static const planned = HugeIcons.strokeRoundedNote03;
+  static const completed = HugeIcons.strokeRoundedCircleCheck;
+  static const everything = HugeIcons.strokeRoundedInfinity01;
+  static const search = HugeIcons.strokeRoundedSearch01;
+  static const filters = [planned, completed, everything];
   static const tabs = [home, calendar, wallet, cart, tools],
       categories = [home, bag, car, health, money, tag, bank, receipt];
 }
