@@ -129,15 +129,32 @@ class _RootState extends State<Root> {
   }
 }
 
-class Soma extends StatelessWidget {
+class Soma extends StatefulWidget {
   final Store store;
   final Account? account;
   final Sync? sync;
   final CartStore? carts;
   const Soma(this.store, {super.key, this.account, this.sync, this.carts});
   @override
-  Widget build(BuildContext context) =>
-      SomaApp(home: Shell(store, account, sync, carts: carts));
+  State<Soma> createState() => _SomaState();
+}
+
+class _SomaState extends State<Soma> {
+  final shell = GlobalKey<ShellState>();
+
+  @override
+  Widget build(BuildContext context) => MenuScope(
+    menu: () => shell.currentState?.menu(),
+    child: SomaApp(
+      home: Shell(
+        widget.store,
+        widget.account,
+        widget.sync,
+        key: shell,
+        carts: widget.carts,
+      ),
+    ),
+  );
 }
 
 class SomaApp extends StatelessWidget {

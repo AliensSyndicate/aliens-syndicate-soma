@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../foundation.dart';
+import '../organisms/navigation.dart';
 import '../../features/finance/domain/money.dart';
 import 'money_formatter.dart';
 
@@ -146,6 +147,7 @@ Future<DateTime?> pickDate(
   DateTime? last,
 }) => showDatePicker(
   context: context,
+  builder: (context, child) => MenuScope.overlay(context, child!),
   initialDate: initial,
   firstDate: DateTime(1900),
   lastDate: last ?? DateTime(2200, 12, 31),

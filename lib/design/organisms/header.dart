@@ -59,15 +59,23 @@ class PageHeader extends StatelessWidget {
 
 class TitleHeader extends StatelessWidget {
   final String title;
-  const TitleHeader(this.title, {super.key});
+  final String? subtitle;
+  const TitleHeader(this.title, {super.key, this.subtitle});
   @override
   Widget build(BuildContext context) => Padding(
     padding: Pad.page,
     child: Align(
       alignment: Alignment.centerLeft,
-      child: Semantics(
-        header: true,
-        child: AppText(title, style: Type.heading),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: AppText(title, style: Type.heading)),
+          if (subtitle != null)
+            AppText(
+              subtitle!,
+              style: Type.small.copyWith(color: context.secondary),
+            ),
+        ],
       ),
     ),
   );

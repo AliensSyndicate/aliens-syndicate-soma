@@ -69,7 +69,7 @@ void main() {
     expect(find.text(S.changeScope), findsNothing);
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Aluguel 2');
     await t.pumpAndSettle();
-    await t.tap(find.text(S.edit));
+    await t.tap(find.widgetWithText(FilledButton, S.edit));
     await t.pumpAndSettle();
     expect(find.text(S.changeScope), findsOneWidget);
     await t.tap(find.text(S.scope[Scope.current.index]));

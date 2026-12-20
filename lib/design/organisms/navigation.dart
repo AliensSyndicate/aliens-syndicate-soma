@@ -6,6 +6,24 @@ import 'package:flutter/material.dart';
 import '../foundation.dart';
 import '../molecules/controls.dart';
 
+/// Disponibiliza a navegação da tela principal às rotas abertas sobre ela.
+class MenuScope extends InheritedWidget {
+  final TabBarMenu? Function() menu;
+  const MenuScope({super.key, required this.menu, required super.child});
+
+  static TabBarMenu? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MenuScope>()?.menu();
+
+  static Widget overlay(BuildContext context, Widget child) {
+    final navigation = of(context);
+    if (navigation == null) return child;
+    return Stack(fit: StackFit.expand, children: [child, navigation]);
+  }
+
+  @override
+  bool updateShouldNotify(MenuScope oldWidget) => menu != oldWidget.menu;
+}
+
 class TabBarMenu extends StatelessWidget {
   final ValueNotifier<Alignment> position;
   final ValueChanged<Alignment> onMove;
@@ -94,7 +112,9 @@ class TabBarMenu extends StatelessWidget {
         ),
       ),
     );
-    if (context.mounted) action?.call();
+    if (action == null || !context.mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    action();
   }
 
   // A volta comprime o painel logo ao toque e termina sem deixar uma barra.
@@ -306,10 +326,9 @@ class _Frosted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final edge = BorderSide(
-      color: context.ink.withValues(alpha: 0.18),
-      width: 0.75,
-    );
+    final edge =
+        Theme.of(context).inputDecorationTheme.enabledBorder?.borderSide ??
+        const BorderSide(color: InkTone.border, width: Lines.field);
     final clipped = BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
       child: Material(
@@ -350,7 +369,9 @@ class _MenuDockState extends State<_MenuDock> {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Padding(
-      padding: Pad.panel,
+      padding:
+          Pad.panel +
+          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final width = bounds.maxWidth - Dim.menuButton;

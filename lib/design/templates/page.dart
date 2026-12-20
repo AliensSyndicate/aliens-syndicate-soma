@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/tokens.dart';
+import '../organisms/navigation.dart';
 
 class PageFrame extends StatelessWidget {
   final Widget header, child;
-  final Widget? navigation, footer;
+  final TabBarMenu? navigation;
+  final Widget? footer;
   final List<Widget> alerts;
   final bool scrollable, bleed;
   final Key? pageKey;
@@ -21,8 +23,8 @@ class PageFrame extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    final menu = navigation ?? MenuScope.of(context);
     final scaffold = Scaffold(
-      extendBody: navigation != null,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -66,15 +68,9 @@ class PageFrame extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: navigation == null
-          ? null
-          : const SafeArea(
-              top: false,
-              child: SizedBox(height: Dim.menuButton + 2 * Gap.l),
-            ),
     );
-    if (navigation == null) return scaffold;
-    return Stack(fit: StackFit.expand, children: [scaffold, navigation!]);
+    if (menu == null) return scaffold;
+    return Stack(fit: StackFit.expand, children: [scaffold, menu]);
   }
 }
 

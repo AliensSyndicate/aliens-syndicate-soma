@@ -283,7 +283,10 @@ class _EditorState extends State<Editor> {
             ],
           );
           return PageFrame(
-            header: TitleHeader(widget.item == null ? S.newEntry : S.editEntry),
+            header: TitleHeader(
+              S.accounts,
+              subtitle: widget.item == null ? S.newShort : S.edit,
+            ),
             footer: action,
             child: _form(context),
           );

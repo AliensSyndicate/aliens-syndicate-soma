@@ -22,10 +22,10 @@ class Shell extends StatefulWidget {
   final CartStore? carts;
   const Shell(this.store, this.account, this.sync, {super.key, this.carts});
   @override
-  State<Shell> createState() => _ShellState();
+  State<Shell> createState() => ShellState();
 }
 
-class _ShellState extends State<Shell>
+class ShellState extends State<Shell>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int tab = 0, mode = 2, filter = 0, calculation = 0;
   // 1 = cabeçalho inteiro à mostra, 0 = escondido.
@@ -249,6 +249,33 @@ class _ShellState extends State<Shell>
     };
   }
 
+  TabBarMenu menu() => TabBarMenu(
+    position: menuPosition,
+    onMove: saveMenuPosition,
+    filter: filter,
+    calendarMode: mode,
+    calculation: calculation,
+    onCalendar: (i) => setState(() {
+      tab = 1;
+      mode = i;
+    }),
+    onCalculation: (i) => setState(() {
+      tab = 4;
+      calculation = i;
+    }),
+    newEntry: create,
+    newCart: createCart,
+    onFilter: (value) {
+      setState(() {
+        tab = 2;
+        filter = value;
+      });
+      reveal.value = 1;
+    },
+    tab: tab,
+    onSelect: (index) => setState(() => tab = index),
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
@@ -292,32 +319,7 @@ class _ShellState extends State<Shell>
               destructive: true,
             ),
         ],
-        navigation: TabBarMenu(
-          position: menuPosition,
-          onMove: saveMenuPosition,
-          filter: filter,
-          calendarMode: mode,
-          calculation: calculation,
-          onCalendar: (i) => setState(() {
-            tab = 1;
-            mode = i;
-          }),
-          onCalculation: (i) => setState(() {
-            tab = 4;
-            calculation = i;
-          }),
-          newEntry: create,
-          newCart: createCart,
-          onFilter: (value) {
-            setState(() {
-              tab = 2;
-              filter = value;
-            });
-            reveal.value = 1;
-          },
-          tab: tab,
-          onSelect: (index) => setState(() => tab = index),
-        ),
+        navigation: menu(),
         scrollable: tab != 3 && tab != 2,
         bleed: tab == 2,
         pageKey: ValueKey(tab),

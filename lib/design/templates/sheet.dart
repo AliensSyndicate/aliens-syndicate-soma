@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import '../organisms/navigation.dart';
 import '../molecules/controls.dart';
 
 /// `fit` ocupa a altura do conteúdo e fecha ao arrastar em qualquer lugar.
@@ -23,13 +24,16 @@ Future<T?> sheet<T>(
     barrierLabel: S.close,
     barrierColor: barrierColor,
     transitionDuration: Motion.sheet,
-    pageBuilder: (_, animation, secondary) => Theme(
-      data: localTheme,
-      child: _Sheet(
-        title: title,
-        size: size,
-        animation: animation,
-        child: child,
+    pageBuilder: (context, animation, secondary) => MenuScope.overlay(
+      context,
+      Theme(
+        data: localTheme,
+        child: _Sheet(
+          title: title,
+          size: size,
+          animation: animation,
+          child: child,
+        ),
       ),
     ),
     transitionBuilder: (context, animation, secondary, page) => page,
@@ -219,11 +223,14 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
 Future<bool> confirm(BuildContext context, String prompt) => showDialog<bool>(
   context: context,
   barrierColor: InkTone.scrim,
-  builder: (c) => AlertDialog(
-    title: Text(prompt, style: Type.lead),
-    actions: [
-      textAction(onPressed: () => Navigator.pop(c, false), title: S.cancel),
-      primary(S.confirm, () => Navigator.pop(c, true)),
-    ],
+  builder: (c) => MenuScope.overlay(
+    c,
+    AlertDialog(
+      title: Text(prompt, style: Type.lead),
+      actions: [
+        textAction(onPressed: () => Navigator.pop(c, false), title: S.cancel),
+        primary(S.confirm, () => Navigator.pop(c, true)),
+      ],
+    ),
   ),
 ).then((v) => v ?? false).whenComplete(releaseFocus);

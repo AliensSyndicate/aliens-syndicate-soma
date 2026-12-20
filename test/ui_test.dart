@@ -135,6 +135,30 @@ void main() {
     expect(t.getRect(button).right, screen.right - Gap.l);
   });
 
+  testWidgets('Menu flutua sem reduzir ou deslocar o botão Salvar', (t) async {
+    await t.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<Scaffold>(find.byType(Scaffold).first).bottomNavigationBar,
+      isNull,
+    );
+    final menu = find.byTooltip(S.menu);
+    await t.tap(menu);
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
+    await t.pumpAndSettle();
+    final save = find.byType(SaveButton);
+    final original = t.getRect(save);
+    expect(original.width, 390 - Pad.page.horizontal);
+    expect(original.center.dx, 195);
+    await t.drag(menu, const Offset(-300, -200));
+    await t.pumpAndSettle();
+    expect(t.getRect(menu).left, Gap.l);
+    expect(t.getRect(save), original);
+  });
+
   testWidgets('Menu flutuante à direita e criação em Lançamentos', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
@@ -181,11 +205,24 @@ void main() {
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     expect(find.byType(TitleHeader), findsOneWidget);
-    expect(find.text(S.newEntry), findsOneWidget);
+    expect(find.text(S.newShort), findsOneWidget);
     expect(find.byKey(const ValueKey('sheet')), findsNothing);
-    expect(find.byType(TabBarMenu), findsNothing);
-    await t.binding.handlePopRoute();
+    expect(find.byTooltip(S.menu), findsOneWidget);
+    await t.tap(find.byTooltip(S.menu));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.views.last));
+    await t.pumpAndSettle();
+    expect(find.byType(TitleHeader), findsNothing);
+    expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, 1);
+    await t.tap(find.byTooltip(S.settings));
+    await t.pumpAndSettle();
+    expect(find.byTooltip(S.menu), findsOneWidget);
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.filters.first));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sheet')), findsNothing);
+    expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, 2);
   });
   testWidgets('Parcelas opcionais e campos abertos sem ativar lembrete', (
     t,

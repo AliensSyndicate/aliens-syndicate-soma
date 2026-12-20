@@ -119,6 +119,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    expect(find.byTooltip(S.menu), findsOneWidget);
     await type(S.nickname, 'Visa Ouro');
     await type(S.cardNumber, '4111111111111111');
     await type(S.holderName, 'MARIA S SILVA');
@@ -167,6 +168,6 @@ void main() {
 
     expect(store.book.cards.any((c) => c['name'] == 'Visa Ouro'), isTrue);
     expect(find.text('Visa Ouro'), findsWidgets);
-    expect(find.text(S.newEntry), findsOneWidget);
+    expect(find.text(S.newShort), findsOneWidget);
   });
 }
