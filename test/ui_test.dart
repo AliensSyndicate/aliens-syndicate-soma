@@ -63,14 +63,30 @@ void main() {
       await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
       expect(find.text(S.realized), findsOneWidget);
-      for (var i = 0; i < S.tabs.length; i++) {
-        final rect = t.getRect(find.byType(NavigationItem).at(i));
-        expect(rect.size, Size.square(Dim.nav));
-        expect(rect.left, greaterThanOrEqualTo(0));
-      }
-      for (final name in S.tabs.skip(1)) {
-        await t.tap(find.byTooltip(name));
+      for (final (name, glyph) in [
+        for (final (i, name) in S.views.indexed) (name, Symbols.views[i]),
+        (S.filters.first, Symbols.planned),
+        (S.tabs[3], Symbols.cart),
+        for (final (i, name) in S.modes.indexed)
+          (name, Symbols.calculations[i]),
+      ]) {
+        await t.tap(find.byTooltip(S.menu));
         await t.pumpAndSettle();
+        final target = find.descendant(
+          of: find.byType(NavigationItem),
+          matching: find.byTooltip(name),
+        );
+        await t.ensureVisible(target);
+        await t.pumpAndSettle();
+        await t.tap(target);
+        await t.pumpAndSettle();
+        expect(find.byType(NavigationItem), findsNothing);
+        final marks = find.descendant(
+          of: find.byType(TabBarMenu),
+          matching: find.byType(Mark),
+        );
+        expect(marks, findsOneWidget);
+        expect(t.widget<Mark>(marks).glyph, glyph);
       }
       await t.tap(find.byTooltip(S.settings));
       await t.pumpAndSettle();
@@ -84,46 +100,85 @@ void main() {
       );
     });
   }
-  testWidgets('Menu centralizado com espaçamento de 16 e criação em Gestão', (
+  testWidgets('Menu encaixa nas laterais e guarda a altura escolhida', (
     t,
   ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
+    final button = find.byTooltip(S.menu);
+    final close = find.byTooltip(S.close);
     final screen = t.getRect(find.byType(Scaffold).first);
-    final capsule = find.byKey(const ValueKey('menuCapsule'));
-    expect(
-      t.getRect(capsule).left - screen.left,
-      screen.right - t.getRect(capsule).right,
+    final target = Offset(screen.width * .23, screen.height * .35);
+    await t.drag(button, target - t.getCenter(button));
+    await t.pumpAndSettle();
+    expect(t.getRect(button).left, Gap.l);
+    expect(t.getCenter(button).dy, closeTo(target.dy, .1));
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    expect(t.getRect(button).left, Gap.l);
+    expect(t.getCenter(button).dy, closeTo(target.dy, .1));
+    await t.tap(button);
+    await t.pumpAndSettle();
+    expect(t.getRect(close).left, Gap.l);
+    expect(t.getCenter(close).dy, closeTo(target.dy, .1));
+    await t.drag(close, Offset(screen.width * .7, -80));
+    await t.pumpAndSettle();
+    expect(t.getRect(close).right, screen.right - Gap.l);
+    expect(t.getCenter(close).dy, closeTo(target.dy - 80, .1));
+    await t.tap(close);
+    await t.pumpAndSettle();
+    expect(t.getRect(button).right, screen.right - Gap.l);
+    await t.drag(button, const Offset(0, -500));
+    await t.pumpAndSettle();
+    expect(t.getRect(button).top, Gap.l);
+    expect(t.getRect(button).right, screen.right - Gap.l);
+  });
+
+  testWidgets('Menu flutuante à direita e criação em Lançamentos', (t) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    final screen = t.getRect(find.byType(Scaffold).first);
+    final button = find.byTooltip(S.menu);
+    void expectRoundButton(Finder target) {
+      final surface = find
+          .ancestor(of: target, matching: find.byType(Material))
+          .first;
+      expect(t.widget<Material>(surface).shape, isA<CircleBorder>());
+    }
+
+    expectRoundButton(button);
+    expect(screen.right - t.getRect(button).right, 16);
+    expect(screen.bottom - t.getRect(button).bottom, 16);
+    expect(find.byType(NavigationItem), findsNothing);
+    await t.tap(button);
+    await t.pumpAndSettle();
+    expectRoundButton(find.byTooltip(S.close));
+    expect(find.byType(NavigationItem), findsNWidgets(14));
+    final tiles = find.descendant(
+      of: find.byType(NavigationItem),
+      matching: find.byType(Ink),
     );
-    final indicators = find.byType(NavigationItem);
-    expect(indicators, findsNWidgets(S.tabs.length));
-    for (var i = 0; i < S.tabs.length; i++) {
-      expect(t.getSize(indicators.at(i)), Size.square(Dim.nav));
-      expect(find.byType(AnimatedPositioned), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      final decoration = t.widget<Ink>(tiles.at(i)).decoration as BoxDecoration;
+      expect(decoration.shape, BoxShape.rectangle);
+      expect(decoration.borderRadius, isNotNull);
+      final rect = t.getRect(tiles.at(i));
+      expect(rect.width, rect.height);
+      expect(rect.top, t.getRect(tiles.first).top);
+      if (i > 0) expect(rect.left - t.getRect(tiles.at(i - 1)).right, Gap.l);
     }
-    for (var i = 1; i < S.tabs.length; i++) {
-      expect(
-        t.getRect(indicators.at(i)).left -
-            t.getRect(indicators.at(i - 1)).right,
-        16,
-      );
-    }
-    final group = t.getRect(capsule);
-    expect(screen.bottom - group.bottom, 16);
-    expect(t.getRect(indicators.first).left - group.left, 8);
-    expect(group.right - t.getRect(indicators.last).right, 8);
-    expect(t.widget<Scaffold>(find.byType(Scaffold).first).extendBody, isTrue);
-    for (final item in t.renderObjectList<RenderBox>(
-      find.byType(NavigationItem),
-    )) {
-      final bounds = item.localToGlobal(Offset.zero) & item.size;
-      expect(bounds.top, group.top + 8);
-      expect(bounds.bottom, group.bottom - 8);
-    }
+    expect(t.getRect(tiles.at(4)).left, t.getRect(tiles.first).left);
+    await t.tap(find.byTooltip(S.close));
+    await t.pumpAndSettle();
+    expect(find.byType(NavigationItem), findsNothing);
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    expect(find.text(S.newShort), findsOneWidget);
-    await t.tap(find.text(S.newShort));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     expect(find.byType(TitleHeader), findsOneWidget);
     expect(find.text(S.newEntry), findsOneWidget);
@@ -137,9 +192,13 @@ void main() {
   ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.newShort));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     for (final name in [S.name, S.amount, S.date]) {
       expect(find.text('$name *'), findsOneWidget);
@@ -200,11 +259,17 @@ void main() {
   ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.tabs[1]));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.views.last));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.menu));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.newShort));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Transporte');
     await t.enterText(find.byKey(const ValueKey(S.amount)), '12,50');
@@ -233,9 +298,13 @@ void main() {
     (t) async {
       await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
+      await t.tap(find.byTooltip(S.menu));
+      await t.pumpAndSettle();
       await t.tap(find.byTooltip(S.tabs[2]));
       await t.pumpAndSettle();
-      await t.tap(find.text(S.newShort));
+      await t.tap(find.byTooltip(S.menu));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip(S.newEntry));
       await t.pumpAndSettle();
       expect(
         find.descendant(
@@ -324,9 +393,13 @@ void main() {
   testWidgets('Cancelar lançamento sem gravar', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.newShort));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Teste');
     await t.binding.handlePopRoute();
@@ -337,11 +410,13 @@ void main() {
     final carts = CartStore();
     await t.pumpWidget(Soma(store, carts: carts));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.tabs[3]));
+    await t.tap(find.byTooltip(S.menu));
     await t.pumpAndSettle();
-    expect(find.byTooltip(S.settings), findsNothing);
+    await t.ensureVisible(find.byTooltip(S.newCart));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.newCart));
     await t.pumpAndSettle();
+    expect(find.byTooltip(S.settings), findsNothing);
     await t.enterText(find.byKey(const ValueKey(S.cartName)), 'Mercado');
     await t.enterText(find.byKey(const ValueKey(S.initialBudget)), '100,00');
     await t.tap(find.text(S.save));

@@ -13,10 +13,10 @@ class Shopping extends StatefulWidget {
   final String currency;
   const Shopping(this.carts, this.store, {super.key, required this.currency});
   @override
-  State<Shopping> createState() => _ShoppingState();
+  State<Shopping> createState() => ShoppingState();
 }
 
-class _ShoppingState extends State<Shopping> {
+class ShoppingState extends State<Shopping> {
   String? selected;
   CartStore get carts => widget.carts;
 
@@ -132,7 +132,7 @@ class _ShoppingState extends State<Shopping> {
 
 class _CartView extends StatelessWidget {
   final Cart cart;
-  final _ShoppingState page;
+  final ShoppingState page;
   const _CartView(this.cart, this.page);
 
   @override

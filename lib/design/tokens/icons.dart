@@ -84,6 +84,17 @@ abstract final class Symbols {
   static const completed = HugeIcons.strokeRoundedCircleCheck;
   static const everything = HugeIcons.strokeRoundedInfinity01;
   static const search = HugeIcons.strokeRoundedSearch01;
+  static const views = [
+    HugeIcons.strokeRoundedCalendarDate1,
+    HugeIcons.strokeRoundedCalendarRange,
+    calendar,
+  ];
+  static const calculations = [
+    tag,
+    HugeIcons.strokeRoundedPercent,
+    tools,
+    bank,
+  ];
   static const filters = [planned, completed, everything];
   static const tabs = [home, calendar, wallet, cart, tools],
       categories = [home, bag, car, health, money, tag, bank, receipt];

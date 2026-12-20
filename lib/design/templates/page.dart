@@ -21,7 +21,7 @@ class PageFrame extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final scaffold = Scaffold(
       extendBody: navigation != null,
       body: SafeArea(
         bottom: false,
@@ -66,8 +66,15 @@ class PageFrame extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: navigation,
+      bottomNavigationBar: navigation == null
+          ? null
+          : const SafeArea(
+              top: false,
+              child: SizedBox(height: Dim.menuButton + 2 * Gap.l),
+            ),
     );
+    if (navigation == null) return scaffold;
+    return Stack(fit: StackFit.expand, children: [scaffold, navigation!]);
   }
 }
 
@@ -127,7 +134,7 @@ class _SwipePagesState extends State<SwipePages> {
       slivers: [
         SliverPadding(
           padding: Pad.page.copyWith(
-            top: Pad.page.top + widget.topInset,
+            top: widget.topInset > 0 ? widget.topInset : Pad.page.top,
             bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverToBoxAdapter(child: widget.builder(context, i)),

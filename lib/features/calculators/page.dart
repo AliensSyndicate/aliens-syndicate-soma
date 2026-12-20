@@ -7,7 +7,14 @@ import '../finance/presentation/validation.dart';
 
 class Calculators extends StatefulWidget {
   final String currency;
-  const Calculators({super.key, required this.currency});
+  final int mode;
+  final ValueChanged<int> onMode;
+  const Calculators({
+    super.key,
+    required this.currency,
+    required this.mode,
+    required this.onMode,
+  });
   @override
   State<Calculators> createState() => _CalculatorsState();
 }
@@ -15,7 +22,7 @@ class Calculators extends StatefulWidget {
 class _CalculatorsState extends State<Calculators> {
   final form = GlobalKey<FormState>();
   final inputs = <String, TextEditingController>{};
-  int mode = 0;
+  int get mode => widget.mode;
   String promo = S.promoTypes.first, unit = S.units.first, system = '';
   Map<String, String> result = {};
   String? error;
@@ -31,7 +38,8 @@ class _CalculatorsState extends State<Calculators> {
   @override
   void didUpdateWidget(Calculators oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.currency != widget.currency) reset();
+    if (oldWidget.currency != widget.currency || oldWidget.mode != mode)
+      reset();
   }
 
   String raw(String k) => inputs[k]?.text.trim() ?? '';
@@ -167,15 +175,7 @@ class _CalculatorsState extends State<Calculators> {
   Widget build(BuildContext context) => Form(
     key: form,
     child: panel(context, [
-      select(
-        S.type,
-        mode,
-        S.modes.asMap(),
-        (i) => setState(() {
-          mode = i;
-          reset();
-        }),
-      ),
+      select(S.type, mode, S.modes.asMap(), widget.onMode),
       if (mode == 0) ...[
         select(
           S.unit,

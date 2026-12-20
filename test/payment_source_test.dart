@@ -29,9 +29,13 @@ void main() {
   ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.newShort));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
 
     Future<void> choose(String field, String option) async {
@@ -79,9 +83,13 @@ void main() {
   ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.newShort));
+    await t.tap(find.byTooltip(S.menu));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text(S.noMethod));
     await t.pumpAndSettle();

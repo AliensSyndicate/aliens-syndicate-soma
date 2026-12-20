@@ -194,7 +194,9 @@ class NavigationItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final String? caption;
   const NavigationItem({
+    this.caption,
     super.key,
     required this.glyph,
     required this.label,
@@ -206,26 +208,39 @@ class NavigationItem extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     selected: selected,
     button: true,
-    label: label,
     child: Tooltip(
       message: label,
       excludeFromSemantics: true,
       child: InkWell(
-        enableFeedback: false,
         onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: SizedBox.square(
-          dimension: Dim.nav,
-          // O círculo de seleção é desenhado pelo menu, para deslizar entre as abas.
-          child: Center(
-            child: TweenAnimationBuilder<Color?>(
-              duration: Motion.slide,
-              tween: ColorTween(
-                end: selected ? InkTone.canvas : context.secondary,
+        borderRadius: BorderRadius.circular(14),
+        child: Column(
+          spacing: Gap.xs,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Ink(
+                  decoration: BoxDecoration(
+                    color: selected ? InkTone.blue : context.elementSecondary,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Center(
+                    child: Mark(
+                      glyph,
+                      color: selected ? context.base : context.ink,
+                    ),
+                  ),
+                ),
               ),
-              builder: (_, color, _) => Mark(glyph, color: color),
             ),
-          ),
+            Text(
+              caption ?? label,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, color: context.ink),
+            ),
+          ],
         ),
       ),
     ),
@@ -339,57 +354,5 @@ class IconTabs extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-/// Busca e botão de novo lançamento lado a lado; sem [controller] mostra só o botão.
-class SearchCreateBar extends StatelessWidget {
-  final TextEditingController? controller;
-  final ValueChanged<String>? onChanged;
-  final String hint, createLabel;
-  final VoidCallback onCreate;
-  const SearchCreateBar({
-    super.key,
-    this.controller,
-    this.onChanged,
-    required this.hint,
-    required this.createLabel,
-    required this.onCreate,
-  });
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: Gap.s,
-    children: [
-      if (controller != null)
-        Expanded(
-          child: SizedBox(
-            height: Dim.tap,
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              style: Type.input,
-              textAlignVertical: TextAlignVertical.center,
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: context.surface,
-                hintText: hint,
-                prefixIcon: Padding(
-                  padding: Pad.searchIcon,
-                  child: Mark(Symbols.search, color: context.secondary),
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: Corners.pill,
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-        )
-      else
-        const Spacer(),
-      SizedBox(height: Dim.tap, child: primary(createLabel, onCreate)),
-    ],
   );
 }

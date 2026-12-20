@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 
 import '../design/ui.dart';
@@ -28,8 +27,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  int tab = 0, mode = 2, filter = 0;
-  final search = TextEditingController();
+  int tab = 0, mode = 2, filter = 0, calculation = 0;
   // 1 = cabeçalho inteiro à mostra, 0 = escondido.
   late final reveal = AnimationController(
     vsync: this,
@@ -37,11 +35,30 @@ class _ShellState extends State<Shell>
     duration: Motion.slide,
   );
   bool revealing = false;
-  String query = '';
 
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   Store get store => widget.store;
+  late final menuPosition = ValueNotifier<Alignment>(readMenuPosition());
+
+  Alignment readMenuPosition() {
+    final saved = store.box.get('menuPosition')?.split(',');
+    if (saved == null || saved.length != 2) return Alignment.bottomRight;
+    final y = double.tryParse(saved.last);
+    if (y == null || !y.isFinite) return Alignment.bottomRight;
+    return Alignment(saved.first == 'left' ? -1 : 1, y.clamp(-1.0, 1.0));
+  }
+
+  Future<void> saveMenuPosition(Alignment position) async {
+    menuPosition.value = position;
+    final side = position.x < 0 ? 'left' : 'right';
+    try {
+      await store.box.put('menuPosition', '$side,${position.y}');
+    } catch (_) {
+      if (mounted) message(context, S.error);
+    }
+  }
+
   late String currency = store.box.get('currency') ?? 'BRL';
   @override
   void initState() {
@@ -57,7 +74,7 @@ class _ShellState extends State<Shell>
   void dispose() {
     store.reminders?.action.removeListener(notification);
     WidgetsBinding.instance.removeObserver(this);
-    search.dispose();
+    menuPosition.dispose();
     reveal.dispose();
     super.dispose();
   }
@@ -96,17 +113,16 @@ class _ShellState extends State<Shell>
       ) ??
       false;
   Future<void> create() async {
-    switch (tab) {
-      case 4:
-        await sheet(
-          context,
-          title: S.newCalculation,
-          size: SheetSize.full,
-          child: Calculators(currency: currency),
-        );
-      default:
-        await edit(Bill('', 0, day(DateTime.now()), currency: currency));
-    }
+    await edit(Bill('', 0, day(DateTime.now()), currency: currency));
+  }
+
+  final shoppingKey = GlobalKey<ShoppingState>();
+
+  void createCart() {
+    setState(() => tab = 3);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => shoppingKey.currentState?.create(),
+    );
   }
 
   final entriesKey = GlobalKey();
@@ -124,18 +140,7 @@ class _ShellState extends State<Shell>
     key: entriesKey,
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      PageHeader(
-        title: S.accounts,
-        subtitle: S.filters[filter],
-        trailing: IconTabs(
-          icons: Symbols.filters,
-          labels: S.filters,
-          selected: filter,
-          onSelect: (v) => setState(() => filter = v),
-        ),
-      ),
-    ],
+    children: [PageHeader(title: S.accounts, subtitle: S.filters[filter])],
   );
 
   // O cabeçalho acompanha o dedo: esconde ao descer a lista, volta ao subir
@@ -201,13 +206,6 @@ class _ShellState extends State<Shell>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Gap.m,
                 children: [
-                  SearchCreateBar(
-                    controller: i == 2 ? search : null,
-                    onChanged: (v) => setState(() => query = v),
-                    hint: S.searchEntries,
-                    createLabel: S.newShort,
-                    onCreate: create,
-                  ),
                   Management(
                     store,
                     date,
@@ -216,7 +214,6 @@ class _ShellState extends State<Shell>
                     open,
                     edit,
                     filter: i,
-                    query: i == 2 ? query : '',
                   ),
                 ],
               ),
@@ -243,8 +240,12 @@ class _ShellState extends State<Shell>
           ),
         ],
       ),
-      3 => Shopping(carts, store, currency: currency),
-      _ => Calculators(currency: currency),
+      3 => Shopping(carts, store, key: shoppingKey, currency: currency),
+      _ => Calculators(
+        currency: currency,
+        mode: calculation,
+        onMode: (i) => setState(() => calculation = i),
+      ),
     };
   }
 
@@ -292,8 +293,28 @@ class _ShellState extends State<Shell>
             ),
         ],
         navigation: TabBarMenu(
-          labels: S.tabs,
-          icons: Symbols.tabs,
+          position: menuPosition,
+          onMove: saveMenuPosition,
+          filter: filter,
+          calendarMode: mode,
+          calculation: calculation,
+          onCalendar: (i) => setState(() {
+            tab = 1;
+            mode = i;
+          }),
+          onCalculation: (i) => setState(() {
+            tab = 4;
+            calculation = i;
+          }),
+          newEntry: create,
+          newCart: createCart,
+          onFilter: (value) {
+            setState(() {
+              tab = 2;
+              filter = value;
+            });
+            reveal.value = 1;
+          },
           tab: tab,
           onSelect: (index) => setState(() => tab = index),
         ),

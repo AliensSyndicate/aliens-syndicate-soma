@@ -122,7 +122,7 @@ class _ManagementState extends State<Management> {
           ),
         if (late.isEmpty && days.isEmpty) list('empty', const [], S.scheduled),
       ],
-      1 => [list('done', done, S.concluded)],
+      1 => [list('done', done, '')],
       _ => [list('all', names, '', registry: true)],
     };
 

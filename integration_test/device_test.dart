@@ -32,6 +32,12 @@ void main() {
     }
 
     Future<void> tapMenu(String label) async {
+      if (label != S.addItem) {
+        await t.tap(find.byTooltip(S.menu));
+        await t.pumpAndSettle();
+      }
+      await t.ensureVisible(find.byTooltip(label));
+      await t.pumpAndSettle();
       await t.tap(find.byTooltip(label));
       await t.pumpAndSettle();
     }
@@ -53,7 +59,7 @@ void main() {
     await t.pumpAndSettle();
     expect(store.book.series.single.base.amount, 50000);
     debugPrint('SOMA_USB salvar OK');
-    await tapMenu(S.tabs[1]);
+    await tapMenu(S.views.last);
     await tap('Teste USB');
     await tap(S.partial);
     await t.enterText(find.byKey(const ValueKey(S.amount)), '200,00');
@@ -74,7 +80,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
     expect(store.book.series.length, 2);
-    await tapMenu(S.tabs[4]);
+    await tapMenu(S.modes.first);
     debugPrint('SOMA_USB carrinho e abas OK');
     await t.pumpWidget(const SizedBox.shrink());
     await box.close();
