@@ -19,7 +19,7 @@ void main() {
     await Hive.close();
   });
 
-  testWidgets('Item mostra ícones de tipo e de lembrete, sem texto de tipo', (
+  testWidgets('Item não mostra o tipo em texto, só o lembrete como ícone', (
     t,
   ) async {
     final due = day(DateTime.now());
@@ -37,14 +37,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(S.expense), findsNothing);
     expect(find.text(S.income), findsNothing);
-    expect(find.byType(IconSeal), findsNWidgets(3));
-    final labels = [
-      for (final w in t.widgetList<IconSeal>(find.byType(IconSeal))) w.label,
-    ];
-    expect(labels, containsAll([S.expense, S.income, S.reminder]));
-    for (final seal in t.widgetList(find.byType(IconSeal)).indexed) {
-      final size = t.getSize(find.byType(IconSeal).at(seal.$1));
-      expect(size.width, size.height);
-    }
+    expect(find.byType(IconSeal), findsOneWidget);
+    expect(t.widget<IconSeal>(find.byType(IconSeal)).label, S.reminder);
   });
 }

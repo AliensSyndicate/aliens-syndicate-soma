@@ -111,41 +111,79 @@ class ChoiceField<T extends Object> extends StatelessWidget {
               : SheetSize.fit,
           child: Builder(
             builder: (sheetContext) {
-              Widget pill(T key) {
+              // Linha da lista: borda grossa embaixo, como nas bandeiras de referência.
+              Widget row(T key) {
                 final selectedKey = key == value;
+                final line = selectedKey ? accent : InkTone.border;
                 return Semantics(
                   selected: selectedKey,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      padding: Pad.page,
-                      side: selectedKey
-                          ? null
-                          : const BorderSide(
-                              color: InkTone.border,
-                              width: Lines.field,
-                            ),
-                      foregroundColor: selectedKey
-                          ? InkTone.canvas
-                          : context.ink,
-                      backgroundColor: selectedKey ? accent : context.surface,
-                      overlayColor: InkTone.transparent,
-                      textStyle: Type.lead,
-                    ),
-                    onPressed: () => Navigator.pop(sheetContext, key),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: Gap.s,
-                      children: [
-                        if (icons?[key] != null)
-                          Mark(
-                            icons![key]!,
-                            color: selectedKey
-                                ? InkTone.canvas
-                                : InkTone.inputArrow,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      enableFeedback: false,
+                      borderRadius: Corners.card,
+                      onTap: () => Navigator.pop(sheetContext, key),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: selectedKey
+                              ? accent.withValues(alpha: .12)
+                              : context.surface,
+                          borderRadius: Corners.card,
+                          border: Border(
+                            top: BorderSide(color: line, width: Lines.field),
+                            left: BorderSide(color: line, width: Lines.field),
+                            right: BorderSide(color: line, width: Lines.field),
+                            bottom: BorderSide(color: line, width: 4),
                           ),
-                        Text(options[key] ?? ''),
-                      ],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Gap.l,
+                            vertical: Gap.m,
+                          ),
+                          child: Row(
+                            spacing: Gap.m,
+                            children: [
+                              if (icons?[key] != null)
+                                Mark(
+                                  icons![key]!,
+                                  color: selectedKey
+                                      ? accent
+                                      : InkTone.inputArrow,
+                                ),
+                              Expanded(
+                                child: Text(
+                                  options[key] ?? '',
+                                  style: Type.lead.copyWith(color: context.ink),
+                                ),
+                              ),
+                              AnimatedContainer(
+                                duration: Motion.slide,
+                                width: 24,
+                                height: 24,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: selectedKey ? accent : null,
+                                  border: selectedKey
+                                      ? null
+                                      : Border.all(
+                                          color: context.elementSecondary,
+                                          width: Lines.field,
+                                        ),
+                                ),
+                                child: selectedKey
+                                    ? const Mark(
+                                        Symbols.check,
+                                        color: InkTone.canvas,
+                                        size: 16,
+                                      )
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 );
@@ -184,14 +222,17 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                             group.key,
                             style: Type.body.copyWith(color: context.secondary),
                           ),
-                        Wrap(
+                        Column(
                           spacing: Gap.s,
-                          runSpacing: Gap.s,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            for (final key in group.value) pill(key),
+                            for (final key in group.value) row(key),
                             if (onCreate != null &&
                                 group.key == groups.keys.last)
-                              createPill(),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: createPill(),
+                              ),
                           ],
                         ),
                       ],

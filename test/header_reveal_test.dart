@@ -32,9 +32,9 @@ void main() {
       await t.tap(find.byTooltip(S.tabs[2]));
       await t.pumpAndSettle();
       final list = find.byType(CustomScrollView).first;
-      final shown = t.getRect(find.byType(PageHeader)).bottom;
+      final shown = t.getRect(find.byType(FilterTabs)).bottom;
       double visible() =>
-          t.getRect(find.byType(PageHeader)).bottom.clamp(0, 999);
+          t.getRect(find.byType(FilterTabs)).bottom.clamp(0, 999);
 
       await t.fling(list, const Offset(0, -2000), 3000);
       await t.pumpAndSettle();
@@ -58,7 +58,7 @@ void main() {
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
     final list = find.byType(CustomScrollView).first;
-    double visible() => t.getRect(find.byType(PageHeader)).bottom.clamp(0, 999);
+    double visible() => t.getRect(find.byType(FilterTabs)).bottom.clamp(0, 999);
     final shown = visible();
     await t.fling(list, const Offset(0, -2000), 3000);
     await t.pumpAndSettle();
@@ -84,8 +84,8 @@ void main() {
     await t.tap(find.byTooltip(S.tabs[2]));
     await t.pumpAndSettle();
     final list = find.byType(CustomScrollView).first;
-    final shown = t.getRect(find.byType(PageHeader)).bottom;
-    double visible() => t.getRect(find.byType(PageHeader)).bottom.clamp(0, 999);
+    final shown = t.getRect(find.byType(FilterTabs)).bottom;
+    double visible() => t.getRect(find.byType(FilterTabs)).bottom.clamp(0, 999);
 
     await t.fling(list, const Offset(0, -2000), 3000);
     await t.pumpAndSettle();

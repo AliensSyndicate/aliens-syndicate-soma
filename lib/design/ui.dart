@@ -12,6 +12,7 @@ export 'organisms/navigation.dart';
 export 'templates/sheet.dart';
 export 'templates/page.dart';
 export 'organisms/header.dart';
+export 'organisms/filter_tabs.dart';
 export 'organisms/choice_field.dart';
 export 'date_formats.dart';
 export 'organisms/entries.dart';

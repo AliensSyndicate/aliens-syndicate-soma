@@ -51,12 +51,21 @@ class Entries extends StatelessWidget {
             padding: const EdgeInsets.only(top: Gap.s),
             child: label(context, empty),
           ),
-        AnimatedItems([
-          for (final item in entries)
+        // Itens do mesmo grupo encostam; a divisa é uma linha só, a de baixo de cada item.
+        AnimatedItems(gap: 0, [
+          for (final (i, item) in entries.indexed)
             AnimatedItem(
               item.id,
               _EntryTile(
                 key: ValueKey(item.id),
+                radius: BorderRadius.vertical(
+                  top: i == 0 ? Corners.panel.topLeft : Radius.zero,
+                  bottom: i == entries.length - 1
+                      ? Corners.panel.bottomLeft
+                      : Radius.zero,
+                ),
+                first: i == 0,
+                last: i == entries.length - 1,
                 item: item,
                 today: today,
                 showDate: showDate,
@@ -74,6 +83,8 @@ class Entries extends StatelessWidget {
 }
 
 class _EntryTile extends StatefulWidget {
+  final BorderRadius radius;
+  final bool first, last;
   final Occurrence item;
   final DateTime today;
   final bool showDate, registry;
@@ -82,6 +93,9 @@ class _EntryTile extends StatefulWidget {
   final Future<void> Function(Occurrence)? onComplete, onReopen;
   const _EntryTile({
     super.key,
+    required this.radius,
+    required this.first,
+    required this.last,
     required this.item,
     required this.today,
     required this.showDate,
@@ -144,15 +158,6 @@ class _EntryTileState extends State<_EntryTile> {
     ).isAfter(DateTime(today.year, today.month, today.day));
   }
 
-  Color _statusColor(BuildContext context, Status status) {
-    if (item.overdue(today)) return context.error;
-    return switch (status) {
-      Status.paid || Status.received => context.success,
-      Status.partial => InkTone.blue,
-      _ => context.warning,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final b = widget.registry ? item.series.base : item.bill;
@@ -172,94 +177,128 @@ class _EntryTileState extends State<_EntryTile> {
         : status == Status.partial
         ? '${S.statuses[status.index]} · atrasado $late'
         : '${S.statuses[Status.overdue.index]} $late';
+    // Linha de borda igual à dos inputs, com a base grossa como nas bandeiras de referência.
+    final line = BorderSide(color: InkTone.border, width: Lines.field);
     return AnimatedOpacity(
       opacity: stage == _Stage.fading ? 0 : 1,
       duration: const Duration(milliseconds: 300),
-      child: Material(
-        color: context.surface,
-        borderRadius: Corners.panel,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          enableFeedback: false,
-          onTap: () => widget.onTap(item),
-          child: Padding(
-            padding: Pad.tile,
-            child: Row(
-              spacing: Gap.s,
-              children: [
-                if (widget.onComplete != null || widget.onReopen != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: Gap.xs, right: Gap.s),
-                    child: _check(context, tone),
-                  ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: Gap.xs,
-                    children: [
-                      Row(
-                        spacing: Gap.s,
-                        children: [
-                          Expanded(child: Text(b.name, style: Type.lead)),
-                          Flexible(
-                            child: digits(
-                              money(b.amount, b.currency),
-                              style: Type.lead.copyWith(
-                                fontSize: TypeSize.lead - 2,
-                              ),
-                              color: tone,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (widget.registry)
-                        Text(
-                          recurrenceText(item.series),
-                          style: Type.small.copyWith(color: context.secondary),
-                        )
-                      else if (widget.showDate || overdue)
-                        Text(
-                          relativeDate(b.due, today),
-                          style: Type.small.copyWith(
-                            color: overdue ? context.error : context.secondary,
-                          ),
-                        ),
-                      Wrap(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.surface,
+          borderRadius: widget.radius,
+          border: Border(
+            top: widget.first ? line : BorderSide.none,
+            left: line,
+            right: line,
+            bottom: widget.last
+                ? BorderSide(color: InkTone.border, width: 4)
+                : line,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: widget.radius,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: widget.radius,
+              enableFeedback: false,
+              onTap: () => widget.onTap(item),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.m, Gap.m),
+                child: Row(
+                  spacing: Gap.s,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: Gap.xs,
-                        runSpacing: Gap.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          IconSeal(
-                            b.income
-                                ? Symbols.entryIncome
-                                : Symbols.entryExpense,
-                            tone,
-                            b.income ? S.income : S.expense,
-                          ),
-                          if (b.reminder != null)
-                            IconSeal(
-                              Symbols.reminder,
-                              InkTone.blue,
-                              S.reminder,
-                            ),
-                          if (!widget.registry)
-                            Seal(statusLabel, _statusColor(context, status)),
-                          if (!widget.registry &&
-                              widget.doneSeal != null &&
-                              item.remaining == 0 &&
-                              early)
-                            Seal(
-                              b.income ? S.receivedEarly : S.paidEarly,
-                              InkTone.blue,
-                            ),
+                          // Categoria acima do nome e tipo abaixo, como na referência.
                           if (b.category.isNotEmpty)
-                            Seal(b.category, categoryColor(b.category)),
+                            Text(
+                              b.category,
+                              style: Type.small.copyWith(
+                                color: context.secondary,
+                              ),
+                            ),
+                          Row(
+                            spacing: Gap.s,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  b.name,
+                                  style: Type.lead.copyWith(
+                                    fontSize: TypeSize.lead + 2,
+                                  ),
+                                ),
+                              ),
+                              Flexible(
+                                child: digits(
+                                  money(b.amount, b.currency),
+                                  style: Type.lead.copyWith(
+                                    fontSize: TypeSize.lead - 2,
+                                  ),
+                                  color: tone,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (widget.registry)
+                            Text(
+                              recurrenceText(item.series),
+                              style: Type.small.copyWith(
+                                color: context.secondary,
+                              ),
+                            )
+                          else if (widget.showDate || overdue)
+                            Text(
+                              relativeDate(b.due, today),
+                              style: Type.small.copyWith(
+                                color: overdue
+                                    ? context.error
+                                    : context.secondary,
+                              ),
+                            ),
+                          Wrap(
+                            spacing: Gap.xs,
+                            runSpacing: Gap.xs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (b.reminder != null)
+                                IconSeal(
+                                  Symbols.reminder,
+                                  context.secondary,
+                                  S.reminder,
+                                ),
+                              if (!widget.registry)
+                                Seal(
+                                  statusLabel,
+                                  overdue ? context.error : context.secondary,
+                                ),
+                              if (!widget.registry &&
+                                  widget.doneSeal != null &&
+                                  item.remaining == 0 &&
+                                  early)
+                                Seal(
+                                  b.income ? S.receivedEarly : S.paidEarly,
+                                  context.secondary,
+                                ),
+                            ],
+                          ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    if (widget.onComplete != null || widget.onReopen != null)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: Gap.s,
+                          right: Gap.xs,
+                        ),
+                        child: _check(context, tone),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

@@ -301,12 +301,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text(S.frequencies[Frequency.monthly.index]));
     await t.pumpAndSettle();
-    await t.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('sheet')),
-        matching: find.text(S.frequencies[Frequency.installment.index]),
-      ),
+    final installment = find.descendant(
+      of: find.byKey(const ValueKey('sheet')),
+      matching: find.text(S.frequencies[Frequency.installment.index]),
     );
+    await t.ensureVisible(installment);
+    await t.pumpAndSettle();
+    await t.tap(installment);
     await t.pumpAndSettle();
     expect(find.text(S.parts), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey(S.parts)), '121');

@@ -135,7 +135,20 @@ class ShellState extends State<Shell>
     key: entriesKey,
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [PageHeader(title: S.accounts, subtitle: S.filters[filter])],
+    children: [
+      Padding(
+        padding: Pad.page,
+        child: Text(S.accounts, style: Type.heading),
+      ),
+      FilterTabs(
+        labels: S.filters,
+        index: filter,
+        onChanged: (v) {
+          setState(() => filter = v);
+          reveal.value = 1;
+        },
+      ),
+    ],
   );
 
   // O cabeçalho acompanha o dedo: esconde ao descer a lista, volta ao subir
@@ -190,7 +203,6 @@ class ShellState extends State<Shell>
           NotificationListener<ScrollNotification>(
             onNotification: collapse,
             child: SwipePages(
-              physics: const NeverScrollableScrollPhysics(),
               index: filter,
               count: 3,
               topInset: entriesExtent,
