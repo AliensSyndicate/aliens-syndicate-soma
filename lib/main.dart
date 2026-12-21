@@ -47,6 +47,7 @@ class Root extends StatefulWidget {
 
 class _RootState extends State<Root> {
   StreamSubscription<User?>? sub;
+  late CartStore activeCarts;
   Store? store;
   Sync? sync;
   bool failed = false;
@@ -74,8 +75,12 @@ class _RootState extends State<Root> {
           ? 'local'
           : 'uid_${sha256.convert(utf8.encode(user.uid))}';
       final box = await Hive.openBox<String>(key);
+      final carts = user == null
+          ? widget.carts
+          : CartStore(await Hive.openBox<String>('carts_$key'), key);
       unawaited(rememberActiveBox(key));
       if (v != version || !mounted) return;
+      activeCarts = carts;
       final local = Store(box, reminders: widget.reminders);
       if (user != null) sync = Sync(user, local)..start();
       setState(() => store = local);
@@ -122,7 +127,7 @@ class _RootState extends State<Root> {
     return Soma(
       local,
       key: ValueKey(version),
-      carts: widget.carts,
+      carts: activeCarts,
       sync: sync,
       account: widget.cloud ? Account() : null,
     );

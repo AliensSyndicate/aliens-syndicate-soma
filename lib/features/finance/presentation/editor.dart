@@ -66,11 +66,13 @@ class Editor extends StatefulWidget {
   final Bill initial;
   final Frequency frequency;
   final Occurrence? item;
+  final String? sourceId;
   const Editor(
     this.store,
     this.initial, {
     super.key,
     this.item,
+    this.sourceId,
     this.frequency = Frequency.monthly,
   });
   @override
@@ -209,6 +211,7 @@ class _EditorState extends State<Editor> {
         } else {
           book.create(
             bill,
+            sourceId: widget.sourceId,
             frequency: repeat,
             every: every,
             unit: unit,

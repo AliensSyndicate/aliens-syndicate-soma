@@ -34,12 +34,15 @@ Widget textAction({
 );
 
 /// Botão de fechar do cabeçalho das sheets, com o mesmo ícone e cor em todo o app.
-Widget closeAction({required VoidCallback onPressed, Color? color}) =>
-    IconButton(
-      tooltip: S.close,
-      onPressed: onPressed,
-      icon: Mark(Symbols.close, color: color ?? InkTone.border),
-    );
+Widget closeAction({
+  required VoidCallback? onPressed,
+  Color? color,
+  String? tooltip,
+}) => IconButton(
+  tooltip: tooltip ?? S.close,
+  onPressed: onPressed,
+  icon: Mark(Symbols.close, color: color ?? InkTone.border),
+);
 
 /// Ação em texto com o tamanho do título do cabeçalho, na cor primária.
 Widget captionAction({
@@ -52,6 +55,14 @@ Widget captionAction({
     style: TextStyle(fontSize: TypeSize.body, fontWeight: FontWeight.w800),
   ),
 );
+
+/// Botão quadrado, do tamanho dos de ícone, com um texto curto no lugar do ícone.
+Widget letterAction(String tooltip, String text, VoidCallback? onTap) =>
+    IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Text(text, style: Type.lead),
+    );
 Widget outlineAction({
   required VoidCallback? onPressed,
   required String title,

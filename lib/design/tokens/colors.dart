@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 abstract final class InkTone {
-  static const transparent = Colors.transparent,
+  static const cartAccent = Color(0xFFDFFF88),
+      transparent = Colors.transparent,
       canvas = Color(0xFF131F28),
       panel = Color(0xFF202F3C),
       border = Color(0xFF374656),

@@ -4,98 +4,199 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-class CartLine {
-  final String name;
-  final int quantity, price;
+int _now() => DateTime.now().microsecondsSinceEpoch;
+String _id() => const Uuid().v4();
 
-  /// Despesa do mês trazida dos lançamentos; não é um item de compra.
+int? parseQuantity(String raw) {
+  final parts = raw.trim().replaceAll(',', '.').split('.');
+  if (!RegExp(r'^\d{1,5}([.,]\d{1,3})?$').hasMatch(raw.trim())) return null;
+  final n =
+      int.parse(parts.first) * 1000 +
+      (parts.length == 2 ? int.parse(parts.last.padRight(3, '0')) : 0);
+  return n > 0 ? n : null;
+}
+
+class CartLine {
+  final String name, id;
+  final String? barcode, format;
+  final int units, price, created, updated;
   final bool expense;
-  CartLine(this.name, this.quantity, this.price, {this.expense = false}) {
-    if (name.trim().isEmpty || quantity < 1 || quantity > 99999 || price <= 0) {
+  // Vendido por quilo: a quantidade é o peso em kg e o preço é por kg.
+  final bool weight;
+  CartLine(
+    this.name,
+    int quantity,
+    this.price, {
+    this.expense = false,
+    this.weight = false,
+    int? milli,
+    String? id,
+    this.barcode,
+    this.format,
+    int? created,
+    int? updated,
+  }) : units = milli ?? quantity * 1000,
+       id = id ?? _id(),
+       created = created ?? _now(),
+       updated = updated ?? _now() {
+    if (name.trim().isEmpty ||
+        units <= 0 ||
+        units >= 100000000 ||
+        price < 0 ||
+        price > 999999999999) {
       throw ArgumentError();
     }
   }
-  int get subtotal => quantity * price;
+  String get quantity =>
+      '${units ~/ 1000},${(units % 1000).toString().padLeft(3, '0')}'
+          .replaceFirst(RegExp(r',?0+$'), '');
+  // Arredonda meio centavo para cima por produto, sem multiplicar valores grandes.
+  int get subtotal =>
+      units ~/ 1000 * price + ((units % 1000) * price + 500) ~/ 1000;
   Map<String, dynamic> toJson() => {
+    'id': id,
     'name': name,
-    'quantity': quantity,
+    'units': units,
     'price': price,
     'expense': expense,
+    'weight': weight,
+    'barcode': barcode,
+    'format': format,
+    'created': created,
+    'updated': updated,
   };
   factory CartLine.read(Map<String, dynamic> j) => CartLine(
     j['name'],
-    j['quantity'],
+    j['quantity'] ?? 1,
     j['price'],
+    milli: j['units'],
     expense: j['expense'] ?? false,
+    weight: j['weight'] ?? false,
+    id: j['id'],
+    barcode: j['barcode'],
+    format: j['format'],
+    created: j['created'],
+    updated: j['updated'],
   );
 }
 
 class Cart {
-  final String id, name;
-  final int created;
-  final int budget;
+  final String id, name, userId;
+  final int created, updated;
+  final int? budget;
   final List<CartLine> items;
   Cart(
     this.name, {
     String? id,
     int? created,
-    this.budget = 0,
+    int? updated,
+    this.userId = 'local',
+    this.budget,
     List<CartLine>? items,
-  }) : id = id ?? const Uuid().v4(),
-       created = created ?? DateTime.now().microsecondsSinceEpoch,
-       items = items ?? [];
-  Cart renamed(String name, int budget) =>
-      Cart(name, id: id, created: created, budget: budget, items: items);
+  }) : id = id ?? _id(),
+       created = created ?? _now(),
+       updated = updated ?? _now(),
+       items = items ?? [] {
+    if (name.trim().isEmpty || (budget ?? 0) < 0) throw ArgumentError();
+  }
+  Cart renamed(String name, int? budget) => Cart(
+    name,
+    id: id,
+    created: created,
+    userId: userId,
+    budget: budget,
+    items: items,
+  );
+  Cart withItems(List<CartLine> lines) => Cart(
+    name,
+    id: id,
+    created: created,
+    userId: userId,
+    budget: budget,
+    items: lines,
+  );
   int get expenses =>
       items.where((i) => i.expense).fold(0, (sum, i) => sum + i.subtotal);
   int get purchases =>
       items.where((i) => !i.expense).fold(0, (sum, i) => sum + i.subtotal);
   int get total => expenses + purchases;
-  int get balance => budget - total;
+  int? get balance => budget == null ? null : budget! - total;
+  int? get usagePercent => (budget ?? 0) == 0
+      ? null
+      : ((BigInt.from(total) * BigInt.from(100)) ~/ BigInt.from(budget!))
+            .toInt();
   Map<String, dynamic> toJson() => {
     'id': id,
+    'userId': userId,
     'name': name,
     'created': created,
+    'updated': updated,
     'budget': budget,
-    'items': [for (final i in items) i.toJson()],
+    'items': [
+      for (final i in items) {...i.toJson(), 'cartId': id},
+    ],
   };
   factory Cart.read(Map<String, dynamic> j) => Cart(
     j['name'],
     id: j['id'],
+    userId: j['userId'] ?? 'local',
     created: j['created'],
-    budget: j['budget'] ?? 0,
-    items: [for (final i in j['items'] ?? const []) CartLine.read(i)],
+    updated: j['updated'] ?? j['created'],
+    budget: j['updated'] == null && j['budget'] == 0 ? null : j['budget'],
+    items: [for (final i in j['items'] ?? []) CartLine.read(i)],
   );
 }
 
-/// Carrinhos ficam só neste aparelho, em um box próprio que nunca é sincronizado.
+/// O catálogo e o carrinho são gravados juntos no box local do usuário.
 class CartStore extends ChangeNotifier {
   final Box<String>? box;
-  final List<Cart> carts;
-  CartStore([this.box])
-    : carts = [
-        if (box != null)
-          for (final raw in box.values)
-            if (_decode(raw) case final cart?) cart,
-      ]..sort((a, b) => a.created.compareTo(b.created));
-
-  static Cart? _decode(String raw) {
-    try {
-      return Cart.read(jsonDecode(raw));
-    } catch (_) {
-      return null;
+  final String userId;
+  final carts = <Cart>[];
+  final _catalog = <String, CartLine>{};
+  CartStore([this.box, this.userId = 'local']) {
+    if (box == null) return;
+    for (final key in box!.keys) {
+      try {
+        final data = jsonDecode(box!.get(key)!);
+        if (key.toString().startsWith('product:')) {
+          final p = CartLine.read(data);
+          _catalog[p.barcode!] = p;
+        } else {
+          carts.add(Cart.read(data));
+        }
+      } on Object {
+        continue;
+      }
     }
+    carts.sort((a, b) => a.created.compareTo(b.created));
   }
-
+  CartLine? lookup(String code) => _catalog[code];
   Cart? find(String? id) => carts.where((c) => c.id == id).firstOrNull;
-
-  Future<void> save(Cart cart) async {
-    final position = carts.indexWhere((c) => c.id == cart.id);
-    await box?.put(cart.id, jsonEncode(cart.toJson()));
-    if (position < 0) {
+  Future<void> save(Cart cart, {CartLine? product}) async {
+    final writes = {cart.id: jsonEncode(cart.toJson())};
+    CartLine? record;
+    if (product != null && product.barcode != null) {
+      final code = product.barcode!;
+      final old = lookup(code);
+      record = CartLine(
+        product.name,
+        1,
+        product.price,
+        id: old?.id,
+        created: old?.created,
+        barcode: code,
+        format: product.format,
+        weight: product.weight,
+      );
+      writes['product:$code'] = jsonEncode(record.toJson());
+    }
+    await box?.putAll(writes);
+    if (record != null) _catalog[record.barcode!] = record;
+    final index = carts.indexWhere((c) => c.id == cart.id);
+    if (index < 0) {
       carts.add(cart);
     } else {
-      carts[position] = cart;
+      carts[index] = cart;
     }
     notifyListeners();
   }

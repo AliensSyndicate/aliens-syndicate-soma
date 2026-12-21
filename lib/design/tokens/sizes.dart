@@ -19,5 +19,8 @@ abstract final class Dim {
       nav = tap,
       tabWidth = tap * 1.25,
       compact = 375,
+      cartSummaryHeight = 600,
+      keyboardBarFraction = .86,
+      cartBarFraction = .55,
       entriesHeader = 64;
 }

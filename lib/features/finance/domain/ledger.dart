@@ -271,6 +271,7 @@ class Ledger {
 
   void create(
     Bill bill, {
+    String? sourceId,
     Frequency frequency = Frequency.once,
     int every = 1,
     Frequency unit = Frequency.monthly,
@@ -285,8 +286,12 @@ class Ledger {
     final amounts = parts == 1
         ? [bill.amount]
         : splitAmount(bill.amount, parts);
+    if (sourceId != null && series.any((s) => s.id == sourceId)) {
+      throw StateError('duplicate');
+    }
     final s = Series(
       bill,
+      id: sourceId,
       frequency: frequency,
       every: every,
       unit: unit,

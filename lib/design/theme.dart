@@ -159,12 +159,12 @@ ThemeData formTheme(BuildContext context, Color accent) {
       selectionColor: accent.withValues(alpha: Alpha.tint),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: theme.filledButtonTheme.style!.copyWith(
+      style: (theme.filledButtonTheme.style ?? const ButtonStyle()).copyWith(
         backgroundColor: WidgetStatePropertyAll(accent),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: theme.textButtonTheme.style!.copyWith(
+      style: (theme.textButtonTheme.style ?? const ButtonStyle()).copyWith(
         foregroundColor: WidgetStatePropertyAll(accent),
       ),
     ),
@@ -172,6 +172,27 @@ ThemeData formTheme(BuildContext context, Color accent) {
     expansionTileTheme: theme.expansionTileTheme.copyWith(
       iconColor: accent,
       collapsedIconColor: accent,
+    ),
+  );
+}
+
+ThemeData cartTheme(BuildContext context) {
+  final theme = formTheme(context, InkTone.cartAccent);
+  if (theme.brightness == Brightness.dark) return theme;
+  final ink = theme.colorScheme.onSurface;
+  return theme.copyWith(
+    colorScheme: theme.colorScheme.copyWith(onPrimary: ink),
+    iconTheme: theme.iconTheme.copyWith(color: ink),
+    listTileTheme: theme.listTileTheme.copyWith(iconColor: ink),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: ink),
+    ),
+    inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+      filled: true,
+      fillColor: InkTone.panel,
+      labelStyle: Type.input,
+      hintStyle: Type.input.copyWith(color: InkTone.muted),
+      prefixIconColor: InkTone.text,
     ),
   );
 }

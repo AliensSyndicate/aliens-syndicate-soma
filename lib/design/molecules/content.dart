@@ -41,16 +41,31 @@ class RowCard extends StatelessWidget {
   final bool first, last;
   final VoidCallback onTap;
   final Widget child;
+  // Sem fundo, borda nem margem lateral: a linha usa a largura da página.
+  final bool plain;
   const RowCard({
     super.key,
     required this.first,
     required this.last,
     required this.onTap,
     required this.child,
+    this.plain = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final padded = Padding(
+      padding: plain
+          ? const EdgeInsets.symmetric(vertical: Gap.s)
+          : const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.m, Gap.m),
+      child: child,
+    );
+    if (plain) {
+      return Material(
+        type: MaterialType.transparency,
+        child: InkWell(enableFeedback: false, onTap: onTap, child: padded),
+      );
+    }
     // Linha de borda igual à dos inputs, com a base grossa como nas bandeiras de referência.
     final line = BorderSide(color: InkTone.border, width: Lines.field);
     final radius = BorderRadius.vertical(
@@ -76,10 +91,7 @@ class RowCard extends StatelessWidget {
             borderRadius: radius,
             enableFeedback: false,
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.m, Gap.m),
-              child: child,
-            ),
+            child: padded,
           ),
         ),
       ),

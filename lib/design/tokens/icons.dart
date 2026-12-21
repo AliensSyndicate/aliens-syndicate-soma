@@ -7,6 +7,7 @@ abstract final class Symbols {
   static const home = HugeIcons.strokeRoundedHome01;
   static const calendar = HugeIcons.strokeRoundedCalendar03;
   static const wallet = HugeIcons.strokeRoundedWallet02;
+  static const scan = HugeIcons.strokeRoundedBarcodeScan;
   static const cart = HugeIcons.strokeRoundedShoppingCart02;
   static const tools = HugeIcons.strokeRoundedCalculator01;
   static const add = HugeIcons.strokeRoundedAdd01;
@@ -75,6 +76,7 @@ abstract final class Symbols {
   static const bag = HugeIcons.strokeRoundedShoppingBag01;
   static const health = HugeIcons.strokeRoundedHeartCheck;
   static const bank = HugeIcons.strokeRoundedBank;
+  static const cartTotal = HugeIcons.strokeRoundedCoins01;
   static const money = HugeIcons.strokeRoundedMoney03;
   static const bell = HugeIcons.strokeRoundedNotification02;
   static const repeat = HugeIcons.strokeRoundedRepeat;

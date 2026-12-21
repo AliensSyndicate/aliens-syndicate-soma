@@ -27,7 +27,15 @@ class IconSeal extends StatelessWidget {
 class Seal extends StatelessWidget {
   final String label;
   final Color color;
-  const Seal(this.label, this.color, {super.key});
+  final Glyph? glyph;
+  final String? semanticLabel;
+  const Seal(
+    this.label,
+    this.color, {
+    super.key,
+    this.glyph,
+    this.semanticLabel,
+  });
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -37,10 +45,27 @@ class Seal extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: 2),
-      child: Text(
-        label,
-        style: Type.small.copyWith(color: color, fontWeight: Weight.bold),
-      ),
+      child: _content(),
     ),
   );
+
+  Widget _content() {
+    final text = Text(
+      label,
+      style: Type.small.copyWith(color: color, fontWeight: Weight.bold),
+    );
+    if (glyph == null) return text;
+    return Semantics(
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Gap.xs,
+        children: [
+          Mark(glyph!, color: color, size: Dim.sealIcon),
+          Flexible(child: text),
+        ],
+      ),
+    );
+  }
 }

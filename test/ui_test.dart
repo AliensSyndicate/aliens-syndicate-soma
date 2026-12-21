@@ -47,7 +47,10 @@ void main() {
     await t.tap(find.text('Café'));
     await t.pumpAndSettle();
     expect(
-      t.state<ShoppingState>(find.byType(Shopping)).current?.name,
+      t
+          .state<ShoppingState>(find.byType(Shopping, skipOffstage: false))
+          .current
+          ?.name,
       'Mercado',
     );
     expect(find.text('Café'), findsOneWidget);
@@ -543,12 +546,11 @@ void main() {
     await t.enterText(find.byKey(const ValueKey(S.initialBudget)), '100,00');
     await t.tap(find.text(S.save));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.addItem));
-    await t.pumpAndSettle();
+
     await t.enterText(find.byKey(const ValueKey(S.itemName)), 'Arroz');
     await t.enterText(find.byKey(const ValueKey(S.quantity)), '2');
     await t.enterText(find.byKey(const ValueKey(S.unitPrice)), '3,50');
-    await t.tap(find.text(S.save));
+    await t.tap(find.byTooltip(S.addItem));
     await t.pumpAndSettle();
     expect(find.text('Arroz'), findsOneWidget);
     expect(carts.carts.single.balance, 9300);
