@@ -18,6 +18,7 @@ class Shopping extends StatefulWidget {
 
 class ShoppingState extends State<Shopping> {
   String? selected;
+  void selectCart(String id) => setState(() => selected = id);
   CartStore get carts => widget.carts;
 
   Cart? get current =>
@@ -99,39 +100,40 @@ class ShoppingState extends State<Shopping> {
     listenable: carts,
     builder: (context, _) {
       final cart = current;
-      return Column(
-        spacing: Gap.m,
-        children: [
-          IntrinsicHeight(
-            child: Row(
-              spacing: Gap.s,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      return CollapsingPage(
+        header: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Gap.m,
+          children: [
+            Row(
               children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      spacing: Gap.s,
-                      children: [
-                        for (final c in carts.carts)
-                          Pill(
-                            c.name,
-                            selected: c.id == cart?.id,
-                            onPressed: () => setState(() => selected = c.id),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                CreateButton(label: S.newCart, onTap: create),
+                Expanded(child: Text(S.cart, style: Type.heading)),
+                captionAction(onPressed: create, title: S.create),
               ],
             ),
-          ),
-          if (cart == null)
-            Expanded(child: Center(child: label(context, S.noCarts)))
-          else
-            Expanded(child: _CartView(cart, this)),
-        ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                spacing: Gap.s,
+                children: [
+                  for (final c in carts.carts)
+                    Pill(
+                      c.name,
+                      selected: c.id == cart?.id,
+                      onPressed: () => setState(() => selected = c.id),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        child: cart == null
+            ? Padding(
+                padding: Pad.tile,
+                child: Center(child: label(context, S.noCarts)),
+              )
+            : _CartView(cart, this),
       );
     },
   );
@@ -146,7 +148,10 @@ class _CartView extends StatelessWidget {
   Widget build(BuildContext context) {
     final currency = page.widget.currency;
     final balance = cart.balance;
-    return ListView(
+    final items = cart.items;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Gap.m,
       children: [
         panel(context, [
           heading(
@@ -160,10 +165,25 @@ class _CartView extends StatelessWidget {
           ),
           label(context, S.balance),
           pair(S.initialBudget, money(cart.budget, currency)),
-          pair(S.monthExpenses, money(cart.expenses, currency)),
-          pair(S.purchases, money(cart.purchases, currency)),
+          const Divider(),
+          Row(
+            spacing: Gap.s,
+            children: [
+              amountTile(
+                context,
+                S.monthExpenses,
+                money(cart.expenses, currency),
+                Symbols.expense,
+              ),
+              amountTile(
+                context,
+                S.purchases,
+                money(cart.purchases, currency),
+                Symbols.expense,
+              ),
+            ],
+          ),
         ]),
-        const SizedBox(height: Gap.m),
         Row(
           spacing: Gap.s,
           children: [
@@ -176,30 +196,54 @@ class _CartView extends StatelessWidget {
             ),
           ],
         ),
-        if (cart.items.isEmpty)
+        if (items.isEmpty)
           Padding(
             padding: Pad.tile,
             child: Center(child: label(context, S.emptyCart)),
           ),
-        for (final e in cart.items.indexed)
-          itemTile(
-            onTap: () => page.editItem(cart, index: e.$1),
-            flush: true,
-            title: AppText(e.$2.name),
-            subtitle: AppText(
-              '${e.$2.quantity} × ${money(e.$2.price, currency)}',
+        // Chave pelo índice: editar troca só o conteúdo, e remover encolhe o último.
+        AnimatedItems(gap: 0, [
+          for (final (i, line) in items.indexed)
+            AnimatedItem(
+              i,
+              RowCard(
+                first: i == 0,
+                last: i == items.length - 1,
+                onTap: () => page.editItem(cart, index: i),
+                child: Row(
+                  spacing: Gap.s,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: Gap.xs,
+                        children: [
+                          Text(
+                            line.name,
+                            style: Type.lead.copyWith(
+                              fontSize: TypeSize.lead + 2,
+                            ),
+                          ),
+                          label(
+                            context,
+                            '${line.quantity} × ${money(line.price, currency)}',
+                          ),
+                        ],
+                      ),
+                    ),
+                    digits(
+                      money(line.subtotal, currency),
+                      style: Type.lead.copyWith(fontSize: TypeSize.lead - 2),
+                    ),
+                    action(S.remove, Symbols.remove, () {
+                      cart.items.removeAt(i);
+                      page.run(() => page.carts.save(cart));
+                    }),
+                  ],
+                ),
+              ),
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                digits(money(e.$2.subtotal, currency)),
-                action(S.remove, Symbols.remove, () {
-                  cart.items.removeAt(e.$1);
-                  page.run(() => page.carts.save(cart));
-                }),
-              ],
-            ),
-          ),
+        ]),
         textAction(
           onPressed: () => page.remove(cart),
           title: S.deleteCart,

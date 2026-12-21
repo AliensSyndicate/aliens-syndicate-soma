@@ -1,7 +1,9 @@
+import 'package:soma/features/shopping/page.dart';
 import 'package:flutter/services.dart';
 
 import 'package:soma/features/settings/settings_page.dart';
 import 'package:soma/main.dart';
+import 'package:soma/features/finance/domain/ledger.dart';
 import 'package:soma/design/ui.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/dates.dart';
@@ -18,6 +20,39 @@ void main() {
   tearDown(() async {
     await Hive.close();
   });
+  testWidgets('Busca global encontra registros e abre o carrinho do item', (
+    t,
+  ) async {
+    store.book.series.add(Series(Bill('Condomínio', 10000, DateTime(2019))));
+    final carts = CartStore()
+      ..carts.addAll([
+        Cart('Feira'),
+        Cart('Mercado', items: [CartLine('Café', 1, 500)]),
+      ]);
+    await t.pumpWidget(Soma(store, carts: carts));
+    await t.pumpAndSettle();
+    Future<void> search(String query) async {
+      await t.enterText(find.byType(TextField), query);
+      await t.pumpAndSettle();
+    }
+
+    await search('CONDOMINIO');
+    expect(find.text('Condomínio'), findsOneWidget);
+    await search('zzzzzz');
+    expect(find.text(S.noResults), findsOneWidget);
+    await t.tap(find.byTooltip(S.clearSearch));
+    await t.pumpAndSettle();
+    expect(find.text(S.noResults), findsNothing);
+    await search('cafe');
+    await t.tap(find.text('Café'));
+    await t.pumpAndSettle();
+    expect(
+      t.state<ShoppingState>(find.byType(Shopping)).current?.name,
+      'Mercado',
+    );
+    expect(find.text('Café'), findsOneWidget);
+  });
+
   testWidgets(
     'Alternar abas conserva lançamento, calculadora e carrinho em edição',
     (t) async {
@@ -218,8 +253,9 @@ void main() {
     await t.ensureVisible(find.byTooltip(S.newEntry));
     await t.tap(find.byTooltip(S.newEntry));
     await t.pumpAndSettle();
-    expect(find.byType(TitleHeader), findsOneWidget);
-    expect(find.text(S.newShort), findsOneWidget);
+    expect(find.byType(TitleHeader), findsNothing);
+    expect(find.byTooltip(S.close), findsOneWidget);
+    expect(find.text(S.newEntry), findsOneWidget);
     expect(find.byKey(const ValueKey('sheet')), findsNothing);
     expect(find.byTooltip(S.menu), findsOneWidget);
     await t.tap(find.byTooltip(S.menu));

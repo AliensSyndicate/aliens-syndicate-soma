@@ -36,6 +36,57 @@ Widget pair(String title, String value, {Color? color}) => Row(
   ],
 );
 
+/// Linha de lista que se encosta às vizinhas; a última tem a base grossa.
+class RowCard extends StatelessWidget {
+  final bool first, last;
+  final VoidCallback onTap;
+  final Widget child;
+  const RowCard({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Linha de borda igual à dos inputs, com a base grossa como nas bandeiras de referência.
+    final line = BorderSide(color: InkTone.border, width: Lines.field);
+    final radius = BorderRadius.vertical(
+      top: first ? Corners.panel.topLeft : Radius.zero,
+      bottom: last ? Corners.panel.bottomLeft : Radius.zero,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.surface,
+        borderRadius: radius,
+        border: Border(
+          top: first ? line : BorderSide.none,
+          left: line,
+          right: line,
+          bottom: last ? BorderSide(color: InkTone.border, width: 4) : line,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            enableFeedback: false,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.m, Gap.m),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Widget progressPair(
   BuildContext context,
   String name,

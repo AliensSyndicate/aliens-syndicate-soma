@@ -265,7 +265,7 @@ class _EditorState extends State<Editor> {
       data: formTheme(context, InkTone.blue),
       child: Builder(
         builder: (context) {
-          final action = Column(
+          final footerActions = Column(
             mainAxisSize: MainAxisSize.min,
             spacing: Gap.s,
             children: [
@@ -283,11 +283,21 @@ class _EditorState extends State<Editor> {
             ],
           );
           return PageFrame(
-            header: TitleHeader(
-              S.accounts,
-              subtitle: widget.item == null ? S.newShort : S.edit,
-            ),
-            footer: action,
+            header: widget.item == null
+                ? Padding(
+                    padding: Pad.sheetHeader,
+                    child: Row(
+                      children: [
+                        closeAction(
+                          onPressed: () => Navigator.pop(context),
+                          color: context.secondary,
+                        ),
+                        Expanded(child: Text(S.newEntry, style: Type.heading)),
+                      ],
+                    ),
+                  )
+                : TitleHeader(S.accounts, subtitle: S.edit),
+            footer: footerActions,
             child: _form(context),
           );
         },

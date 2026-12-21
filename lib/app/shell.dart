@@ -8,6 +8,7 @@ import '../features/finance/domain/dates.dart';
 import '../features/finance/presentation/editor.dart';
 import '../features/finance/presentation/management.dart';
 import '../features/home/home.dart';
+import '../features/home/search.dart';
 import '../features/shopping/cart.dart';
 import '../features/shopping/page.dart';
 import '../features/calculators/page.dart';
@@ -138,7 +139,12 @@ class ShellState extends State<Shell>
     children: [
       Padding(
         padding: Pad.page,
-        child: Text(S.accounts, style: Type.heading),
+        child: Row(
+          children: [
+            Expanded(child: Text(S.accounts, style: Type.heading)),
+            captionAction(onPressed: create, title: S.create),
+          ],
+        ),
       ),
       FilterTabs(
         labels: S.filters,
@@ -178,7 +184,19 @@ class ShellState extends State<Shell>
     final book = store.book;
     final start = mode == 1 ? weekStart(date) : date;
     return switch (tab) {
-      0 => Home(book, date, currency, open, choose),
+      0 => HomeSearch(
+        book: book,
+        carts: carts,
+        menu: menu(),
+        open: open,
+        chooseCart: (id) {
+          setState(() => this.tab = 3);
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => shoppingKey.currentState?.selectCart(id),
+          );
+        },
+        child: Home(book, date, currency, open, choose),
+      ),
       1 => Column(
         spacing: Gap.m,
         children: [
@@ -332,7 +350,7 @@ class ShellState extends State<Shell>
     final name = user?.displayName ?? user?.email ?? '';
     final photo = user?.photoURL;
     return PageFrame(
-      header: tab == 2
+      header: tab == 2 || tab == 3
           ? const SizedBox.shrink()
           : PageHeader(
               title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
@@ -369,7 +387,7 @@ class ShellState extends State<Shell>
       ],
       navigation: menu(),
       scrollable: tab != 3 && tab != 2,
-      bleed: tab == 2,
+      bleed: tab == 2 || tab == 3,
       pageKey: ValueKey(tab),
       child: page(tab, calculator),
     );

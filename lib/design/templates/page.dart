@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/tokens.dart';
+import '../foundation.dart';
 import '../organisms/navigation.dart';
 
 class PageFrame extends StatelessWidget {
@@ -69,6 +69,99 @@ class PageFrame extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Cabeçalho que some ao descer a lista e volta ao subir, acompanhando o dedo.
+class CollapsingPage extends StatefulWidget {
+  final Widget header, child;
+  const CollapsingPage({super.key, required this.header, required this.child});
+  @override
+  State<CollapsingPage> createState() => _CollapsingPageState();
+}
+
+class _CollapsingPageState extends State<CollapsingPage>
+    with SingleTickerProviderStateMixin {
+  // 1 = cabeçalho inteiro à mostra, 0 = escondido.
+  late final reveal = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: Motion.slide,
+  );
+  final headerKey = GlobalKey();
+  double extent = Dim.entriesHeader;
+  bool revealing = false;
+
+  @override
+  void dispose() {
+    reveal.dispose();
+    super.dispose();
+  }
+
+  // Mede a altura real do cabeçalho, que cresce com o texto ampliado.
+  void measure() {
+    final height = headerKey.currentContext?.size?.height;
+    if (mounted && height != null && height != extent) {
+      setState(() => extent = height);
+    }
+  }
+
+  bool collapse(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is ScrollUpdateNotification && n.scrollDelta != null) {
+      final delta = n.scrollDelta!;
+      if (n.metrics.pixels <= 0) {
+        reveal.value = 1;
+      } else if (!n.metrics.outOfRange && delta != 0) {
+        revealing = delta < 0;
+        reveal.value = (reveal.value - delta / extent).clamp(0.0, 1.0);
+      }
+    } else if (n is ScrollEndNotification && reveal.value % 1 != 0) {
+      reveal.animateTo(revealing ? 1 : 0, curve: Curves.easeOutCubic);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => measure());
+    return Stack(
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: collapse,
+          child: ListView(
+            padding: Pad.page.copyWith(
+              top: extent,
+              bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
+            ),
+            children: [widget.child],
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedBuilder(
+            animation: reveal,
+            builder: (context, child) => Opacity(
+              opacity: reveal.value,
+              child: Transform.translate(
+                offset: Offset(0, -(1 - reveal.value) * extent),
+                child: child,
+              ),
+            ),
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Padding(
+                key: headerKey,
+                padding: Pad.page,
+                child: widget.header,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

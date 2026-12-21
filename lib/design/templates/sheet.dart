@@ -148,11 +148,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
       padding: Pad.sheetHeader,
       child: Row(
         children: [
-          IconButton(
-            tooltip: S.close,
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Mark(Symbols.close, color: InkTone.border),
-          ),
+          closeAction(onPressed: () => Navigator.of(context).maybePop()),
           Expanded(
             child: Semantics(
               header: true,

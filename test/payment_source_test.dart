@@ -168,6 +168,6 @@ void main() {
 
     expect(store.book.cards.any((c) => c['name'] == 'Visa Ouro'), isTrue);
     expect(find.text('Visa Ouro'), findsWidgets);
-    expect(find.text(S.newShort), findsOneWidget);
+    expect(find.byTooltip(S.close), findsOneWidget);
   });
 }

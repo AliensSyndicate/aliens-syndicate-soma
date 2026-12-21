@@ -1,4 +1,8 @@
 abstract final class S {
+  static const globalSearch = 'Buscar',
+      clearSearch = 'Limpar busca',
+      noResults = 'Nenhum resultado encontrado.',
+      moreResults = 'Ver mais resultados';
   static String integerRange(int min, int max) =>
       'Informe um número inteiro de $min a $max.';
   static const positiveMoney =
@@ -208,6 +212,8 @@ abstract final class S {
       invoice = 'Fatura',
       duplicate = 'Já existe uma fatura para esse cartão no mês.',
       reminder = 'Lembrete',
+      recurring = 'Recorrente',
+      installment = 'Parcelado',
       reminderDay = 'Quando lembrar',
       noReminder = 'Sem lembrete',
       sameDay = 'No dia',
@@ -227,6 +233,7 @@ abstract final class S {
       editItem = 'Editar item',
       itemName = 'Nome do item',
       newCart = 'Novo carrinho',
+      create = 'Criar',
       editCart = 'Editar carrinho',
       cartName = 'Nome do carrinho',
       initialBudget = 'Orçamento inicial',

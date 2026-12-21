@@ -4,6 +4,7 @@ import '../foundation.dart';
 import '../molecules/animated_items.dart';
 import '../molecules/content.dart';
 import '../molecules/seal.dart';
+import '../../features/finance/domain/dates.dart';
 import '../../features/finance/domain/ledger.dart';
 import '../../features/finance/domain/money.dart';
 import '../date_formats.dart';
@@ -58,12 +59,6 @@ class Entries extends StatelessWidget {
               item.id,
               _EntryTile(
                 key: ValueKey(item.id),
-                radius: BorderRadius.vertical(
-                  top: i == 0 ? Corners.panel.topLeft : Radius.zero,
-                  bottom: i == entries.length - 1
-                      ? Corners.panel.bottomLeft
-                      : Radius.zero,
-                ),
                 first: i == 0,
                 last: i == entries.length - 1,
                 item: item,
@@ -83,7 +78,6 @@ class Entries extends StatelessWidget {
 }
 
 class _EntryTile extends StatefulWidget {
-  final BorderRadius radius;
   final bool first, last;
   final Occurrence item;
   final DateTime today;
@@ -93,7 +87,6 @@ class _EntryTile extends StatefulWidget {
   final Future<void> Function(Occurrence)? onComplete, onReopen;
   const _EntryTile({
     super.key,
-    required this.radius,
     required this.first,
     required this.last,
     required this.item,
@@ -177,130 +170,105 @@ class _EntryTileState extends State<_EntryTile> {
         : status == Status.partial
         ? '${S.statuses[status.index]} · atrasado $late'
         : '${S.statuses[Status.overdue.index]} $late';
-    // Linha de borda igual à dos inputs, com a base grossa como nas bandeiras de referência.
-    final line = BorderSide(color: InkTone.border, width: Lines.field);
     return AnimatedOpacity(
       opacity: stage == _Stage.fading ? 0 : 1,
       duration: const Duration(milliseconds: 300),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.surface,
-          borderRadius: widget.radius,
-          border: Border(
-            top: widget.first ? line : BorderSide.none,
-            left: line,
-            right: line,
-            bottom: widget.last
-                ? BorderSide(color: InkTone.border, width: 4)
-                : line,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: widget.radius,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: widget.radius,
-              enableFeedback: false,
-              onTap: () => widget.onTap(item),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.m, Gap.m),
-                child: Row(
-                  spacing: Gap.s,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: Gap.xs,
-                        children: [
-                          // Categoria acima do nome e tipo abaixo, como na referência.
-                          if (b.category.isNotEmpty)
-                            Text(
-                              b.category,
-                              style: Type.small.copyWith(
-                                color: context.secondary,
-                              ),
-                            ),
-                          Row(
-                            spacing: Gap.s,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  b.name,
-                                  style: Type.lead.copyWith(
-                                    fontSize: TypeSize.lead + 2,
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                child: digits(
-                                  money(b.amount, b.currency),
-                                  style: Type.lead.copyWith(
-                                    fontSize: TypeSize.lead - 2,
-                                  ),
-                                  color: tone,
-                                ),
-                              ),
-                            ],
+      child: RowCard(
+        first: widget.first,
+        last: widget.last,
+        onTap: () => widget.onTap(item),
+        child: Row(
+          spacing: Gap.s,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Gap.xs,
+                children: [
+                  Row(
+                    spacing: Gap.s,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          b.name,
+                          style: Type.lead.copyWith(
+                            fontSize: TypeSize.lead + 2,
                           ),
-                          if (widget.registry)
-                            Text(
-                              recurrenceText(item.series),
-                              style: Type.small.copyWith(
-                                color: context.secondary,
-                              ),
-                            )
-                          else if (widget.showDate || overdue)
-                            Text(
-                              relativeDate(b.due, today),
-                              style: Type.small.copyWith(
-                                color: overdue
-                                    ? context.error
-                                    : context.secondary,
-                              ),
-                            ),
-                          Wrap(
-                            spacing: Gap.xs,
-                            runSpacing: Gap.xs,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (b.reminder != null)
-                                IconSeal(
-                                  Symbols.reminder,
-                                  context.secondary,
-                                  S.reminder,
-                                ),
-                              if (!widget.registry)
-                                Seal(
-                                  statusLabel,
-                                  overdue ? context.error : context.secondary,
-                                ),
-                              if (!widget.registry &&
-                                  widget.doneSeal != null &&
-                                  item.remaining == 0 &&
-                                  early)
-                                Seal(
-                                  b.income ? S.receivedEarly : S.paidEarly,
-                                  context.secondary,
-                                ),
-                            ],
+                        ),
+                      ),
+                      Flexible(
+                        child: digits(
+                          money(b.amount, b.currency),
+                          style: Type.lead.copyWith(
+                            fontSize: TypeSize.lead - 2,
                           ),
-                        ],
+                          color: tone,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (widget.registry)
+                    Text(
+                      recurrenceText(item.series),
+                      style: Type.small.copyWith(color: context.secondary),
+                    )
+                  else if (widget.showDate || overdue)
+                    Text(
+                      relativeDate(b.due, today),
+                      style: Type.small.copyWith(
+                        color: overdue ? context.error : context.secondary,
                       ),
                     ),
-                    if (widget.onComplete != null || widget.onReopen != null)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: Gap.s,
-                          right: Gap.xs,
+                  Wrap(
+                    spacing: Gap.xs,
+                    runSpacing: Gap.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (b.reminder != null)
+                        IconSeal(
+                          Symbols.reminder,
+                          context.secondary,
+                          S.reminder,
                         ),
-                        child: _check(context, tone),
-                      ),
-                  ],
-                ),
+                      if (item.series.frequency == Frequency.installment)
+                        IconSeal(
+                          Symbols.installment,
+                          context.secondary,
+                          S.installment,
+                        )
+                      else if (item.series.frequency != Frequency.once)
+                        IconSeal(
+                          Symbols.repeat,
+                          context.secondary,
+                          S.recurring,
+                        ),
+                      if (!widget.registry)
+                        Seal(
+                          statusLabel,
+                          overdue ? context.error : context.secondary,
+                        ),
+                      if (!widget.registry &&
+                          widget.doneSeal != null &&
+                          item.remaining == 0 &&
+                          early)
+                        Seal(
+                          b.income ? S.receivedEarly : S.paidEarly,
+                          context.secondary,
+                        ),
+                      // Ordem dos selos: ícones primeiro, depois status e categoria.
+                      if (b.category.isNotEmpty)
+                        Seal(b.category, context.secondary),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
+            if (widget.onComplete != null || widget.onReopen != null)
+              Padding(
+                padding: const EdgeInsets.only(left: Gap.s, right: Gap.xs),
+                child: _check(context, tone),
+              ),
+          ],
         ),
       ),
     );
