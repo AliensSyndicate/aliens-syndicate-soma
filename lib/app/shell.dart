@@ -77,7 +77,6 @@ class ShellState extends State<Shell>
       if (response.actionId == settleAction && id != null) {
         await store.settle(id);
       } else if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
         setState(() => tab = 2);
       }
     } catch (_) {
@@ -85,15 +84,31 @@ class ShellState extends State<Shell>
     }
   }
 
+  // Cada aba visitada mantém suas rotas. Calculadoras têm formulários independentes.
+  final navigators = <(int, int), GlobalKey<NavigatorState>>{};
+  (int, int) get branch => (tab, tab == 4 ? calculation : 0);
+  NavigatorState get active => navigators[branch]!.currentState!;
+
   Future<bool> edit(Bill b, [Frequency frequency = Frequency.monthly]) async =>
-      await Navigator.of(context).push<bool>(
+      await active.push<bool>(
         MaterialPageRoute<bool>(
           builder: (_) => Editor(store, b, frequency: frequency),
         ),
       ) ??
       false;
+  bool creating = false;
   Future<void> create() async {
-    await edit(Bill('', 0, day(DateTime.now()), currency: currency));
+    setState(() => tab = 2);
+    if (creating) return;
+    creating = true;
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted && tab == 2) {
+        await edit(Bill('', 0, day(DateTime.now()), currency: currency));
+      }
+    } finally {
+      creating = false;
+    }
   }
 
   final shoppingKey = GlobalKey<ShoppingState>();
@@ -142,9 +157,9 @@ class ShellState extends State<Shell>
   }
 
   void choose(DateTime d) => setState(() => date = d);
-  void open(Occurrence o) => openEntry(context, store, o);
-  Widget page() {
-    if (tab == 2) {
+  void open(Occurrence o) => openEntry(active.overlay!.context, store, o);
+  Widget page(int tab, int calculator) {
+    if (tab == 2 && this.tab == 2) {
       WidgetsBinding.instance.addPostFrameCallback((_) => measureEntries());
     }
     final book = store.book;
@@ -224,7 +239,7 @@ class ShellState extends State<Shell>
       3 => Shopping(carts, store, key: shoppingKey, currency: currency),
       _ => Calculators(
         currency: currency,
-        mode: calculation,
+        mode: calculator,
         onMode: (i) => setState(() => calculation = i),
       ),
     };
@@ -244,8 +259,9 @@ class ShellState extends State<Shell>
     }),
     newEntry: create,
     newCart: createCart,
-    openSettings: () => Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage())),
+    openSettings: () => active.push(
+      MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+    ),
     onFilter: (value) {
       setState(() {
         tab = 2;
@@ -261,51 +277,89 @@ class ShellState extends State<Shell>
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
-      final user = widget.sync?.user;
-      final name = user?.displayName ?? user?.email ?? '';
-      final photo = user?.photoURL;
-      return PageFrame(
-        header: tab == 2
-            ? const SizedBox.shrink()
-            : PageHeader(
-                title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
-                name: name,
-                photo: photo,
-                settings: tab == 2 || tab == 3
-                    ? null
-                    : () => sheet(
-                        context,
-                        title: S.settings,
-                        child: Settings(
-                          store,
-                          widget.sync,
-                          widget.account,
-                          currency,
-                          (v) {
-                            store.box.put('currency', v);
-                            setState(() => currency = v);
-                          },
+      navigators.putIfAbsent(branch, () => GlobalKey<NavigatorState>());
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final index in navigators.keys)
+            Offstage(
+              key: ValueKey(index),
+              offstage: index != branch,
+              child: TickerMode(
+                enabled: index == branch,
+                child: ExcludeFocus(
+                  excluding: index != branch,
+                  child: NavigatorPopHandler<Object?>(
+                    enabled: index == branch,
+                    onPopWithResult: (result) {
+                      if (index == branch) active.pop(result);
+                    },
+                    child: Navigator(
+                      key: navigators[index],
+                      pages: [
+                        MaterialPage<void>(
+                          child: Builder(
+                            builder: (context) =>
+                                frame(context, index.$1, index.$2),
+                          ),
                         ),
-                      ),
+                      ],
+                      onDidRemovePage: (_) {},
+                    ),
+                  ),
+                ),
               ),
-        alerts: [
-          if (store.scheduleError) ErrorLabel(S.scheduleError),
-          if (store.status == SyncState.offline ||
-              store.status == SyncState.conflict)
-            textAction(
-              onPressed: () => store.status == SyncState.conflict
-                  ? resolve(context, widget.sync!)
-                  : widget.sync?.run(),
-              title: S.sync[store.status.index],
-              destructive: true,
             ),
         ],
-        navigation: menu(),
-        scrollable: tab != 3 && tab != 2,
-        bleed: tab == 2,
-        pageKey: ValueKey(tab),
-        child: page(),
       );
     },
   );
+
+  Widget frame(BuildContext context, int tab, int calculator) {
+    final user = widget.sync?.user;
+    final name = user?.displayName ?? user?.email ?? '';
+    final photo = user?.photoURL;
+    return PageFrame(
+      header: tab == 2
+          ? const SizedBox.shrink()
+          : PageHeader(
+              title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
+              name: name,
+              photo: photo,
+              settings: tab == 2 || tab == 3
+                  ? null
+                  : () => sheet(
+                      context,
+                      title: S.settings,
+                      child: Settings(
+                        store,
+                        widget.sync,
+                        widget.account,
+                        currency,
+                        (v) {
+                          store.box.put('currency', v);
+                          setState(() => currency = v);
+                        },
+                      ),
+                    ),
+            ),
+      alerts: [
+        if (store.scheduleError) ErrorLabel(S.scheduleError),
+        if (store.status == SyncState.offline ||
+            store.status == SyncState.conflict)
+          textAction(
+            onPressed: () => store.status == SyncState.conflict
+                ? resolve(context, widget.sync!)
+                : widget.sync?.run(),
+            title: S.sync[store.status.index],
+            destructive: true,
+          ),
+      ],
+      navigation: menu(),
+      scrollable: tab != 3 && tab != 2,
+      bleed: tab == 2,
+      pageKey: ValueKey(tab),
+      child: page(tab, calculator),
+    );
+  }
 }

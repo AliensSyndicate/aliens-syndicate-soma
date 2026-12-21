@@ -129,6 +129,7 @@ class _SwipePagesState extends State<SwipePages> {
       if (!animating) widget.onChanged(i);
     },
     itemBuilder: (context, i) => CustomScrollView(
+      key: PageStorageKey(i),
       slivers: [
         SliverPadding(
           padding: Pad.page.copyWith(

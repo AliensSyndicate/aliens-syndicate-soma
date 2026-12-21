@@ -19,6 +19,7 @@ Future<T?> sheet<T>(
 }) {
   final localTheme = Theme.of(context);
   return showGeneralDialog<T>(
+    useRootNavigator: false,
     context: context,
     barrierDismissible: true,
     barrierLabel: S.close,
@@ -221,6 +222,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
 }
 
 Future<bool> confirm(BuildContext context, String prompt) => showDialog<bool>(
+  useRootNavigator: false,
   context: context,
   barrierColor: InkTone.scrim,
   builder: (c) => MenuScope.overlay(

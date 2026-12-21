@@ -146,6 +146,7 @@ Future<DateTime?> pickDate(
   DateTime initial, {
   DateTime? last,
 }) => showDatePicker(
+  useRootNavigator: false,
   context: context,
   builder: (context, child) => MenuScope.overlay(context, child!),
   initialDate: initial,

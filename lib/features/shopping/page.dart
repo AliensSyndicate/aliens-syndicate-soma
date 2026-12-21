@@ -31,13 +31,20 @@ class ShoppingState extends State<Shopping> {
     }
   }
 
+  bool creating = false;
   Future<void> create() async {
-    final cart = await editCartInfo(context, null, widget.currency);
-    if (cart == null) return;
-    await run(() async {
-      await carts.save(cart);
-      if (mounted) setState(() => selected = cart.id);
-    });
+    if (creating) return;
+    creating = true;
+    try {
+      final cart = await editCartInfo(context, null, widget.currency);
+      if (cart == null) return;
+      await run(() async {
+        await carts.save(cart);
+        if (mounted) setState(() => selected = cart.id);
+      });
+    } finally {
+      creating = false;
+    }
   }
 
   Future<void> rename(Cart cart) async {

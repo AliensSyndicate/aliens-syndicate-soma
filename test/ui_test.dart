@@ -18,6 +18,49 @@ void main() {
   tearDown(() async {
     await Hive.close();
   });
+  testWidgets(
+    'Alternar abas conserva lançamento, calculadora e carrinho em edição',
+    (t) async {
+      await t.pumpWidget(Soma(store));
+      await t.pumpAndSettle();
+      Future<void> tap(String label) async {
+        final target = find.byTooltip(label);
+        await t.ensureVisible(target);
+        await t.pumpAndSettle();
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      await tap(S.menu);
+      await tap(S.newEntry);
+      await t.enterText(find.byKey(const ValueKey(S.name)), 'Aluguel');
+      await tap(S.tabs[4]);
+      final first = find.byType(EditableText).first;
+      await t.enterText(first, '123');
+      final price = t.widget<EditableText>(first).controller.text;
+      expect(price, isNotEmpty);
+      await tap(S.menu);
+      await tap(S.modes[1]);
+      await tap(S.menu);
+      await tap(S.modes.first);
+      expect(t.widget<EditableText>(first).controller.text, price);
+      await tap(S.menu);
+      await tap(S.newCart);
+      await t.enterText(find.byKey(const ValueKey(S.cartName)), 'Feira');
+      await tap(S.tabs[0]);
+      await tap(S.accounts);
+      expect(find.text('Aluguel'), findsOneWidget);
+      await tap(S.tabs[4]);
+      expect(t.widget<EditableText>(first).controller.text, price);
+      await tap(S.tabs[3]);
+      expect(find.text('Feira'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Feira'), findsNothing);
+      await tap(S.accounts);
+      expect(find.text('Aluguel'), findsOneWidget);
+    },
+  );
   testWidgets('Fundo único ignora a preferência antiga e o tema do sistema', (
     t,
   ) async {
