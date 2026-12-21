@@ -286,7 +286,7 @@ class _EntryTileState extends State<_EntryTile> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: filled
-                ? tone
+                ? context.fillOf(tone)
                 : marked && !done
                 ? context.ink
                 : null,

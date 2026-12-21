@@ -195,8 +195,15 @@ class NavigationItem extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final String? caption;
+  final Color color;
+  final String? category;
+  // Lado mínimo do card: ele é quadrado, mas cresce se o texto quebrar.
+  final double side;
   const NavigationItem({
     this.caption,
+    required this.color,
+    this.category,
+    required this.side,
     super.key,
     required this.glyph,
     required this.label,
@@ -214,33 +221,52 @@ class NavigationItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Column(
-          spacing: Gap.xs,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.s),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Ink(
-                  decoration: BoxDecoration(
-                    color: selected ? InkTone.blue : context.elementSecondary,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Center(
-                    child: Mark(
-                      glyph,
-                      color: selected ? context.base : context.ink,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: selected
+                ? InkTone.blue.withValues(alpha: .09)
+                : context.elementSecondary,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? color.withValues(alpha: .75)
+                  : Colors.transparent,
+              width: Lines.field,
+            ),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: side),
+            child: Padding(
+              padding: const EdgeInsets.all(Gap.s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Mark(glyph, color: selected ? color : context.ink, size: 24),
+                  const Spacer(),
+                  Text(
+                    caption ?? label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.1,
+                      color: selected ? color : context.ink,
                     ),
                   ),
-                ),
+                  if (category != null) ...[
+                    const SizedBox(height: Gap.xs),
+                    Text(
+                      category!,
+                      style: TextStyle(
+                        fontSize: 9,
+                        height: 1.1,
+                        color: selected ? color : context.secondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            Text(
-              caption ?? label,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: context.ink),
-            ),
-          ],
+          ),
         ),
       ),
     ),

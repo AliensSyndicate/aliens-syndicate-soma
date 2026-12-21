@@ -14,6 +14,7 @@ import '../features/calculators/page.dart';
 import '../features/auth/account.dart';
 import '../features/notifications/background_settle.dart';
 import '../features/settings/settings.dart';
+import '../features/settings/settings_page.dart';
 
 class Shell extends StatefulWidget {
   final Store store;
@@ -39,26 +40,6 @@ class ShellState extends State<Shell>
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   Store get store => widget.store;
-  late final menuPosition = ValueNotifier<Alignment>(readMenuPosition());
-
-  Alignment readMenuPosition() {
-    final saved = store.box.get('menuPosition')?.split(',');
-    if (saved == null || saved.length != 2) return Alignment.bottomRight;
-    final y = double.tryParse(saved.last);
-    if (y == null || !y.isFinite) return Alignment.bottomRight;
-    return Alignment(saved.first == 'left' ? -1 : 1, y.clamp(-1.0, 1.0));
-  }
-
-  Future<void> saveMenuPosition(Alignment position) async {
-    menuPosition.value = position;
-    final side = position.x < 0 ? 'left' : 'right';
-    try {
-      await store.box.put('menuPosition', '$side,${position.y}');
-    } catch (_) {
-      if (mounted) message(context, S.error);
-    }
-  }
-
   late String currency = store.box.get('currency') ?? 'BRL';
   @override
   void initState() {
@@ -74,7 +55,6 @@ class ShellState extends State<Shell>
   void dispose() {
     store.reminders?.action.removeListener(notification);
     WidgetsBinding.instance.removeObserver(this);
-    menuPosition.dispose();
     reveal.dispose();
     super.dispose();
   }
@@ -195,6 +175,7 @@ class ShellState extends State<Shell>
           NotificationListener<ScrollNotification>(
             onNotification: collapse,
             child: SwipePages(
+              physics: const NeverScrollableScrollPhysics(),
               index: filter,
               count: 3,
               topInset: entriesExtent,
@@ -250,8 +231,6 @@ class ShellState extends State<Shell>
   }
 
   TabBarMenu menu() => TabBarMenu(
-    position: menuPosition,
-    onMove: saveMenuPosition,
     filter: filter,
     calendarMode: mode,
     calculation: calculation,
@@ -265,6 +244,8 @@ class ShellState extends State<Shell>
     }),
     newEntry: create,
     newCart: createCart,
+    openSettings: () => Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage())),
     onFilter: (value) {
       setState(() {
         tab = 2;

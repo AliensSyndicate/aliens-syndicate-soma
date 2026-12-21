@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
@@ -17,7 +16,12 @@ class MenuScope extends InheritedWidget {
   static Widget overlay(BuildContext context, Widget child) {
     final navigation = of(context);
     if (navigation == null) return child;
-    return Stack(fit: StackFit.expand, children: [child, navigation]);
+    return Column(
+      children: [
+        Expanded(child: child),
+        navigation,
+      ],
+    );
   }
 
   @override
@@ -25,16 +29,12 @@ class MenuScope extends InheritedWidget {
 }
 
 class TabBarMenu extends StatelessWidget {
-  final ValueNotifier<Alignment> position;
-  final ValueChanged<Alignment> onMove;
   final int tab, filter, calendarMode, calculation;
   final ValueChanged<int> onSelect, onFilter, onCalendar, onCalculation;
-  final VoidCallback newEntry, newCart;
+  final VoidCallback newEntry, newCart, openSettings;
 
   const TabBarMenu({
     super.key,
-    required this.position,
-    required this.onMove,
     required this.tab,
     required this.filter,
     required this.calendarMode,
@@ -45,14 +45,8 @@ class TabBarMenu extends StatelessWidget {
     required this.onFilter,
     required this.newEntry,
     required this.newCart,
+    required this.openSettings,
   });
-
-  Glyph get icon => switch (tab) {
-    1 => Symbols.views[calendarMode],
-    2 => Symbols.filters[filter],
-    4 => Symbols.calculations[calculation],
-    _ => Symbols.tabs[tab],
-  };
 
   Future<void> open(BuildContext context) async {
     final action = await showGeneralDialog<VoidCallback>(
@@ -60,55 +54,50 @@ class TabBarMenu extends StatelessWidget {
       barrierLabel: S.close,
       barrierDismissible: true,
       barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 460),
+      transitionDuration: Motion.slide,
       transitionBuilder: (_, _, _, child) => child,
-      pageBuilder: (context, animation, _) => _MenuDock(
-        position: position,
-        onMove: onMove,
-        panel: (anchor) => AnimatedBuilder(
-          animation: animation,
-          child: panel(context, animation),
-          builder: (_, child) {
-            final t = _progress(animation);
-            final width = t < .16
-                ? lerpDouble(.74, .56, Curves.easeInOut.transform(t / .16))!
-                : lerpDouble(
-                    .56,
-                    1,
-                    Curves.easeOutBack.transform((t - .16) / .84),
-                  )!;
-            final height = lerpDouble(
-              .12,
-              1,
-              const Cubic(.26, .32, .22, 1.32).transform(t),
-            )!;
-            return Opacity(
-              opacity: const Interval(0, .14).transform(t),
-              child: Transform.translate(
-                offset: Offset(
-                  0,
-                  anchor.y * 10 * (1 - const Interval(.2, .65).transform(t)),
-                ),
-                child: Transform.scale(
-                  alignment: Alignment(0, anchor.y),
-                  scaleX: width,
-                  scaleY: height,
-                  child: child,
+      pageBuilder: (context, animation, _) => SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              // O corte faz o painel nascer na borda de cima da barra fixa.
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                        .animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                            reverseCurve: Curves.easeInCubic,
+                          ),
+                        ),
+                    child: panel(context),
+                  ),
                 ),
               ),
-            );
-          },
-        ),
-        button: AnimatedBuilder(
-          animation: animation,
-          child: button(context, animation),
-          builder: (_, child) {
-            final t = _progress(animation);
-            final pulse = t < .2
-                ? Curves.easeOut.transform(t / .2)
-                : 1 - Curves.easeOutBack.transform((t - .2) / .8);
-            return Transform.scale(scale: 1 + .25 * pulse, child: child);
-          },
+            ),
+            SizedBox(
+              height: barHeight,
+              child: Row(
+                children: [
+                  const Spacer(flex: 5),
+                  Expanded(
+                    child: Material(
+                      color: context.surface,
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        tooltip: S.close,
+                        onPressed: () => Navigator.pop(context),
+                        icon: Mark(Symbols.close, color: context.ink),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -117,198 +106,225 @@ class TabBarMenu extends StatelessWidget {
     action();
   }
 
-  // A volta comprime o painel logo ao toque e termina sem deixar uma barra.
-  double _progress(Animation<double> animation) {
-    final t = animation.value;
-    if (animation.status == AnimationStatus.reverse) {
-      return const Interval(.32, 1, curve: Curves.easeInCubic).transform(t);
-    }
-    return t;
-  }
-
-  Widget panel(BuildContext context, Animation<double> animation) {
+  Widget panel(BuildContext context) {
+    var side = 56.0;
     Widget item(
       Glyph glyph,
       String label,
+      String? category,
       bool selected,
       VoidCallback action, {
       String? caption,
-    }) => Expanded(
-      child: NavigationItem(
-        glyph: glyph,
-        caption: caption,
-        label: label,
-        selected: selected,
-        onTap: () => Navigator.pop(context, action),
-      ),
+      required Color color,
+    }) => NavigationItem(
+      color: color,
+      glyph: glyph,
+      caption: caption,
+      label: label,
+      category: category,
+      side: side,
+      selected: selected,
+      onTap: () => Navigator.pop(context, action),
     );
-    Widget group(String title, List<Widget> items) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Cards quadrados, 4 por linha; na última linha, as vagas sobrando ficam vazias.
+    // Cards na mesma linha têm a mesma altura, a do mais alto.
+    Widget grid(List<Widget> items) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Gap.s,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.s),
-          child: Semantics(
-            header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleSmall),
-          ),
-        ),
-        for (var offset = 0; offset < items.length; offset += 4)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ...items.skip(offset).take(4),
-              for (var i = items.length - offset; i < 4; i++) const Spacer(),
-            ],
+        for (var i = 0; i < items.length; i += 4)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Gap.s,
+              children: [
+                for (final w in items.skip(i).take(4)) Expanded(child: w),
+                for (var k = items.length - i; k < 4; k++) const Spacer(),
+              ],
+            ),
           ),
       ],
     );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: _Frosted(
-        borderRadius: BorderRadius.circular(24),
-        child: AnimatedBuilder(
-          animation: animation,
-          builder: (_, child) {
-            final t = _progress(animation);
-            final reveal = const Interval(
-              .12,
-              .55,
-              curve: Curves.easeInOut,
-            ).transform(t);
-            final blur = 9 * (1 - reveal);
-            return Opacity(
-              opacity: reveal,
-              child: ImageFiltered(
-                enabled: blur > 0,
-                imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: child,
-              ),
-            );
-          },
+
+    // Desce a espessura da borda para escondê-la atrás da barra fixa, que já tem a sua.
+    return Transform.translate(
+      offset: const Offset(0, Lines.field),
+      child: SizedBox(
+        width: double.infinity,
+        child: _Frosted(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              vertical: Gap.l,
-              horizontal: Gap.xs,
+              horizontal: Gap.l,
+              vertical: edge,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Gap.l,
-              children: [
-                group(S.entryGroup, [
+            child: LayoutBuilder(
+              builder: (context, box) {
+                side = (box.maxWidth - Gap.s * 3) / 4;
+                return grid([
+                  item(
+                    Symbols.home,
+                    S.tabs[0],
+                    null,
+                    tab == 0,
+                    () => onSelect(0),
+                    color: InkTone.yellow,
+                  ),
                   for (var i = 0; i < S.filters.length; i++)
                     item(
                       Symbols.filters[i],
                       S.filters[i],
+                      S.entryGroup,
                       tab == 2 && filter == i,
                       () => onFilter(i),
                       caption: i == 1 ? S.calculated : null,
+                      color: InkTone.green,
                     ),
                   item(
                     Symbols.add,
                     S.newEntry,
+                    S.entryGroup,
                     false,
                     newEntry,
                     caption: S.newShort,
+                    color: InkTone.green,
                   ),
-                ]),
-                group(S.calculatorGroup, [
-                  for (var i = 0; i < S.modes.length; i++)
-                    item(
-                      Symbols.calculations[i],
-                      S.modes[i],
-                      tab == 4 && calculation == i,
-                      () => onCalculation(i),
-                    ),
-                ]),
-                group(S.dates, [
                   for (var i = 0; i < S.views.length; i++)
                     item(
                       Symbols.views[i],
                       S.views[i],
+                      S.dates,
                       tab == 1 && calendarMode == i,
                       () => onCalendar(i),
+                      color: InkTone.blue,
                     ),
-                ]),
-                group(S.cart, [
                   item(
                     Symbols.cart,
                     S.tabs[3],
+                    S.cart,
                     tab == 3,
                     () => onSelect(3),
                     caption: S.cartList,
+                    color: InkTone.red,
                   ),
                   item(
                     Symbols.add,
                     S.newCart,
+                    S.cart,
                     false,
                     newCart,
                     caption: S.newShort,
+                    color: InkTone.red,
                   ),
-                ]),
-                group(S.general, [
-                  item(Symbols.home, S.tabs[0], tab == 0, () => onSelect(0)),
-                ]),
+                  for (var i = 0; i < S.modes.length; i++)
+                    item(
+                      Symbols.calculations[i],
+                      S.modes[i],
+                      S.calculatorGroup,
+                      tab == 4 && calculation == i,
+                      () => onCalculation(i),
+                      color: InkTone.orange,
+                    ),
+                  item(
+                    Symbols.settings,
+                    S.settings,
+                    null,
+                    false,
+                    openSettings,
+                    caption: 'Ajustes',
+                    color: InkTone.lilac,
+                  ),
+                ]);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const barHeight = 64.0;
+
+  /// Padding horizontal da barra fixa, o mesmo do painel expansível.
+  static const edge = Gap.xl;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = ModalRoute.isCurrentOf(context) ?? true;
+    // 6 botões de 40 cabem em 320 de largura com os 20 px de cada lado.
+    final tight = IconButton.styleFrom(
+      minimumSize: const Size(40, 48),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    Widget destination(int index, Color color) {
+      final selected = tab == index;
+      return Semantics(
+        selected: selected,
+        child: IconButton(
+          tooltip: current ? (index == 2 ? S.accounts : S.tabs[index]) : null,
+          padding: EdgeInsets.zero,
+          onPressed: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            if (index == 2) {
+              onFilter(filter);
+            } else {
+              onSelect(index);
+            }
+          },
+          icon: AnimatedContainer(
+            duration: Motion.slide,
+            width: Dim.tap,
+            height: Dim.tap,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? InkTone.blue.withValues(alpha: .09) : null,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected
+                    ? color.withValues(alpha: .75)
+                    : Colors.transparent,
+                width: Lines.field,
+              ),
+            ),
+            child: Mark(Symbols.tabs[index], color: color, size: 24),
+          ),
+        ),
+      );
+    }
+
+    return _Frosted(
+      bar: true,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: barHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: edge),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                destination(0, InkTone.yellow),
+                destination(2, InkTone.green),
+                destination(1, InkTone.blue),
+                destination(3, InkTone.red),
+                destination(4, InkTone.orange),
+                IconButton(
+                  tooltip: current ? S.menu : null,
+                  padding: EdgeInsets.zero,
+                  style: tight,
+                  onPressed: () => open(context),
+                  icon: const Icon(
+                    Icons.more_horiz_rounded,
+                    size: 24,
+                    color: InkTone.lilac,
+                  ),
+                ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget button(BuildContext context, [Animation<double>? animation]) =>
-      _Frosted(
-        shape: BoxShape.circle,
-        child: IconButton(
-          style: IconButton.styleFrom(shape: const CircleBorder()),
-          tooltip: animation == null ? S.menu : S.close,
-          constraints: const BoxConstraints.tightFor(
-            width: Dim.menuButton,
-            height: Dim.menuButton,
-          ),
-          onPressed: animation == null
-              ? () => open(context)
-              : () => Navigator.pop(context),
-          icon: animation == null
-              ? Mark(icon, color: context.ink)
-              : AnimatedBuilder(
-                  animation: animation,
-                  builder: (_, _) {
-                    final t = _progress(animation);
-                    final turn = Curves.easeOutBack.transform(t);
-                    final mix = const Interval(0, .23).transform(t);
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Opacity(
-                          opacity: 1 - mix,
-                          child: Mark(icon, color: context.ink),
-                        ),
-                        Opacity(
-                          opacity: mix,
-                          child: Transform.rotate(
-                            angle: (turn - 1) * .785398,
-                            child: Mark(Symbols.close, color: context.ink),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-        ),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    if (!(ModalRoute.isCurrentOf(context) ?? true)) {
-      return const SizedBox.shrink();
-    }
-    return _MenuDock(
-      position: position,
-      onMove: onMove,
-      button: Material(type: MaterialType.transparency, child: button(context)),
     );
   }
 }
@@ -317,12 +333,8 @@ class TabBarMenu extends StatelessWidget {
 class _Frosted extends StatelessWidget {
   final Widget child;
   final BorderRadius? borderRadius;
-  final BoxShape shape;
-  const _Frosted({
-    required this.child,
-    this.borderRadius,
-    this.shape = BoxShape.rectangle,
-  });
+  final bool bar;
+  const _Frosted({required this.child, this.borderRadius, this.bar = false});
 
   @override
   Widget build(BuildContext context) {
@@ -333,109 +345,15 @@ class _Frosted extends StatelessWidget {
       filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
       child: Material(
         color: context.surface.withValues(alpha: 0.6),
-        shape: shape == BoxShape.circle
-            ? CircleBorder(side: edge)
+        shape: bar
+            ? Border(top: edge)
             : RoundedRectangleBorder(side: edge, borderRadius: borderRadius!),
         clipBehavior: Clip.antiAlias,
         child: child,
       ),
     );
-    return shape == BoxShape.circle
-        ? ClipOval(child: clipped)
+    return bar
+        ? ClipRect(child: clipped)
         : ClipRRect(borderRadius: borderRadius!, child: clipped);
   }
-}
-
-class _MenuDock extends StatefulWidget {
-  final ValueNotifier<Alignment> position;
-  final ValueChanged<Alignment> onMove;
-  final Widget button;
-  final Widget Function(Alignment)? panel;
-
-  const _MenuDock({
-    required this.position,
-    required this.onMove,
-    required this.button,
-    this.panel,
-  });
-
-  @override
-  State<_MenuDock> createState() => _MenuDockState();
-}
-
-class _MenuDockState extends State<_MenuDock> {
-  Alignment? drag;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding:
-          Pad.panel +
-          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: LayoutBuilder(
-        builder: (context, bounds) {
-          final width = bounds.maxWidth - Dim.menuButton;
-          final height = bounds.maxHeight - Dim.menuButton;
-          return ValueListenableBuilder<Alignment>(
-            valueListenable: widget.position,
-            builder: (context, anchor, button) {
-              final panel = widget.panel;
-              const inset = Dim.menuButton + Gap.l;
-              final stacked = bounds.maxWidth < 328 && anchor.y.abs() > .6;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (panel != null)
-                    Padding(
-                      padding: stacked
-                          ? EdgeInsets.only(
-                              top: anchor.y < 0 ? inset : 0,
-                              bottom: anchor.y > 0 ? inset : 0,
-                            )
-                          : EdgeInsets.only(
-                              left: anchor.x < 0 ? inset : 0,
-                              right: anchor.x > 0 ? inset : 0,
-                            ),
-                      child: Align(alignment: anchor, child: panel(anchor)),
-                    ),
-                  AnimatedAlign(
-                    alignment: drag ?? anchor,
-                    duration: drag == null ? Motion.quick : Duration.zero,
-                    curve: Curves.easeOutCubic,
-                    child: GestureDetector(
-                      dragStartBehavior: DragStartBehavior.down,
-                      onPanUpdate: (details) {
-                        final current = drag ?? anchor;
-                        setState(
-                          () => drag = Alignment(
-                            width <= 0
-                                ? anchor.x
-                                : (current.x + 2 * details.delta.dx / width)
-                                      .clamp(-1.0, 1.0),
-                            height <= 0
-                                ? anchor.y
-                                : (current.y + 2 * details.delta.dy / height)
-                                      .clamp(-1.0, 1.0),
-                          ),
-                        );
-                      },
-                      onPanCancel: () => setState(() => drag = null),
-                      onPanEnd: (_) {
-                        final end = drag;
-                        if (end == null) return;
-                        widget.onMove(Alignment(end.x < 0 ? -1 : 1, end.y));
-                        setState(() => drag = null);
-                      },
-                      child: button,
-                    ),
-                  ),
-                ],
-              );
-            },
-            child: widget.button,
-          );
-        },
-      ),
-    ),
-  );
 }

@@ -24,7 +24,8 @@ class PageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final menu = navigation ?? MenuScope.of(context);
-    final scaffold = Scaffold(
+    return Scaffold(
+      bottomNavigationBar: menu,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -69,8 +70,6 @@ class PageFrame extends StatelessWidget {
         ),
       ),
     );
-    if (menu == null) return scaffold;
-    return Stack(fit: StackFit.expand, children: [scaffold, menu]);
   }
 }
 
@@ -82,6 +81,7 @@ class SwipePages extends StatefulWidget {
   final Widget Function(BuildContext context, int index) builder;
   final int count;
   final double topInset;
+  final ScrollPhysics? physics;
   const SwipePages({
     super.key,
     required this.index,
@@ -89,6 +89,7 @@ class SwipePages extends StatefulWidget {
     required this.onChanged,
     required this.builder,
     this.topInset = 0,
+    this.physics,
   });
   @override
   State<SwipePages> createState() => _SwipePagesState();
@@ -121,6 +122,7 @@ class _SwipePagesState extends State<SwipePages> {
 
   @override
   Widget build(BuildContext context) => PageView.builder(
+    physics: widget.physics,
     controller: controller,
     itemCount: widget.count,
     onPageChanged: (i) {

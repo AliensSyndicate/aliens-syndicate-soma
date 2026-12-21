@@ -13,7 +13,7 @@ class IconSeal extends StatelessWidget {
     label: label,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
+        color: context.fillOf(color).withValues(alpha: 0.16),
         shape: BoxShape.circle,
       ),
       child: Padding(
@@ -32,7 +32,7 @@ class Seal extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.16),
+      color: context.fillOf(color).withValues(alpha: 0.16),
       borderRadius: Corners.pill,
     ),
     child: Padding(
