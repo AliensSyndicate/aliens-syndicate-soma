@@ -66,23 +66,36 @@ void main() {
       SomaApp(home: CartDetails(carts, store, cart.id, 'BRL')),
     );
     await t.pumpAndSettle();
-    Future<void> type(String label, String value) async {
-      final f = find.byKey(ValueKey(label));
-      await t.tap(f);
-      await t.pumpAndSettle();
-      await t.enterText(f, value);
+    await t.tap(find.byKey(const ValueKey(S.itemName)));
+    await t.pumpAndSettle();
+    for (final k in 'Arroz'.split('')) {
+      await t.tap(
+        find.descendant(of: find.byType(LetterKeypad), matching: find.text(k)),
+      );
       await t.pumpAndSettle();
     }
+    Future<void> keys(String field, String value) async {
+      await t.tap(find.byKey(ValueKey(field)));
+      await t.pumpAndSettle();
+      for (final k in value.split('')) {
+        await t.tap(
+          find.descendant(
+            of: find.byType(NumericKeypad),
+            matching: find.text(k),
+          ),
+        );
+        await t.pumpAndSettle();
+      }
+    }
 
-    await type(S.itemName, 'Arroz');
-    await type(S.quantity, '0,750');
-    await type(S.unitPrice, '20,00');
+    await keys(S.quantity, '0,750');
+    await keys(S.unitPrice, '20,00');
     await t.tap(find.byTooltip(S.addItem));
     await t.pumpAndSettle();
     expect(carts.carts.single.total, 1500);
     FocusManager.instance.primaryFocus?.unfocus();
     await t.pumpAndSettle();
-    await t.tap(find.text(S.sendCart));
+    await t.tap(find.byTooltip(S.sendCart));
     await t.pumpAndSettle();
     expect(store.book.series, isEmpty);
     await t.tap(find.text(S.save));

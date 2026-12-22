@@ -1,4 +1,7 @@
 abstract final class Motion {
+  // Tempo que um código precisa sair de vista para ser lido de novo.
+  static const rescan = Duration(seconds: 2);
+  static const cartRemoval = Duration(seconds: 3);
   static const slide = Duration(milliseconds: 280);
   static const quick = Duration(milliseconds: 160),
       sheet = Duration(milliseconds: 260),

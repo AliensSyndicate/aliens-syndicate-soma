@@ -20,6 +20,16 @@ class ProductReader {
   static ProductCode? decode(Barcode barcode) {
     final raw = barcode.rawValue;
     if (raw == null || !formats.contains(barcode.format)) return null;
+    // QR do padrão GS1: aproveita o código do produto sem abrir o link.
+    final gtin = RegExp(r'^https?://[^\s?#]+/01/(\d{8,14})(?:[/?#]|$)')
+        .firstMatch(raw)
+        ?.group(1);
+    if (gtin != null) {
+      final value = gtin.length == 14 && gtin.startsWith('0')
+          ? gtin.substring(1)
+          : gtin;
+      return (value: value, format: barcode.format.name);
+    }
     if (!const {
       BarcodeType.unknown,
       BarcodeType.text,
@@ -37,43 +47,39 @@ class ProductReader {
   }
 }
 
-class ScannerPage extends StatefulWidget {
-  const ScannerPage({super.key});
+class CartScanner extends StatefulWidget {
+  /// Chamado a cada leitura; o código vem nulo quando não é de um produto.
+  final void Function(String raw, ProductCode? code) onRead;
+  const CartScanner({super.key, required this.onRead});
   @override
-  State<ScannerPage> createState() => _ScannerPageState();
+  State<CartScanner> createState() => _CartScannerState();
 }
 
-class _ScannerPageState extends State<ScannerPage> {
+class _CartScannerState extends State<CartScanner> {
   final reader = ProductReader();
-  bool done = false;
   @override
   void dispose() {
     reader.controller.dispose();
     super.dispose();
   }
 
-  Future<void> detect(BarcodeCapture capture) async {
-    if (done || capture.barcodes.isEmpty) return;
-    final code = ProductReader.decode(capture.barcodes.first);
-    done = true;
-    try {
-      await reader.controller.stop();
-    } on MobileScannerException {
-      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
-        message(context, S.cameraError);
-        Navigator.pop(context);
-      }
-      return;
-    }
+  void detect(BarcodeCapture capture) {
+    if (capture.barcodes.isEmpty) return;
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    if (code == null) message(context, S.invalidCode);
-    Navigator.pop(context, code);
+    // Com vários códigos à vista, vale o primeiro que for de produto.
+    final barcode = capture.barcodes.firstWhere(
+      (b) => ProductReader.decode(b) != null,
+      orElse: () => capture.barcodes.first,
+    );
+    final raw = barcode.rawValue;
+    if (raw != null) widget.onRead(raw, ProductReader.decode(barcode));
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const AppText(S.scan)),
-    body: MobileScanner(
+  Widget build(BuildContext context) => SizedBox(
+    height: Dim.scannerHeight,
+    width: double.infinity,
+    child: MobileScanner(
       controller: reader.controller,
       onDetect: detect,
       errorBuilder: (context, error) => Center(

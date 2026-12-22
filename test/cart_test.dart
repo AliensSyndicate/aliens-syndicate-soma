@@ -53,6 +53,13 @@ void main() {
   late CartStore carts;
   late Cart cart;
   setUp(() async {
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .views
+        .first;
+    view.devicePixelRatio = 1;
+    view.physicalSize = const Size(400, 850);
+    addTearDown(view.reset);
     store = Store(await Hive.openBox<String>('carttest', bytes: Uint8List(0)));
     carts = CartStore();
     cart = Cart('Feira', budget: 500, items: [CartLine('Arroz', 2, 250)]);
@@ -160,6 +167,32 @@ void main() {
   }
 
   Finder input(String s) => find.byKey(ValueKey(s));
+  Future<void> letters(WidgetTester t, String value) async {
+    await tap(t, input(S.itemName));
+    for (final k in value.split('')) {
+      await tap(
+        t,
+        find.descendant(
+          of: find.byType(LetterKeypad),
+          matching: find.text(k == ' ' ? S.space : k),
+        ),
+      );
+    }
+  }
+
+  Finder key(String k) => find.descendant(
+    of: find.byType(NumericKeypad),
+    matching: k == NumericKeypad.erase
+        ? find.byTooltip(S.eraseDigit)
+        : find.text(k),
+  );
+  Future<void> keys(WidgetTester t, String field, String value) async {
+    await tap(t, input(field));
+    for (final k in value.split('')) {
+      await tap(t, key(k));
+    }
+  }
+
   testWidgets('Menu aparece na lista e libera espaço no carrinho aberto', (
     t,
   ) async {
@@ -199,8 +232,8 @@ void main() {
       expect(find.text(S.emptyState), findsOneWidget);
       expect(find.text(S.initialBudget), findsNothing);
       if (name == 'Mercado') {
-        await t.enterText(input(S.itemName), 'Leite');
-        await t.enterText(input(S.unitPrice), '5,00');
+        await letters(t, 'Leite');
+        await keys(t, S.unitPrice, '5,00');
         await tap(t, find.byTooltip(S.addItem));
         expect(find.text('Leite'), findsOneWidget);
       }
@@ -243,9 +276,9 @@ void main() {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
     await tap(t, find.text(S.un));
-    await t.enterText(input(S.itemName), 'Picanha');
-    await t.enterText(input(S.quantity), '1,25');
-    await t.enterText(input(S.pricePerKg), '40,00');
+    await letters(t, 'Picanha');
+    await keys(t, S.quantity, '1,25');
+    await keys(t, S.pricePerKg, '40');
     await tap(t, find.byTooltip(S.addItem));
     final line = carts.carts.single.items.last;
     expect(line.subtotal, 5000);
@@ -253,24 +286,64 @@ void main() {
     expect(find.text('1,25 ${S.kg}'), findsOneWidget);
     expect(find.text('2 ${S.un}'), findsOneWidget);
   });
-  testWidgets('Editar e excluir produto, cores do saldo', (t) async {
+  testWidgets('Zerar a quantidade remove o item depois da espera', (t) async {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
     Color? color(String label) =>
         t.widget<Text>(find.textContaining(label)).style?.color;
     expect(color(S.remainingBudget), InkTone.yellow);
-    await tap(t, find.text('Arroz'));
-    expect(find.text(S.removeProduct), findsOneWidget);
-    await tap(t, find.text(S.confirm));
-    expect(carts.carts.single.total, 0);
+    await tap(t, find.byTooltip(S.reduceItem));
+    expect(carts.carts.single.total, 250);
+    await tap(t, find.byTooltip(S.reduceItem));
+    expect(find.text('0 ${S.un}'), findsOneWidget);
     expect(color(S.remainingBudget), InkTone.green);
+    await t.pump(const Duration(seconds: 1));
+    await tap(t, find.byTooltip(S.increaseItem));
+    await t.pump(Motion.cartRemoval);
+    expect(find.text('1 ${S.un}'), findsOneWidget);
+    await tap(t, find.byTooltip(S.reduceItem));
+    await t.pump(Motion.cartRemoval);
+    await t.pumpAndSettle();
+    expect(carts.carts.single.items, isEmpty);
+    expect(find.text('Arroz'), findsNothing);
+  });
+  testWidgets('Sair da tela grava a remoção pendente', (t) async {
+    await carts.save(cart.withItems([CartLine('Sal', 1, 100)]));
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await tap(t, find.byTooltip(S.reduceItem));
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+    expect(carts.carts.single.items, isEmpty);
+  });
+  testWidgets('Teclado próprio, apagar e separador da moeda', (t) async {
+    await t.pumpWidget(
+      SomaApp(home: CartDetails(carts, store, cart.id, 'USD')),
+    );
+    await t.pumpAndSettle();
+    await keys(t, S.unitPrice, '12.555');
+    expect(find.text('12.55'), findsOneWidget);
+    await tap(t, key(NumericKeypad.erase));
+    await tap(t, find.byTooltip(S.addItem));
+    expect(carts.carts.single.items.last.price, 1250);
+    expect(carts.carts.single.items.last.name, S.itemNumber(2));
+  });
+  testWidgets('Tocar na aba ativa fecha o painel', (t) async {
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    expect(find.byType(NumericKeypad), findsOneWidget);
+    await tap(t, find.text(S.cartManual));
+    expect(find.byType(NumericKeypad), findsNothing);
+    expect(find.byType(CartScanner), findsNothing);
+    await tap(t, find.text(S.cartManual));
+    expect(find.byType(NumericKeypad), findsOneWidget);
   });
   testWidgets('Cancelar, confirmar despesa única e evitar duplicação', (
     t,
   ) async {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.sendCart));
+    await tap(t, find.byTooltip(S.sendCart));
     final editor = t.widget<Editor>(find.byType(Editor));
     expect(editor.initial.income, false);
     expect(editor.frequency, Frequency.once);
@@ -280,11 +353,11 @@ void main() {
     await t.pumpAndSettle();
     expect(store.book.series, isEmpty);
     expect(find.text('Arroz'), findsOneWidget);
-    await tap(t, find.text(S.sendCart));
+    await tap(t, find.byTooltip(S.sendCart));
     await tap(t, find.text(S.save));
     expect(store.book.series.single.id, cart.id);
     expect(store.book.series.single.base.amount, 500);
-    expect(find.text(S.sendCart), findsNothing);
+    expect(find.byTooltip(S.sendCart), findsNothing);
     expect(
       () => store.book.create(editor.initial, sourceId: cart.id),
       throwsStateError,
@@ -292,11 +365,8 @@ void main() {
     expect(carts.carts.single.items, hasLength(1));
   });
   for (final mode in Brightness.values) {
-    testWidgets('Barra fixa com teclado em tela estreita $mode', (t) async {
-      t.view.devicePixelRatio = 1;
+    testWidgets('Teclados em tela estreita $mode', (t) async {
       t.view.physicalSize = const Size(320, 640);
-      t.view.viewInsets = const FakeViewPadding(bottom: 300);
-      addTearDown(t.view.reset);
       await t.pumpWidget(
         MaterialApp(
           theme: mode == Brightness.dark ? appTheme() : ThemeData.light(),
@@ -304,59 +374,106 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final add = find.byTooltip(S.addItem);
-      expect(t.getBottomRight(add).dy, lessThanOrEqualTo(340));
-      final pos = t.getCenter(add);
-      await t.drag(find.byType(ListView), const Offset(0, -300));
-      await t.pumpAndSettle();
-      expect(t.getCenter(add), pos);
+      await letters(t, 'Sal');
       expect(t.takeException(), isNull);
     });
   }
-  testWidgets(
-    'Câmera negada, cancelar, cadastrar e reconhecer sem adicionar automaticamente',
-    (t) async {
-      final platform = MobileScannerPlatform.instance;
-      final camera = Camera()..denied = true;
-      MobileScannerPlatform.instance = camera;
-      addTearDown(() async {
-        MobileScannerPlatform.instance = platform;
-        await camera.events.close();
-      });
-      await t.pumpWidget(SomaApp(home: details()));
+  testWidgets('Nome usa o teclado de letras do app', (t) async {
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await letters(t, 'Pao de mel');
+    expect(t.testTextInput.isVisible, isFalse);
+    expect(find.byType(NumericKeypad), findsNothing);
+    await tap(t, find.byTooltip(S.eraseLetter));
+    expect(find.text('Pao de me'), findsOneWidget);
+    await tap(t, find.byTooltip(S.done));
+    expect(find.byType(LetterKeypad), findsNothing);
+    expect(find.byType(NumericKeypad), findsOneWidget);
+    await tap(t, input(S.itemName));
+    await t.longPress(find.text('a'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('ã'));
+    await t.pumpAndSettle();
+    expect(find.text('Pao de meã'), findsOneWidget);
+  });
+  testWidgets('A câmera desliga já no começo da troca de aba', (t) async {
+    final platform = MobileScannerPlatform.instance;
+    final camera = Camera();
+    MobileScannerPlatform.instance = camera;
+    addTearDown(() async {
+      MobileScannerPlatform.instance = platform;
+      await camera.events.close();
+    });
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await tap(t, find.text(S.cartScan));
+    await t.tap(find.text(S.cartManual));
+    await t.pump();
+    await t.pump(Motion.quick);
+    expect(find.byType(CartScanner), findsNothing);
+    expect(find.byType(NumericKeypad), findsOneWidget);
+    await t.pumpAndSettle();
+  });
+  testWidgets('Câmera: cadastrar o código novo e depois adicionar direto', (
+    t,
+  ) async {
+    final platform = MobileScannerPlatform.instance;
+    final camera = Camera()..denied = true;
+    MobileScannerPlatform.instance = camera;
+    addTearDown(() async {
+      MobileScannerPlatform.instance = platform;
+      await camera.events.close();
+    });
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await tap(t, find.text(S.cartScan));
+    expect(find.text(S.cameraDenied), findsOneWidget);
+    await tap(t, find.text(S.cartScan));
+    camera.denied = false;
+    await tap(t, find.text(S.cartScan));
+    Future<void> scan([String value = 'ABC123']) async {
+      camera.events.add(
+        BarcodeCapture(
+          barcodes: [Barcode(rawValue: value, format: BarcodeFormat.qrCode)],
+        ),
+      );
       await t.pumpAndSettle();
-      await tap(t, find.byTooltip(S.scan));
-      expect(find.text(S.cameraDenied), findsOneWidget);
-      await t.binding.handlePopRoute();
-      await t.pumpAndSettle();
-      camera.denied = false;
-      await tap(t, find.byTooltip(S.scan));
-      await t.binding.handlePopRoute();
-      await t.pumpAndSettle();
-      Future<void> scan() async {
-        await tap(t, find.byTooltip(S.scan));
-        camera.events.add(
-          const BarcodeCapture(
-            barcodes: [
-              Barcode(rawValue: 'ABC123', format: BarcodeFormat.qrCode),
-            ],
-          ),
-        );
-        await t.pumpAndSettle();
-      }
+    }
 
-      await scan();
-      expect(carts.lookup('ABC123'), isNull);
-      await t.enterText(input(S.itemName), 'Farinha');
-      await t.enterText(input(S.unitPrice), '4,99');
-      await tap(t, find.byTooltip(S.addItem));
-      expect(carts.lookup('ABC123')!.price, 499);
-      await scan();
-      expect(find.text('Farinha'), findsNWidgets(2));
-      expect(find.text('4,99'), findsOneWidget);
-      expect(carts.carts.single.items.length, 2);
-    },
-  );
+    await scan();
+    expect(carts.lookup('ABC123'), isNull);
+    expect(find.byType(LetterKeypad), findsOneWidget);
+    await letters(t, 'Farinha');
+    await keys(t, S.unitPrice, '4,99');
+    await tap(t, find.byTooltip(S.addItem));
+    expect(carts.lookup('ABC123')!.price, 499);
+    expect(find.byType(CartScanner), findsOneWidget);
+    // O código que continua à vista não entra duas vezes.
+    await scan();
+    expect(carts.carts.single.items.last.units, 1000);
+    await t.pump(Motion.rescan);
+    await scan();
+    expect(carts.carts.single.items.length, 2);
+    expect(carts.carts.single.items.last.units, 2000);
+    expect(find.text(S.addedItem('Farinha')), findsOneWidget);
+    expect(find.byType(CartScanner), findsOneWidget);
+    await t.pump(Motion.rescan);
+    await scan('https://example.com');
+    expect(find.byType(NumericKeypad), findsNothing);
+    expect(find.byType(CartScanner), findsNothing);
+    expect(find.text(S.invalidCode), findsOneWidget);
+    expect(carts.carts.single.items.length, 2);
+  });
+  test('QR no padrão GS1 vira o código do produto', () {
+    final code = ProductReader.decode(
+      const Barcode(
+        rawValue: 'https://id.gs1.org/01/07891000100103/10/AB',
+        format: BarcodeFormat.qrCode,
+        type: BarcodeType.url,
+      ),
+    );
+    expect(code?.value, '7891000100103');
+  });
   test('Rejeita URLs, Pix e boletos', () {
     for (final v in [
       'https://example.com',

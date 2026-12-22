@@ -20,6 +20,11 @@ Widget primary(
     ],
   ),
 );
+Widget sendAction(String tooltip, VoidCallback? onTap) => IconButton.filled(
+  tooltip: tooltip,
+  onPressed: onTap,
+  icon: const Mark(Symbols.cart, color: InkTone.canvas),
+);
 void message(BuildContext context, String text) {
   showMessage(ScaffoldMessenger.of(context), text);
 }

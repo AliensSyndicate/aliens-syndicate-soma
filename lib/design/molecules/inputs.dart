@@ -14,6 +14,10 @@ Widget field(
   bool integer = false,
   bool required = false,
   bool enabled = true,
+  // Sem rótulo acima: o nome do campo vira a dica.
+  bool bare = false,
+  // Preenchido por um teclado do app: o do aparelho não abre.
+  VoidCallback? onTap,
   bool obscure = false,
   String? Function(String)? validate,
   ValueChanged<String>? onChanged,
@@ -24,57 +28,62 @@ Widget field(
   TextInputType? keyboard,
 }) {
   final mask = currency == null ? null : MoneyFormatter(currency);
+  final input = TextFormField(
+    enabled: enabled,
+    readOnly: onTap != null,
+    showCursor: onTap != null ? true : null,
+    onTap: onTap,
+    obscureText: obscure,
+    style: Type.input,
+    key: ValueKey(name),
+    controller: mask == null ? controller : null,
+    initialValue: mask?.display(controller.text),
+    inputFormatters: mask == null ? formatters : [mask],
+    selectAllOnFocus: mask == null ? null : true,
+    autocorrect: keyboard == null && !obscure,
+    keyboardType:
+        keyboard ??
+        (mask != null
+            ? TextInputType.number
+            : number || integer
+            ? TextInputType.numberWithOptions(decimal: !integer)
+            : TextInputType.text),
+    textCapitalization: number || integer || obscure || keyboard != null
+        ? TextCapitalization.none
+        : TextCapitalization.sentences,
+    textInputAction: TextInputAction.next,
+    maxLength: maxLength,
+    maxLines: maxLines,
+    onChanged: mask == null
+        ? onChanged
+        : (value) {
+            controller.text = mask.canonical(value);
+            onChanged?.call(controller.text);
+          },
+    autovalidateMode: AutovalidateMode.onUserInteraction,
+    validator: (raw) {
+      if (!enabled) return null;
+      final text = mask?.canonical(raw ?? '') ?? raw?.trim() ?? '';
+      if (text.isEmpty) return required ? S.required : null;
+      return validate?.call(text);
+    },
+    decoration: InputDecoration(
+      prefixIcon: currency == null
+          ? null
+          : Padding(
+              padding: Pad.input,
+              child: Text(currencySymbol(currency), style: Type.lead),
+            ),
+      hintText: mask?.display('0') ?? (bare ? name : hint),
+      errorMaxLines: 3,
+    ),
+  );
+  if (bare) return Semantics(label: name, child: input);
   return LabeledInput(
     name,
     key: mask == null ? null : ValueKey((controller, currency)),
     isRequired: required,
-    child: TextFormField(
-      enabled: enabled,
-      obscureText: obscure,
-      style: Type.input,
-      key: ValueKey(name),
-      controller: mask == null ? controller : null,
-      initialValue: mask?.display(controller.text),
-      inputFormatters: mask == null ? formatters : [mask],
-      selectAllOnFocus: mask == null ? null : true,
-      autocorrect: keyboard == null && !obscure,
-      keyboardType:
-          keyboard ??
-          (mask != null
-              ? TextInputType.number
-              : number || integer
-              ? TextInputType.numberWithOptions(decimal: !integer)
-              : TextInputType.text),
-      textCapitalization: number || integer || obscure || keyboard != null
-          ? TextCapitalization.none
-          : TextCapitalization.sentences,
-      textInputAction: TextInputAction.next,
-      maxLength: maxLength,
-      maxLines: maxLines,
-      onChanged: mask == null
-          ? onChanged
-          : (value) {
-              controller.text = mask.canonical(value);
-              onChanged?.call(controller.text);
-            },
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      validator: (raw) {
-        if (!enabled) return null;
-        final text = mask?.canonical(raw ?? '') ?? raw?.trim() ?? '';
-        if (text.isEmpty) return required ? S.required : null;
-        return validate?.call(text);
-      },
-      decoration: InputDecoration(
-        prefixIcon: currency == null
-            ? null
-            : Padding(
-                padding: Pad.input,
-                child: Text(currencySymbol(currency), style: Type.lead),
-              ),
-        hintText: mask?.display('0') ?? hint,
-        errorMaxLines: 3,
-      ),
-    ),
+    child: input,
   );
 }
 
@@ -109,41 +118,89 @@ Map<String, String> choices(Iterable<String> values) => {
   for (final v in values) v: v,
 };
 
-Widget picker(
-  List<String> items,
-  int selected,
-  ValueChanged<int> onTap,
-) => Builder(
-  builder: (context) => DecoratedBox(
-    decoration: BoxDecoration(color: context.base, borderRadius: Corners.pill),
-    child: Padding(
-      padding: Pad.compact,
-      child: Row(
-        children: [
-          for (final pair in items.indexed)
-            Expanded(
-              child: Semantics(
-                selected: pair.$1 == selected,
-                child: TextButton(
-                  onPressed: () => onTap(pair.$1),
-                  style: TextButton.styleFrom(
-                    overlayColor: InkTone.transparent,
-                    minimumSize: const Size(0, Dim.avatar),
-                    padding: Pad.compact,
-                    backgroundColor: pair.$1 == selected ? InkTone.blue : null,
-                    foregroundColor: pair.$1 == selected
-                        ? InkTone.canvas
-                        : context.ink,
+Widget picker(List<String> items, int selected, ValueChanged<int> onTap) =>
+    _Picker(items, selected, onTap);
+
+class _Picker extends StatefulWidget {
+  final List<String> items;
+  // Fora do intervalo, nenhum item fica marcado.
+  final int selected;
+  final ValueChanged<int> onTap;
+  const _Picker(this.items, this.selected, this.onTap);
+  @override
+  State<_Picker> createState() => _PickerState();
+}
+
+class _PickerState extends State<_Picker> {
+  // Sem seleção, o fundo some no lugar em que estava.
+  late int last = widget.selected < 0 ? 0 : widget.selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
+    if (selected >= 0) last = selected;
+    final count = widget.items.length;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.base,
+        borderRadius: Corners.pill,
+      ),
+      child: Padding(
+        padding: Pad.compact,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration: Motion.slide,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(
+                  count < 2 ? 0 : last * 2 / (count - 1) - 1,
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / count,
+                  heightFactor: 1,
+                  child: AnimatedOpacity(
+                    duration: Motion.quick,
+                    opacity: selected < 0 ? 0 : 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: InkTone.blue,
+                        borderRadius: Corners.pill,
+                      ),
+                    ),
                   ),
-                  child: Text(pair.$2, textAlign: TextAlign.center),
                 ),
               ),
             ),
-        ],
+            Row(
+              children: [
+                for (final (i, item) in widget.items.indexed)
+                  Expanded(
+                    child: Semantics(
+                      selected: i == selected,
+                      child: TextButton(
+                        onPressed: () => widget.onTap(i),
+                        style: TextButton.styleFrom(
+                          overlayColor: InkTone.transparent,
+                          minimumSize: const Size(0, Dim.avatar),
+                          padding: Pad.compact,
+                          foregroundColor: i == selected
+                              ? InkTone.canvas
+                              : context.ink,
+                        ),
+                        child: Text(item, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
-    ),
-  ),
-);
+    );
+  }
+}
 
 Future<DateTime?> pickDate(
   BuildContext context,

@@ -8,7 +8,7 @@ import 'copy.dart';
 Widget onPanel(Widget child) => DefaultTextStyle.merge(
   style: Type.body.copyWith(color: InkTone.text),
   child: IconTheme.merge(
-    data: const IconThemeData(color: InkTone.cartAccent),
+    data: const IconThemeData(color: InkTone.lime),
     child: child,
   ),
 );
@@ -124,7 +124,7 @@ Widget financingResult(
       pair(Copy.interest, amount(result.interest)),
       LinearProgressIndicator(
         value: result.principal / result.total,
-        color: InkTone.cartAccent,
+        color: InkTone.lime,
         backgroundColor: InkTone.orange,
         semanticsLabel: Copy.fields[Input.principal],
       ),

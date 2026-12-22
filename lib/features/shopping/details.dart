@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../design/ui.dart';
@@ -27,14 +29,122 @@ class CartDetails extends StatefulWidget {
 }
 
 class _CartDetailsState extends State<CartDetails> {
-  Cart get cart => widget.carts.find(widget.id)!;
+  // Guardados à parte porque a remoção pendente ainda é gravada no dispose.
+  late final carts = widget.carts;
+  late final id = widget.id;
+  Cart get cart => carts.find(id)!;
   bool sending = false, busy = false;
   // O UUID do carrinho é também a chave da série no livro sincronizado.
-  bool get sent => widget.store.book.series.any((s) => s.id == widget.id);
+  bool get sent => widget.store.book.series.any((s) => s.id == id);
+
+  final pending = <String>{};
+  Timer? removal;
+  Future<void> queue = Future.value();
+
+  @override
+  void dispose() {
+    removeZeroed();
+    super.dispose();
+  }
+
+  // Grava em fila para toques seguidos não partirem do mesmo estado antigo.
+  Future<bool> apply(Cart Function(Cart) change, {CartLine? product}) {
+    final result = queue.then((_) async {
+      final current = carts.find(id);
+      if (current == null) return false;
+      try {
+        await carts.save(change(current), product: product);
+        return true;
+      } catch (_) {
+        if (mounted) message(context, S.error);
+        return false;
+      }
+    });
+    queue = result;
+    return result;
+  }
+
+  // Ler de novo o mesmo produto soma na linha que já existe.
+  Future<bool> add(CartLine line) => apply((cart) {
+    final same = cart.items
+        .where(
+          (item) =>
+              line.barcode != null &&
+              !line.weight &&
+              !item.weight &&
+              !pending.contains(item.id) &&
+              item.barcode == line.barcode &&
+              item.name == line.name &&
+              item.price == line.price &&
+              item.units + line.units < 100000000,
+        )
+        .firstOrNull;
+    return cart.withItems(
+      same == null
+          ? [...cart.items, line]
+          : [
+              for (final item in cart.items)
+                item.id == same.id
+                    ? item.withUnits(item.units + line.units)
+                    : item,
+            ],
+    );
+  }, product: line);
+
+  void removeZeroed() {
+    removal?.cancel();
+    if (pending.isEmpty) return;
+    final ids = {...pending};
+    apply(
+      (cart) => cart.withItems([
+        for (final item in cart.items)
+          if (!ids.contains(item.id)) item,
+      ]),
+    ).then((saved) {
+      if (saved) pending.removeAll(ids);
+    });
+  }
+
+  // A espera recomeça a cada toque em qualquer item.
+  void postponeRemoval() {
+    removal?.cancel();
+    if (pending.isNotEmpty) removal = Timer(Motion.cartRemoval, removeZeroed);
+  }
+
+  void step(String lineId, int delta) {
+    apply(
+      (cart) => cart.withItems([
+        for (final item in cart.items)
+          item.id == lineId && item.units + delta > 0
+              ? item.withUnits(item.units + delta)
+              : item,
+      ]),
+    );
+    postponeRemoval();
+  }
+
+  void decrease(CartLine line) {
+    if (line.units > 1000) return step(line.id, -1000);
+    setState(() => pending.add(line.id));
+    postponeRemoval();
+  }
+
+  void increase(CartLine line) {
+    if (pending.contains(line.id)) {
+      setState(() => pending.remove(line.id));
+      postponeRemoval();
+    } else if (line.units + 1000 < 100000000) {
+      step(line.id, 1000);
+    }
+  }
+
   Future<void> send() async {
-    if (sending || sent || cart.total <= 0) return;
+    if (sending || sent) return;
     setState(() => sending = true);
     try {
+      removeZeroed();
+      await queue;
+      if (!mounted || cart.total <= 0) return;
       final bill = Bill(
         cart.name,
         cart.total,
@@ -58,33 +168,13 @@ class _CartDetailsState extends State<CartDetails> {
     }
   }
 
-  Future<bool> update(CartLine? line, [CartLine? previous]) async {
-    if (busy) return false;
-    setState(() => busy = true);
-    try {
-      final items = [...cart.items];
-      if (previous == null) {
-        items.add(line!);
-      } else if (line == null) {
-        items.remove(previous);
-      } else {
-        items[items.indexOf(previous)] = line;
-      }
-      await widget.carts.save(cart.withItems(items), product: line);
-      return true;
-    } catch (_) {
-      if (mounted) message(context, S.error);
-      return false;
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
   Future<void> removeCart() async {
     if (!await confirm(context, S.deleteCartQuestion) || !mounted) return;
+    removal?.cancel();
+    pending.clear();
     setState(() => busy = true);
     try {
-      await widget.carts.remove(widget.id);
+      await carts.remove(id);
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (!mounted) return;
@@ -93,39 +183,25 @@ class _CartDetailsState extends State<CartDetails> {
     }
   }
 
-  Future<void> remove(CartLine line) async {
-    if (await confirm(context, S.removeProduct) && mounted) {
-      await update(null, line);
-    }
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([widget.carts, widget.store]),
     builder: (context, _) {
       if (widget.carts.find(widget.id) == null) return const SizedBox.shrink();
-      final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
       final visibleHeight =
           MediaQuery.sizeOf(context).height -
-          MediaQuery.viewInsetsOf(context).bottom -
           MediaQuery.paddingOf(context).vertical;
       final pinned =
-          !keyboard &&
           visibleHeight >= Dim.cartSummaryHeight &&
           MediaQuery.textScalerOf(context).scale(TypeSize.body) <=
               TypeSize.lead;
-      final summary = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CartSummary(cart, widget.currency),
-          if (sent)
-            const AppText(S.sentCart)
-          else
-            textAction(
-              title: S.sendCart,
-              onPressed: sending || busy || cart.total == 0 ? null : send,
-            ),
-        ],
+      final counted = cart.withItems([
+        for (final item in cart.items)
+          if (!pending.contains(item.id)) item,
+      ]);
+      final summary = Align(
+        alignment: Alignment.centerLeft,
+        child: CartSummary(counted, widget.currency),
       );
       return Theme(
         data: cartTheme(context),
@@ -133,31 +209,38 @@ class _CartDetailsState extends State<CartDetails> {
           body: SafeArea(
             child: Column(
               children: [
-                if (!keyboard)
-                  Semantics(
-                    label: S.cart,
-                    child: cartHeader(
-                      context,
-                      cart.name,
-                      actions: [
+                Semantics(
+                  label: S.cart,
+                  child: cartHeader(
+                    context,
+                    cart.name,
+                    actions: [
+                      if (sent)
+                        action(S.sentCart, Symbols.check, null)
+                      else
                         action(
-                          S.editCart,
-                          Symbols.edit,
-                          () => editCart(
-                            context,
-                            widget.carts,
-                            widget.currency,
-                            cart,
-                          ),
+                          S.sendCart,
+                          Symbols.receipt,
+                          sending || busy || counted.total == 0 ? null : send,
                         ),
-                        action(
-                          S.deleteCart,
-                          Symbols.remove,
-                          busy || sending ? null : removeCart,
+                      action(
+                        S.editCart,
+                        Symbols.edit,
+                        () => editCart(
+                          context,
+                          widget.carts,
+                          widget.currency,
+                          cart,
                         ),
-                      ],
-                    ),
+                      ),
+                      action(
+                        S.deleteCart,
+                        Symbols.remove,
+                        busy || sending ? null : removeCart,
+                      ),
+                    ],
                   ),
+                ),
                 if (pinned) Padding(padding: Pad.page, child: summary),
                 Expanded(
                   child: cart.items.isEmpty
@@ -171,45 +254,40 @@ class _CartDetailsState extends State<CartDetails> {
                           itemCount: cart.items.length + 1,
                           itemBuilder: (context, index) {
                             if (index == 0) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (!pinned) summary,
-                                  const CartTableHeader(),
-                                ],
-                              );
+                              return pinned ? const SizedBox.shrink() : summary;
                             }
                             final line = cart.items[index - 1];
+                            final zeroed = pending.contains(line.id);
                             return CartItemLine(
+                              key: ValueKey(line.id),
                               name: line.name,
                               quantity:
-                                  '${line.quantity} ${line.weight ? S.kg : S.un}',
+                                  '${zeroed ? 0 : line.quantity} ${line.weight ? S.kg : S.un}',
                               unit: money(line.price, widget.currency),
-                              total: money(line.subtotal, widget.currency),
-                              onTap: () {
-                                if (!busy) remove(line);
-                              },
+                              total: money(
+                                zeroed ? 0 : line.subtotal,
+                                widget.currency,
+                              ),
+                              pending: zeroed,
+                              decrease: () => decrease(line),
+                              increase: () => increase(line),
                             );
                           },
                         ),
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight:
-                        visibleHeight *
-                        (keyboard
-                            ? Dim.keyboardBarFraction
-                            : Dim.cartBarFraction),
+                    maxHeight: visibleHeight * Dim.cartBarFraction,
                   ),
                   child: Padding(
                     padding: Pad.page.copyWith(top: 0, bottom: 0),
                     child: FrostedBar(
                       floating: true,
-                      child: SingleChildScrollView(
-                        // Com o teclado, ancora na base para o botão de adicionar não sumir.
-                        reverse: keyboard,
-                        padding: Pad.page,
-                        child: ProductBar(widget.carts, widget.currency, update),
+                      child: ProductBar(
+                        carts,
+                        widget.currency,
+                        add,
+                        itemCount: cart.items.length,
                       ),
                     ),
                   ),
@@ -260,64 +338,141 @@ class ProductBar extends StatefulWidget {
   final CartStore carts;
   final String currency;
   final Future<bool> Function(CartLine) submit;
-  final CartLine? initial;
+  final int itemCount;
   const ProductBar(
     this.carts,
     this.currency,
     this.submit, {
     super.key,
-    this.initial,
+    required this.itemCount,
   });
   @override
   State<ProductBar> createState() => _ProductBarState();
 }
 
+enum _Mode { manual, scan }
+
 class _ProductBarState extends State<ProductBar> {
-  late final name = TextEditingController(text: widget.initial?.name);
-  late final quantity = TextEditingController(
-    text: widget.initial?.quantity ?? '1',
-  );
-  late final price = TextEditingController(
-    text: widget.initial == null ? '' : decimal(widget.initial!.price),
-  );
+  final name = TextEditingController();
+  String quantity = '1', price = '';
+  // Campo que recebe o teclado; o primeiro dígito substitui o que já estava nele.
+  bool onPrice = true, replace = true;
+  bool onName = false;
+  _Mode? mode = _Mode.manual;
   ProductCode? code;
-  late bool weight = widget.initial?.weight ?? false;
-  int revision = 0;
-  bool saving = false;
+  bool weight = false, fromScan = false, saving = false;
+  // Último código lido: enquanto continua à vista, não é contado de novo.
+  String? recent, added;
+  // Leitura que abriu o manual, guardada mesmo depois de vencer a espera.
+  String? source;
+  Timer? cooldown;
+
   @override
   void dispose() {
+    cooldown?.cancel();
     name.dispose();
-    quantity.dispose();
-    price.dispose();
     super.dispose();
   }
 
-  Future<void> scan() async {
+  void select(_Mode value) {
     FocusScope.of(context).unfocus();
-    final result = await Navigator.push<ProductCode>(
-      context,
-      MaterialPageRoute(builder: (_) => const ScannerPage()),
-    );
-    if (!mounted || result == null) return;
-    final known = widget.carts.lookup(result.value);
+    setState(() {
+      onName = false;
+      added = null;
+      mode = mode == value ? null : value;
+      fromScan = false;
+    });
+  }
+
+  void focus(bool priceField) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      onName = false;
+      onPrice = priceField;
+      replace = true;
+    });
+  }
+
+  void type(String key) {
+    setState(() {
+      var value = onPrice ? price : quantity;
+      if (replace && key != NumericKeypad.erase) value = '';
+      value = NumericKeypad.apply(
+        value,
+        key,
+        whole: onPrice ? 10 : 5,
+        decimals: onPrice ? 2 : 3,
+      );
+      replace = false;
+      if (onPrice) {
+        price = value;
+      } else {
+        quantity = value;
+      }
+    });
+  }
+
+  void hold(String raw) {
+    recent = raw;
+    cooldown?.cancel();
+    cooldown = Timer(Motion.rescan, () => recent = null);
+  }
+
+  // Com os dados completos o produto entra direto; faltando algo, abre o manual.
+  Future<void> read(String raw, ProductCode? result) async {
+    if (saving || mode != _Mode.scan) return;
+    final repeated = raw == recent;
+    hold(raw);
+    if (repeated) return;
+    final known = result == null ? null : widget.carts.lookup(result.value);
+    // Produto por quilo depende do peso, que o código não informa.
+    if (known != null && !known.weight) {
+      saving = true;
+      final ok = await widget.submit(
+        CartLine(
+          known.name,
+          1,
+          known.price,
+          barcode: result!.value,
+          format: result.format,
+        ),
+      );
+      if (!mounted) return;
+      setState(() {
+        saving = false;
+        added = ok ? S.addedItem(known.name) : null;
+      });
+      return;
+    }
+    if (result == null) message(context, S.invalidCode);
     setState(() {
       code = result;
       name.text = known?.name ?? '';
-      quantity.text = '1';
+      quantity = '1';
+      price = known == null ? '' : decimal(known.price);
       weight = known?.weight ?? false;
-      price.text = known == null ? '' : decimal(known.price);
-      revision++;
+      onName = known == null;
+      // Falta o peso do produto por quilo; nos outros, o preço.
+      onPrice = !weight;
+      replace = true;
+      added = null;
+      mode = _Mode.manual;
+      fromScan = true;
+      source = raw;
     });
   }
 
   Future<void> save() async {
     if (saving) return;
-    final units = parseQuantity(quantity.text);
-    final amount = parseCents(price.text);
-    if (name.text.trim().isEmpty || units == null || amount == null) {
+    String complete(String value) => value.replaceFirst(RegExp(r',$'), '');
+    final units = parseQuantity(complete(quantity));
+    final amount = parseCents(complete(price));
+    // Produto com código vai para o catálogo, por isso precisa de um nome de verdade.
+    final missingName = code != null && name.text.trim().isEmpty;
+    if (missingName || units == null || amount == null) {
       message(
         context,
-        name.text.trim().isEmpty
+        missingName
             ? S.required
             : units == null
             ? S.invalidQuantity
@@ -325,17 +480,14 @@ class _ProductBarState extends State<ProductBar> {
       );
       return;
     }
-    final old = widget.initial;
+    final title = name.text.trim();
     final line = CartLine(
-      name.text.trim(),
+      title.isEmpty ? S.itemNumber(widget.itemCount + 1) : title,
       1,
       amount,
       milli: units,
-      id: old?.id,
-      created: old?.created,
-      barcode: code?.value ?? old?.barcode,
-      format: code?.format ?? old?.format,
-      expense: old?.expense ?? false,
+      barcode: code?.value,
+      format: code?.format,
       weight: weight,
     );
     setState(() => saving = true);
@@ -343,67 +495,136 @@ class _ProductBarState extends State<ProductBar> {
     if (!mounted) return;
     setState(() {
       saving = false;
-      if (ok && old == null) {
-        code = null;
-        name.clear();
-        price.clear();
-        quantity.text = '1';
-        weight = false;
-        revision++;
-      }
+      if (!ok) return;
+      // O produto recém-digitado ainda pode estar diante da câmera.
+      if (fromScan && source != null) hold(source!);
+      code = null;
+      name.clear();
+      quantity = '1';
+      price = '';
+      weight = false;
+      onName = false;
+      onPrice = true;
+      replace = true;
+      if (fromScan) mode = _Mode.scan;
+      fromScan = false;
     });
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    spacing: Gap.s,
-    children: [
-      if (code != null)
-        AppText(
-          widget.carts.lookup(code!.value) == null
-              ? S.unknownCode
-              : S.priceHint,
-          style: Type.small,
-        ),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(child: field(S.itemName, name)),
-          if (widget.initial == null)
-            action(S.scan, Symbols.scan, saving ? null : scan),
-        ],
-      ),
-      Row(
+  Widget build(BuildContext context) {
+    // Com outra tela por cima, a câmera é desligada.
+    final visible = ModalRoute.isCurrentOf(context) ?? true;
+    final separator = decimalSeparator(widget.currency);
+    String shown(String value) => value.replaceAll(',', separator);
+    final content = switch (mode) {
+      null => const SizedBox(width: double.infinity),
+      _Mode.scan => Column(
+        mainAxisSize: MainAxisSize.min,
         spacing: Gap.xs,
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // O preço leva mais largura para o valor com a moeda não quebrar.
-          Expanded(flex: 3, child: field(S.quantity, quantity, number: true)),
-          // Mostra a unidade atual; o toque alterna entre unidade e quilo.
-          letterAction(
-            S.unitToggle,
-            weight ? S.kg : S.un,
-            saving ? null : () => setState(() => weight = !weight),
-          ),
-          Expanded(
-            flex: 4,
-            child: KeyedSubtree(
-              key: ValueKey(revision),
-              child: field(
-                weight ? S.pricePerKg : S.unitPrice,
-                price,
-                currency: widget.currency,
-              ),
+          ClipRRect(
+            borderRadius: Corners.field,
+            child: Builder(
+              // A câmera desliga assim que a aba começa a sair.
+              builder: (context) =>
+                  visible && TickerMode.valuesOf(context).enabled
+                  ? CartScanner(onRead: read)
+                  : const SizedBox(height: Dim.scannerHeight),
             ),
           ),
-          action(
-            widget.initial == null ? S.addItem : S.save,
-            widget.initial == null ? Symbols.add : Symbols.check,
-            saving ? null : save,
+          AppText(
+            added ?? S.scanGuide,
+            style: Type.small,
+            muted: added == null,
           ),
         ],
       ),
-    ],
-  );
+      _Mode.manual => Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Gap.s,
+        children: [
+          if (code != null)
+            AppText(
+              widget.carts.lookup(code!.value) == null
+                  ? S.unknownCode
+                  : S.priceHint,
+              style: Type.small,
+            ),
+          field(
+            S.itemName,
+            name,
+            bare: true,
+            onTap: () => setState(() => onName = true),
+          ),
+          Row(
+            spacing: Gap.xs,
+            children: [
+              Expanded(
+                flex: 3,
+                child: KeypadField(
+                  key: const ValueKey(S.quantity),
+                  label: S.quantityShort,
+                  value: shown(quantity),
+                  active: !onName && !onPrice,
+                  onTap: () => focus(false),
+                ),
+              ),
+              // Mostra a unidade atual; o toque alterna entre unidade e quilo.
+              letterAction(
+                S.unitToggle,
+                weight ? S.kg : S.un,
+                () => setState(() => weight = !weight),
+              ),
+              // O preço leva mais largura para o valor com a moeda não quebrar.
+              Expanded(
+                flex: 4,
+                child: KeypadField(
+                  key: ValueKey(weight ? S.pricePerKg : S.unitPrice),
+                  label: weight ? S.pricePerKg : S.unitPrice,
+                  prefix: currencySymbol(widget.currency),
+                  value: price.isEmpty ? shown('0,00') : shown(price),
+                  active: !onName && onPrice,
+                  onTap: () => focus(true),
+                ),
+              ),
+              sendAction(S.addItem, saving ? null : save),
+            ],
+          ),
+          SlideSwitcher(
+            index: onName ? 0 : 1,
+            child: onName
+                ? LetterKeypad(controller: name, onDone: () => focus(onPrice))
+                : NumericKeypad(separator: separator, onKey: type),
+          ),
+        ],
+      ),
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: SlideSwitcher(
+              index: mode?.index,
+              child: mode == null
+                  ? content
+                  : Padding(
+                      padding: Pad.tile.copyWith(bottom: 0),
+                      child: content,
+                    ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: Pad.tile,
+          child: picker(
+            const [S.cartManual, S.cartScan],
+            mode?.index ?? -1,
+            (i) => select(_Mode.values[i]),
+          ),
+        ),
+      ],
+    );
+  }
 }

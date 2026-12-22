@@ -176,8 +176,8 @@ ThemeData formTheme(BuildContext context, Color accent) {
   );
 }
 
-ThemeData cartTheme(BuildContext context) {
-  final theme = formTheme(context, InkTone.cartAccent);
+ThemeData cartTheme(BuildContext context, [Color accent = InkTone.red]) {
+  final theme = formTheme(context, accent);
   if (theme.brightness == Brightness.dark) return theme;
   final ink = theme.colorScheme.onSurface;
   return theme.copyWith(

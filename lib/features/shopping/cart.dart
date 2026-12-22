@@ -47,6 +47,18 @@ class CartLine {
       throw ArgumentError();
     }
   }
+  CartLine withUnits(int value) => CartLine(
+    name,
+    1,
+    price,
+    milli: value,
+    id: id,
+    created: created,
+    barcode: barcode,
+    format: format,
+    weight: weight,
+    expense: expense,
+  );
   String get quantity =>
       '${units ~/ 1000},${(units % 1000).toString().padLeft(3, '0')}'
           .replaceFirst(RegExp(r',?0+$'), '');

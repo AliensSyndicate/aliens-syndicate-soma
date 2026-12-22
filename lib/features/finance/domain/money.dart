@@ -52,6 +52,9 @@ NumberFormat _format(String currency) => _formats.putIfAbsent(
   () => NumberFormat('#,##0.00', _currencyFormats[currency]?.locale ?? 'pt_BR'),
 );
 
+String decimalSeparator(String currency) =>
+    _format(currency).symbols.DECIMAL_SEP;
+
 String moneyDigits(int cents, String currency) =>
     _format(currency).format(cents / 100);
 String money(int cents, [String currency = 'BRL']) =>

@@ -24,7 +24,7 @@ class Calculators extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => Theme(
-    data: cartTheme(context),
+    data: cartTheme(context, InkTone.lime),
     child: mode < 0
         ? Column(
             spacing: Gap.l,

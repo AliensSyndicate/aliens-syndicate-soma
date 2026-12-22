@@ -63,61 +63,50 @@ class CartRow extends StatelessWidget {
   );
 }
 
-/// Colunas do extrato: o nome ocupa mais espaço; os números ficam alinhados à direita.
-Widget cartColumns(List<Widget> cells) => Row(
-  children: [
-    for (final (i, cell) in cells.indexed)
-      Expanded(
-        flex: i == 0 ? 4 : 2,
-        child: Align(
-          alignment: i == 0 ? Alignment.centerLeft : Alignment.centerRight,
-          child: cell,
-        ),
-      ),
-  ],
-);
-
-/// Cabeçalho da tabela de itens, com a mesma divisão de colunas das linhas.
-class CartTableHeader extends StatelessWidget {
-  const CartTableHeader({super.key});
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: Gap.xs,
-    children: [
-      cartColumns([
-        AppText(S.colItem, style: Type.small, muted: true),
-        AppText(S.colPrice, style: Type.small, muted: true),
-        AppText(S.colUnit, style: Type.small, muted: true),
-        AppText(S.colTotal, style: Type.small, muted: true),
-      ]),
-      const Divider(),
-    ],
-  );
-}
-
-/// Item do carrinho em uma linha, como no extrato.
 class CartItemLine extends StatelessWidget {
   final String name, quantity, unit, total;
-  final VoidCallback onTap;
+  final VoidCallback decrease, increase;
+  // Quantidade zerada, ainda à espera de sair da lista.
+  final bool pending;
   const CartItemLine({
     super.key,
     required this.name,
     required this.quantity,
     required this.unit,
     required this.total,
-    required this.onTap,
+    required this.decrease,
+    required this.increase,
+    required this.pending,
   });
   @override
-  Widget build(BuildContext context) => RowCard(
-    first: false,
-    last: false,
-    plain: true,
-    onTap: onTap,
-    child: cartColumns([
-      AppText(name),
-      AppText(unit, style: Type.small, muted: true),
-      AppText(quantity, style: Type.small, muted: true),
-      digits(total, style: Type.body, color: context.ink),
-    ]),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        spacing: Gap.s,
+        children: [
+          Expanded(child: AppText(name, style: Type.lead)),
+          digits(total, style: Type.lead),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(child: AppText(unit, style: Type.small, muted: true)),
+          action(S.reduceItem, Symbols.minus, pending ? null : decrease),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: Dim.tap),
+            child: AppText(
+              quantity,
+              textAlign: TextAlign.center,
+              style: pending
+                  ? Type.body.copyWith(color: context.error)
+                  : Type.body,
+            ),
+          ),
+          action(S.increaseItem, Symbols.add, increase),
+        ],
+      ),
+      const Divider(),
+    ],
   );
 }

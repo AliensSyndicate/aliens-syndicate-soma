@@ -7,6 +7,8 @@ abstract final class Symbols {
   static const home = HugeIcons.strokeRoundedHome01;
   static const calendar = HugeIcons.strokeRoundedCalendar03;
   static const wallet = HugeIcons.strokeRoundedWallet02;
+  static const minus = HugeIcons.strokeRoundedMinusSign;
+  static const eraseDigit = HugeIcons.strokeRoundedArrowTurnBackward;
   static const scan = HugeIcons.strokeRoundedBarcodeScan;
   static const cart = HugeIcons.strokeRoundedShoppingCart02;
   static const tools = HugeIcons.strokeRoundedCalculator01;

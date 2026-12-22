@@ -593,6 +593,9 @@ void main() {
     expect(store.book.series, isEmpty);
   });
   testWidgets('Carrinho guarda itens e despesas só localmente', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(400, 850);
+    addTearDown(t.view.reset);
     final carts = CartStore();
     await t.pumpWidget(Soma(store, carts: carts));
     await t.pumpAndSettle();
@@ -609,9 +612,37 @@ void main() {
     await t.tap(find.text(S.save));
     await t.pumpAndSettle();
 
-    await t.enterText(find.byKey(const ValueKey(S.itemName)), 'Arroz');
-    await t.enterText(find.byKey(const ValueKey(S.quantity)), '2');
-    await t.enterText(find.byKey(const ValueKey(S.unitPrice)), '3,50');
+    await t.ensureVisible(find.byKey(const ValueKey(S.itemName)));
+    await t.tap(find.byKey(const ValueKey(S.itemName)));
+    await t.pumpAndSettle();
+    for (final k in 'Arroz'.split('')) {
+      final key = find.descendant(
+        of: find.byType(LetterKeypad),
+        matching: find.text(k),
+      );
+      await t.ensureVisible(key);
+      await t.pumpAndSettle();
+      await t.tap(key);
+      await t.pumpAndSettle();
+    }
+    for (final (field, value) in [(S.quantity, '2'), (S.unitPrice, '3,50')]) {
+      await t.ensureVisible(find.byKey(ValueKey(field)));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(ValueKey(field)));
+      await t.pumpAndSettle();
+      for (final k in value.split('')) {
+        final key = find.descendant(
+          of: find.byType(NumericKeypad),
+          matching: find.text(k),
+        );
+        await t.ensureVisible(key);
+        await t.pumpAndSettle();
+        await t.tap(key);
+        await t.pumpAndSettle();
+      }
+    }
+    await t.ensureVisible(find.byTooltip(S.addItem));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.addItem));
     await t.pumpAndSettle();
     expect(find.text('Arroz'), findsOneWidget);
