@@ -40,6 +40,23 @@ void main() {
       expect(center.dy, closeTo((tabs.bottom + menu.top) / 2, Gap.s));
     }
   });
+  testWidgets('Calculadoras alinha o título com Lançamentos e Carrinhos', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    Future<Offset> position(String title) async {
+      await t.tap(find.byTooltip(title));
+      await t.pumpAndSettle();
+      return t.getTopLeft(find.text(title));
+    }
+
+    final entries = await position(S.accounts);
+    expect(await position(S.tabs[3]), entries);
+    expect(await position(S.tools), entries);
+    expect(find.byTooltip(S.settings), findsNothing);
+  });
+
   testWidgets('Busca global encontra registros e abre o carrinho do item', (
     t,
   ) async {

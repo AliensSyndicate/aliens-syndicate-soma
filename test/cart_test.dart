@@ -160,6 +160,28 @@ void main() {
   }
 
   Finder input(String s) => find.byKey(ValueKey(s));
+  testWidgets('Menu aparece na lista e libera espaço no carrinho aberto', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store, carts: carts));
+    await t.pumpAndSettle();
+    await tap(t, find.byTooltip(S.tabs[3]));
+    final menu = find.byType(TabBarMenu);
+    final bottom = t.getBottomLeft(menu).dy;
+    await tap(t, find.text(cart.name));
+    expect(menu, findsNothing);
+    final card = t.getRect(find.byType(FrostedBar));
+    expect(card.bottom, bottom);
+    expect(card.left, Gap.l);
+    expect(
+      card.right,
+      t.view.physicalSize.width / t.view.devicePixelRatio - Gap.l,
+    );
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(menu, findsOneWidget);
+  });
+
   testWidgets('Criar dois carrinhos, alternar e manter listas independentes', (
     t,
   ) async {

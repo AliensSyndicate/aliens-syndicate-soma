@@ -358,7 +358,13 @@ class ShellState extends State<Shell>
     return PageFrame(
       header: switch (tab) {
         2 || 3 => const SizedBox.shrink(),
-        4 when calculator < 0 => const PageHeader(title: S.tools),
+        4 when calculator < 0 => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Dim.entriesHeader),
+          child: const Center(
+            heightFactor: 1,
+            child: PageHeader(title: S.tools),
+          ),
+        ),
         4 => Padding(
           padding: Pad.sheetHeader,
           child: Row(

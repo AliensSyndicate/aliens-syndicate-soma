@@ -1,1 +1,7 @@
-{"indexes":[],"fieldOverrides":[]}
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "entries", "fieldPath": "payload", "indexes": [] },
+    { "collectionGroup": "data", "fieldPath": "payload", "indexes": [] }
+  ]
+}

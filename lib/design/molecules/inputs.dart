@@ -21,6 +21,7 @@ Widget field(
   int? maxLength,
   int? maxLines,
   List<TextInputFormatter>? formatters,
+  TextInputType? keyboard,
 }) {
   final mask = currency == null ? null : MoneyFormatter(currency);
   return LabeledInput(
@@ -36,12 +37,15 @@ Widget field(
       initialValue: mask?.display(controller.text),
       inputFormatters: mask == null ? formatters : [mask],
       selectAllOnFocus: mask == null ? null : true,
-      keyboardType: mask != null
-          ? TextInputType.number
-          : number || integer
-          ? TextInputType.numberWithOptions(decimal: !integer)
-          : TextInputType.text,
-      textCapitalization: number || integer
+      autocorrect: keyboard == null && !obscure,
+      keyboardType:
+          keyboard ??
+          (mask != null
+              ? TextInputType.number
+              : number || integer
+              ? TextInputType.numberWithOptions(decimal: !integer)
+              : TextInputType.text),
+      textCapitalization: number || integer || obscure || keyboard != null
           ? TextCapitalization.none
           : TextCapitalization.sentences,
       textInputAction: TextInputAction.next,

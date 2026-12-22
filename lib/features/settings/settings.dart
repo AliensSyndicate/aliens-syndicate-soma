@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../design/ui.dart';
 import '../auth/account.dart';
+import '../auth/forms.dart';
 import '../finance/data/store.dart';
 import '../finance/domain/money.dart';
+
+const privacyPolicyUrl = 'https://alienssyndicate.com/apps/soma/policy';
 
 class Settings extends StatelessWidget {
   final Store store;
@@ -38,6 +42,13 @@ class Settings extends StatelessWidget {
       }
     }
 
+    void open(String title, Widget child) {
+      // A sheet atual fecha antes, então a próxima usa o contexto do Navigator.
+      final host = Navigator.of(context).context;
+      Navigator.pop(context);
+      sheet(host, title: title, child: child);
+    }
+
     return stack([
       if (user != null) ...[
         heading(user.displayName ?? user.email ?? S.settings),
@@ -56,8 +67,26 @@ class Settings extends StatelessWidget {
         primary(S.loginGoogle, () => auth(false)),
         if (const bool.fromEnvironment("APPLE_LOGIN"))
           outlineAction(onPressed: () => auth(true), title: S.loginApple),
-      ] else
+        outlineAction(
+          onPressed: () => open(S.loginEmail, EmailForm(account!)),
+          title: S.loginEmail,
+        ),
+      ] else ...[
         textAction(onPressed: () => auth(null), title: S.logout),
+        textAction(
+          onPressed: () =>
+              open(S.deleteAccount, DeleteAccountForm(account!, sync!, store)),
+          title: S.deleteAccount,
+          destructive: true,
+        ),
+      ],
+      textAction(
+        onPressed: () => launchUrl(
+          Uri.parse(privacyPolicyUrl),
+          mode: LaunchMode.externalApplication,
+        ),
+        title: S.privacy,
+      ),
     ]);
   }
 }
@@ -69,11 +98,10 @@ Future<void> resolve(BuildContext context, Sync sync) async {
     child: stack([
       const AppText(S.chooseVersion),
       for (final r in Resolution.values)
-        if (const bool.fromEnvironment("APPLE_LOGIN"))
-          outlineAction(
-            onPressed: () => Navigator.pop(context, r),
-            title: r == Resolution.device ? S.device : S.remote,
-          ),
+        outlineAction(
+          onPressed: () => Navigator.pop(context, r),
+          title: r == Resolution.device ? S.device : S.remote,
+        ),
     ]),
   );
   if (choice != null &&

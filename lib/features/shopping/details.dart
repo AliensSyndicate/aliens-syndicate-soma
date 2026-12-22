@@ -201,20 +201,22 @@ class _CartDetailsState extends State<CartDetails> {
                             ? Dim.keyboardBarFraction
                             : Dim.cartBarFraction),
                   ),
-                  child: FrostedBar(
-                    floating: true,
-                    child: SingleChildScrollView(
-                      // Com o teclado, ancora na base para o botão de adicionar não sumir.
-                      reverse: keyboard,
-                      padding: Pad.page,
-                      child: ProductBar(widget.carts, widget.currency, update),
+                  child: Padding(
+                    padding: Pad.page.copyWith(top: 0, bottom: 0),
+                    child: FrostedBar(
+                      floating: true,
+                      child: SingleChildScrollView(
+                        // Com o teclado, ancora na base para o botão de adicionar não sumir.
+                        reverse: keyboard,
+                        padding: Pad.page,
+                        child: ProductBar(widget.carts, widget.currency, update),
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          bottomNavigationBar: keyboard ? null : MenuScope.of(context),
         ),
       );
     },

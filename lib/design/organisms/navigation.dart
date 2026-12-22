@@ -411,7 +411,7 @@ class FrostedBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => floating
-      ? _Frosted(borderRadius: Corners.panel, openBottom: true, child: child)
+      ? _Frosted(borderRadius: Corners.panel, child: child)
       : _Frosted(bar: true, child: child);
 }
 
@@ -419,12 +419,11 @@ class FrostedBar extends StatelessWidget {
 class _Frosted extends StatelessWidget {
   final Widget child;
   final BorderRadius? borderRadius;
-  final bool bar, openBottom;
+  final bool bar;
   const _Frosted({
     required this.child,
     this.borderRadius,
     this.bar = false,
-    this.openBottom = false,
   });
 
   @override
@@ -432,22 +431,6 @@ class _Frosted extends StatelessWidget {
     final edge =
         Theme.of(context).inputDecorationTheme.enabledBorder?.borderSide ??
         const BorderSide(color: InkTone.border, width: Lines.field);
-    if (openBottom) {
-      final radius = borderRadius!.topLeft.x;
-      return ClipRRect(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: CustomPaint(
-            foregroundPainter: _OpenEdgePainter(edge, radius),
-            child: Material(
-              color: context.surface.withValues(alpha: 0.6),
-              child: child,
-            ),
-          ),
-        ),
-      );
-    }
     final clipped = BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
       child: Material(
@@ -463,38 +446,4 @@ class _Frosted extends StatelessWidget {
         ? ClipRect(child: clipped)
         : ClipRRect(borderRadius: borderRadius!, child: clipped);
   }
-}
-
-/// Contorno sem a base: topo arredondado e laterais, que descem até a borda de baixo da barra.
-class _OpenEdgePainter extends CustomPainter {
-  final BorderSide edge;
-  final double radius;
-  const _OpenEdgePainter(this.edge, this.radius);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final inset = edge.width / 2;
-    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, size.height));
-    final rect = Rect.fromLTRB(
-      inset,
-      inset,
-      size.width - inset,
-      size.height + radius,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(
-        rect,
-        topLeft: Radius.circular(radius),
-        topRight: Radius.circular(radius),
-      ),
-      Paint()
-        ..color = edge.color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = edge.width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_OpenEdgePainter old) =>
-      old.edge != edge || old.radius != radius;
 }

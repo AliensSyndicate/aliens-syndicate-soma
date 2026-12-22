@@ -12,7 +12,44 @@
           "package_name": "com.alienssyndicate.soma"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "343999995436-12m7gkdjjph6nmb6bdov39706l38c1mt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alienssyndicate.soma",
+            "certificate_hash": "fb3d4e6c831bbc11c132b701c748c167f38ade5d"
+          }
+        },
+        {
+          "client_id": "343999995436-7sbdq8a8dllbtqomgjonfc3jg64qb2ch.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alienssyndicate.soma",
+            "certificate_hash": "06e7c7ccf3a14de726f2903903c180241c27caec"
+          }
+        },
+        {
+          "client_id": "343999995436-q6rhu60q27n1c713cp15ves7los2589k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alienssyndicate.soma",
+            "certificate_hash": "95ddfb1296b50c623b35cf20fa90046457601915"
+          }
+        },
+        {
+          "client_id": "343999995436-q9b1eli92e61m9nmjre7pqols5og1ppp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alienssyndicate.soma",
+            "certificate_hash": "a6ed3cfedb5727ed7f0d96ef1d79583d6807a1ec"
+          }
+        },
+        {
+          "client_id": "343999995436-j1f2b0fchissrf2kk4s260u0a66n3qbc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC5fda3zoeamu8MMI5xE_25BmmWsMBxA6Q"
@@ -20,7 +57,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "343999995436-j1f2b0fchissrf2kk4s260u0a66n3qbc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "343999995436-ikpqolnjtlc413rs338j9ij1245gjkvu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.alienssyndicate.soma"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,4 +1,5 @@
-// Registro removido fica vazio, porque as regras não permitem apagar documentos.
+// Registro removido fica vazio, para a remoção chegar aos outros aparelhos.
+// Documentos só são apagados na exclusão da conta.
 // O conteúdo financeiro é validado pelo app, não pelo servidor.
 // users/{uid}/data/ledger é o caminho antigo, só leitura, usado na migração.
 rules_version = '2';
@@ -33,8 +34,9 @@ service cloud.firestore {
       allow update: if isOwner(uid) && uidUnchanged() && uidNotModified()
         && isValidUser(request.resource.data,uid)
         && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(uid);
       match /data/ledger {
-        allow get: if isOwner(uid);
+        allow get, delete: if isOwner(uid);
       }
     }
     function validCard(d, uid) {
@@ -53,18 +55,21 @@ service cloud.firestore {
         && (!d.keys().hasAny(['numberEnc']) || bounded(d.numberEnc,512));
     }
     match /creditCards/{id} {
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
       allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
       allow create: if isAuthenticated() && validCard(request.resource.data, request.auth.uid);
       allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
         && validCard(request.resource.data, request.auth.uid);
     }
     match /accounts/{id} {
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
       allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
       allow create: if isAuthenticated() && validAccount(request.resource.data, request.auth.uid);
       allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
         && validAccount(request.resource.data, request.auth.uid);
     }
     match /entries/{id} {
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
       allow read: if isAuthenticated() && (resource == null || resource.data.uid == request.auth.uid);
       allow create: if isAuthenticated() && isValidEntry(request.resource.data, request.auth.uid)
         && request.resource.data.revision == 1;

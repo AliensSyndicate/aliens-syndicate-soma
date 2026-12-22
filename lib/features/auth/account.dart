@@ -4,8 +4,11 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:crypto/crypto.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../finance/data/attachments.dart';
 import '../finance/data/entry_codec.dart';
 import '../finance/data/store.dart';
 import '../finance/domain/ledger.dart';
@@ -24,6 +27,64 @@ class Account {
       final user = await GoogleSignIn.instance.authenticate();
       await FirebaseAuth.instance.signInWithCredential(
         GoogleAuthProvider.credential(idToken: user.authentication.idToken),
+      );
+    }
+  }
+
+  Future<void> emailLogin(
+    String email,
+    String password, {
+    required bool create,
+  }) async {
+    final auth = FirebaseAuth.instance;
+    if (create) {
+      await auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+    } else {
+      await auth.signInWithEmailAndPassword(email: email, password: password);
+    }
+  }
+
+  Future<void> resetPassword(String email) =>
+      FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+
+  /// Apaga nuvem, dados da conta neste aparelho e, por último, o login.
+  Future<void> delete(Sync sync, Store store, {String password = ''}) async {
+    final user = sync.user;
+    await _reauthenticate(user, password);
+    await sync.erase();
+    final files = [
+      for (final series in store.book.series)
+        for (final bill in [series.base, ...series.exceptions.values.nonNulls])
+          ...bill.attachments,
+    ];
+    for (final file in files) {
+      await deleteAttachment(file);
+    }
+    await store.box.clear();
+    await store.reminders?.plugin.cancelAll();
+    final carts = 'carts_uid_${sha256.convert(utf8.encode(user.uid))}';
+    await Hive.deleteBoxFromDisk(carts);
+    await user.delete();
+    if (_google != null) await GoogleSignIn.instance.signOut();
+  }
+
+  /// O Firebase só apaga o login de quem acabou de se autenticar.
+  Future<void> _reauthenticate(User user, String password) async {
+    final providers = user.providerData.map((p) => p.providerId);
+    if (providers.contains('google.com')) {
+      await (_google ??= GoogleSignIn.instance.initialize());
+      final google = await GoogleSignIn.instance.authenticate();
+      await user.reauthenticateWithCredential(
+        GoogleAuthProvider.credential(idToken: google.authentication.idToken),
+      );
+    } else if (providers.contains('apple.com')) {
+      await user.reauthenticateWithProvider(AppleAuthProvider());
+    } else {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
       );
     }
   }
@@ -47,7 +108,7 @@ Direction compare(String base, String local, String remote) {
   return Direction.conflict;
 }
 
-/// Remoção grava registro vazio, porque as regras não permitem apagar documentos.
+/// Remoção grava registro vazio, para chegar aos outros aparelhos.
 class Sync {
   final User user;
   final Store store;
@@ -64,6 +125,38 @@ class Sync {
   String? conflictRemote, conflictLocal;
   final Set<String> _published = {};
   Sync(this.user, this.store);
+
+  /// Para a sincronização e apaga todos os documentos da conta.
+  Future<void> erase() async {
+    close();
+    while (busy) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    try {
+      const server = GetOptions(source: Source.server);
+      final refs = [
+        for (final name in ['entries', 'creditCards', 'accounts'])
+          ...(await FirebaseFirestore.instance
+                  .collection(name)
+                  .where('uid', isEqualTo: user.uid)
+                  .get(server))
+              .docs
+              .map((d) => d.reference),
+        legacyRef,
+        profile,
+      ];
+      // O Firestore aceita no máximo 500 operações por lote.
+      for (var i = 0; i < refs.length; i += 500) {
+        final batch = FirebaseFirestore.instance.batch();
+        refs.skip(i).take(500).forEach(batch.delete);
+        await batch.commit();
+      }
+    } catch (_) {
+      closed = false;
+      start();
+      rethrow;
+    }
+  }
 
   String docId(String key) => key == settingsKey ? '${user.uid}_settings' : key;
   String keyOf(String id) => id == '${user.uid}_settings' ? settingsKey : id;
