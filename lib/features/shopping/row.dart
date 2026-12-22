@@ -143,7 +143,12 @@ class CartItemLine extends StatelessWidget {
       ),
       quantity: Row(
         children: [
-          squareAction(S.reduceItem, Symbols.minus, pending ? null : decrease),
+          squareAction(
+            S.reduceItem,
+            Symbols.minus,
+            pending ? null : decrease,
+            tone: (context) => context.error,
+          ),
           Expanded(
             child: AppText(
               quantity,
@@ -153,7 +158,12 @@ class CartItemLine extends StatelessWidget {
                   : Type.itemLabel,
             ),
           ),
-          squareAction(S.increaseItem, Symbols.add, increase),
+          squareAction(
+            S.increaseItem,
+            Symbols.add,
+            increase,
+            tone: (context) => context.success,
+          ),
         ],
       ),
     ),

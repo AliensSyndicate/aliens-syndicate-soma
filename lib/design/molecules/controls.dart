@@ -21,31 +21,49 @@ Widget primary(
   ),
 );
 
-/// Botão secundário quadrado, só com o ícone, na cor do tema da tela.
-Widget squareAction(String tooltip, Glyph glyph, VoidCallback? onTap) =>
-    Builder(
-      builder: (context) {
-        final accent = onTap == null
-            ? InkTone.border
-            : Theme.of(context).colorScheme.primary;
-        return Tooltip(
-          message: tooltip,
-          child: OutlinedButton(
-            onPressed: onTap,
-            style: OutlinedButton.styleFrom(
-              padding: Pad.none,
-              // Sem folga de toque, a borda visível coincide com a coluna.
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              minimumSize: const Size.square(Dim.stepper),
-              fixedSize: const Size.square(Dim.stepper),
-              shape: RoundedRectangleBorder(borderRadius: Corners.field),
-              side: BorderSide(color: accent, width: Lines.thin),
+/// Moldura de botão do projeto: borda cinza, base mais grossa e cantos arredondados.
+BoxDecoration _boxFrame() => BoxDecoration(
+  borderRadius: Corners.field,
+  border: const Border(
+    top: BorderSide(color: InkTone.border, width: Lines.thin),
+    left: BorderSide(color: InkTone.border, width: Lines.thin),
+    right: BorderSide(color: InkTone.border, width: Lines.thin),
+    bottom: BorderSide(color: InkTone.border, width: Gap.xs),
+  ),
+);
+
+/// Botão quadrado só com o ícone, com a moldura do anexar. [tone] colore o ícone quando ativo.
+Widget squareAction(
+  String tooltip,
+  Glyph glyph,
+  VoidCallback? onTap, {
+  Color Function(BuildContext context)? tone,
+}) => Builder(
+  builder: (context) {
+    final accent = onTap == null
+        ? InkTone.border
+        : tone?.call(context) ?? context.secondary;
+    return Tooltip(
+      message: tooltip,
+      child: DecoratedBox(
+        decoration: _boxFrame(),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: Corners.field,
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: Dim.stepper,
+              child: Center(
+                child: Mark(glyph, color: accent, size: TypeSize.lead),
+              ),
             ),
-            child: Mark(glyph, color: accent, size: TypeSize.lead),
           ),
-        );
-      },
+        ),
+      ),
     );
+  },
+);
 
 /// Dá a todos os ícones de um cabeçalho a mesma cor do botão de fechar.
 Widget toned(Color color, List<Widget> actions) => IconButtonTheme(
@@ -130,15 +148,7 @@ Widget boxAction({
 }) => Align(
   alignment: Alignment.centerLeft,
   child: DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: Corners.field,
-      border: const Border(
-        top: BorderSide(color: InkTone.border, width: Lines.thin),
-        left: BorderSide(color: InkTone.border, width: Lines.thin),
-        right: BorderSide(color: InkTone.border, width: Lines.thin),
-        bottom: BorderSide(color: InkTone.border, width: Gap.xs),
-      ),
-    ),
+    decoration: _boxFrame(),
     child: Material(
       type: MaterialType.transparency,
       child: InkWell(
