@@ -153,7 +153,7 @@ class _EntryTileState extends State<_EntryTile> {
 
   @override
   Widget build(BuildContext context) {
-    final b = widget.registry ? item.series.base : item.bill;
+    final b = item.bill;
     final status = item.status(today);
     final tone = b.income ? context.success : context.error;
     final overdue = item.overdue(today);

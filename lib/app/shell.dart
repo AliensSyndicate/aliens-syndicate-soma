@@ -369,10 +369,7 @@ class ShellState extends State<Shell>
           padding: Pad.sheetHeader,
           child: Row(
             children: [
-              closeAction(
-                onPressed: () => setState(() => calculation = -1),
-                color: context.secondary,
-              ),
+              closeAction(onPressed: () => setState(() => calculation = -1)),
               Expanded(child: Text(S.modes[calculator], style: Type.heading)),
             ],
           ),

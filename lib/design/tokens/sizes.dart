@@ -1,5 +1,4 @@
 abstract final class Dim {
-  static const int fitOptions = 8;
   static const double icon = 22,
           // A seta ocupa 12 das 24 unidades do ícone, mais o traço.
           inputArrow =

@@ -5,7 +5,8 @@ import '../foundation.dart';
 
 class EmptyState extends StatelessWidget {
   final Widget? action;
-  const EmptyState({super.key, this.action});
+  final String message;
+  const EmptyState({super.key, this.action, this.message = S.emptyState});
 
   @override
   Widget build(BuildContext context) => Center(
@@ -21,7 +22,7 @@ class EmptyState extends StatelessWidget {
             excludeFromSemantics: true,
           ),
           Text(
-            S.emptyState,
+            message,
             style: Type.body.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

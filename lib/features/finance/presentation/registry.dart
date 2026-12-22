@@ -139,7 +139,7 @@ class _NewCardPageState extends State<NewCardPage> {
   @override
   Widget build(BuildContext context) {
     return PageFrame(
-      header: TitleHeader(S.card),
+      header: CloseHeader(S.newCard),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.s,
@@ -292,7 +292,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
   @override
   Widget build(BuildContext context) {
     return PageFrame(
-      header: TitleHeader(S.newAccount),
+      header: CloseHeader(S.newAccount),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.s,

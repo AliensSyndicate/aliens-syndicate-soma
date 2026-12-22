@@ -24,6 +24,7 @@ void main() {
   Future<void> pump(
     WidgetTester t, {
     Frequency frequency = Frequency.once,
+    int filter = 0,
   }) async {
     final today = day(DateTime.now());
     await store.write(
@@ -43,6 +44,7 @@ void main() {
                 (_) {},
                 (o) => openEntry(context, store, o),
                 (_) async => false,
+                filter: filter,
               ),
             ),
           ),
@@ -92,5 +94,18 @@ void main() {
     await t.tap(find.text(S.undo));
     await t.pumpAndSettle();
     expect(store.book.series, hasLength(1));
+  });
+
+  testWidgets('Cadastros mostram o nome editado sem sair da tela', (t) async {
+    await pump(t, frequency: Frequency.monthly, filter: 2);
+    await t.tap(find.text('Aluguel'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey(S.name)), 'Aluguel 2');
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, S.edit));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.scope[Scope.current.index]));
+    await t.pumpAndSettle();
+    expect(find.text('Aluguel 2'), findsOneWidget);
   });
 }

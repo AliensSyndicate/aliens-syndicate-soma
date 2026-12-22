@@ -19,7 +19,7 @@ Future<TimeOfDay?> timeSheet(
     title: title,
     barrierColor: barrierColor,
     // A rolagem vertical do relógio precisa ficar livre do gesto de fechar.
-    size: SheetSize.full,
+    headerDragOnly: true,
     child: Builder(
       builder: (c) => stack([
         SizedBox(

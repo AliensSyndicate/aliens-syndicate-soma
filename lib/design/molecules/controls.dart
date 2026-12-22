@@ -107,16 +107,13 @@ Widget textAction({
   child: destructive ? ErrorLabel(title) : Text(title),
 );
 
-/// Botão de fechar do cabeçalho das sheets, com o mesmo ícone e cor em todo o app.
-Widget closeAction({
-  required VoidCallback? onPressed,
-  Color? color,
-  String? tooltip,
-}) => IconButton(
-  tooltip: tooltip ?? S.close,
-  onPressed: onPressed,
-  icon: Mark(Symbols.close, color: color ?? InkTone.border),
-);
+/// Botão de fechar de telas e sheets, com o mesmo ícone e cor em todo o app.
+Widget closeAction({required VoidCallback? onPressed, String? tooltip}) =>
+    IconButton(
+      tooltip: tooltip ?? S.close,
+      onPressed: onPressed,
+      icon: const Mark(Symbols.close, color: InkTone.border),
+    );
 
 /// Ação em texto com o tamanho do título do cabeçalho, na cor primária.
 Widget captionAction({

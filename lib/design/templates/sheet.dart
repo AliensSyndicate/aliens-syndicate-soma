@@ -4,17 +4,16 @@ import '../foundation.dart';
 import '../organisms/navigation.dart';
 import '../molecules/controls.dart';
 
-/// `fit` ocupa a altura do conteúdo e fecha ao arrastar em qualquer lugar.
-/// `full` sobe até o topo, com margem superior igual à barra de status, e
-/// fecha ao arrastar somente pelo header.
-enum SheetSize { fit, full }
-
-/// Fecha pelo cabeçalho ou pelo toque no fundo escurecido.
+/// Ocupa a altura do conteúdo, até o topo. Fecha ao arrastar pelo cabeçalho ou,
+/// se o conteúdo não rolar, por qualquer lugar. [headerDragOnly] reserva o
+/// arraste vertical para o conteúdo.
 Future<T?> sheet<T>(
   BuildContext context, {
   required String title,
   required Widget child,
-  SheetSize size = SheetSize.fit,
+  Widget? top,
+  Widget? action,
+  bool headerDragOnly = false,
   Color barrierColor = InkTone.scrim,
 }) {
   final localTheme = Theme.of(context);
@@ -31,8 +30,10 @@ Future<T?> sheet<T>(
         data: localTheme,
         child: _Sheet(
           title: title,
-          size: size,
+          headerDragOnly: headerDragOnly,
           animation: animation,
+          top: top,
+          action: action,
           child: child,
         ),
       ),
@@ -54,13 +55,16 @@ Widget stack(List<Widget> children) => Column(
 
 class _Sheet extends StatefulWidget {
   final String title;
-  final SheetSize size;
+  final bool headerDragOnly;
   final Animation<double> animation;
+  final Widget? top, action;
   final Widget child;
   const _Sheet({
     required this.animation,
     required this.title,
-    required this.size,
+    required this.headerDragOnly,
+    required this.top,
+    required this.action,
     required this.child,
   });
 
@@ -80,7 +84,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   Duration _at = Duration.zero;
   bool _dragging = false;
 
-  bool get _full => widget.size == SheetSize.full;
+  bool _scrolls = false;
 
   @override
   void dispose() {
@@ -142,7 +146,6 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final full = _full;
 
     final header = Padding(
       padding: Pad.sheetHeader,
@@ -160,30 +163,48 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
+          ?widget.action,
         ],
       ),
     );
-    final body = SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      padding: Pad.sheetBody,
-      child: widget.child,
+    // Com rolagem, o arraste no corpo é da lista, e não do fechamento.
+    final body = Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (e) {
+        if (!widget.headerDragOnly && !_scrolls) _down(e);
+      },
+      onPointerMove: _move,
+      onPointerUp: (e) => _release(e, cancelled: false),
+      onPointerCancel: (e) => _release(e, cancelled: true),
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) {
+          if (n.depth == 0) _scrolls = n.metrics.maxScrollExtent > 0;
+          return false;
+        },
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          padding: Pad.sheetBody,
+          child: widget.child,
+        ),
+      ),
     );
 
-    final content = SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: full ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          full ? _grab(header) : header,
-          if (full) Expanded(child: body) else Flexible(child: body),
-        ],
-      ),
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _grab(header),
+        if (widget.top != null)
+          Padding(padding: Pad.sheetTop, child: widget.top),
+        Flexible(child: body),
+      ],
     );
-    final panel = Material(
+    // Mesmo cartão flutuante da barra de inserir itens do carrinho.
+    final panel = FrostedBar(
       key: const ValueKey('sheet'),
-      color: context.base,
-      child: full ? content : _grab(content),
+      floating: true,
+      tint: 0.4,
+      child: content,
     );
 
     // A distância da transição é a altura do painel, inclusive no modo fit.
@@ -205,9 +226,14 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
             ),
             child: Padding(
               padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: Dim.rail),
-                child: panel,
+              child: Padding(
+                padding: Pad.sheetMargin.copyWith(
+                  bottom: Pad.sheetMargin.bottom + media.padding.bottom,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: Dim.rail),
+                  child: panel,
+                ),
               ),
             ),
           ),

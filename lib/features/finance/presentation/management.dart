@@ -83,9 +83,8 @@ class _ManagementState extends State<Management> {
     }
     final names = bySeries.values.toList()
       ..sort(
-        (a, b) => a.series.base.name.toLowerCase().compareTo(
-          b.series.base.name.toLowerCase(),
-        ),
+        (a, b) =>
+            a.bill.name.toLowerCase().compareTo(b.bill.name.toLowerCase()),
       );
 
     AnimatedItem list(

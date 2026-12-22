@@ -6,11 +6,13 @@ class Pill extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onPressed;
+  final Glyph? icon;
   const Pill(
     this.label, {
     super.key,
     required this.selected,
     required this.onPressed,
+    this.icon,
   });
 
   @override
@@ -31,7 +33,19 @@ class Pill extends StatelessWidget {
           textStyle: Type.lead,
         ),
         onPressed: onPressed,
-        child: Text(label),
+        child: icon == null
+            ? Text(label)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Gap.s,
+                children: [
+                  Mark(
+                    icon!,
+                    color: selected ? InkTone.canvas : InkTone.inputArrow,
+                  ),
+                  Flexible(child: Text(label)),
+                ],
+              ),
       ),
     );
   }

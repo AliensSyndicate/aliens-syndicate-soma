@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../auth/account.dart';
 
 import 'package:flutter/foundation.dart';
@@ -61,7 +63,8 @@ class Store extends ChangeNotifier {
       writing = false;
     }
     afterSave?.call();
-    await schedule();
+    // Reagendar os lembretes é lento e não pode segurar a tela que salvou.
+    unawaited(schedule());
   }
 
   Future<void> schedule() async {

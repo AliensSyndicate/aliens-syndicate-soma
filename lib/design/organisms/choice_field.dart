@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import '../molecules/controls.dart';
+import '../molecules/empty_state.dart';
+import '../molecules/pill.dart';
+import '../../features/finance/data/catalog.dart' show foldText;
 import '../templates/sheet.dart';
 
 /// Botões lado a lado, usados nas abas do Novo lançamento e de Lançamentos.
@@ -64,8 +68,16 @@ class ChoiceField<T extends Object> extends StatelessWidget {
 
   final bool iconInField;
 
-  /// Botão extra na última posição do sheet, para cadastrar um novo item.
-  final String? createLabel;
+  /// Com texto, o sheet ganha um campo fixo no topo que filtra as opções.
+  final String? searchHint;
+
+  /// Mostra as opções como pílulas em vez de linhas.
+  final bool pills;
+
+  /// Substitui as opções por este texto enquanto só existe a opção vazia.
+  final String? emptyText;
+
+  /// Com este callback, o cabeçalho do sheet ganha o botão Criar.
   final VoidCallback? onCreate;
 
   const ChoiceField(
@@ -77,8 +89,10 @@ class ChoiceField<T extends Object> extends StatelessWidget {
     this.icons,
     this.sections,
     this.iconInField = true,
+    this.searchHint,
+    this.pills = false,
+    this.emptyText,
     this.isRequired = false,
-    this.createLabel,
     this.onCreate,
     this.barrierColor = InkTone.scrim,
   });
@@ -102,15 +116,40 @@ class ChoiceField<T extends Object> extends StatelessWidget {
       onTap: () async {
         FocusScope.of(context).unfocus();
         var creating = false;
+        final query = ValueNotifier('');
         final selected = await sheet<T>(
           context,
           title: label,
           barrierColor: barrierColor,
-          size: options.length > Dim.fitOptions
-              ? SheetSize.full
-              : SheetSize.fit,
-          child: Builder(
-            builder: (sheetContext) {
+          action: onCreate == null
+              ? null
+              : Builder(
+                  builder: (sheetContext) => captionAction(
+                    title: S.create,
+                    onPressed: () {
+                      creating = true;
+                      Navigator.pop(sheetContext);
+                    },
+                  ),
+                ),
+          top: searchHint == null
+              ? null
+              : TextField(
+                  style: Type.input,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: searchHint,
+                    prefixIcon: const Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Mark(Symbols.search),
+                    ),
+                  ),
+                  onChanged: (v) => query.value = foldText(v.trim()),
+                ),
+          child: ValueListenableBuilder(
+            valueListenable: query,
+            builder: (sheetContext, text, _) {
               // Linha da lista: borda grossa embaixo, como nas bandeiras de referência.
               Widget row(T key) {
                 final selectedKey = key == value;
@@ -189,28 +228,27 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                 );
               }
 
-              Widget createPill() => TextButton(
-                style: TextButton.styleFrom(
-                  shape: const StadiumBorder(),
-                  padding: Pad.page,
-                  side: BorderSide(color: accent, width: Lines.field),
-                  foregroundColor: accent,
-                  overlayColor: InkTone.transparent,
-                  textStyle: Type.lead,
-                ),
-                onPressed: () {
-                  creating = true;
-                  Navigator.pop(sheetContext);
-                },
-                child: Text(createLabel ?? ''),
-              );
+              final all = sections ?? {'': options.keys.toList()};
+              if (emptyText != null && options.length == 1) {
+                return SizedBox(
+                  width: double.infinity,
+                  child: EmptyState(message: emptyText!),
+                );
+              }
 
-              final groups = sections ?? {'': options.keys.toList()};
+              final groups = {
+                for (final group in all.entries)
+                  group.key: [
+                    for (final key in group.value)
+                      if (foldText(options[key] ?? '').contains(text)) key,
+                  ],
+              }..removeWhere((_, keys) => keys.isEmpty);
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: Gap.l,
                 children: [
+                  if (groups.isEmpty) const EmptyState(),
                   for (final group in groups.entries)
                     Column(
                       mainAxisSize: MainAxisSize.min,
@@ -222,19 +260,27 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                             group.key,
                             style: Type.body.copyWith(color: context.secondary),
                           ),
-                        Column(
-                          spacing: Gap.s,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final key in group.value) row(key),
-                            if (onCreate != null &&
-                                group.key == groups.keys.last)
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: createPill(),
-                              ),
-                          ],
-                        ),
+                        if (pills)
+                          Wrap(
+                            spacing: Gap.s,
+                            runSpacing: Gap.s,
+                            children: [
+                              for (final key in group.value)
+                                Pill(
+                                  options[key] ?? '',
+                                  icon: icons?[key],
+                                  selected: key == value,
+                                  onPressed: () =>
+                                      Navigator.pop(sheetContext, key),
+                                ),
+                            ],
+                          ),
+                        if (!pills)
+                          Column(
+                            spacing: Gap.s,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [for (final key in group.value) row(key)],
+                          ),
                       ],
                     ),
                 ],

@@ -52,8 +52,12 @@ void main() {
       await t.scrollUntilVisible(
         target,
         120,
+        // O campo de busca também tem rolagem própria; vale a da lista.
         scrollable: find.descendant(
-          of: panel,
+          of: find.descendant(
+            of: panel,
+            matching: find.byType(SingleChildScrollView),
+          ),
           matching: find.byType(Scrollable),
         ),
       );

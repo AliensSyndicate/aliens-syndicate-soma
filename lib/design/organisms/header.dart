@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import '../molecules/controls.dart';
 
 class PageHeader extends StatelessWidget {
   final String title, name;
@@ -77,6 +78,27 @@ class TitleHeader extends StatelessWidget {
             ),
         ],
       ),
+    ),
+  );
+}
+
+/// Cabeçalho das telas de cadastro: X para fechar e título ao lado.
+class CloseHeader extends StatelessWidget {
+  final String title;
+  const CloseHeader(this.title, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: Pad.sheetHeader,
+    child: Row(
+      children: [
+        closeAction(onPressed: () => Navigator.pop(context)),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: Type.heading),
+          ),
+        ),
+      ],
     ),
   );
 }

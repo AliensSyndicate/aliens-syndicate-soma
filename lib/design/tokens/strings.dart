@@ -215,6 +215,7 @@ abstract final class S {
       nameTaken = 'Já existe um cadastro com esse nome.',
       nickname = 'Nome do cartão',
       nicknameHint = 'Visa Ouro',
+      searchCategories = 'Busque categorias',
       searchInstitutions = 'Busque mais instituições',
       searchBrands = 'Busque mais bandeiras',
       noItem = 'Nada encontrado.',

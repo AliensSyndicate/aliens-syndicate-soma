@@ -19,12 +19,12 @@ Future<T?> movementSheet<T>(
   BuildContext context, {
   required String title,
   required Widget child,
-  SheetSize size = SheetSize.fit,
+  bool headerDragOnly = false,
 }) => sheet<T>(
   context,
   title: title,
   child: child,
-  size: size,
+  headerDragOnly: headerDragOnly,
   barrierColor: InkTone.movementScrim,
 );
 
@@ -286,20 +286,7 @@ class _EditorState extends State<Editor> {
             ],
           );
           return PageFrame(
-            header: widget.item == null
-                ? Padding(
-                    padding: Pad.sheetHeader,
-                    child: Row(
-                      children: [
-                        closeAction(
-                          onPressed: () => Navigator.pop(context),
-                          color: context.secondary,
-                        ),
-                        Expanded(child: Text(S.newEntry, style: Type.heading)),
-                      ],
-                    ),
-                  )
-                : TitleHeader(S.accounts, subtitle: S.edit),
+            header: CloseHeader(widget.item == null ? S.newEntry : S.editEntry),
             footer: footerActions,
             child: _form(context),
           );
@@ -312,13 +299,15 @@ class _EditorState extends State<Editor> {
     String title,
     T value,
     Map<T, String> options,
-    ValueChanged<T> changed,
-  ) {
+    ValueChanged<T> changed, {
+    bool pills = false,
+  }) {
     return ChoiceField<T>(
       title,
       value,
       options,
       changed,
+      pills: pills,
       barrierColor: InkTone.movementScrim,
     );
   }
@@ -434,6 +423,7 @@ class _EditorState extends State<Editor> {
           method,
           methodOptions,
           (v) => setState(() => method = v),
+          pills: true,
           barrierColor: InkTone.movementScrim,
         ),
         if (method == creditCardMethod)
@@ -442,7 +432,7 @@ class _EditorState extends State<Editor> {
             card,
             cardOptions,
             (v) => setState(() => card = v),
-            createLabel: S.newCard,
+            emptyText: S.noCard,
             onCreate: addCard,
             barrierColor: InkTone.movementScrim,
           ),
@@ -452,7 +442,7 @@ class _EditorState extends State<Editor> {
             account,
             accountOptions,
             (v) => setState(() => account = v),
-            createLabel: S.newAccount,
+            emptyText: S.noAccount,
             onCreate: addAccount,
             barrierColor: InkTone.movementScrim,
           ),
@@ -466,6 +456,7 @@ class _EditorState extends State<Editor> {
                   v: S.frequencies[v.index],
             },
             (value) => setState(() => repeat = value),
+            pills: true,
             isRequired: true,
             barrierColor: InkTone.movementScrim,
           ),
@@ -517,6 +508,8 @@ class _EditorState extends State<Editor> {
           icons: categoryIcons,
           iconInField: false,
           sections: categorySections,
+          searchHint: S.searchCategories,
+          pills: true,
           barrierColor: InkTone.movementScrim,
         ),
         choice(
@@ -524,6 +517,7 @@ class _EditorState extends State<Editor> {
           currency,
           currencyOptions,
           (v) => setState(() => currency = v),
+          pills: true,
         ),
         field(S.bank, bank, validate: InputRules.safeText, onChanged: refresh),
         field(
@@ -574,7 +568,7 @@ Future<(int, TimeOfDay)?> reminderSheet(
 ) => movementSheet<(int, TimeOfDay)>(
   context,
   title: S.reminder,
-  size: SheetSize.full,
+  headerDragOnly: true,
   child: _ReminderOptions(advance, time),
 );
 

@@ -95,10 +95,7 @@ Widget cartHeader(
   padding: Pad.sheetHeader,
   child: Row(
     children: [
-      closeAction(
-        onPressed: () => Navigator.maybePop(context),
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
+      closeAction(onPressed: () => Navigator.maybePop(context)),
       Expanded(
         child: Text(
           title,

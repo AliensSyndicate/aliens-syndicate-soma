@@ -109,7 +109,7 @@ void main() {
     await t.tap(
       find.descendant(
         of: find.byKey(const ValueKey('sheet')),
-        matching: find.text(S.newCard),
+        matching: find.text(S.create.toUpperCase()),
       ),
     );
     await t.pumpAndSettle();

@@ -16,11 +16,21 @@ class MenuScope extends InheritedWidget {
   static Widget overlay(BuildContext context, Widget child) {
     final navigation = of(context);
     if (navigation == null) return child;
-    return Column(
-      children: [
-        Expanded(child: child),
-        navigation,
-      ],
+    // Com o teclado aberto o menu fica atrás dele e não pode somar ao recuo.
+    return Builder(
+      builder: (context) => Column(
+        children: [
+          Expanded(
+            // O menu já cobre a área segura de baixo.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
+          ),
+          if (MediaQuery.viewInsetsOf(context).bottom == 0) navigation,
+        ],
+      ),
     );
   }
 
