@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import '../shopping/cart.dart';
+import 'storage.dart';
+import 'legal.dart';
+import 'info.dart';
+import 'settings_page.dart';
 
 import '../../design/ui.dart';
 import '../auth/account.dart';
@@ -7,16 +12,16 @@ import '../auth/forms.dart';
 import '../finance/data/store.dart';
 import '../finance/domain/money.dart';
 
-const privacyPolicyUrl = 'https://alienssyndicate.com/apps/soma/policy';
-
 class Settings extends StatelessWidget {
   final Store store;
+  final CartStore carts;
   final Sync? sync;
   final Account? account;
   final String currency;
   final ValueChanged<String> changeCurrency;
   const Settings(
     this.store,
+    this.carts,
     this.sync,
     this.account,
     this.currency,
@@ -28,7 +33,6 @@ class Settings extends StatelessWidget {
     final user = sync?.user;
     Future<void> auth(bool? apple) async {
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.pop(context);
       try {
         if (apple == null) {
           await account!.logout();
@@ -42,53 +46,145 @@ class Settings extends StatelessWidget {
       }
     }
 
-    void open(String title, Widget child) {
-      // A sheet atual fecha antes, então a próxima usa o contexto do Navigator.
-      final host = Navigator.of(context).context;
-      Navigator.pop(context);
-      sheet(host, title: title, child: child);
-    }
+    void open(String title, Widget child) =>
+        openSettingsChild(context, title, child);
 
-    return stack([
-      if (user != null) ...[
-        heading(user.displayName ?? user.email ?? S.settings),
-        label(context, user.email ?? ''),
-        label(context, S.sync[store.status.index]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Gap.s),
+        _Group('Conta', [
+          if (user != null)
+            (
+              'Perfil',
+              () => open(
+                'Perfil',
+                stack([
+                  heading(user.displayName ?? user.email ?? S.settings),
+                  label(context, user.email ?? ''),
+                  label(context, S.sync[store.status.index]),
+                ]),
+              ),
+            ),
+          if (account == null)
+            (
+              'Dados locais',
+              () => open(
+                'Dados locais',
+                stack([const AppText(S.local), label(context, S.cloudError)]),
+              ),
+            )
+          else if (user == null) ...[
+            (S.loginEmail, () => open(S.loginEmail, EmailForm(account!))),
+            (S.loginGoogle, () => auth(false)),
+            if (const bool.fromEnvironment('APPLE_LOGIN'))
+              (S.loginApple, () => auth(true)),
+          ] else ...[
+            (S.logout, () => auth(null)),
+            (
+              S.deleteAccount,
+              () => open(
+                S.deleteAccount,
+                DeleteAccountForm(account!, sync!, store),
+              ),
+            ),
+          ],
+        ]),
+        if (account != null && user == null)
+          Padding(padding: Pad.page, child: label(context, S.authHint)),
+        const SizedBox(height: Gap.l),
+        _Group('Preferências', [
+          (
+            S.currentCurrency,
+            () => ChoiceField<String>(
+              S.currentCurrency,
+              store.box.get('currency') ?? currency,
+              currencyOptions,
+              changeCurrency,
+              pills: true,
+              searchHint: S.searchCurrencies,
+            ).open(context),
+          ),
+        ]),
+        const SizedBox(height: Gap.l),
+        _Group('Armazenamento', [
+          (
+            'Apagar dados',
+            () => open(
+              'Armazenamento',
+              StorageSelection(store, carts, synced: sync != null),
+            ),
+          ),
+        ]),
+        const SizedBox(height: Gap.l),
+        _Group('Suporte', [
+          (termsTitle, () => openLegal(context, terms: true)),
+          (S.privacy, () => openLegal(context, terms: false)),
+          ('Info', () => open('Info', const InfoDocument())),
+        ]),
+        const SizedBox(height: Gap.m),
       ],
-      select(S.currency, currency, currencyOptions, (v) {
-        changeCurrency(v);
-        Navigator.pop(context);
-      }),
-      if (account == null)
-        label(context, S.cloudError)
-      else if (user == null) ...[
-        label(context, S.local),
-        label(context, S.authHint),
-        primary(S.loginGoogle, () => auth(false)),
-        if (const bool.fromEnvironment("APPLE_LOGIN"))
-          outlineAction(onPressed: () => auth(true), title: S.loginApple),
-        outlineAction(
-          onPressed: () => open(S.loginEmail, EmailForm(account!)),
-          title: S.loginEmail,
-        ),
-      ] else ...[
-        textAction(onPressed: () => auth(null), title: S.logout),
-        textAction(
-          onPressed: () =>
-              open(S.deleteAccount, DeleteAccountForm(account!, sync!, store)),
-          title: S.deleteAccount,
-          destructive: true,
-        ),
-      ],
-      textAction(
-        onPressed: () => launchUrl(
-          Uri.parse(privacyPolicyUrl),
-          mode: LaunchMode.externalApplication,
-        ),
-        title: S.privacy,
-      ),
-    ]);
+    );
   }
+}
+
+class _Group extends StatelessWidget {
+  final String title;
+  final List<(String, VoidCallback)> items;
+  const _Group(this.title, this.items);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(header: true, child: AppText(title, style: Type.lead)),
+      const SizedBox(height: Gap.xs),
+      Material(
+        color: InkTone.transparent,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: Corners.card,
+          side: const BorderSide(color: InkTone.border, width: Lines.field),
+        ),
+        child: Column(
+          children: [
+            for (final (index, (name, tap)) in items.indexed) ...[
+              if (index > 0)
+                const Divider(
+                  height: Lines.field,
+                  thickness: Lines.field,
+                  color: InkTone.border,
+                ),
+              InkWell(
+                onTap: tap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: Dim.tap),
+                  child: Padding(
+                    padding: Pad.page,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            style: Type.lead.copyWith(
+                              color: name == S.deleteAccount
+                                  ? InkTone.red
+                                  : InkTone.text,
+                            ),
+                          ),
+                        ),
+                        const Mark(Symbols.next, color: InkTone.inputArrow),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 Future<void> resolve(BuildContext context, Sync sync) async {

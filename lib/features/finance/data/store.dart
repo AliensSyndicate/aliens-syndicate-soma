@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import '../../auth/account.dart';
 
@@ -50,13 +51,30 @@ class Store extends ChangeNotifier {
     await write((next) => next.settle(id, DateTime.now()));
   }
 
-  Future<void> write(void Function(Ledger) operation) async {
+  Future<void> write(
+    void Function(Ledger) operation, {
+    bool clearing = false,
+    bool clearRecords = false,
+  }) async {
     if (writing) throw StateError('busy');
     writing = true;
     try {
       final next = Ledger.decode(book.encode());
       operation(next);
-      await box.put('ledger', next.encode());
+      await box.putAll({
+        'ledger': next.encode(),
+        if (clearRecords && afterSave != null)
+          'clearRecords': jsonEncode(
+            {
+              ...List<String>.from(jsonDecode(box.get('clearRecords') ?? '[]')),
+              for (final card in book.cards)
+                if (card['id'] != null) 'creditCards/${card['id']}',
+              for (final account in book.accounts)
+                if (account['id'] != null) 'accounts/${account['id']}',
+            }.toList(),
+          ),
+      });
+      if (clearing) _remoteVersion++;
       book = next;
       notifyListeners();
     } finally {

@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../design/ui.dart';
 
-/// Tela de configurações; as opções entram aqui conforme forem definidas.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  final Widget settings;
+  const SettingsPage(this.settings, {super.key});
 
   @override
-  Widget build(BuildContext context) => PageFrame(
-    header: const TitleHeader(S.settings),
-    child: const SizedBox.shrink(),
+  Widget build(BuildContext context) =>
+      PageFrame(header: sectionHeader(S.settings), child: settings);
+}
+
+void openSettingsChild(BuildContext context, String title, Widget child) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => PageFrame(header: CloseHeader(title), child: child),
+    ),
   );
 }

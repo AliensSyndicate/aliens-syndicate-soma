@@ -11,6 +11,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'app/shell.dart';
 import 'design/ui.dart';
 import 'features/auth/account.dart';
+import 'features/auth/verify_email.dart';
 import 'features/auth/firebase_boot.dart';
 import 'features/finance/data/store.dart';
 import 'features/shopping/cart.dart';
@@ -48,6 +49,7 @@ class Root extends StatefulWidget {
 class _RootState extends State<Root> {
   StreamSubscription<User?>? sub;
   late CartStore activeCarts;
+  User? pending;
   Store? store;
   Sync? sync;
   bool failed = false;
@@ -67,9 +69,16 @@ class _RootState extends State<Root> {
     sync?.close();
     sync = null;
     setState(() {
+      pending =
+          user != null &&
+              !user.emailVerified &&
+              user.providerData.any((p) => p.providerId == 'password')
+          ? user
+          : null;
       store = null;
       failed = false;
     });
+    if (pending != null) return;
     try {
       final key = user == null
           ? 'local'
@@ -99,6 +108,9 @@ class _RootState extends State<Root> {
 
   @override
   Widget build(BuildContext context) {
+    if (pending case final user?) {
+      return SomaApp(home: VerifyEmail(user, open, key: ValueKey(user.uid)));
+    }
     final local = store;
     if (local == null) {
       return SomaApp(

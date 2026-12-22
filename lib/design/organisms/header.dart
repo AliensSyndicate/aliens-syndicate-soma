@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import '../foundation.dart';
 import '../molecules/controls.dart';
 
+Widget sectionHeader(String title) => ConstrainedBox(
+  constraints: const BoxConstraints(minHeight: Dim.entriesHeader),
+  child: Center(heightFactor: 1, child: PageHeader(title: title)),
+);
+
 class PageHeader extends StatelessWidget {
   final String title, name;
   final String? photo;

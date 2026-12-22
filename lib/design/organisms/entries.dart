@@ -286,27 +286,11 @@ class _EntryTileState extends State<_EntryTile> {
         onTap: done
             ? (widget.onReopen == null ? null : reopen)
             : (widget.onComplete == null ? null : complete),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: filled
-                ? context.fillOf(tone)
-                : marked && !done
-                ? context.ink
-                : null,
-            border: filled
-                ? null
-                : Border.all(
-                    color: marked ? context.ink : context.elementSecondary,
-                    width: Lines.field,
-                  ),
-          ),
-          child: filled
-              ? const Mark(Symbols.check, color: InkTone.canvas, size: 16)
-              : null,
+        child: SelectionCircle(
+          selected: filled,
+          color: context.fillOf(tone),
+          highlighted: marked,
+          pending: marked && !done,
         ),
       ),
     );

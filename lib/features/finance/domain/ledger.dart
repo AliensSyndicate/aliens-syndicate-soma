@@ -44,7 +44,12 @@ class Bill {
     this.reminder,
   });
 
-  Bill dated(DateTime date, {int? value, String? title}) => Bill(
+  Bill dated(
+    DateTime date, {
+    int? value,
+    String? title,
+    bool clearReminder = false,
+  }) => Bill(
     title ?? name,
     value ?? amount,
     date,
@@ -58,7 +63,7 @@ class Bill {
     description: description,
     notes: notes,
     attachments: attachments,
-    reminder: reminder,
+    reminder: clearReminder ? null : reminder,
   );
   void validate() {
     if (name.trim().isEmpty || amount <= 0 || !currencies.contains(currency)) {
@@ -137,6 +142,20 @@ class Series {
        history = history ?? {} {
     base.validate();
   }
+
+  Series withoutReminders() => Series(
+    base.dated(base.due, clearReminder: true),
+    id: id,
+    frequency: frequency,
+    every: every,
+    unit: unit,
+    end: end,
+    history: history,
+    exceptions: exceptions.map(
+      (index, bill) =>
+          MapEntry(index, bill?.dated(bill.due, clearReminder: true)),
+    ),
+  );
 
   Occurrence? at(int i) {
     if (i < 0 || (end != null && i >= end!)) return null;

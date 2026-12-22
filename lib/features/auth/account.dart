@@ -236,6 +236,32 @@ class Sync {
         );
   }
 
+  // Só remove os cadastros selecionados, depois de sincronizar o livro.
+  Future<void> _clearRecords(String pending) async {
+    final paths = List<String>.from(jsonDecode(pending)).toSet();
+    for (final collection in ['creditCards', 'accounts']) {
+      if (closed) return;
+      final keep = collection == 'creditCards'
+          ? store.book.cards
+          : store.book.accounts;
+      final ids = keep.map((r) => r['id']).toSet();
+      final snapshot = await FirebaseFirestore.instance
+          .collection(collection)
+          .where('uid', isEqualTo: user.uid)
+          .get(const GetOptions(source: Source.server));
+      for (final doc in snapshot.docs) {
+        if (closed) return;
+        if (paths.contains(doc.reference.path) && !ids.contains(doc.id)) {
+          await doc.reference.delete();
+          _published.remove(doc.reference.path);
+        }
+      }
+    }
+    if (store.box.get('clearRecords') == pending) {
+      await store.box.delete('clearRecords');
+    }
+  }
+
   Future<void> _cacheProfile() async {
     final cached = await FirebaseFirestore.instance.runTransaction<Json>((
       tx,
@@ -346,6 +372,7 @@ class Sync {
       if (closed) return;
       _publishRecords();
       final book = store.book;
+      final pending = store.box.get('clearRecords');
       final localRaw = book.encode();
       final local = splitLedger(book);
       final remote = await _remote();
@@ -407,6 +434,7 @@ class Sync {
         }
         downloads.forEach((k, v) => _setBase(next, k, v));
       }
+      if (pending != null && !closed) await _clearRecords(pending);
       conflictRemote = null;
       conflictLocal = null;
       store.status = SyncState.saved;

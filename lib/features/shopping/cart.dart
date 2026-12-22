@@ -275,6 +275,13 @@ class CartStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> clear() async {
+    await box?.clear();
+    carts.clear();
+    _catalog.clear();
+    notifyListeners();
+  }
+
   Future<void> remove(String id) async {
     await box?.delete(id);
     carts.removeWhere((c) => c.id == id);

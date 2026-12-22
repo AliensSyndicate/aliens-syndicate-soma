@@ -301,6 +301,7 @@ class _EditorState extends State<Editor> {
     Map<T, String> options,
     ValueChanged<T> changed, {
     bool pills = false,
+    String? searchHint,
   }) {
     return ChoiceField<T>(
       title,
@@ -308,6 +309,7 @@ class _EditorState extends State<Editor> {
       options,
       changed,
       pills: pills,
+      searchHint: searchHint,
       barrierColor: InkTone.movementScrim,
     );
   }
@@ -433,6 +435,7 @@ class _EditorState extends State<Editor> {
             cardOptions,
             (v) => setState(() => card = v),
             emptyText: S.noCard,
+            searchHint: S.searchCards,
             onCreate: addCard,
             barrierColor: InkTone.movementScrim,
           ),
@@ -443,6 +446,7 @@ class _EditorState extends State<Editor> {
             accountOptions,
             (v) => setState(() => account = v),
             emptyText: S.noAccount,
+            searchHint: S.searchAccounts,
             onCreate: addAccount,
             barrierColor: InkTone.movementScrim,
           ),
@@ -518,6 +522,7 @@ class _EditorState extends State<Editor> {
           currencyOptions,
           (v) => setState(() => currency = v),
           pills: true,
+          searchHint: S.searchCurrencies,
         ),
         field(S.bank, bank, validate: InputRules.safeText, onChanged: refresh),
         field(

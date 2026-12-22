@@ -13,6 +13,7 @@ import '../features/shopping/cart.dart';
 import '../features/shopping/page.dart';
 import '../features/calculators/page.dart';
 import '../features/auth/account.dart';
+import '../features/auth/forms.dart';
 import '../features/notifications/background_settle.dart';
 import '../features/settings/settings.dart';
 import '../features/settings/settings_page.dart';
@@ -40,6 +41,18 @@ class ShellState extends State<Shell>
 
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
+  int previousTab = 0;
+  void openSettings() {
+    if (tab != 5) previousTab = tab;
+    navigators[(5, 0)]?.currentState?.popUntil((route) => route.isFirst);
+    setState(() => tab = 5);
+  }
+
+  Settings settingsPanel() =>
+      Settings(store, carts, widget.sync, widget.account, currency, (v) {
+        store.box.put('currency', v);
+        setState(() => currency = v);
+      });
   Store get store => widget.store;
   late String currency = store.box.get('currency') ?? 'BRL';
   @override
@@ -188,6 +201,13 @@ class ShellState extends State<Shell>
         : <Occurrence>[];
     return switch (tab) {
       0 => HomeSearch(
+        register: widget.account != null && widget.sync == null
+            ? () => openSettingsChild(
+                active.overlay!.context,
+                'Conta',
+                EmailForm(widget.account!, register: true),
+              )
+            : null,
         book: book,
         carts: carts,
         menu: menu(),
@@ -277,9 +297,6 @@ class ShellState extends State<Shell>
   }
 
   TabBarMenu menu() => TabBarMenu(
-    filter: filter,
-    calendarMode: mode,
-    calculation: calculation,
     onCalendar: (i) => setState(() {
       tab = 1;
       mode = i;
@@ -290,9 +307,7 @@ class ShellState extends State<Shell>
     }),
     newEntry: create,
     newCart: createCart,
-    openSettings: () => active.push(
-      MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-    ),
+    openSettings: openSettings,
     onFilter: (value) {
       setState(() {
         tab = 2;
@@ -328,6 +343,10 @@ class ShellState extends State<Shell>
                         setState(() => calculation = -1);
                         return;
                       }
+                      if (tab == 5 && !active.canPop()) {
+                        setState(() => tab = previousTab);
+                        return;
+                      }
                       active.pop(result);
                     },
                     child: Navigator(
@@ -352,19 +371,16 @@ class ShellState extends State<Shell>
   );
 
   Widget frame(BuildContext context, int tab, int calculator) {
+    if (tab == 5) {
+      return PopScope(canPop: false, child: SettingsPage(settingsPanel()));
+    }
     final user = widget.sync?.user;
     final name = user?.displayName ?? user?.email ?? '';
     final photo = user?.photoURL;
     return PageFrame(
       header: switch (tab) {
         2 || 3 => const SizedBox.shrink(),
-        4 when calculator < 0 => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Dim.entriesHeader),
-          child: const Center(
-            heightFactor: 1,
-            child: PageHeader(title: S.tools),
-          ),
-        ),
+        4 when calculator < 0 => sectionHeader(S.tools),
         4 => Padding(
           padding: Pad.sheetHeader,
           child: Row(
@@ -378,14 +394,7 @@ class ShellState extends State<Shell>
           title: tab == 0 ? S.home : S.dates,
           name: name,
           photo: photo,
-          settings: () => sheet(
-            context,
-            title: S.settings,
-            child: Settings(store, widget.sync, widget.account, currency, (v) {
-              store.box.put('currency', v);
-              setState(() => currency = v);
-            }),
-          ),
+          settings: user == null ? null : openSettings,
         ),
       },
       alerts: [

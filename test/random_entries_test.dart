@@ -81,13 +81,9 @@ void main() {
     final expenseBank = pick(_banks);
     final expenseNotes = pick(_notes);
 
-    await t.tap(find.byTooltip(S.menu));
+    await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.tabs[2]));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.menu));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.newEntry));
+    await t.tap(find.text(S.create.toUpperCase()));
     await t.pumpAndSettle();
     await type(S.name, expenseName);
     await type(
@@ -131,9 +127,7 @@ void main() {
     final incomeBank = pick(_banks);
     final incomeNotes = pick(_notes);
 
-    await t.tap(find.byTooltip(S.menu));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.newEntry));
+    await t.tap(find.text(S.create.toUpperCase()));
     await t.pumpAndSettle();
     await t.tap(find.text(S.income));
     await t.pumpAndSettle();

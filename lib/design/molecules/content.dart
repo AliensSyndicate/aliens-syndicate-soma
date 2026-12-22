@@ -38,6 +38,42 @@ Widget pair(String title, String value, {Color? color}) => Row(
   ],
 );
 
+class SelectionCircle extends StatelessWidget {
+  final bool selected, highlighted, pending;
+  final Color color;
+  const SelectionCircle({
+    super.key,
+    required this.selected,
+    this.color = InkTone.blue,
+    this.highlighted = false,
+    this.pending = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 200),
+    width: 28,
+    height: 28,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: selected
+          ? color
+          : pending
+          ? context.ink
+          : null,
+      border: selected
+          ? null
+          : Border.all(
+              color: highlighted ? context.ink : context.elementSecondary,
+              width: Lines.field,
+            ),
+    ),
+    child: selected
+        ? const Mark(Symbols.check, color: InkTone.canvas, size: Dim.sealIcon)
+        : null,
+  );
+}
+
 /// Linha de lista que se encosta às vizinhas; a última tem a base grossa.
 class RowCard extends StatelessWidget {
   final bool first, last;

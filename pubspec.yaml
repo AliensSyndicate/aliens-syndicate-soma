@@ -32,6 +32,9 @@ dependencies:
   cryptography: ^2.9.0
   flutter_secure_storage: ^11.2.0
   url_launcher: ^6.3.3
+  package_info_plus: ^10.2.0
+  http: ^1.7.0
+  html: ^0.15.8
   camera: ^0.12.2
   google_mlkit_text_recognition: ^1.0.3
   google_mlkit_barcode_scanning: ^1.0.3
@@ -52,6 +55,7 @@ flutter:
     - assets/datas/
     - assets/calculators/
     - assets/design/
+    - assets/legal/
   fonts:
     - family: Nunito
       fonts:

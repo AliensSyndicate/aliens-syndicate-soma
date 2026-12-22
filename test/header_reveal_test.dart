@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:soma/design/ui.dart';
@@ -27,9 +26,7 @@ void main() {
     testWidgets('Cabeçalho volta com $distance px para cima', (t) async {
       await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip(S.menu));
-      await t.pumpAndSettle();
-      await t.tap(find.byTooltip(S.tabs[2]));
+      await t.tap(find.byTooltip(S.accounts));
       await t.pumpAndSettle();
       final list = find.byType(CustomScrollView).first;
       final shown = t.getRect(find.byType(FilterTabs)).bottom;
@@ -53,9 +50,7 @@ void main() {
   testWidgets('Cabeçalho acompanha o dedo e anima ao soltar', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.menu));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.tabs[2]));
+    await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
     final list = find.byType(CustomScrollView).first;
     double visible() => t.getRect(find.byType(FilterTabs)).bottom.clamp(0, 999);
@@ -79,9 +74,7 @@ void main() {
   testWidgets('Roda do mouse para cima também traz o cabeçalho', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.menu));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip(S.tabs[2]));
+    await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
     final list = find.byType(CustomScrollView).first;
     final shown = t.getRect(find.byType(FilterTabs)).bottom;
