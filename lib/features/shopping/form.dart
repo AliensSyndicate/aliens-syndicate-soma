@@ -107,7 +107,7 @@ Widget cartHeader(
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      ...actions,
+      toned(Theme.of(context).colorScheme.onSurface, actions),
     ],
   ),
 );

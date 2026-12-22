@@ -20,6 +20,57 @@ Widget primary(
     ],
   ),
 );
+
+/// Botão secundário quadrado, só com o ícone, na cor do tema da tela.
+Widget squareAction(String tooltip, Glyph glyph, VoidCallback? onTap) =>
+    Builder(
+      builder: (context) {
+        final accent = onTap == null
+            ? InkTone.border
+            : Theme.of(context).colorScheme.primary;
+        return Tooltip(
+          message: tooltip,
+          child: OutlinedButton(
+            onPressed: onTap,
+            style: OutlinedButton.styleFrom(
+              padding: Pad.none,
+              // Sem folga de toque, a borda visível coincide com a coluna.
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size.square(Dim.stepper),
+              fixedSize: const Size.square(Dim.stepper),
+              shape: RoundedRectangleBorder(borderRadius: Corners.field),
+              side: BorderSide(color: accent, width: Lines.thin),
+            ),
+            child: Mark(glyph, color: accent, size: TypeSize.lead),
+          ),
+        );
+      },
+    );
+
+/// Dá a todos os ícones de um cabeçalho a mesma cor do botão de fechar.
+Widget toned(Color color, List<Widget> actions) => IconButtonTheme(
+  data: IconButtonThemeData(
+    style: IconButton.styleFrom(foregroundColor: color),
+  ),
+  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+);
+
+/// Ocupa o lugar de um botão de ícone enquanto a ação está em andamento.
+Widget busyAction(String tooltip) => Tooltip(
+  message: tooltip,
+  child: const SizedBox.square(
+    dimension: Dim.tap,
+    child: Center(
+      child: SizedBox.square(
+        dimension: Dim.icon,
+        child: CircularProgressIndicator(
+          strokeWidth: Lines.field,
+          color: InkTone.text,
+        ),
+      ),
+    ),
+  ),
+);
 Widget sendAction(String tooltip, VoidCallback? onTap) => IconButton.filled(
   tooltip: tooltip,
   onPressed: onTap,

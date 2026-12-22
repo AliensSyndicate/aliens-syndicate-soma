@@ -1,4 +1,9 @@
 abstract final class S {
+  static const priceKinds = ['Preço', 'Oferta', 'De', 'Clube', 'Condicional'];
+  static String perUnit(String value, String unit) => '$value por $unit';
+  static String mismatch(String printed, String computed) =>
+      'A etiqueta diz $printed, mas a conta dá $computed. Confira o preço e o conteúdo.';
+  static String otherCurrency(String code) => 'A etiqueta está em $code.';
   static String addedItem(String name) => '$name adicionado';
   static String itemNumber(int n) => 'Item $n';
   static const globalSearch = 'Buscar',
@@ -281,6 +286,27 @@ abstract final class S {
       scan = 'Ler código',
       cartManual = 'Manual',
       cartScan = 'QR Code',
+      unitColumn = 'Unidade',
+      updatingEntry = 'Atualizando o lançamento',
+      entryNotUpdated = 'O lançamento não foi atualizado. Confira o total e os pagamentos dele.',
+      budgetShort = 'Orçamento',
+      balanceShort = 'Saldo',
+      totalUnits = 'Total de unidades',
+      cartLabel = 'Etiqueta',
+      labelGuide = 'Aproxime até a etiqueta preencher a largura',
+      labelUnread = 'Não consegui ler. Tente de novo ou preencha à mão.',
+      labelFailed = 'A leitura falhou. Tente de novo ou preencha à mão.',
+      torch = 'Lanterna',
+      noTorch = 'Este aparelho não tem lanterna.',
+      fromGallery = 'Escolher da galeria',
+      capture = 'Ler etiqueta',
+      content = 'Conteúdo',
+      contentUnit = 'Unidade do conteúdo',
+      checkLabel = 'Confira os dados e toque no carrinho para adicionar.',
+      labelNoName = 'Nome não identificado.',
+      labelNoContent = 'Conteúdo não identificado.',
+      labelNoPrice = 'Preço não identificado.',
+      choosePrice = 'A etiqueta tem mais de um preço. Toque no que vale.',
       reduceItem = 'Diminuir quantidade',
       increaseItem = 'Aumentar quantidade',
       eraseDigit = 'Apagar dígito',

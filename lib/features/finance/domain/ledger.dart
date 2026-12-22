@@ -310,6 +310,55 @@ class Ledger {
     if (settled) pay(s.at(0)!, amounts.first, today ?? DateTime.now());
   }
 
+  /// Leva o novo total e o nome de um carrinho ao lançamento criado a partir
+  /// dele. Nome editado à mão no lançamento é mantido.
+  void retotal(String sourceId, int total, String oldName, String name) {
+    final position = series.indexWhere((s) => s.id == sourceId);
+    if (position < 0) return;
+    final s = series[position];
+    String renamed(String current) => current == oldName
+        ? name
+        : current.startsWith('$oldName · ')
+        ? '$name${current.substring(oldName.length)}'
+        : current;
+    Bill updated(Bill bill, int amount) =>
+        bill.dated(bill.due, value: amount, title: renamed(bill.name));
+    // No parcelado cada parcela é uma exceção, e o total é repartido entre elas.
+    final parts = s.frequency == Frequency.installment && s.end != null
+        ? [
+            for (final e in s.exceptions.entries)
+              if (e.value != null) e.key,
+          ]
+        : <int>[];
+    final amounts = parts.length > 1 ? splitAmount(total, parts.length) : null;
+    final next = Series(
+      updated(s.base, total),
+      id: s.id,
+      frequency: s.frequency,
+      every: s.every,
+      unit: s.unit,
+      end: s.end,
+      history: s.history,
+      exceptions: {
+        for (final e in s.exceptions.entries)
+          e.key: e.value == null
+              ? null
+              : amounts != null
+              ? updated(e.value!, amounts[parts.indexOf(e.key)])
+              : s.frequency == Frequency.once
+              ? updated(e.value!, total)
+              : e.value,
+      },
+    );
+    for (final i in next.history.keys) {
+      final item = next.at(i);
+      if (item != null && item.paid > item.bill.amount) {
+        throw StateError('paid');
+      }
+    }
+    series[position] = next;
+  }
+
   Series _unchanged(Occurrence item) {
     final current = find(item);
     if (!identical(current, item.series) &&

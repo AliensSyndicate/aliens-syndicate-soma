@@ -28,5 +28,9 @@ abstract final class Type {
         fontWeight: Weight.bold,
         letterSpacing: -.8,
       ),
+      itemLabel = TextStyle(
+        fontSize: TypeSize.small,
+        fontWeight: Weight.medium,
+      ),
       digits = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 }

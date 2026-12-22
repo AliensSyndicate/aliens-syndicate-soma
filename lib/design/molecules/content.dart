@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
@@ -117,3 +119,54 @@ Widget progressPair(
     ),
   ],
 );
+
+/// Linha de nota fiscal: rótulo à esquerda e valor à direita.
+class ReceiptLine extends StatelessWidget {
+  final String title, value;
+  final Color? color;
+  const ReceiptLine(this.title, this.value, {super.key, this.color});
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      spacing: Gap.s,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(child: Text(title, style: Type.itemLabel)),
+        Flexible(
+          child: digits(value, style: Type.itemLabel, color: color),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Separador pontilhado, como o picote de um cupom.
+class DashedLine extends StatelessWidget {
+  const DashedLine({super.key});
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(double.infinity, Lines.thin),
+    painter: _Dashes(context.secondary),
+  );
+}
+
+class _Dashes extends CustomPainter {
+  final Color color;
+  const _Dashes(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.height;
+    for (var x = 0.0; x < size.width; x += Gap.s) {
+      canvas.drawLine(
+        Offset(x, size.height / 2),
+        Offset(min(x + Gap.xs, size.width), size.height / 2),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashes old) => old.color != color;
+}

@@ -63,6 +63,53 @@ class CartRow extends StatelessWidget {
   );
 }
 
+/// Colunas compartilhadas pelo cabeçalho e pelos itens, para ficarem alinhados.
+class CartColumns extends StatelessWidget {
+  final Widget? name;
+  final Widget unit, total, quantity;
+  const CartColumns({
+    super.key,
+    this.name,
+    required this.unit,
+    required this.total,
+    required this.quantity,
+  });
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Gap.s,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?name,
+            Row(
+              spacing: Gap.s,
+              children: [
+                Expanded(child: unit),
+                Expanded(child: total),
+              ],
+            ),
+          ],
+        ),
+      ),
+      SizedBox(width: Dim.quantityColumn, child: quantity),
+    ],
+  );
+}
+
+class CartColumnTitles extends StatelessWidget {
+  const CartColumnTitles({super.key});
+  Widget title(String text) =>
+      AppText(text, style: Type.itemLabel, muted: true);
+  @override
+  Widget build(BuildContext context) => CartColumns(
+    unit: title(S.unitColumn),
+    total: title(S.total),
+    quantity: title(S.quantity),
+  );
+}
+
 class CartItemLine extends StatelessWidget {
   final String name, quantity, unit, total;
   final VoidCallback decrease, increase;
@@ -79,34 +126,36 @@ class CartItemLine extends StatelessWidget {
     required this.pending,
   });
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        spacing: Gap.s,
-        children: [
-          Expanded(child: AppText(name, style: Type.lead)),
-          digits(total, style: Type.lead),
-        ],
+  Widget build(BuildContext context) => Padding(
+    padding: Pad.listItem,
+    child: CartColumns(
+      name: Text(
+        name,
+        style: Type.itemLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
-      Row(
+      unit: digits(unit, style: Type.itemLabel, color: context.ink),
+      total: digits(
+        total,
+        style: Type.itemLabel,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      quantity: Row(
         children: [
-          Expanded(child: AppText(unit, style: Type.small, muted: true)),
-          action(S.reduceItem, Symbols.minus, pending ? null : decrease),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: Dim.tap),
+          squareAction(S.reduceItem, Symbols.minus, pending ? null : decrease),
+          Expanded(
             child: AppText(
               quantity,
               textAlign: TextAlign.center,
               style: pending
-                  ? Type.body.copyWith(color: context.error)
-                  : Type.body,
+                  ? Type.itemLabel.copyWith(color: context.error)
+                  : Type.itemLabel,
             ),
           ),
-          action(S.increaseItem, Symbols.add, increase),
+          squareAction(S.increaseItem, Symbols.add, increase),
         ],
       ),
-      const Divider(),
-    ],
+    ),
   );
 }

@@ -1,7 +1,10 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../design/ui.dart';
+import 'label/scanned_product.dart';
+import 'scan_camera.dart';
 
 typedef ProductCode = ({String value, String format});
 
@@ -16,7 +19,6 @@ class ProductReader {
     BarcodeFormat.qrCode,
     BarcodeFormat.dataMatrix,
   ];
-  final controller = MobileScannerController(formats: formats);
   static ProductCode? decode(Barcode barcode) {
     final raw = barcode.rawValue;
     if (raw == null || !formats.contains(barcode.format)) return null;
@@ -50,45 +52,136 @@ class ProductReader {
 class CartScanner extends StatefulWidget {
   /// Chamado a cada leitura; o código vem nulo quando não é de um produto.
   final void Function(String raw, ProductCode? code) onRead;
-  const CartScanner({super.key, required this.onRead});
+
+  /// Chamado quando a foto da etiqueta rende algum dado.
+  final ValueChanged<ScannedProduct> onLabel;
+
+  /// Na aba de etiqueta a câmera só fotografa; códigos à vista são ignorados.
+  final bool labels;
+  const CartScanner({
+    super.key,
+    required this.onRead,
+    required this.onLabel,
+    required this.labels,
+  });
   @override
   State<CartScanner> createState() => _CartScannerState();
 }
 
-class _CartScannerState extends State<CartScanner> {
-  final reader = ProductReader();
+class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
+  final camera = ScanCamera.create();
+  bool ready = false, busy = false, torch = false, starting = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    start();
+  }
+
   @override
   void dispose() {
-    reader.controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    camera.dispose();
     super.dispose();
   }
 
-  void detect(BarcodeCapture capture) {
-    if (capture.barcodes.isEmpty) return;
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (!ready) start();
+    } else if (state == AppLifecycleState.inactive && ready) {
+      setState(() => ready = torch = false);
+      camera.stop();
+    }
+  }
+
+  Future<void> start() async {
+    if (starting) return;
+    starting = true;
+    try {
+      await camera.start(detect);
+      if (!mounted) return await camera.stop();
+      setState(() {
+        ready = true;
+        error = null;
+      });
+    } on CameraException catch (e) {
+      if (mounted) {
+        setState(
+          () => error = e.code.startsWith('CameraAccess')
+              ? S.cameraDenied
+              : S.cameraError,
+        );
+      }
+    } finally {
+      starting = false;
+    }
+  }
+
+  bool get current => mounted && ModalRoute.of(context)?.isCurrent == true;
+
+  void detect(List<Barcode> codes) {
+    if (widget.labels || busy || codes.isEmpty || !current) return;
     // Com vários códigos à vista, vale o primeiro que for de produto.
-    final barcode = capture.barcodes.firstWhere(
+    final barcode = codes.firstWhere(
       (b) => ProductReader.decode(b) != null,
-      orElse: () => capture.barcodes.first,
+      orElse: () => codes.first,
     );
     final raw = barcode.rawValue;
     if (raw != null) widget.onRead(raw, ProductReader.decode(barcode));
+  }
+
+  // Em debug, RenderBox.size guarda o próprio RenderBox e não passa para o isolate.
+  Size get window => Size.copy((context.findRenderObject()! as RenderBox).size);
+
+  Future<void> label(Future<ScannedProduct?> Function() source) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final product = await source();
+      if (product == null || !current || !widget.labels) return;
+      if (product.isEmpty) {
+        message(context, S.labelUnread);
+      } else {
+        widget.onLabel(product);
+      }
+    } catch (e, stack) {
+      debugPrint('Leitura de etiqueta: $e\n$stack');
+      if (mounted) message(context, S.labelFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> toggleTorch() async {
+    try {
+      await camera.setTorch(!torch);
+      if (mounted) setState(() => torch = !torch);
+    } on CameraException {
+      if (mounted) message(context, S.noTorch);
+    }
   }
 
   @override
   Widget build(BuildContext context) => SizedBox(
     height: Dim.scannerHeight,
     width: double.infinity,
-    child: MobileScanner(
-      controller: reader.controller,
-      onDetect: detect,
-      errorBuilder: (context, error) => Center(
-        child: AppText(
-          error.errorCode == MobileScannerErrorCode.permissionDenied
-              ? S.cameraDenied
-              : S.cameraError,
-        ),
-      ),
+    child: ScanWindow(
+      preview: error != null
+          ? Center(child: AppText(error!))
+          : ready
+          ? camera.preview()
+          : const SizedBox.shrink(),
+      busy: busy,
+      torch: torch,
+      onTorch: ready && !busy ? toggleTorch : null,
+      labels: widget.labels,
+      onGallery: busy ? null : () => label(camera.pickLabel),
+      onCapture: ready && !busy
+          ? () => label(() => camera.readLabel(window))
+          : null,
     ),
   );
 }

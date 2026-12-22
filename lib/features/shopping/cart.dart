@@ -131,6 +131,11 @@ class Cart {
       items.where((i) => i.expense).fold(0, (sum, i) => sum + i.subtotal);
   int get purchases =>
       items.where((i) => !i.expense).fold(0, (sum, i) => sum + i.subtotal);
+  // Produto por quilo conta como um item, seja qual for o peso.
+  int get quantity => items.fold(
+    0,
+    (sum, item) => sum + (item.weight ? 1 : item.units ~/ 1000),
+  );
   int get total => expenses + purchases;
   int? get balance => budget == null ? null : budget! - total;
   int? get usagePercent => (budget ?? 0) == 0

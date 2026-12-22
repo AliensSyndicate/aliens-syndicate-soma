@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -10,6 +11,9 @@ import '../finance/domain/money.dart';
 import '../finance/presentation/editor.dart';
 import 'cart.dart';
 import 'form.dart';
+import 'label/label_review.dart';
+import 'label/measurement.dart';
+import 'label/scanned_product.dart';
 import 'row.dart';
 import 'scanner.dart';
 
@@ -32,6 +36,11 @@ class _CartDetailsState extends State<CartDetails> {
   // Guardados à parte porque a remoção pendente ainda é gravada no dispose.
   late final carts = widget.carts;
   late final id = widget.id;
+  late final store = widget.store;
+  // Último estado do carrinho que já foi levado ao lançamento.
+  late Cart synced = cart;
+  Future<void> mirroring = Future.value();
+  bool syncing = false;
   Cart get cart => carts.find(id)!;
   bool sending = false, busy = false;
   // O UUID do carrinho é também a chave da série no livro sincronizado.
@@ -42,9 +51,45 @@ class _CartDetailsState extends State<CartDetails> {
   Future<void> queue = Future.value();
 
   @override
+  void initState() {
+    super.initState();
+    synced = cart;
+    carts.addListener(changed);
+  }
+
+  @override
   void dispose() {
     removeZeroed();
+    // A remoção pendente ainda precisa chegar ao lançamento.
+    queue.whenComplete(() => carts.removeListener(changed));
     super.dispose();
+  }
+
+  void changed() {
+    final before = synced, after = carts.find(id);
+    if (after == null) return;
+    synced = after;
+    if (before.total == after.total && before.name == after.name) return;
+    mirroring = mirroring.then((_) => mirror(before.name, after));
+  }
+
+  Future<void> mirror(String oldName, Cart current) async {
+    if (!store.book.series.any((s) => s.id == id)) return;
+    if (mounted) setState(() => syncing = true);
+    // A gravação é instantânea; a espera deixa o indicador visível.
+    final shown = Future<void>.delayed(Motion.syncing);
+    try {
+      while (store.writing) {
+        await Future<void>.delayed(Motion.quick);
+      }
+      await store.write(
+        (book) => book.retotal(id, current.total, oldName, current.name),
+      );
+    } catch (_) {
+      if (mounted) message(context, S.entryNotUpdated);
+    }
+    await shown;
+    if (mounted) setState(() => syncing = false);
   }
 
   // Grava em fila para toques seguidos não partirem do mesmo estado antigo.
@@ -215,12 +260,15 @@ class _CartDetailsState extends State<CartDetails> {
                     context,
                     cart.name,
                     actions: [
-                      if (sent)
+                      if (syncing)
+                        busyAction(S.updatingEntry)
+                      else if (sent)
                         action(S.sentCart, Symbols.check, null)
                       else
                         action(
                           S.sendCart,
-                          Symbols.receipt,
+                          // O mesmo ícone da aba de Lançamentos.
+                          Symbols.wallet,
                           sending || busy || counted.total == 0 ? null : send,
                         ),
                       action(
@@ -309,26 +357,28 @@ class CartSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final balance = cart.balance;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Gap.xs,
       children: [
         if (cart.budget != null)
-          AppText('${S.initialBudget}: ${money(cart.budget!, currency)}'),
-        const AppText(S.total, style: Type.small),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: AppText(money(cart.total, currency), style: Type.large),
-        ),
+          ReceiptLine(S.budgetShort, money(cart.budget!, currency)),
         if (balance != null)
-          AppText(
-            '${balance < 0 ? S.excess : S.remainingBudget}: ${money(balance.abs(), currency)}',
-            style: Type.lead.copyWith(
-              color: balance < 0
-                  ? context.error
-                  : balance == 0
-                  ? context.warning
-                  : context.success,
-            ),
+          ReceiptLine(
+            balance < 0 ? S.excess : S.balanceShort,
+            money(balance.abs(), currency),
+            color: balance < 0
+                ? context.error
+                : balance == 0
+                ? context.warning
+                : context.success,
           ),
+        ReceiptLine(S.total, money(cart.total, currency)),
+        ReceiptLine(S.totalUnits, '${cart.quantity}'),
+        const DashedLine(),
+        if (cart.items.isNotEmpty) ...[
+          const CartColumnTitles(),
+          const DashedLine(),
+        ],
       ],
     );
   }
@@ -350,17 +400,23 @@ class ProductBar extends StatefulWidget {
   State<ProductBar> createState() => _ProductBarState();
 }
 
-enum _Mode { manual, scan }
+enum _Mode { manual, scan, label }
 
 class _ProductBarState extends State<ProductBar> {
   final name = TextEditingController();
   String quantity = '1', price = '';
   // Campo que recebe o teclado; o primeiro dígito substitui o que já estava nele.
   bool onPrice = true, replace = true;
-  bool onName = false;
+  bool onName = false, onContent = false;
+  // Última etiqueta lida, enquanto o item dela não é adicionado.
+  ScannedProduct? label;
+  String contents = '';
+  MeasureUnit unit = MeasureUnit.un;
   _Mode? mode = _Mode.manual;
   ProductCode? code;
-  bool weight = false, fromScan = false, saving = false;
+  bool weight = false, saving = false;
+  // Aba da câmera que preencheu o manual e para onde voltar depois.
+  _Mode? origin;
   // Último código lido: enquanto continua à vista, não é contado de novo.
   String? recent, added;
   // Leitura que abriu o manual, guardada mesmo depois de vencer a espera.
@@ -379,8 +435,9 @@ class _ProductBarState extends State<ProductBar> {
     setState(() {
       onName = false;
       added = null;
+      clearLabel();
       mode = mode == value ? null : value;
-      fromScan = false;
+      origin = null;
     });
   }
 
@@ -388,13 +445,50 @@ class _ProductBarState extends State<ProductBar> {
     FocusScope.of(context).unfocus();
     setState(() {
       onName = false;
+      onContent = false;
       onPrice = priceField;
+      replace = true;
+    });
+  }
+
+  // Quanto o dedo já desceu; com o conteúdo rolável, conta o que passa do topo.
+  double pulled = 0;
+
+  void pull(double delta) => pulled = max(0, pulled + delta);
+
+  void release(double speed) {
+    final close = pulled > Dim.dismiss || speed / 1000 > Motion.fling;
+    pulled = 0;
+    if (close && mode != null) select(mode!);
+  }
+
+  void clearLabel() {
+    label = null;
+    contents = '';
+    onContent = false;
+  }
+
+  void focusContent() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      onName = false;
+      onContent = true;
       replace = true;
     });
   }
 
   void type(String key) {
     setState(() {
+      if (onContent) {
+        contents = NumericKeypad.apply(
+          replace && key != NumericKeypad.erase ? '' : contents,
+          key,
+          whole: 5,
+          decimals: 3,
+        );
+        replace = false;
+        return;
+      }
       var value = onPrice ? price : quantity;
       if (replace && key != NumericKeypad.erase) value = '';
       value = NumericKeypad.apply(
@@ -409,6 +503,38 @@ class _ProductBarState extends State<ProductBar> {
       } else {
         quantity = value;
       }
+    });
+  }
+
+  void fill(ScannedProduct product) {
+    if (saving || mode != _Mode.label) return;
+    final known = product.barcode == null
+        ? null
+        : widget.carts.lookup(product.barcode!);
+    final size = product.measurement;
+    setState(() {
+      label = product;
+      code = product.barcode == null
+          ? null
+          : (
+              value: product.barcode!,
+              format: product.barcode!.length == 8 ? 'ean8' : 'ean13',
+            );
+      name.text = known?.name ?? product.name ?? '';
+      contents = size == null ? '' : decimalContent(size.each);
+      unit = size?.unit ?? MeasureUnit.un;
+      price = product.price == null ? '' : decimal(product.price!);
+      weight = product.byWeight;
+      // O peso comprado não está na etiqueta.
+      quantity = weight ? '' : '1';
+      onName = false;
+      onContent = false;
+      onPrice = !weight;
+      replace = true;
+      added = null;
+      mode = _Mode.manual;
+      origin = _Mode.label;
+      source = product.barcode;
     });
   }
 
@@ -446,6 +572,7 @@ class _ProductBarState extends State<ProductBar> {
     }
     if (result == null) message(context, S.invalidCode);
     setState(() {
+      clearLabel();
       code = result;
       name.text = known?.name ?? '';
       quantity = '1';
@@ -457,7 +584,7 @@ class _ProductBarState extends State<ProductBar> {
       replace = true;
       added = null;
       mode = _Mode.manual;
-      fromScan = true;
+      origin = _Mode.scan;
       source = raw;
     });
   }
@@ -481,8 +608,13 @@ class _ProductBarState extends State<ProductBar> {
       return;
     }
     final title = name.text.trim();
+    final size = measurement;
+    final described = title.isEmpty
+        ? S.itemNumber(widget.itemCount + 1)
+        : title;
     final line = CartLine(
-      title.isEmpty ? S.itemNumber(widget.itemCount + 1) : title,
+      // O conteúdo da embalagem acompanha o nome na lista.
+      label == null || size == null ? described : '$described ${size.label}',
       1,
       amount,
       milli: units,
@@ -497,8 +629,9 @@ class _ProductBarState extends State<ProductBar> {
       saving = false;
       if (!ok) return;
       // O produto recém-digitado ainda pode estar diante da câmera.
-      if (fromScan && source != null) hold(source!);
+      if (origin != null && source != null) hold(source!);
       code = null;
+      clearLabel();
       name.clear();
       quantity = '1';
       price = '';
@@ -506,9 +639,16 @@ class _ProductBarState extends State<ProductBar> {
       onName = false;
       onPrice = true;
       replace = true;
-      if (fromScan) mode = _Mode.scan;
-      fromScan = false;
+      mode = origin ?? mode;
+      origin = null;
     });
+  }
+
+  Measurement? get measurement {
+    final each = MeasurementNormalizer.milli(contents);
+    return each == null
+        ? null
+        : Measurement(each, unit, items: label?.measurement?.items ?? 1);
   }
 
   @override
@@ -519,7 +659,7 @@ class _ProductBarState extends State<ProductBar> {
     String shown(String value) => value.replaceAll(',', separator);
     final content = switch (mode) {
       null => const SizedBox(width: double.infinity),
-      _Mode.scan => Column(
+      _Mode.scan || _Mode.label => Column(
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.xs,
         children: [
@@ -529,12 +669,16 @@ class _ProductBarState extends State<ProductBar> {
               // A câmera desliga assim que a aba começa a sair.
               builder: (context) =>
                   visible && TickerMode.valuesOf(context).enabled
-                  ? CartScanner(onRead: read)
+                  ? CartScanner(
+                      onRead: read,
+                      onLabel: fill,
+                      labels: mode == _Mode.label,
+                    )
                   : const SizedBox(height: Dim.scannerHeight),
             ),
           ),
           AppText(
-            added ?? S.scanGuide,
+            added ?? (mode == _Mode.label ? S.labelGuide : S.scanGuide),
             style: Type.small,
             muted: added == null,
           ),
@@ -544,7 +688,23 @@ class _ProductBarState extends State<ProductBar> {
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.s,
         children: [
-          if (code != null)
+          if (label != null)
+            LabelReview(
+              product: label!,
+              currency: widget.currency,
+              price: parseCents(price.replaceFirst(RegExp(r',$'), '')),
+              measurement: measurement,
+              contentValue: shown(contents),
+              unit: unit,
+              active: onContent && !onName,
+              onContent: focusContent,
+              onUnit: () => setState(
+                () => unit = MeasureUnit
+                    .values[(unit.index + 1) % MeasureUnit.values.length],
+              ),
+              onPrice: (cents) => setState(() => price = decimal(cents)),
+            )
+          else if (code != null)
             AppText(
               widget.carts.lookup(code!.value) == null
                   ? S.unknownCode
@@ -555,7 +715,10 @@ class _ProductBarState extends State<ProductBar> {
             S.itemName,
             name,
             bare: true,
-            onTap: () => setState(() => onName = true),
+            onTap: () => setState(() {
+              onName = true;
+              onContent = false;
+            }),
           ),
           Row(
             spacing: Gap.xs,
@@ -566,7 +729,7 @@ class _ProductBarState extends State<ProductBar> {
                   key: const ValueKey(S.quantity),
                   label: S.quantityShort,
                   value: shown(quantity),
-                  active: !onName && !onPrice,
+                  active: !onName && !onContent && !onPrice,
                   onTap: () => focus(false),
                 ),
               ),
@@ -584,7 +747,7 @@ class _ProductBarState extends State<ProductBar> {
                   label: weight ? S.pricePerKg : S.unitPrice,
                   prefix: currencySymbol(widget.currency),
                   value: price.isEmpty ? shown('0,00') : shown(price),
-                  active: !onName && onPrice,
+                  active: !onName && !onContent && onPrice,
                   onTap: () => focus(true),
                 ),
               ),
@@ -600,31 +763,50 @@ class _ProductBarState extends State<ProductBar> {
         ],
       ),
     };
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            child: SlideSwitcher(
-              index: mode?.index,
-              child: mode == null
-                  ? content
-                  : Padding(
-                      padding: Pad.tile.copyWith(bottom: 0),
-                      child: content,
-                    ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragStart: (_) => pulled = 0,
+      onVerticalDragUpdate: (drag) => pull(drag.delta.dy),
+      onVerticalDragEnd: (drag) => release(drag.primaryVelocity ?? 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (scroll) {
+                if (scroll is OverscrollNotification &&
+                    scroll.dragDetails != null &&
+                    scroll.overscroll < 0) {
+                  pull(-scroll.overscroll);
+                } else if (scroll is ScrollEndNotification) {
+                  release(scroll.dragDetails?.primaryVelocity ?? 0);
+                }
+                return false;
+              },
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: SlideSwitcher(
+                  index: mode?.index.clamp(0, 1),
+                  child: mode == null
+                      ? content
+                      : Padding(
+                          padding: Pad.tile.copyWith(bottom: 0),
+                          child: content,
+                        ),
+                ),
+              ),
             ),
           ),
-        ),
-        Padding(
-          padding: Pad.tile,
-          child: picker(
-            const [S.cartManual, S.cartScan],
-            mode?.index ?? -1,
-            (i) => select(_Mode.values[i]),
+          Padding(
+            padding: Pad.tile,
+            child: picker(
+              const [S.cartManual, S.cartScan, S.cartLabel],
+              mode?.index ?? -1,
+              (i) => select(_Mode.values[i]),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

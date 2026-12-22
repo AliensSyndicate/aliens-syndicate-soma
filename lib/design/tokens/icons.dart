@@ -11,6 +11,9 @@ abstract final class Symbols {
   static const eraseDigit = HugeIcons.strokeRoundedArrowTurnBackward;
   static const scan = HugeIcons.strokeRoundedBarcodeScan;
   static const cart = HugeIcons.strokeRoundedShoppingCart02;
+  static const torch = HugeIcons.strokeRoundedFlash;
+  static const torchOff = HugeIcons.strokeRoundedFlashOff;
+  static const gallery = HugeIcons.strokeRoundedImage01;
   static const tools = HugeIcons.strokeRoundedCalculator01;
   static const add = HugeIcons.strokeRoundedAdd01;
   static const prev = HugeIcons.strokeRoundedArrowLeft01;

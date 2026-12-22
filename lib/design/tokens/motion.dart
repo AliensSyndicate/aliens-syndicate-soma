@@ -1,4 +1,5 @@
 abstract final class Motion {
+  static const syncing = Duration(milliseconds: 700);
   // Tempo que um código precisa sair de vista para ser lido de novo.
   static const rescan = Duration(seconds: 2);
   static const cartRemoval = Duration(seconds: 3);

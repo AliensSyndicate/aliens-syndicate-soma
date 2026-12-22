@@ -6,6 +6,8 @@ abstract final class Dim {
           28,
       mark = 5,
       cell = 44,
+      stepper = 36,
+      quantityColumn = 128,
       timePicker = 216,
       tap = 48,
       rail = 680,

@@ -1,6 +1,6 @@
-import 'dart:async';
 import 'dart:io';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,41 +9,38 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:soma/design/ui.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/dates.dart';
+import 'package:soma/features/finance/domain/ledger.dart';
 import 'package:soma/features/finance/presentation/editor.dart';
 import 'package:soma/features/shopping/cart.dart';
 import 'package:soma/features/shopping/details.dart';
+import 'package:soma/features/shopping/label/measurement.dart';
+import 'package:soma/features/shopping/label/scanned_product.dart';
+import 'package:soma/features/shopping/scan_camera.dart';
 import 'package:soma/features/shopping/scanner.dart';
 import 'package:soma/features/shopping/page.dart';
 import 'package:soma/main.dart';
 
-class Camera extends MobileScannerPlatform {
+class Camera implements ScanCamera {
   bool denied = false;
-  final events = StreamController<BarcodeCapture>.broadcast();
+  ScannedProduct label = const ScannedProduct();
+  ValueChanged<List<Barcode>>? detect;
+
   @override
-  Stream<BarcodeCapture?> get barcodesStream => events.stream;
-  @override
-  Stream<TorchState> get torchStateStream => const Stream.empty();
-  @override
-  Stream<double> get zoomScaleStateStream => const Stream.empty();
-  @override
-  Future<MobileScannerViewAttributes> start(StartOptions options) async {
-    if (denied) {
-      throw const MobileScannerException(
-        errorCode: MobileScannerErrorCode.permissionDenied,
-      );
-    }
-    return const MobileScannerViewAttributes(
-      cameraDirection: CameraFacing.back,
-      currentTorchMode: TorchState.unavailable,
-      size: Size(400, 400),
-      numberOfCameras: 1,
-    );
+  Future<void> start(ValueChanged<List<Barcode>> onCodes) async {
+    if (denied) throw CameraException('CameraAccessDenied', null);
+    detect = onCodes;
   }
 
   @override
-  Widget buildCameraView() => const SizedBox.expand();
-  @override
   Future<void> stop() async {}
+  @override
+  Widget preview() => const SizedBox.expand();
+  @override
+  Future<void> setTorch(bool on) async {}
+  @override
+  Future<ScannedProduct> readLabel(Size window) async => label;
+  @override
+  Future<ScannedProduct?> pickLabel() async => label;
   @override
   Future<void> dispose() async {}
 }
@@ -289,14 +286,17 @@ void main() {
   testWidgets('Zerar a quantidade remove o item depois da espera', (t) async {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    Color? color(String label) =>
-        t.widget<Text>(find.textContaining(label)).style?.color;
-    expect(color(S.remainingBudget), InkTone.yellow);
+    Color? color(String title) => t
+        .widget<ReceiptLine>(
+          find.byWidgetPredicate((w) => w is ReceiptLine && w.title == title),
+        )
+        .color;
+    expect(color(S.balanceShort), InkTone.yellow);
     await tap(t, find.byTooltip(S.reduceItem));
     expect(carts.carts.single.total, 250);
     await tap(t, find.byTooltip(S.reduceItem));
     expect(find.text('0 ${S.un}'), findsOneWidget);
-    expect(color(S.remainingBudget), InkTone.green);
+    expect(color(S.balanceShort), InkTone.green);
     await t.pump(const Duration(seconds: 1));
     await tap(t, find.byTooltip(S.increaseItem));
     await t.pump(Motion.cartRemoval);
@@ -378,6 +378,55 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+  testWidgets('Alterar o carrinho enviado atualiza o lançamento', (t) async {
+    await t.runAsync(
+      () => store.write(
+        (book) => book.create(
+          Bill('Feira', 500, day(DateTime.now())),
+          sourceId: cart.id,
+        ),
+      ),
+    );
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    expect(find.byTooltip(S.sentCart), findsOneWidget);
+    await t.tap(find.byTooltip(S.increaseItem));
+    await t.pump();
+    await t.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await t.pump(Motion.syncing);
+    await t.pumpAndSettle();
+    expect(store.book.series.single.base.amount, 750);
+    expect(find.byTooltip(S.sentCart), findsOneWidget);
+  });
+  test('Parcelas e pagamentos ao atualizar o total do carrinho', () {
+    final book = Ledger()
+      ..create(
+        Bill('Feira', 900, DateTime(2026, 1, 10)),
+        sourceId: 'c',
+        frequency: Frequency.installment,
+        parts: 3,
+      );
+    book.retotal('c', 1200, 'Feira', 'Mercado');
+    final parts = [for (var i = 0; i < 3; i++) book.series.single.at(i)!.bill];
+    expect([for (final p in parts) p.amount], [400, 400, 400]);
+    expect(parts.first.name, 'Mercado · 1/3');
+    book.settle('c/0', DateTime(2026, 1, 10));
+    expect(
+      () => book.retotal('c', 900, 'Mercado', 'Mercado'),
+      throwsStateError,
+    );
+  });
+  testWidgets('Arrastar o painel para baixo fecha', (t) async {
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(NumericKeypad), const Offset(0, 40));
+    await t.pumpAndSettle();
+    expect(find.byType(NumericKeypad), findsOneWidget);
+    await t.drag(find.byType(NumericKeypad), const Offset(0, 200));
+    await t.pumpAndSettle();
+    expect(find.byType(NumericKeypad), findsNothing);
+  });
   testWidgets('Nome usa o teclado de letras do app', (t) async {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
@@ -396,14 +445,51 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Pao de meã'), findsOneWidget);
   });
+  testWidgets('Etiqueta preenche, alerta, aceita correção e adiciona', (
+    t,
+  ) async {
+    CartLine? added;
+    final camera = Camera()
+      ..label = const ScannedProduct(
+        name: 'LEITE COCO MAIS COCO',
+        currency: 'BRL',
+        measurement: Measurement(500000, MeasureUnit.ml),
+        price: 9999,
+        options: [
+          PriceOption(9999, PriceKind.sale),
+          PriceOption(1100, PriceKind.member),
+        ],
+        informed: InformedUnitPrice(2200, 1000000, Dimension.volume),
+      );
+    ScanCamera.create = () => camera;
+    await t.pumpWidget(
+      SomaApp(
+        home: Scaffold(
+          body: ProductBar(carts, 'BRL', (line) async {
+            added = line;
+            return true;
+          }, itemCount: 1),
+        ),
+      ),
+    );
+    await tap(t, find.text(S.cartLabel));
+    await tap(t, find.text(S.capture));
+    expect(find.textContaining('199,98'), findsWidgets);
+    expect(find.textContaining('A etiqueta diz'), findsOneWidget);
+    await t.tap(find.textContaining('Clube'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('A etiqueta diz'), findsNothing);
+    await t.tap(find.byTooltip(S.addItem));
+    await t.pumpAndSettle();
+    expect(added!.name, 'LEITE COCO MAIS COCO 500 ml');
+    expect(added!.price, 1100);
+    expect(added!.units, 1000);
+    expect(find.text(S.checkLabel), findsNothing);
+    expect(find.byType(CartScanner), findsOneWidget);
+  });
   testWidgets('A câmera desliga já no começo da troca de aba', (t) async {
-    final platform = MobileScannerPlatform.instance;
     final camera = Camera();
-    MobileScannerPlatform.instance = camera;
-    addTearDown(() async {
-      MobileScannerPlatform.instance = platform;
-      await camera.events.close();
-    });
+    ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
     await tap(t, find.text(S.cartScan));
@@ -417,13 +503,8 @@ void main() {
   testWidgets('Câmera: cadastrar o código novo e depois adicionar direto', (
     t,
   ) async {
-    final platform = MobileScannerPlatform.instance;
     final camera = Camera()..denied = true;
-    MobileScannerPlatform.instance = camera;
-    addTearDown(() async {
-      MobileScannerPlatform.instance = platform;
-      await camera.events.close();
-    });
+    ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
     await tap(t, find.text(S.cartScan));
@@ -432,11 +513,7 @@ void main() {
     camera.denied = false;
     await tap(t, find.text(S.cartScan));
     Future<void> scan([String value = 'ABC123']) async {
-      camera.events.add(
-        BarcodeCapture(
-          barcodes: [Barcode(rawValue: value, format: BarcodeFormat.qrCode)],
-        ),
-      );
+      camera.detect!([Barcode(rawValue: value, format: BarcodeFormat.qrCode)]);
       await t.pumpAndSettle();
     }
 

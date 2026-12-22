@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:soma/features/shopping/scanner.dart';
 import 'package:soma/features/shopping/cart.dart';
 import 'package:soma/features/shopping/details.dart';
@@ -17,7 +18,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('Leitura nativa offline de EAN-13 e QR', (t) async {
     final dir = await Directory.systemTemp.createTemp();
-    final reader = ProductReader();
+    final reader = MobileScannerController(formats: ProductReader.formats);
     try {
       for (final (sym, data) in [
         (codes.Barcode.ean13(), '4006381333931'),
@@ -40,14 +41,14 @@ void main() {
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         final file = await File('${dir.path}/$data.png')
             .writeAsBytes(bytes!.buffer.asUint8List());
-        final read = await reader.controller.analyzeImage(
+        final read = await reader.analyzeImage(
           file.path,
           formats: ProductReader.formats,
         );
         expect(ProductReader.decode(read!.barcodes.first)?.value, data);
       }
     } finally {
-      await reader.controller.dispose();
+      await reader.dispose();
       await dir.delete(recursive: true);
     }
   });

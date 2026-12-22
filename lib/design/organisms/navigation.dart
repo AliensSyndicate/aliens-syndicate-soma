@@ -420,11 +420,7 @@ class _Frosted extends StatelessWidget {
   final Widget child;
   final BorderRadius? borderRadius;
   final bool bar;
-  const _Frosted({
-    required this.child,
-    this.borderRadius,
-    this.bar = false,
-  });
+  const _Frosted({required this.child, this.borderRadius, this.bar = false});
 
   @override
   Widget build(BuildContext context) {
