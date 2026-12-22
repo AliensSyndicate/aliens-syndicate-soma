@@ -11,8 +11,10 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'label/label_scanner_service.dart';
 import 'label/scanned_product.dart';
+import 'receipt/receipt_model.dart';
+import 'receipt/receipt_scanner_service.dart';
 
-/// Uma só câmera para QR Code, código de barras e etiqueta.
+/// Uma só câmera para QR Code, código de barras, etiqueta e nota fiscal.
 abstract class ScanCamera {
   /// Trocado nos testes, que não têm câmera.
   static ScanCamera Function() create = DeviceScanCamera.new;
@@ -27,12 +29,19 @@ abstract class ScanCamera {
 
   /// Nulo quando o usuário não escolhe nenhuma imagem.
   Future<ScannedProduct?> pickLabel();
+
+  /// Fotografa a nota inteira e reconhece o texto.
+  Future<ReceiptScan> readReceipt();
+
+  /// Nulo quando o usuário não escolhe nenhuma imagem.
+  Future<ReceiptScan?> pickReceipt();
   Future<void> dispose();
 }
 
 class DeviceScanCamera implements ScanCamera {
   CameraController? _camera;
   LabelScannerService? _labels;
+  ReceiptScannerService? _receipts;
   Future<void>? _reading;
   bool _detecting = false, _capturing = false;
   final _codes = mlkit.BarcodeScanner(
@@ -159,18 +168,29 @@ class DeviceScanCamera implements ScanCamera {
       _camera?.setFlashMode(on ? FlashMode.torch : FlashMode.off);
 
   @override
-  Future<ScannedProduct> readLabel(Size window) async {
+  Future<ScannedProduct> readLabel(Size window) => _shoot(
+    (path) => labels.scan(path, frame: Offset.zero & window, screen: window),
+  );
+
+  @override
+  Future<ScannedProduct?> pickLabel() => _pick(labels.scan);
+
+  ReceiptScannerService get receipts => _receipts ??= ReceiptScannerService();
+
+  @override
+  Future<ReceiptScan> readReceipt() => _shoot(receipts.scan);
+
+  @override
+  Future<ReceiptScan?> pickReceipt() => _pick(receipts.scan);
+
+  Future<T> _shoot<T>(Future<T> Function(String path) read) async {
     final camera = _camera;
     if (camera == null) throw CameraException('closed', null);
     _capturing = true;
     final reading = () async {
       final path = (await camera.takePicture()).path;
       try {
-        return await labels.scan(
-          path,
-          frame: Offset.zero & window,
-          screen: window,
-        );
+        return await read(path);
       } finally {
         await File(path).delete();
       }
@@ -183,12 +203,11 @@ class DeviceScanCamera implements ScanCamera {
     }
   }
 
-  @override
-  Future<ScannedProduct?> pickLabel() async {
+  Future<T?> _pick<T>(Future<T> Function(String path) read) async {
     final files = await FilePicker.pickFiles(type: FileType.image);
     final path = files.firstOrNull?.path;
     if (path == null) return null;
-    final reading = labels.scan(path);
+    final reading = read(path);
     _reading = reading.then((_) {}, onError: (_) {});
     try {
       return await reading;
@@ -213,5 +232,6 @@ class DeviceScanCamera implements ScanCamera {
     await _reading;
     await _codes.close();
     await _labels?.close();
+    await _receipts?.close();
   }
 }

@@ -24,8 +24,8 @@ abstract final class LabelParser {
   static const _accents = 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ';
   static const _plain = 'AAAAAEEEEIIIIOOOOOUUUUC';
 
-  // Mantém o mesmo tamanho do original, para os índices valerem nos dois.
-  static String _normalize(String text) {
+  /// Maiúsculas sem acento e dígitos corrigidos, no mesmo tamanho do original.
+  static String normalize(String text) {
     final chars = [
       for (final c in text.split(''))
         () {
@@ -83,7 +83,7 @@ abstract final class LabelParser {
       for (final l in input)
         if (l.text.trim().isNotEmpty) l,
     ]);
-    final texts = {for (final l in lines) l: _normalize(l.text)};
+    final texts = {for (final l in lines) l: normalize(l.text)};
     final barcode = _barcode(texts.values);
     final prices = _prices(lines, texts);
 

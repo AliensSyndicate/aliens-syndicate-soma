@@ -78,10 +78,11 @@ Future<String?> _widen(String path) => Isolate.run(() async {
 class TextRecognitionService {
   final _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
 
+  Future<RecognizedText> recognize(String path) =>
+      _recognizer.processImage(InputImage.fromFilePath(path));
+
   Future<List<LabelLine>> read(String path) async {
-    final result = await _recognizer.processImage(
-      InputImage.fromFilePath(path),
-    );
+    final result = await recognize(path);
     if (kDebugMode) {
       debugPrint('OCR: ${result.text.replaceAll('\n', ' | ')}');
     }

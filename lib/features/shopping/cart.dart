@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -23,12 +24,18 @@ class CartLine {
   final bool expense;
   // Vendido por quilo: a quantidade é o peso em kg e o preço é por kg.
   final bool weight;
+  // Unidade impressa na nota; sem ela vale kg ou un.
+  final String? unit;
+  // Valor impresso na nota, que prevalece sobre quantidade vezes preço.
+  final int? total;
   CartLine(
     this.name,
     int quantity,
     this.price, {
     this.expense = false,
     this.weight = false,
+    this.unit,
+    this.total,
     int? milli,
     String? id,
     this.barcode,
@@ -43,7 +50,8 @@ class CartLine {
         units <= 0 ||
         units >= 100000000 ||
         price < 0 ||
-        price > 999999999999) {
+        price > 999999999999 ||
+        (total ?? 0) < 0) {
       throw ArgumentError();
     }
   }
@@ -58,13 +66,21 @@ class CartLine {
     format: format,
     weight: weight,
     expense: expense,
+    unit: unit,
+    // O valor da nota acompanha a nova quantidade, mantendo os descontos.
+    total: total == null
+        ? null
+        : ((BigInt.from(total!) * BigInt.from(value) +
+                      BigInt.from(units ~/ 2)) ~/
+                  BigInt.from(units))
+              .toInt(),
   );
   String get quantity =>
       '${units ~/ 1000},${(units % 1000).toString().padLeft(3, '0')}'
           .replaceFirst(RegExp(r',?0+$'), '');
   // Arredonda meio centavo para cima por produto, sem multiplicar valores grandes.
   int get subtotal =>
-      units ~/ 1000 * price + ((units % 1000) * price + 500) ~/ 1000;
+      total ?? units ~/ 1000 * price + ((units % 1000) * price + 500) ~/ 1000;
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -72,6 +88,8 @@ class CartLine {
     'price': price,
     'expense': expense,
     'weight': weight,
+    if (unit != null) 'unit': unit,
+    if (total != null) 'total': total,
     'barcode': barcode,
     'format': format,
     'created': created,
@@ -84,6 +102,8 @@ class CartLine {
     milli: j['units'],
     expense: j['expense'] ?? false,
     weight: j['weight'] ?? false,
+    unit: j['unit'],
+    total: j['total'],
     id: j['id'],
     barcode: j['barcode'],
     format: j['format'],
@@ -97,6 +117,10 @@ class Cart {
   final int created, updated;
   final int? budget;
   final List<CartLine> items;
+  // Data de emissão da nota fiscal que preencheu o carrinho.
+  final DateTime? purchased;
+  // Desconto geral das notas, abatido do total sem ser rateado entre os itens.
+  final int discount;
   Cart(
     this.name, {
     String? id,
@@ -104,12 +128,16 @@ class Cart {
     int? updated,
     this.userId = 'local',
     this.budget,
+    this.purchased,
+    this.discount = 0,
     List<CartLine>? items,
   }) : id = id ?? _id(),
        created = created ?? _now(),
        updated = updated ?? _now(),
        items = items ?? [] {
-    if (name.trim().isEmpty || (budget ?? 0) < 0) throw ArgumentError();
+    if (name.trim().isEmpty || (budget ?? 0) < 0 || discount < 0) {
+      throw ArgumentError();
+    }
   }
   Cart renamed(String name, int? budget) => Cart(
     name,
@@ -117,6 +145,18 @@ class Cart {
     created: created,
     userId: userId,
     budget: budget,
+    purchased: purchased,
+    discount: discount,
+    items: items,
+  );
+  Cart dated(DateTime date) => Cart(
+    name,
+    id: id,
+    created: created,
+    userId: userId,
+    budget: budget,
+    purchased: date,
+    discount: discount,
     items: items,
   );
   Cart withItems(List<CartLine> lines) => Cart(
@@ -125,7 +165,20 @@ class Cart {
     created: created,
     userId: userId,
     budget: budget,
+    purchased: purchased,
+    // Sem itens não sobra compra para descontar.
+    discount: lines.isEmpty ? 0 : discount,
     items: lines,
+  );
+  Cart discounted(int value) => Cart(
+    name,
+    id: id,
+    created: created,
+    userId: userId,
+    budget: budget,
+    purchased: purchased,
+    discount: value,
+    items: items,
   );
   int get expenses =>
       items.where((i) => i.expense).fold(0, (sum, i) => sum + i.subtotal);
@@ -136,7 +189,7 @@ class Cart {
     0,
     (sum, item) => sum + (item.weight ? 1 : item.units ~/ 1000),
   );
-  int get total => expenses + purchases;
+  int get total => max(0, expenses + purchases - discount);
   int? get balance => budget == null ? null : budget! - total;
   int? get usagePercent => (budget ?? 0) == 0
       ? null
@@ -149,6 +202,8 @@ class Cart {
     'created': created,
     'updated': updated,
     'budget': budget,
+    if (discount > 0) 'discount': discount,
+    if (purchased != null) 'purchased': purchased!.toIso8601String(),
     'items': [
       for (final i in items) {...i.toJson(), 'cartId': id},
     ],
@@ -160,6 +215,8 @@ class Cart {
     created: j['created'],
     updated: j['updated'] ?? j['created'],
     budget: j['updated'] == null && j['budget'] == 0 ? null : j['budget'],
+    purchased: DateTime.tryParse(j['purchased'] ?? ''),
+    discount: j['discount'] ?? 0,
     items: [for (final i in j['items'] ?? []) CartLine.read(i)],
   );
 }

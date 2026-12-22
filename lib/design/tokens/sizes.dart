@@ -26,5 +26,6 @@ abstract final class Dim {
       cartSummaryHeight = 700,
       cartBarFraction = .68,
       scannerHeight = 240,
+      receiptHeight = 380,
       entriesHeader = 64;
 }

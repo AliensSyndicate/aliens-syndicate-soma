@@ -88,20 +88,24 @@ class KeypadField extends StatelessWidget {
     this.prefix,
   });
 
+  // Mesmo padrão dos campos de lançamento: rótulo acima e moldura do tema.
+  // O toque cobre o rótulo também, para o centro do campo ser sempre clicável.
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: active,
-    child: InkWell(
-      enableFeedback: false,
-      borderRadius: Corners.field,
-      onTap: onTap,
+  Widget build(BuildContext context) => InkWell(
+    enableFeedback: false,
+    borderRadius: Corners.field,
+    onTap: onTap,
+    child: LabeledInput(
+      label,
       child: InputDecorator(
         isFocused: active,
         decoration: InputDecoration(
-          labelText: label,
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          prefixText: prefix == null ? null : '$prefix ',
+          prefixIcon: prefix == null
+              ? null
+              : Padding(
+                  padding: Pad.input,
+                  child: Text(prefix!, style: Type.lead),
+                ),
         ),
         child: Text(value, maxLines: 1, style: Type.input),
       ),

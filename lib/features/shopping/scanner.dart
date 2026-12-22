@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../design/ui.dart';
 import 'label/scanned_product.dart';
+import 'receipt/receipt_model.dart';
 import 'scan_camera.dart';
 
 typedef ProductCode = ({String value, String format});
@@ -58,11 +59,15 @@ class CartScanner extends StatefulWidget {
 
   /// Na aba de etiqueta a câmera só fotografa; códigos à vista são ignorados.
   final bool labels;
+
+  /// Presente somente na aba da nota fiscal.
+  final ValueChanged<ReceiptScan>? onReceipt;
   const CartScanner({
     super.key,
     required this.onRead,
     required this.onLabel,
     required this.labels,
+    this.onReceipt,
   });
   @override
   State<CartScanner> createState() => _CartScannerState();
@@ -72,6 +77,8 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   final camera = ScanCamera.create();
   bool ready = false, busy = false, torch = false, starting = false;
   String? error;
+
+  bool get receipt => widget.onReceipt != null;
 
   @override
   void initState() {
@@ -123,7 +130,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   bool get current => mounted && ModalRoute.of(context)?.isCurrent == true;
 
   void detect(List<Barcode> codes) {
-    if (widget.labels || busy || codes.isEmpty || !current) return;
+    if (widget.labels || receipt || busy || codes.isEmpty || !current) return;
     // Com vários códigos à vista, vale o primeiro que for de produto.
     final barcode = codes.firstWhere(
       (b) => ProductReader.decode(b) != null,
@@ -155,6 +162,25 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> readReceipt(Future<ReceiptScan?> Function() source) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final scan = await source();
+      if (scan == null || !current || !receipt) return;
+      if (scan.lines.isEmpty) {
+        message(context, S.receiptUnread);
+      } else {
+        widget.onReceipt!(scan);
+      }
+    } catch (e, stack) {
+      debugPrint('Leitura de nota: $e\n$stack');
+      if (mounted) message(context, S.receiptUnread);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> toggleTorch() async {
     try {
       await camera.setTorch(!torch);
@@ -166,7 +192,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: Dim.scannerHeight,
+    height: receipt ? Dim.receiptHeight : Dim.scannerHeight,
     width: double.infinity,
     child: ScanWindow(
       preview: error != null
@@ -177,10 +203,23 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
       busy: busy,
       torch: torch,
       onTorch: ready && !busy ? toggleTorch : null,
-      labels: widget.labels,
-      onGallery: busy ? null : () => label(camera.pickLabel),
+      captureLabel: receipt
+          ? S.takePhoto
+          : widget.labels
+          ? S.capture
+          : null,
+      captureGlyph: receipt ? Symbols.receipt : Symbols.tag,
+      framed: receipt,
+      busyText: receipt ? S.readingReceipt : null,
+      onGallery: busy
+          ? null
+          : receipt
+          ? () => readReceipt(camera.pickReceipt)
+          : () => label(camera.pickLabel),
       onCapture: ready && !busy
-          ? () => label(() => camera.readLabel(window))
+          ? receipt
+                ? () => readReceipt(camera.readReceipt)
+                : () => label(() => camera.readLabel(window))
           : null,
     ),
   );

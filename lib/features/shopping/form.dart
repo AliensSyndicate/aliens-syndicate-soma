@@ -96,7 +96,7 @@ Widget cartHeader(
   child: Row(
     children: [
       closeAction(
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => Navigator.maybePop(context),
         color: Theme.of(context).colorScheme.onSurface,
       ),
       Expanded(

@@ -15,6 +15,7 @@ import 'package:soma/features/shopping/cart.dart';
 import 'package:soma/features/shopping/details.dart';
 import 'package:soma/features/shopping/label/measurement.dart';
 import 'package:soma/features/shopping/label/scanned_product.dart';
+import 'package:soma/features/shopping/receipt/receipt_model.dart';
 import 'package:soma/features/shopping/scan_camera.dart';
 import 'package:soma/features/shopping/scanner.dart';
 import 'package:soma/features/shopping/page.dart';
@@ -24,6 +25,7 @@ class Camera implements ScanCamera {
   bool denied = false;
   ScannedProduct label = const ScannedProduct();
   ValueChanged<List<Barcode>>? detect;
+  ReceiptScan receipt = const ReceiptScan('vazia', []);
 
   @override
   Future<void> start(ValueChanged<List<Barcode>> onCodes) async {
@@ -41,6 +43,10 @@ class Camera implements ScanCamera {
   Future<ScannedProduct> readLabel(Size window) async => label;
   @override
   Future<ScannedProduct?> pickLabel() async => label;
+  @override
+  Future<ReceiptScan> readReceipt() async => receipt;
+  @override
+  Future<ReceiptScan?> pickReceipt() async => receipt;
   @override
   Future<void> dispose() async {}
 }
@@ -486,6 +492,78 @@ void main() {
     expect(added!.units, 1000);
     expect(find.text(S.checkLabel), findsNothing);
     expect(find.byType(CartScanner), findsOneWidget);
+  });
+  testWidgets('Nota preenche a lista e só grava após confirmar', (t) async {
+    await carts.save(cart.withItems([]));
+    final camera = Camera()
+      ..receipt = const ReceiptScan('nota', [
+        LabelLine('MERCADO CENTRAL', 0, 0, 200, 20),
+        LabelLine('CNPJ 12.345.678/0001-90', 0, 30, 200, 20),
+        LabelLine('ARROZ 5KG', 0, 60, 200, 20),
+        LabelLine('2 UN X 24,90 49,80', 0, 90, 200, 20),
+        LabelLine('TOTAL 50,00', 0, 120, 200, 20),
+        LabelLine('Emissao 15/03/2026', 0, 150, 200, 20),
+      ]);
+    ScanCamera.create = () => camera;
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await tap(t, find.text(S.cartReceipt));
+    expect(find.text(S.receiptGuide), findsOneWidget);
+    await tap(t, find.text(S.takePhoto));
+    Future<void> reveal(Finder f) async {
+      await t.scrollUntilVisible(
+        f,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+    }
+
+    await reveal(find.text('Arroz 5kg'));
+    await reveal(find.text(S.receiptDiverges));
+    expect(carts.find(cart.id)!.items, isEmpty);
+    await reveal(find.text(S.confirmPurchase));
+    await tap(t, find.text(S.confirmPurchase));
+    final saved = carts.find(cart.id)!;
+    expect(saved.name, 'Mercado Central');
+    expect(saved.purchased, DateTime(2026, 3, 15));
+    expect(saved.total, 4980);
+    expect(find.text(S.confirmPurchase), findsNothing);
+  });
+  testWidgets('Nota: editar, excluir e descartar não gravam nada', (t) async {
+    final camera = Camera()
+      ..receipt = const ReceiptScan('outra', [
+        LabelLine('CAFE 9,00', 0, 0, 200, 20),
+        LabelLine('LEITE 5,00', 0, 30, 200, 20),
+      ]);
+    ScanCamera.create = () => camera;
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    await tap(t, find.text(S.cartReceipt));
+    await tap(t, find.text(S.takePhoto));
+    Future<void> reveal(Finder f) async {
+      await t.scrollUntilVisible(
+        f,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+    }
+
+    await reveal(find.text('Cafe'));
+    await tap(t, find.text('Cafe'));
+    await t.enterText(find.byKey(const ValueKey(S.itemName)), 'Café moído');
+    await t.pumpAndSettle();
+    await tap(t, find.text(S.save));
+    await reveal(find.text('Café moído'));
+    await reveal(find.text('Leite'));
+    await tap(t, find.text('Leite'));
+    await tap(t, find.text(S.removeItem));
+    expect(find.text('Leite'), findsNothing);
+    await reveal(find.text(S.discardReceipt));
+    await tap(t, find.text(S.discardReceipt));
+    expect(find.text('Café moído'), findsNothing);
+    expect(carts.find(cart.id)!.items.single.name, 'Arroz');
   });
   testWidgets('A câmera desliga já no começo da troca de aba', (t) async {
     final camera = Camera();

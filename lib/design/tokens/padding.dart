@@ -15,5 +15,12 @@ abstract final class Pad {
       panel = EdgeInsets.all(Gap.l),
       tile = EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.m),
       compact = EdgeInsets.all(Gap.xs),
+      // Deixa a moldura da nota acima dos botões da câmera.
+      frame = EdgeInsets.fromLTRB(
+        Gap.wide,
+        Gap.m,
+        Gap.wide,
+        Gap.huge * 2,
+      ),
       menu = EdgeInsets.all(8);
 }

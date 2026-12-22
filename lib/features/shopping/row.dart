@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../design/ui.dart';
+import 'receipt/receipt_model.dart';
 
 class CartRow extends StatelessWidget {
   final int index, count;
@@ -115,6 +116,9 @@ class CartItemLine extends StatelessWidget {
   final VoidCallback decrease, increase;
   // Quantidade zerada, ainda à espera de sair da lista.
   final bool pending;
+  // Campos lidos com pouca confiança, destacados para conferência.
+  final Set<ReceiptField> doubts;
+  final VoidCallback? onTap;
   const CartItemLine({
     super.key,
     required this.name,
@@ -124,22 +128,40 @@ class CartItemLine extends StatelessWidget {
     required this.decrease,
     required this.increase,
     required this.pending,
+    this.doubts = const {},
+    this.onTap,
   });
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => onTap == null
+      ? _line(context)
+      : InkWell(enableFeedback: false, onTap: onTap, child: _line(context));
+
+  Color? _alert(BuildContext context, ReceiptField field) =>
+      doubts.contains(field) ? context.warning : null;
+
+  Widget _line(BuildContext context) => Padding(
     padding: Pad.listItem,
     child: CartColumns(
       name: Text(
         name,
-        style: Type.itemLabel,
+        style: Type.itemLabel.copyWith(
+          color: _alert(context, ReceiptField.name),
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      unit: digits(unit, style: Type.itemLabel, color: context.ink),
+      unit: digits(
+        unit,
+        style: Type.itemLabel,
+        color: _alert(context, ReceiptField.price) ?? context.ink,
+      ),
       total: digits(
         total,
         style: Type.itemLabel,
-        color: Theme.of(context).colorScheme.primary,
+        color:
+            _alert(context, ReceiptField.total) ??
+            Theme.of(context).colorScheme.primary,
       ),
       quantity: Row(
         children: [
@@ -155,7 +177,9 @@ class CartItemLine extends StatelessWidget {
               textAlign: TextAlign.center,
               style: pending
                   ? Type.itemLabel.copyWith(color: context.error)
-                  : Type.itemLabel,
+                  : Type.itemLabel.copyWith(
+                      color: _alert(context, ReceiptField.quantity),
+                    ),
             ),
           ),
           squareAction(

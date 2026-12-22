@@ -118,15 +118,20 @@ Map<String, String> choices(Iterable<String> values) => {
   for (final v in values) v: v,
 };
 
-Widget picker(List<String> items, int selected, ValueChanged<int> onTap) =>
-    _Picker(items, selected, onTap);
+Widget picker(
+  List<String> items,
+  int selected,
+  ValueChanged<int> onTap, {
+  List<Glyph?>? glyphs,
+}) => _Picker(items, selected, onTap, glyphs);
 
 class _Picker extends StatefulWidget {
   final List<String> items;
   // Fora do intervalo, nenhum item fica marcado.
   final int selected;
   final ValueChanged<int> onTap;
-  const _Picker(this.items, this.selected, this.onTap);
+  final List<Glyph?>? glyphs;
+  const _Picker(this.items, this.selected, this.onTap, this.glyphs);
   @override
   State<_Picker> createState() => _PickerState();
 }
@@ -189,7 +194,23 @@ class _PickerState extends State<_Picker> {
                               ? InkTone.canvas
                               : context.ink,
                         ),
-                        child: Text(item, textAlign: TextAlign.center),
+                        child: switch (widget.glyphs?[i]) {
+                          null => Text(item, textAlign: TextAlign.center),
+                          final glyph => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: Gap.xs,
+                            children: [
+                              Mark(
+                                glyph,
+                                size: TypeSize.lead,
+                                color: i == selected
+                                    ? InkTone.canvas
+                                    : context.ink,
+                              ),
+                              Flexible(child: Text(item)),
+                            ],
+                          ),
+                        },
                       ),
                     ),
                   ),

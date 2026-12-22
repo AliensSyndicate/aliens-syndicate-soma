@@ -14,6 +14,7 @@ import 'package:soma/features/shopping/cart.dart';
 import 'package:soma/features/shopping/details.dart';
 import 'package:soma/features/shopping/label/measurement.dart';
 import 'package:soma/features/shopping/label/scanned_product.dart';
+import 'package:soma/features/shopping/receipt/receipt_model.dart';
 import 'package:soma/features/shopping/scan_camera.dart';
 import 'package:soma/features/shopping/scanner.dart';
 import 'package:soma/main.dart';
@@ -23,6 +24,7 @@ class FakeCamera implements ScanCamera {
   bool denied = false, failLabel = false;
   ScannedProduct label = const ScannedProduct();
   ValueChanged<List<Barcode>>? detect;
+  ReceiptScan receipt = const ReceiptScan('vazia', []);
   @override
   Future<void> start(ValueChanged<List<Barcode>> onCodes) async {
     if (denied) throw CameraException('CameraAccessDenied', null);
@@ -43,6 +45,10 @@ class FakeCamera implements ScanCamera {
 
   @override
   Future<ScannedProduct?> pickLabel() async => label;
+  @override
+  Future<ReceiptScan> readReceipt() async => receipt;
+  @override
+  Future<ReceiptScan?> pickReceipt() async => receipt;
   @override
   Future<void> dispose() async {}
 }

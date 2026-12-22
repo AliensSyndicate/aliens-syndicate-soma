@@ -407,12 +407,19 @@ class FrostedBar extends StatelessWidget {
   final Widget child;
   // Cartão com cantos arredondados e contorno em toda a volta.
   final bool floating;
-  const FrostedBar({super.key, required this.child, this.floating = false});
+  // Opacidade do fundo: menor deixa o conteúdo de trás mais visível.
+  final double tint;
+  const FrostedBar({
+    super.key,
+    required this.child,
+    this.floating = false,
+    this.tint = 0.6,
+  });
 
   @override
   Widget build(BuildContext context) => floating
-      ? _Frosted(borderRadius: Corners.panel, child: child)
-      : _Frosted(bar: true, child: child);
+      ? _Frosted(borderRadius: Corners.panel, tint: tint, child: child)
+      : _Frosted(bar: true, tint: tint, child: child);
 }
 
 /// Fundo translúcido compartilhado pelas barras e pelo menu expansivo.
@@ -420,7 +427,13 @@ class _Frosted extends StatelessWidget {
   final Widget child;
   final BorderRadius? borderRadius;
   final bool bar;
-  const _Frosted({required this.child, this.borderRadius, this.bar = false});
+  final double tint;
+  const _Frosted({
+    required this.child,
+    this.borderRadius,
+    this.bar = false,
+    this.tint = 0.6,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -430,7 +443,7 @@ class _Frosted extends StatelessWidget {
     final clipped = BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
       child: Material(
-        color: context.surface.withValues(alpha: 0.6),
+        color: context.surface.withValues(alpha: tint),
         shape: bar
             ? Border(top: edge)
             : RoundedRectangleBorder(side: edge, borderRadius: borderRadius!),

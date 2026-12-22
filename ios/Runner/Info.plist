@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Leia códigos de produtos para preencher o carrinho.</string>
+	<string>Leia códigos de produtos e notas fiscais para preencher o carrinho.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 
-/// Janela da câmera; [labels] mostra o disparo e a galeria das etiquetas.
+/// Janela da câmera; com [captureLabel], mostra o disparo e a galeria.
 class ScanWindow extends StatelessWidget {
   final Widget preview;
-  final bool busy, torch, labels;
+  final bool busy, torch, framed;
+  final String? captureLabel, busyText;
+  final Glyph captureGlyph;
   final VoidCallback? onTorch, onGallery, onCapture;
   const ScanWindow({
     super.key,
     required this.preview,
     required this.busy,
     required this.torch,
-    required this.labels,
+    required this.captureLabel,
+    required this.captureGlyph,
+    this.framed = false,
+    this.busyText,
     required this.onTorch,
     required this.onGallery,
     required this.onCapture,
@@ -31,18 +36,50 @@ class ScanWindow extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       preview,
-      if (busy) const Center(child: CircularProgressIndicator()),
+      // Moldura de orientação; a foto inteira continua sendo lida.
+      if (framed)
+        IgnorePointer(
+          child: Padding(
+            padding: Pad.frame,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: InkTone.text, width: Lines.field),
+                borderRadius: Corners.field,
+              ),
+            ),
+          ),
+        ),
+      if (busy)
+        Center(
+          child: busyText == null
+              ? const CircularProgressIndicator()
+              : ColoredBox(
+                  color: InkTone.scrim,
+                  child: Padding(
+                    padding: Pad.panel,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Gap.m,
+                      children: [
+                        const CircularProgressIndicator(),
+                        AppText(busyText!, textAlign: TextAlign.center),
+                      ],
+                    ),
+                  ),
+                ),
+        ),
       Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: Pad.tile,
           child: Row(
-            mainAxisAlignment: labels
+            mainAxisAlignment: captureLabel != null
                 ? MainAxisAlignment.spaceBetween
                 : MainAxisAlignment.end,
             children: [
-              if (labels) _action(S.fromGallery, Symbols.gallery, onGallery),
-              if (labels)
+              if (captureLabel != null)
+                _action(S.fromGallery, Symbols.gallery, onGallery),
+              if (captureLabel != null)
                 Flexible(
                   child: FilledButton.icon(
                     onPressed: onCapture,
@@ -50,9 +87,9 @@ class ScanWindow extends StatelessWidget {
                       backgroundColor: InkTone.text,
                       foregroundColor: InkTone.canvas,
                     ),
-                    icon: const Mark(Symbols.tag, color: InkTone.canvas),
-                    label: const Text(
-                      S.capture,
+                    icon: Mark(captureGlyph, color: InkTone.canvas),
+                    label: Text(
+                      captureLabel!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
