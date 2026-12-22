@@ -127,7 +127,7 @@ class _CatalogListState extends State<_CatalogList> {
             onChanged: (v) => setState(() => query = foldText(v.trim())),
           ),
           if (matches.isEmpty)
-            AppText(S.noItem)
+            const EmptyState()
           else
             Wrap(
               spacing: Gap.s,

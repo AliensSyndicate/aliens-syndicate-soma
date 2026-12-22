@@ -93,12 +93,12 @@ abstract final class Symbols {
     HugeIcons.strokeRoundedCalendarRange,
     calendar,
   ];
-  static const calculations = [
-    tag,
-    HugeIcons.strokeRoundedPercent,
-    tools,
-    bank,
+  static const calculatorMarks = [
+    'assets/calculators/promotions.svg',
+    'assets/calculators/financing.svg',
+    'assets/calculators/payment.svg',
   ];
+  static const calculations = [HugeIcons.strokeRoundedPercent, bank, wallet];
   static const filters = [planned, completed, everything];
   static const tabs = [home, calendar, wallet, cart, tools],
       categories = [home, bag, car, health, money, tag, bank, receipt];

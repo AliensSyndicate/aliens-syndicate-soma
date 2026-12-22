@@ -221,17 +221,31 @@ class _SwipePagesState extends State<SwipePages> {
     onPageChanged: (i) {
       if (!animating) widget.onChanged(i);
     },
-    itemBuilder: (context, i) => CustomScrollView(
-      key: PageStorageKey(i),
-      slivers: [
-        SliverPadding(
-          padding: Pad.page.copyWith(
-            top: widget.topInset > 0 ? widget.topInset : Pad.page.top,
-            bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
+    itemBuilder: (context, i) {
+      final padding = Pad.page.copyWith(
+        top: widget.topInset > 0 ? widget.topInset : Pad.page.top,
+        bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
+      );
+      return CustomScrollView(
+        key: PageStorageKey(i),
+        slivers: [
+          SliverPadding(
+            padding: padding,
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) => SliverToBoxAdapter(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight:
+                        (constraints.viewportMainAxisExtent - padding.vertical)
+                            .clamp(0.0, double.infinity),
+                  ),
+                  child: widget.builder(context, i),
+                ),
+              ),
+            ),
           ),
-          sliver: SliverToBoxAdapter(child: widget.builder(context, i)),
-        ),
-      ],
-    ),
+        ],
+      );
+    },
   );
 }

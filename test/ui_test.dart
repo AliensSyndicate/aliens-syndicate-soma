@@ -20,6 +20,26 @@ void main() {
   tearDown(() async {
     await Hive.close();
   });
+  testWidgets('Estado vazio único e centralizado nos filtros de lançamentos', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.accounts));
+    await t.pumpAndSettle();
+    for (final title in S.filters) {
+      await t.tap(find.text(title.toUpperCase()));
+      await t.pumpAndSettle();
+      final empty = find.byType(EmptyState);
+      expect(empty, findsOneWidget);
+      expect(find.text(S.emptyState), findsOneWidget);
+      final tabs = t.getRect(find.byType(FilterTabs));
+      final menu = t.getRect(find.byType(TabBarMenu));
+      final center = t.getCenter(empty);
+      expect(center.dx, closeTo(tabs.center.dx, 1));
+      expect(center.dy, closeTo((tabs.bottom + menu.top) / 2, Gap.s));
+    }
+  });
   testWidgets('Busca global encontra registros e abre o carrinho do item', (
     t,
   ) async {
@@ -39,10 +59,10 @@ void main() {
     await search('CONDOMINIO');
     expect(find.text('Condomínio'), findsOneWidget);
     await search('zzzzzz');
-    expect(find.text(S.noResults), findsOneWidget);
+    expect(find.text(S.emptyState), findsOneWidget);
     await t.tap(find.byTooltip(S.clearSearch));
     await t.pumpAndSettle();
-    expect(find.text(S.noResults), findsNothing);
+    expect(find.text(S.emptyState), findsNothing);
     await search('cafe');
     await t.tap(find.text('Café'));
     await t.pumpAndSettle();
@@ -73,6 +93,18 @@ void main() {
       await tap(S.newEntry);
       await t.enterText(find.byKey(const ValueKey(S.name)), 'Aluguel');
       await tap(S.tabs[4]);
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.byTooltip(S.settings), findsNothing);
+      for (final title in S.modes) {
+        await t.tap(find.text(title));
+        await t.pumpAndSettle();
+        expect(find.byType(EditableText), findsWidgets);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(find.byType(EditableText), findsNothing);
+      }
+      await t.tap(find.text(S.modes.first));
+      await t.pumpAndSettle();
       final first = find.byType(EditableText).first;
       await t.enterText(first, '123');
       final price = t.widget<EditableText>(first).controller.text;
@@ -163,7 +195,20 @@ void main() {
         await t.pumpAndSettle();
         expect(find.byType(NavigationItem), findsNothing);
         expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, index);
+        if (index == 4) {
+          expect(find.byTooltip(S.settings), findsNothing);
+          final close = find.byTooltip(S.close);
+          expect(
+            t.getCenter(close).dx,
+            lessThan(t.getTopLeft(find.text(name)).dx),
+          );
+          await t.tap(close);
+          await t.pumpAndSettle();
+          expect(find.text(S.tools), findsOneWidget);
+        }
       }
+      await t.tap(find.byTooltip(S.tabs[0]));
+      await t.pumpAndSettle();
       await t.ensureVisible(find.byTooltip(S.settings));
       await t.tap(find.byTooltip(S.settings));
       await t.pumpAndSettle();

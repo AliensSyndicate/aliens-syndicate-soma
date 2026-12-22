@@ -29,7 +29,7 @@ class Shell extends StatefulWidget {
 
 class ShellState extends State<Shell>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  int tab = 0, mode = 2, filter = 0, calculation = 0;
+  int tab = 0, mode = 2, filter = 0, calculation = -1;
   // 1 = cabeçalho inteiro à mostra, 0 = escondido.
   late final reveal = AnimationController(
     vsync: this,
@@ -183,6 +183,9 @@ class ShellState extends State<Shell>
     }
     final book = store.book;
     final start = mode == 1 ? weekStart(date) : date;
+    final calendarItems = tab == 1
+        ? book.range(start, addDays(start, mode == 1 ? 7 : 1))
+        : <Occurrence>[];
     return switch (tab) {
       0 => HomeSearch(
         book: book,
@@ -197,24 +200,27 @@ class ShellState extends State<Shell>
         },
         child: Home(book, date, currency, open, choose),
       ),
-      1 => Column(
-        spacing: Gap.m,
-        children: [
-          Calendar(
-            book,
-            date,
-            choose,
-            mode: mode,
-            onMode: (v) => setState(() => mode = v),
-          ),
-          Entries(
-            mode == 1
-                ? '${shortDate(start)} – ${shortDate(addDays(start, 6))}'
-                : shortDate(date),
-            book.range(start, addDays(start, mode == 1 ? 7 : 1)),
-            open,
-          ),
-        ],
+      1 => ResultsView(
+        header: Column(
+          spacing: Gap.m,
+          children: [
+            Calendar(
+              book,
+              date,
+              choose,
+              mode: mode,
+              onMode: (v) => setState(() => mode = v),
+            ),
+            heading(
+              mode == 1
+                  ? '${shortDate(start)} – ${shortDate(addDays(start, 6))}'
+                  : shortDate(date),
+            ),
+          ],
+        ),
+        content: calendarItems.isEmpty
+            ? null
+            : Entries('', calendarItems, open),
       ),
       2 => Stack(
         children: [
@@ -228,20 +234,14 @@ class ShellState extends State<Shell>
                 setState(() => filter = v);
                 reveal.animateTo(1, curve: Curves.easeOutCubic);
               },
-              builder: (context, i) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Gap.m,
-                children: [
-                  Management(
-                    store,
-                    date,
-                    currency,
-                    choose,
-                    open,
-                    edit,
-                    filter: i,
-                  ),
-                ],
+              builder: (context, i) => Management(
+                store,
+                date,
+                currency,
+                choose,
+                open,
+                edit,
+                filter: i,
               ),
             ),
           ),
@@ -268,6 +268,7 @@ class ShellState extends State<Shell>
       ),
       3 => Shopping(carts, store, key: shoppingKey, currency: currency),
       _ => Calculators(
+        box: store.box,
         currency: currency,
         mode: calculator,
         onMode: (i) => setState(() => calculation = i),
@@ -322,7 +323,12 @@ class ShellState extends State<Shell>
                   child: NavigatorPopHandler<Object?>(
                     enabled: index == branch,
                     onPopWithResult: (result) {
-                      if (index == branch) active.pop(result);
+                      if (index != branch) return;
+                      if (tab == 4 && calculation >= 0 && !active.canPop()) {
+                        setState(() => calculation = -1);
+                        return;
+                      }
+                      active.pop(result);
                     },
                     child: Navigator(
                       key: navigators[index],
@@ -350,29 +356,35 @@ class ShellState extends State<Shell>
     final name = user?.displayName ?? user?.email ?? '';
     final photo = user?.photoURL;
     return PageFrame(
-      header: tab == 2 || tab == 3
-          ? const SizedBox.shrink()
-          : PageHeader(
-              title: [S.home, S.dates, S.accounts, S.cart, S.tools][tab],
-              name: name,
-              photo: photo,
-              settings: tab == 2 || tab == 3
-                  ? null
-                  : () => sheet(
-                      context,
-                      title: S.settings,
-                      child: Settings(
-                        store,
-                        widget.sync,
-                        widget.account,
-                        currency,
-                        (v) {
-                          store.box.put('currency', v);
-                          setState(() => currency = v);
-                        },
-                      ),
-                    ),
-            ),
+      header: switch (tab) {
+        2 || 3 => const SizedBox.shrink(),
+        4 when calculator < 0 => const PageHeader(title: S.tools),
+        4 => Padding(
+          padding: Pad.sheetHeader,
+          child: Row(
+            children: [
+              closeAction(
+                onPressed: () => setState(() => calculation = -1),
+                color: context.secondary,
+              ),
+              Expanded(child: Text(S.modes[calculator], style: Type.heading)),
+            ],
+          ),
+        ),
+        _ => PageHeader(
+          title: tab == 0 ? S.home : S.dates,
+          name: name,
+          photo: photo,
+          settings: () => sheet(
+            context,
+            title: S.settings,
+            child: Settings(store, widget.sync, widget.account, currency, (v) {
+              store.box.put('currency', v);
+              setState(() => currency = v);
+            }),
+          ),
+        ),
+      },
       alerts: [
         if (store.scheduleError) ErrorLabel(S.scheduleError),
         if (store.status == SyncState.offline ||
@@ -386,7 +398,7 @@ class ShellState extends State<Shell>
           ),
       ],
       navigation: menu(),
-      scrollable: tab != 3 && tab != 2,
+      scrollable: tab == 4,
       bleed: tab == 2 || tab == 3,
       pageKey: ValueKey(tab),
       child: page(tab, calculator),

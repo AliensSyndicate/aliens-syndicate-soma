@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   hive: ^2.2.3
   hive_flutter: ^1.1.0
+  flutter_svg: ^2.6.0
   hugeicons: ^4.5.0
   mobile_scanner: ^7.5.1
   intl: ^0.20.3
@@ -44,6 +45,8 @@ flutter:
   assets:
     - assets/fonts/OFL-Nunito.txt
     - assets/datas/
+    - assets/calculators/
+    - assets/design/
   fonts:
     - family: Nunito
       fonts:

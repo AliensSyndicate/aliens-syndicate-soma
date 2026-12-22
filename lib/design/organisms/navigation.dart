@@ -220,6 +220,14 @@ class TabBarMenu extends StatelessWidget {
                     caption: S.newShort,
                     color: InkTone.red,
                   ),
+                  item(
+                    Symbols.tools,
+                    S.tools,
+                    null,
+                    tab == 4 && calculation == -1,
+                    () => onCalculation(-1),
+                    color: InkTone.orange,
+                  ),
                   for (var i = 0; i < S.modes.length; i++)
                     item(
                       Symbols.calculations[i],

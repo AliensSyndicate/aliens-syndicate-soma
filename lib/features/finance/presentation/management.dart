@@ -109,6 +109,12 @@ class _ManagementState extends State<Management> {
       ),
     );
 
+    final empty = switch (filter) {
+      0 => planned.isEmpty,
+      1 => done.isEmpty,
+      _ => names.isEmpty,
+    };
+    if (empty) return const EmptyState();
     final body = switch (filter) {
       0 => [
         if (late.isNotEmpty) list('late', late, S.statuses[3], planned: true),
@@ -120,7 +126,6 @@ class _ManagementState extends State<Management> {
             showDate: false,
             planned: true,
           ),
-        if (late.isEmpty && days.isEmpty) list('empty', const [], S.scheduled),
       ],
       1 => [list('done', done, '')],
       _ => [list('all', names, '', registry: true)],

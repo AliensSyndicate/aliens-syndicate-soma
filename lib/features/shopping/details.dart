@@ -160,33 +160,38 @@ class _CartDetailsState extends State<CartDetails> {
                   ),
                 if (pinned) Padding(padding: Pad.page, child: summary),
                 Expanded(
-                  child: ListView.builder(
-                    padding: Pad.page,
-                    itemCount: cart.items.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (!pinned) summary,
-                            if (cart.items.isEmpty) const AppText(S.emptyCart),
-                            if (cart.items.isNotEmpty) const CartTableHeader(),
-                          ],
-                        );
-                      }
-                      final line = cart.items[index - 1];
-                      return CartItemLine(
-                        name: line.name,
-                        quantity:
-                            '${line.quantity} ${line.weight ? S.kg : S.un}',
-                        unit: money(line.price, widget.currency),
-                        total: money(line.subtotal, widget.currency),
-                        onTap: () {
-                          if (!busy) remove(line);
-                        },
-                      );
-                    },
-                  ),
+                  child: cart.items.isEmpty
+                      ? ResultsView(
+                          header: pinned
+                              ? null
+                              : Padding(padding: Pad.page, child: summary),
+                        )
+                      : ListView.builder(
+                          padding: Pad.page,
+                          itemCount: cart.items.length + 1,
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (!pinned) summary,
+                                  const CartTableHeader(),
+                                ],
+                              );
+                            }
+                            final line = cart.items[index - 1];
+                            return CartItemLine(
+                              name: line.name,
+                              quantity:
+                                  '${line.quantity} ${line.weight ? S.kg : S.un}',
+                              unit: money(line.price, widget.currency),
+                              total: money(line.subtotal, widget.currency),
+                              onTap: () {
+                                if (!busy) remove(line);
+                              },
+                            );
+                          },
+                        ),
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(

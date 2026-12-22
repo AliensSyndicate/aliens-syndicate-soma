@@ -56,21 +56,11 @@ class ShoppingState extends State<Shopping> {
           ),
           Expanded(
             child: carts.isEmpty
-                ? ListView(
-                    padding: Pad.page,
-                    children: [
-                      stack([
-                        const AppText(S.noCarts, style: Type.lead),
-                        const AppText(S.cartIntro),
-                        Theme(
-                          data: cartTheme(context),
-                          child: SaveButton(
-                            label: S.createCart,
-                            onPressed: create,
-                          ),
-                        ),
-                      ]),
-                    ],
+                ? ResultsView(
+                    action: Theme(
+                      data: cartTheme(context),
+                      child: SaveButton(label: S.createCart, onPressed: create),
+                    ),
                   )
                 : ListView.builder(
                     padding: Pad.page,

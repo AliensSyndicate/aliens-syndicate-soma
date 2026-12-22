@@ -174,7 +174,7 @@ void main() {
       await tap(t, find.text(S.create.toUpperCase()));
       await t.enterText(input(S.cartName), name);
       await tap(t, find.text(S.save));
-      expect(find.text(S.emptyCart), findsOneWidget);
+      expect(find.text(S.emptyState), findsOneWidget);
       expect(find.text(S.initialBudget), findsNothing);
       if (name == 'Mercado') {
         await t.enterText(input(S.itemName), 'Leite');
@@ -215,7 +215,7 @@ void main() {
     expect(carts.carts, hasLength(1));
     await tap(t, find.byTooltip(S.deleteCart));
     await tap(t, find.text(S.confirm));
-    expect(find.text(S.noCarts), findsOneWidget);
+    expect(find.text(S.emptyState), findsOneWidget);
   });
   testWidgets('Produto por quilo mostra kg e por unidade mostra un', (t) async {
     await t.pumpWidget(SomaApp(home: details()));

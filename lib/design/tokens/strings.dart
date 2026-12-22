@@ -1,7 +1,7 @@
 abstract final class S {
   static const globalSearch = 'Buscar',
       clearSearch = 'Limpar busca',
-      noResults = 'Nenhum resultado encontrado.',
+      emptyState = 'Nada para mostrar por aqui.',
       moreResults = 'Ver mais resultados';
   static String integerRange(int min, int max) =>
       'Informe um número inteiro de $min a $max.';
@@ -271,7 +271,7 @@ abstract final class S {
       priceHint = 'Último preço sugerido. Confira antes de adicionar.',
       invalidQuantity = 'Informe uma quantidade positiva com até três casas decimais.',
       emptyCart = 'Adicione o primeiro produto.',
-      modes = ['Comparar preços', 'Promoções', 'Custo total', 'Financiamento'],
+      modes = ['Promoções e Descontos', 'Juros e Financiamentos', 'À Vista ou Parcelado'],
       units = ['Unidade', 'Quilo', 'Litro'],
       unit = 'Unidade de comparação',
       pack = 'Conteúdo por embalagem',

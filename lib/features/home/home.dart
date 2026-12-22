@@ -62,19 +62,21 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final today = book.range(date, addDays(date, 1));
+    final late = closestBills(book, now, true);
+    final upcoming = closestBills(book, now, false);
     return Column(
       spacing: Gap.m,
       children: [
         Calendar(book, date, choose),
         Summary(Report(book, date, currency), currency),
-        Entries(shortDate(date), book.range(date, addDays(date, 1)), open),
-        Entries(S.late, closestBills(book, now, true), open, empty: S.noLate),
-        Entries(
-          S.upcoming,
-          closestBills(book, now, false),
-          open,
-          empty: S.noNext,
-        ),
+        if (today.isEmpty && late.isEmpty && upcoming.isEmpty)
+          const EmptyState()
+        else ...[
+          Entries(shortDate(date), today, open),
+          Entries(S.late, late, open, empty: S.noLate),
+          Entries(S.upcoming, upcoming, open, empty: S.noNext),
+        ],
       ],
     );
   }

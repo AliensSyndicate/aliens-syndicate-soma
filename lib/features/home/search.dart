@@ -150,10 +150,10 @@ class _HomeSearchState extends State<HomeSearch> {
       final hits = query.isEmpty
           ? <Widget>[]
           : results(query).take(limit + 1).toList();
-      return Column(
-        spacing: Gap.m,
-        children: [
-          TextField(
+      return ResultsView(
+        header: Padding(
+          padding: Pad.tile.copyWith(top: 0, left: 0, right: 0),
+          child: TextField(
             controller: controller,
             style: Type.input,
             textInputAction: TextInputAction.search,
@@ -174,26 +174,25 @@ class _HomeSearchState extends State<HomeSearch> {
                     ),
             ),
           ),
-          if (query.isEmpty)
-            widget.child
-          else if (hits.isEmpty)
-            const AppText(S.noResults, muted: true)
-          else
-            Material(
-              color: context.surface,
-              borderRadius: Corners.panel,
-              child: Column(
-                children: [
-                  ...hits.take(limit),
-                  if (hits.length > limit)
-                    textAction(
-                      title: S.moreResults,
-                      onPressed: () => setState(() => limit += 20),
-                    ),
-                ],
+        ),
+        content: query.isEmpty
+            ? widget.child
+            : hits.isEmpty
+            ? null
+            : Material(
+                color: context.surface,
+                borderRadius: Corners.panel,
+                child: Column(
+                  children: [
+                    ...hits.take(limit),
+                    if (hits.length > limit)
+                      textAction(
+                        title: S.moreResults,
+                        onPressed: () => setState(() => limit += 20),
+                      ),
+                  ],
+                ),
               ),
-            ),
-        ],
       );
     },
   );

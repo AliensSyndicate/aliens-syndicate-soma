@@ -1,241 +1,417 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/money.dart';
-import 'engine.dart';
-import '../finance/presentation/validation.dart';
+import 'calculations.dart';
+import 'copy.dart';
+import 'results.dart';
+import 'simulations.dart';
 
-class Calculators extends StatefulWidget {
+class Calculators extends StatelessWidget {
+  final Box<String> box;
   final String currency;
   final int mode;
   final ValueChanged<int> onMode;
   const Calculators({
     super.key,
+    required this.box,
     required this.currency,
     required this.mode,
     required this.onMode,
   });
   @override
-  State<Calculators> createState() => _CalculatorsState();
+  Widget build(BuildContext context) => Theme(
+    data: cartTheme(context),
+    child: mode < 0
+        ? Column(
+            spacing: Gap.l,
+            children: [
+              for (final index in S.modes.asMap().keys)
+                CalculatorListItem(index: index, onTap: () => onMode(index)),
+            ],
+          )
+        : PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (popped, _) {
+              if (!popped) onMode(-1);
+            },
+            child: CalculatorForm(
+              key: ValueKey((mode, currency, box.name)),
+              mode: mode,
+              repository: FinancingSimulationRepository(box, currency),
+            ),
+          ),
+  );
 }
 
-class _CalculatorsState extends State<Calculators> {
-  final form = GlobalKey<FormState>();
-  final inputs = <String, TextEditingController>{};
-  int get mode => widget.mode;
-  String promo = S.promoTypes.first, unit = S.units.first, system = '';
-  Map<String, String> result = {};
-  String? error;
+class CalculatorListItem extends StatelessWidget {
+  final int index;
+  final VoidCallback onTap;
+  const CalculatorListItem({
+    super.key,
+    required this.index,
+    required this.onTap,
+  });
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: Corners.card,
+        side: BorderSide(color: context.elementSecondary, width: Lines.field),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        enableFeedback: false,
+        child: Padding(
+          padding: Pad.panel,
+          child: Row(
+            spacing: Gap.xl,
+            children: [
+              SvgPicture.asset(
+                Symbols.calculatorMarks[index],
+                width: Dim.calculatorArt,
+                height: Dim.calculatorArt,
+                excludeFromSemantics: true,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Gap.s,
+                  children: [
+                    Text(S.modes[index], style: Type.lead),
+                    Text(
+                      Copy.descriptions[index],
+                      style: Type.body.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class CalculatorForm extends StatefulWidget {
+  final int mode;
+  final FinancingSimulationRepository repository;
+  const CalculatorForm({
+    super.key,
+    required this.mode,
+    required this.repository,
+  });
+  @override
+  State<CalculatorForm> createState() => _CalculatorFormState();
+}
+
+class _CalculatorFormState extends State<CalculatorForm> {
+  final name = TextEditingController();
+  final controllers = {
+    for (final key in Input.values) key: TextEditingController(),
+  };
+  final revisions = <Input, int>{};
+  final manual = <Input, String>{};
+  bool annual = false, invalid = false, busy = false, dirty = false;
+  FinancingSimulation? selected;
+  Financing? loan;
+  Comparison? comparison;
+  bool get financing => widget.mode == 1;
+  bool get promotion => widget.mode == 0;
+  FinancingSimulationRepository get repository => widget.repository;
+  String get currency => repository.currency;
+  List<Input> get fields => switch (widget.mode) {
+    0 => [Input.unit, Input.count, Input.total, Input.offer],
+    1 => [Input.principal, Input.payment, Input.count, Input.rate],
+    _ => [Input.cash, Input.count, Input.payment, Input.total],
+  };
   @override
   void dispose() {
-    for (final c in inputs.values) {
+    name.dispose();
+    for (final c in controllers.values) {
       c.dispose();
     }
     super.dispose();
   }
 
-  String formatted(int cents) => money(cents, widget.currency);
-  @override
-  void didUpdateWidget(Calculators oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.currency != widget.currency || oldWidget.mode != mode)
-      reset();
-  }
-
-  String raw(String k) => inputs[k]?.text.trim() ?? '';
-  int cents(String k, {bool optional = false}) => optional && raw(k).isEmpty
-      ? 0
-      : parseCents(raw(k)) ?? (throw ArgumentError());
-  int count(String k) => int.tryParse(raw(k)) ?? (throw ArgumentError());
-  double per(String k) => unitCost(
-    cents(S.price + k),
-    double.tryParse(raw(S.pack + k).replaceAll(',', '.')) ?? 0,
-    count(S.count + k),
-  );
-  void reset() {
-    error = null;
-    result = {};
-  }
-
-  void run() {
-    if (!form.currentState!.validate()) return;
-    reset();
+  void calculate() {
+    invalid = false;
+    loan = null;
+    comparison = null;
+    final values = <Input, num>{};
     try {
-      switch (mode) {
-        case 0:
-          final a = per(S.optionA), b = per(S.optionB);
-          result = {
-            S.best: a == b
-                ? S.tie
-                : a < b
-                ? S.optionA
-                : S.optionB,
-            S.optionA: formatted(a.round()),
-            S.optionB: formatted(b.round()),
-          };
-        case 1:
-          final price = cents(S.amount);
-          final bulk = promo == S.promoTypes.last;
-          final finalPrice = bulk
-              ? bundle(price, count(S.take), count(S.payFor))
-              : discount(
-                  price,
-                  cents(S.discount),
-                  cents(S.second, optional: true),
-                );
-          result = {
-            S.finalPrice: formatted(finalPrice),
-            S.saved: formatted(
-              (bulk ? price * count(S.take) : price) - finalPrice,
-            ),
-          };
-        case 2:
-          final cash = cents(S.cash);
-          final total = cost(count(S.parts), cents(S.partPrice));
-          if (cash <= 0) throw ArgumentError();
-          result = {
-            S.financed: formatted(total),
-            S.difference: formatted(total - cash),
-            '%': '${decimal(((total - cash) * 10000 / cash).round())}%',
-          };
-        case 3:
-          if (system.isEmpty) throw ArgumentError();
-          final v = finance(
-            amount: cents(S.amount),
-            down: cents(S.down, optional: true),
-            charges: cents(S.charges, optional: true),
-            months: count(S.months),
-            rate: cents(S.rate),
-            sac: system == S.systems.last,
-          );
-          result = {
-            S.first: formatted(v.first),
-            S.lastPart: formatted(v.last),
-            S.total: formatted(v.total),
-          };
+      for (final e in manual.entries) {
+        values[e.key] = switch (e.key) {
+          Input.rate => double.parse(e.value),
+          Input.count => int.parse(e.value),
+          _ => parseCents(e.value) ?? (throw ArgumentError()),
+        };
+      }
+      if (financing) {
+        loan = simulate(values);
+      } else {
+        comparison = compare(values, promotion: promotion);
       }
     } on ArgumentError {
-      error = S.invalid;
+      invalid = true;
+    } on FormatException {
+      invalid = true;
     }
-    setState(() {});
+    for (final key in fields) {
+      if (manual.containsKey(key)) continue;
+      final v = invalid ? null : values[key];
+      write(
+        key,
+        v == null
+            ? ''
+            : switch (key) {
+                Input.count => v.toString(),
+                Input.rate => rateText(v.toDouble()),
+                _ => decimal(v.toInt()),
+              },
+      );
+    }
   }
 
-  String? inputError(String name, String text) {
-    if (name == S.count || name == S.take) return InputRules.integer(text);
-    if (name == S.payFor) {
-      return InputRules.integer(text, max: int.tryParse(raw(S.take)));
+  String rateText(double monthly) =>
+      number((annual ? annualRate(monthly) : monthly) * 100);
+  // A máscara monetária lê o valor inicial na montagem do campo.
+  void write(Input key, String value) {
+    if (controllers[key]!.text == value) return;
+    controllers[key]!.text = value;
+    revisions[key] = (revisions[key] ?? 0) + 1;
+  }
+
+  void load([FinancingSimulation? item]) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      selected = item;
+      dirty = false;
+      annual = item?.annual ?? false;
+      name.text = item?.name ?? '';
+      manual
+        ..clear()
+        ..addAll(item?.inputs ?? {});
+      for (final e in manual.entries) {
+        write(
+          e.key,
+          e.key == Input.rate ? rateText(double.parse(e.value)) : e.value,
+        );
+      }
+      calculate();
+    });
+    if (item != null && item.changed(loan)) message(context, Copy.changed);
+  }
+
+  Future<void> save({bool create = false}) async {
+    if (busy || loan == null) return;
+    FocusScope.of(context).unfocus();
+    setState(() => busy = true);
+    try {
+      final item = await repository.save(
+        loan!,
+        manual,
+        name.text,
+        annual,
+        previous: create ? null : selected,
+      );
+      if (mounted) {
+        selected = item;
+        dirty = false;
+        message(context, Copy.saved);
+      }
+    } catch (_) {
+      if (mounted) message(context, Copy.failed);
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
-    if (name == S.parts || name == S.months) {
-      return InputRules.integer(text, min: 2, max: 120);
+  }
+
+  Future<void> remove(FinancingSimulation item) async {
+    if (!await confirm(context, Copy.remove) || !mounted) return;
+    final repo = repository;
+    await repo.delete(item);
+    if (!mounted) return;
+    if (selected?.id == item.id) {
+      setState(() {
+        selected = null;
+        dirty = true;
+      });
     }
-    if (name == S.discount || name == S.second || name == S.rate) {
-      return InputRules.percentage(text);
-    }
-    if (name == S.pack) {
-      final size = double.tryParse(text.replaceAll(',', '.'));
-      return size == null || !size.isFinite || size <= 0 ? S.invalidSize : null;
-    }
-    if (name == S.down) {
-      final price = parseCents(raw(S.amount));
-      final down = parseCents(text);
-      if (price != null && down != null && down >= price) return S.invalidDown;
-    }
-    return InputRules.amount(
-      text,
-      allowZero: name == S.down || name == S.charges,
+    showMessage(
+      ScaffoldMessenger.of(context),
+      Copy.removed,
+      undo: () => repo.restore(item),
     );
   }
 
-  Widget input(String name, [String suffix = '']) => field(
-    name,
-    inputs.putIfAbsent(
-      name + suffix,
-      () => TextEditingController(text: name == S.count ? '1' : ''),
-    ),
-    currency:
-        [
-          S.price,
-          S.amount,
-          S.cash,
-          S.partPrice,
-          S.down,
-          S.charges,
-        ].contains(name)
-        ? widget.currency
-        : null,
-    number: true,
-    integer: [S.count, S.take, S.payFor, S.parts, S.months].contains(name),
-    required: ![S.down, S.charges, S.second].contains(name),
-    validate: (text) => inputError(name, text),
-    onChanged: (_) {
-      if (result.isNotEmpty || error != null) setState(reset);
+  Widget input(Input key) {
+    final count = key == Input.count, rate = key == Input.rate;
+    final title = count && !promotion
+        ? Copy.parts
+        : key == Input.total && !promotion
+        ? Copy.financed
+        : Copy.fields[key]!;
+    final auto = !manual.containsKey(key) && controllers[key]!.text.isNotEmpty;
+    return KeyedSubtree(
+      key: ValueKey((key, revisions[key])),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          field(
+            title,
+            controllers[key]!,
+            integer: count,
+            number: true,
+            currency: count || rate ? null : currency,
+            hint: count && financing ? Copy.range : null,
+            formatters: count
+                ? [
+                    TextInputFormatter.withFunction(
+                      (old, next) => RegExp(r'^\d{0,12}$').hasMatch(next.text)
+                          ? next
+                          : old,
+                    ),
+                  ]
+                : [
+                    TextInputFormatter.withFunction(
+                      (old, next) =>
+                          RegExp(r'^\d{0,12}([.,]\d{0,8})?$')
+                              .hasMatch(next.text)
+                          ? next
+                          : old,
+                    ),
+                  ],
+            onChanged: (value) => setState(() {
+              dirty = true;
+              if (value.isEmpty) {
+                manual.remove(key);
+              } else if (rate) {
+                final v =
+                    (double.tryParse(value.replaceAll(',', '.')) ??
+                        double.nan) /
+                    100;
+                manual[key] = (annual ? monthlyRate(v) : v).toString();
+              } else {
+                manual[key] = value;
+              }
+              calculate();
+            }),
+          ),
+          if (auto) Text(Copy.auto, style: Type.small),
+        ],
+      ),
+    );
+  }
+
+  Widget recent() => ValueListenableBuilder(
+    valueListenable: repository.box.listenable(),
+    builder: (context, _, child) {
+      final records = repository.recent();
+      if (records.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          heading(Copy.recent),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: Gap.s,
+              children: [for (final item in records) simulationItem(item)],
+            ),
+          ),
+        ],
+      );
     },
   );
+
+  Widget simulationItem(FinancingSimulation item) {
+    final amount = money(item.data['principalAmount'], currency),
+        payment = money(item.data['installmentAmount'], currency);
+    final int count = item.data['installmentCount'];
+    return onPanel(
+      RowCard(
+        first: true,
+        last: true,
+        onTap: () => load(item),
+        child: Row(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.name ?? Copy.title(amount, count), style: Type.lead),
+                Text(Copy.summary(amount, count, payment)),
+                Text(shortDate(item.updated), style: Type.small),
+              ],
+            ),
+            action(S.remove, Symbols.remove, () => remove(item)),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Form(
-    key: form,
-    child: panel(context, [
-      select(S.type, mode, S.modes.asMap(), widget.onMode),
-      if (mode == 0) ...[
-        select(
-          S.unit,
-          unit,
-          choices(S.units),
-          (s) => setState(() {
-            unit = s;
-            reset();
-          }),
-        ),
-        for (final k in [S.optionA, S.optionB])
-          Column(
-            spacing: Gap.s,
-            children: [
-              heading(k),
-              input(S.price, k),
-              input(S.count, k),
-              input(S.pack, k),
-            ],
+  Widget build(BuildContext context) => AbsorbPointer(
+    absorbing: busy,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Gap.m,
+      children: [
+        if (financing) recent(),
+        if (financing)
+          field(
+            Copy.name,
+            name,
+            onChanged: (_) => setState(() => dirty = true),
           ),
-      ],
-      if (mode == 1) ...[
-        select(
-          S.type,
-          promo,
-          choices(S.promoTypes),
-          (s) => setState(() {
-            promo = s;
-            reset();
-          }),
-        ),
-        input(S.amount),
-        if (promo == S.promoTypes.first) ...[
-          input(S.discount),
-          input(S.second),
-        ] else ...[
-          input(S.take),
-          input(S.payFor),
+        for (final key in fields) input(key),
+        if (financing) ...[
+          picker(
+            Copy.periods,
+            annual ? 1 : 0,
+            (i) => setState(() {
+              annual = i == 1;
+              dirty = true;
+              final rate = double.tryParse(manual[Input.rate] ?? '');
+              if (rate != null && rate.isFinite) {
+                write(Input.rate, rateText(rate));
+              }
+              calculate();
+            }),
+          ),
+          const Text(Copy.price, style: Type.small),
         ],
+        if (invalid)
+          ErrorLabel(financing ? Copy.invalidLoan : Copy.invalid)
+        else if (loan != null)
+          financingResult(context, loan!, currency)
+        else if (comparison != null)
+          comparisonResult(context, comparison!, promotion, currency)
+        else if (promotion)
+          resultMessage(Copy.start, Copy.prompt),
+        if (financing) ...[
+          SaveButton(
+            label: selected == null ? Copy.save : Copy.update,
+            onPressed: loan != null && dirty && !busy ? save : null,
+          ),
+          if (selected != null && dirty)
+            textAction(
+              title: Copy.another,
+              onPressed: loan == null ? null : () => save(create: true),
+            ),
+        ],
+        textAction(title: Copy.clear, onPressed: load),
       ],
-      if (mode == 2) ...[input(S.cash), input(S.parts), input(S.partPrice)],
-      if (mode == 3) ...[
-        select(
-          S.system,
-          system,
-          {'': S.system, ...choices(S.systems)},
-          (s) => setState(() {
-            system = s;
-            reset();
-          }),
-        ),
-        input(S.amount),
-        input(S.down),
-        input(S.months),
-        input(S.rate),
-        input(S.charges),
-      ],
-      primary(S.calculate, run, accent: true),
-      if (error != null) ErrorLabel(error!),
-      for (final v in result.entries) pair(v.key, v.value),
-    ]),
+    ),
   );
 }

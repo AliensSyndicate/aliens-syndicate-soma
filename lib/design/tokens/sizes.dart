@@ -12,6 +12,8 @@ abstract final class Dim {
       dismiss = 96,
       dragSlop = 8,
       captionWidth = 80,
+      calculatorArt = 64,
+      emptyArt = 116,
       chart = 8,
       avatar = 40,
       sealIcon = 16,
