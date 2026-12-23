@@ -147,25 +147,10 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
 
-    final header = Padding(
-      padding: Pad.sheetHeader,
-      child: Row(
-        children: [
-          closeAction(onPressed: () => Navigator.of(context).maybePop()),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                widget.title,
-                style: Type.heading,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          ?widget.action,
-        ],
-      ),
+    final header = SheetHeader(
+      title: widget.title,
+      onClose: () => Navigator.of(context).maybePop(),
+      action: widget.action,
     );
     // Com rolagem, o arraste no corpo é da lista, e não do fechamento.
     final body = Listener(
@@ -243,17 +228,61 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   }
 }
 
-Future<bool> confirm(BuildContext context, String prompt) => showDialog<bool>(
-  useRootNavigator: false,
-  context: context,
-  barrierColor: InkTone.scrim,
-  builder: (c) => MenuScope.overlay(
-    c,
-    AlertDialog(
-      title: Text(prompt, style: Type.lead),
-      actions: [
-        textAction(onPressed: () => Navigator.pop(c, false), title: S.cancel),
-        primary(S.confirm, () => Navigator.pop(c, true)),
+/// Cabeçalho dos modais: X de fechar e título alinhado à esquerda.
+class SheetHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback onClose;
+  final Widget? action;
+  const SheetHeader({
+    super.key,
+    required this.title,
+    required this.onClose,
+    this.action,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: Pad.sheetHeader,
+    child: Row(
+      children: [
+        closeAction(onPressed: onClose),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Type.heading,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        ?action,
+      ],
+    ),
+  );
+}
+
+Future<bool> confirm(BuildContext context, String prompt) => sheet<bool>(
+  context,
+  title: prompt,
+  child: Builder(
+    builder: (c) => Row(
+      spacing: Gap.s,
+      children: [
+        Expanded(
+          child: boxAction(
+            onPressed: () => Navigator.pop(c, false),
+            title: S.cancel,
+            color: c.ink,
+          ),
+        ),
+        Expanded(
+          child: SaveButton(
+            label: S.confirm,
+            onPressed: () => Navigator.pop(c, true),
+          ),
+        ),
       ],
     ),
   ),

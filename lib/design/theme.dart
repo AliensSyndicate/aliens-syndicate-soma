@@ -94,8 +94,9 @@ ThemeData appTheme() {
           foregroundColor: InkTone.canvas,
           minimumSize: const Size(0, Dim.tap),
           textStyle: Type.lead,
-          side: _buttonSide,
-          shape: _buttonShape,
+          // Sem contorno: a borda seria a cor do próprio botão, sem efeito visível.
+          side: BorderSide.none,
+          shape: RoundedRectangleBorder(borderRadius: Corners.card),
         ),
       ),
     ),

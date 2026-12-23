@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../design/ui.dart';
 import '../features/calendar/calendar.dart';
@@ -33,9 +34,7 @@ class Shell extends StatefulWidget {
 }
 
 class ShellState extends State<Shell> with WidgetsBindingObserver {
-  int tab = 0, mode = 2, filter = 0, calculation = -1;
-  // Ordem das abas do Calendário: Resumo (3), Mês, Semana e Dia.
-  static const viewOrder = [3, 2, 1, 0];
+  int tab = 0, filter = 0, calculation = -1;
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   int previousTab = 0;
@@ -131,10 +130,25 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   // Dia escolhido na grade do Mês: a lista mostra só esse dia.
-  bool pickedDay = false;
+  // Dias escolhidos no calendário: um toque filtra um dia; dois toques, um período.
+  DateTime? pickFrom, pickTo;
+  bool pickPending = false;
   void choose(DateTime d) => setState(() {
     date = d;
-    pickedDay = false;
+    pickFrom = pickTo = null;
+    pickPending = false;
+  });
+  void tapDay(DateTime d) => setState(() {
+    date = d;
+    final first = pickFrom;
+    if (first != null && pickPending) {
+      pickFrom = d.isBefore(first) ? d : first;
+      pickTo = d.isBefore(first) ? first : d;
+      pickPending = false;
+    } else {
+      pickFrom = pickTo = d;
+      pickPending = true;
+    }
   });
   void open(Occurrence o) => openEntry(active.overlay!.context, store, o);
   Widget page(int tab, int calculator) {
@@ -162,69 +176,81 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       ),
       1 => _TabbedPage(
         title: S.dates,
-        labels: [for (final m in viewOrder) m == 3 ? S.resumo : S.views[m]],
-        index: viewOrder.indexOf(mode),
-        onChanged: (v) => setState(() => mode = viewOrder[v]),
+        labels: [S.resumo],
+        tabs: false,
+        index: 0,
+        onChanged: (_) {},
         create: () => edit(Bill('', 0, date, currency: currency)),
-        builder: (context, page) {
-          final i = viewOrder[page];
+        builder: (context, _) {
           final calendarBook = previewCalendar
-              ? calendarPreview(date, currency, i)
+              ? calendarPreview(date, currency, 3)
               : book;
-          if (i == 3) {
-            return Resumo(calendarBook, date, currency, choose);
-          }
-          final weekList = i == 1;
-          final monthList = i == 2 && !pickedDay;
-          final start = weekList
-              ? weekStart(date)
-              : monthList
-              ? month(date)
-              : date;
-          final end = weekList
-              ? addDays(start, 7)
-              : monthList
-              ? month(date, 1)
-              : addDays(date, 1);
-          final items = calendarBook.range(start, end, currency: currency);
+          final from = pickFrom;
+          final to = pickTo;
+          final start = from ?? month(date);
+          final end = to == null ? month(date, 1) : addDays(to, 1);
+          final monthName = DateFormat("MMMM 'de' yyyy", 'pt_BR').format(date);
+          final firstDay = from ?? month(date);
+          final lastDay = to ?? addDays(month(date, 1), -1);
+          final today = day(DateTime.now());
+          // Com dias escolhidos, o título da navegação mostra o período; sem eles, o mês.
+          final label = from == null
+              ? monthName
+              : firstDay == lastDay
+              ? relativeDate(firstDay, today)
+              : '${relativeDate(firstDay, today)} – ${relativeDate(lastDay, today)}';
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Gap.m,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: Gap.l),
-                child: Calendar(
-                  calendarBook,
-                  date,
-                  currency,
-                  choose,
-                  mode: i,
-                  onPick: (d) {
-                    choose(d);
-                    pickedDay = true;
-                  },
-                ),
+              PeriodNav(
+                label: label,
+                onPrevious: () => choose(moveDate(date, 2, -1)),
+                onNext: () => choose(moveDate(date, 2, 1)),
+                onTitle: () async {
+                  final range = await pickCalendarPeriod(
+                    context,
+                    calendarBook,
+                    currency,
+                    date,
+                    from: from,
+                    to: to,
+                  );
+                  if (range == null || !mounted) return;
+                  setState(() {
+                    date = range.start;
+                    final wholeMonth =
+                        range.start == month(date) &&
+                        range.end == addDays(month(date, 1), -1);
+                    pickFrom = wholeMonth ? null : range.start;
+                    pickTo = wholeMonth ? null : range.end;
+                    pickPending = false;
+                  });
+                },
               ),
-              if (!monthList)
-                heading(
-                  weekList
-                      ? '${shortDate(start)} – ${shortDate(addDays(start, 6))}'
-                      : shortDate(date),
-                ),
-              if (items.isEmpty)
-                const EmptyState()
-              else
-                Entries(
-                  '',
-                  items,
-                  previewCalendar
-                      ? (_) => showMessage(
-                          ScaffoldMessenger.of(context),
-                          'Lançamento de demonstração',
-                        )
-                      : open,
-                  showDate: i != 0,
-                ),
+              Calendar(
+                calendarBook,
+                date,
+                currency,
+                choose,
+                showHeader: false,
+                showToday: false,
+                from: from,
+                to: to,
+                onPick: tapDay,
+              ),
+              Resumo(
+                calendarBook,
+                start,
+                end,
+                currency,
+                previewCalendar
+                    ? (_) => showMessage(
+                        ScaffoldMessenger.of(context),
+                        'Lançamento de demonstração',
+                      )
+                    : open,
+              ),
             ],
           );
         },
@@ -249,10 +275,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   TabBarMenu menu() => TabBarMenu(
-    onCalendar: (i) => setState(() {
-      tab = 1;
-      mode = i;
-    }),
+    onCalendar: (_) => setState(() => tab = 1),
     onCalculation: (i) => setState(() {
       tab = 4;
       calculation = i;
@@ -372,6 +395,8 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
 class _TabbedPage extends StatefulWidget {
   final String title;
   final List<String> labels;
+  // Sem abas, a página mostra só o cabeçalho e o conteúdo.
+  final bool tabs;
   final int index;
   final VoidCallback create;
   final ValueChanged<int> onChanged;
@@ -379,6 +404,7 @@ class _TabbedPage extends StatefulWidget {
   const _TabbedPage({
     required this.title,
     required this.labels,
+    this.tabs = true,
     required this.index,
     required this.create,
     required this.onChanged,
@@ -437,14 +463,15 @@ class _TabbedPageState extends State<_TabbedPage>
           ],
         ),
       ),
-      FilterTabs(
-        labels: widget.labels,
-        index: widget.index,
-        onChanged: (v) {
-          widget.onChanged(v);
-          reveal.value = 1;
-        },
-      ),
+      if (widget.tabs)
+        FilterTabs(
+          labels: widget.labels,
+          index: widget.index,
+          onChanged: (v) {
+            widget.onChanged(v);
+            reveal.value = 1;
+          },
+        ),
     ],
   );
 

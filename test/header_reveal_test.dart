@@ -22,51 +22,16 @@ void main() {
   });
   tearDown(() async => Hive.close());
 
-  testWidgets('Calendário alterna as abas por toque e gesto', (t) async {
+  testWidgets('Calendário mostra a grade e o cabeçalho ao rolar', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[1]));
     await t.pumpAndSettle();
-    int selected() => t.widget<FilterTabs>(find.byType(FilterTabs).first).index;
-    expect(selected(), 1);
-    await t.tap(find.text(S.views.first.toUpperCase()));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 40));
-    await t.tap(find.byType(SwipePages));
-    await t.pumpAndSettle();
-    expect(
-      t.widget<PageView>(find.byType(PageView)).controller!.page,
-      selected(),
-    );
-    await t.tap(find.text(S.views.first.toUpperCase()));
-    await t.pumpAndSettle();
-    expect(selected(), 3);
+    expect(find.byType(FilterTabs), findsNothing);
+    expect(find.byType(CalendarCell), findsWidgets);
     await t.tap(find.byTooltip(S.next));
     await t.pumpAndSettle();
-    expect(find.text(shortDate(addDays(DateTime.now(), 1))), findsWidgets);
-    await t.tap(find.byTooltip(S.previous));
-    await t.pumpAndSettle();
-    await t.fling(find.byType(SwipePages), const Offset(500, 0), 1200);
-    await t.pumpAndSettle();
-    expect(selected(), 2);
-    await t.tap(find.text(S.views.last.toUpperCase()));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 40));
-    await t.tap(find.text(S.views.first.toUpperCase()));
-    await t.pumpAndSettle();
-    expect(selected(), 3);
-    expect(find.text(shortDate(DateTime.now())), findsWidgets);
-    expect(find.byType(CalendarCell), findsNothing);
-    expect(t.widget<PageView>(find.byType(PageView)).controller!.page, 3);
-    await t.tap(find.text(S.views[1].toUpperCase()));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 16));
-    await t.pump(const Duration(milliseconds: 16));
-    await t.tap(find.text(S.views.first.toUpperCase()));
-    await t.pumpAndSettle();
-    expect(selected(), 3);
-    expect(find.byType(CalendarCell), findsNothing);
-    expect(t.widget<PageView>(find.byType(PageView)).controller!.page, 3);
+    expect(find.byType(CalendarCell), findsWidgets);
   });
 
   testWidgets('Rolagem vertical não reconstrói o conteúdo da aba', (t) async {

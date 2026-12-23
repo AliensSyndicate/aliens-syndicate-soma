@@ -89,10 +89,42 @@ Widget busyAction(String tooltip) => Tooltip(
     ),
   ),
 );
-Widget sendAction(String tooltip, VoidCallback? onTap) => IconButton.filled(
-  tooltip: tooltip,
-  onPressed: onTap,
-  icon: const Mark(Symbols.cart, color: InkTone.canvas),
+
+/// Botão principal só com ícone, do tamanho de um botão de toque.
+Widget sendAction(String tooltip, VoidCallback? onTap) => Builder(
+  builder: (context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final enabled = onTap != null;
+    return Tooltip(
+      message: tooltip,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: enabled
+              ? Color.alphaBlend(InkTone.buttonShade, accent)
+              : InkTone.panel,
+          borderRadius: Corners.field,
+        ),
+        child: Padding(
+          padding: Pad.buttonEdge,
+          child: FilledButton(
+            onPressed: onTap,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.square(Dim.tap),
+              padding: EdgeInsets.zero,
+              backgroundColor: accent,
+              disabledBackgroundColor: InkTone.border,
+              disabledForegroundColor: InkTone.muted,
+              shape: RoundedRectangleBorder(borderRadius: Corners.field),
+            ),
+            child: Mark(
+              Symbols.cart,
+              color: enabled ? InkTone.canvas : InkTone.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  },
 );
 void message(BuildContext context, String text) {
   showMessage(ScaffoldMessenger.of(context), text);

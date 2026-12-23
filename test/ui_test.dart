@@ -202,14 +202,14 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text(S.realized), findsOneWidget);
       for (final (name, index) in [
-        for (final name in S.views) (name, 1),
+        (S.tabs[1], 1),
         (S.filters.first, 2),
         (S.tabs[3], 3),
         for (final name in S.modes) (name, 4),
       ]) {
         await t.tap(find.byTooltip(index == 2 ? S.accounts : S.tabs[index]));
         await t.pumpAndSettle();
-        if (index != 3) {
+        if (index != 3 && index != 1) {
           final target = find.text(index <= 2 ? name.toUpperCase() : name);
           await t.ensureVisible(target);
           await t.pumpAndSettle();

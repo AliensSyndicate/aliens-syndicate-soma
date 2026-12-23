@@ -30,12 +30,7 @@ void main() {
     );
   });
 
-  for (final (name, view) in [
-    ('mes', null),
-    ('dia', 0),
-    ('semana', 1),
-    ('resumo', 3),
-  ]) {
+  for (final name in ['calendario']) {
     testWidgets('Calendário: $name', (t) async {
       debugDisableShadows = false;
       t.view.physicalSize = const Size(1080, 1920);
@@ -49,13 +44,6 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byTooltip(S.tabs[1]));
       await t.pumpAndSettle();
-      if (view != null) {
-        final order = [2, 1, 0, 3];
-        final label = view == 3 ? S.resumo : S.views[view];
-        await t.tap(find.text(label.toUpperCase()));
-        await t.pumpAndSettle();
-        expect(order.contains(view), isTrue);
-      }
       await expectLater(
         find.byType(Soma),
         matchesGoldenFile('goldens/calendar_$name.png'),

@@ -182,7 +182,7 @@ void main() {
       await enter(1, '1000000');
       await enter(2, '55000');
       await enter(3, '24');
-      await tap(Copy.periods.last);
+      await tap(Copy.periods.last.toUpperCase());
       await tap(Copy.save);
       expect(memory!.length, 1);
       expect(find.text(Copy.saved), findsOneWidget);

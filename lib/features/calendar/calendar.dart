@@ -14,6 +14,72 @@ DateTime moveDate(DateTime d, int mode, int delta) => switch (mode) {
   _ => addMonths(d, delta),
 };
 
+Future<DateTimeRange?> pickCalendarPeriod(
+  BuildContext context,
+  Ledger book,
+  String currency,
+  DateTime selected, {
+  DateTime? from,
+  DateTime? to,
+}) {
+  var visibleMonth = month(from ?? selected);
+  var tab = 0;
+  return sheet<DateTimeRange>(
+    context,
+    title: S.period,
+    child: StatefulBuilder(
+      builder: (context, update) {
+        void pick(DateTime d) => update(() {
+          if (tab == 0) {
+            from = d;
+            if (to != null && d.isAfter(to!)) to = null;
+            tab = 1;
+          } else {
+            to = d;
+            tab = 0;
+          }
+          if (from != null && to != null && from!.isAfter(to!)) {
+            (from, to) = (to, from);
+          }
+        });
+        final start = from, end = to;
+        String label(String name, DateTime? date) =>
+            date == null ? name : '$name ${shortDate(date)}';
+        return stack([
+          FilterTabs(
+            labels: [label(S.initialDate, start), label(S.finalDate, end)],
+            index: tab,
+            onChanged: (index) => update(() {
+              tab = index;
+              final target = index == 0 ? start : end;
+              if (target != null) visibleMonth = month(target);
+            }),
+          ),
+          Calendar(
+            book,
+            visibleMonth,
+            currency,
+            (d) => update(() => visibleMonth = d),
+            showToday: false,
+            onPick: pick,
+            from: start ?? end,
+            to: end ?? start,
+          ),
+          primary(
+            S.confirm,
+            start == null || end == null
+                ? null
+                : () => Navigator.pop(
+                    context,
+                    DateTimeRange(start: start, end: end),
+                  ),
+          ),
+        ]);
+      },
+    ),
+  );
+}
+
 class Calendar extends StatelessWidget {
   final DateTime selected;
   final Ledger book;
@@ -22,6 +88,12 @@ class Calendar extends StatelessWidget {
   // Toque num dia da grade; sem ele, as setas e o botão Hoje usam onSelect.
   final ValueChanged<DateTime>? onPick;
   final int mode;
+  // A navegação de período fica fora da grade, no topo da aba.
+  final bool showHeader;
+  // Dias escolhidos, do primeiro ao último (inclusive); nulo = nenhum destacado.
+  final DateTime? from, to;
+  // O botão Hoje fica dentro da grade só na tela Início.
+  final bool showToday;
   const Calendar(
     this.book,
     this.selected,
@@ -30,6 +102,10 @@ class Calendar extends StatelessWidget {
     this.onPick,
     super.key,
     this.mode = 2,
+    this.showHeader = true,
+    this.from,
+    this.to,
+    this.showToday = true,
   });
   @override
   Widget build(BuildContext context) {
@@ -60,13 +136,18 @@ class Calendar extends StatelessWidget {
     final valueHeight =
         textScaler.scale(TypeSize.mini).ceilToDouble() * 2 + Gap.xs;
     bool visible(DateTime d) => mode == 1 || d.month == selected.month;
+    bool picked(DateTime d) =>
+        from != null &&
+        to != null &&
+        !d.isBefore(day(from!)) &&
+        !d.isAfter(day(to!));
 
     Widget cell(DateTime d) {
       if (!visible(d)) return const Spacer();
       return Expanded(
         child: CalendarCell(
           d: d,
-          selected: selected,
+          picked: picked(d),
           today: today,
           count: marks[d] ?? 0,
           income: income[d] ?? 0,
@@ -96,7 +177,7 @@ class Calendar extends StatelessWidget {
                     margin: Pad.calendarPill,
                     height: height - Gap.s,
                     decoration: BoxDecoration(
-                      color: context.surface,
+                      color: InkTone.blue.withValues(alpha: .18),
                       borderRadius: Corners.pill,
                     ),
                   ),
@@ -118,39 +199,42 @@ class Calendar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              action(
-                S.previous,
-                Symbols.prev,
-                () => onSelect(moveDate(selected, mode, -1)),
-              ),
-              Expanded(
-                child: InkWell(
-                  enableFeedback: false,
-                  onTap: () async {
-                    final date = await pickDate(context, selected);
-                    if (date != null) onSelect(date);
-                  },
-                  child: Text(
-                    mode == 0
-                        ? shortDate(selected)
-                        : DateFormat(
-                            "MMMM 'de' yyyy",
-                            'pt_BR',
-                          ).format(selected),
-                    textAlign: TextAlign.center,
-                    style: Type.body.copyWith(fontWeight: Weight.bold),
+          if (showHeader)
+            Row(
+              children: [
+                action(
+                  S.previous,
+                  Symbols.prev,
+                  () => onSelect(moveDate(selected, mode, -1)),
+                ),
+                Expanded(
+                  child: InkWell(
+                    enableFeedback: false,
+                    onTap: onPick != null
+                        ? null
+                        : () async {
+                            final date = await pickDate(context, selected);
+                            if (date != null) onSelect(date);
+                          },
+                    child: Text(
+                      mode == 0
+                          ? shortDate(selected)
+                          : DateFormat(
+                              "MMMM 'de' yyyy",
+                              'pt_BR',
+                            ).format(selected),
+                      textAlign: TextAlign.center,
+                      style: Type.body.copyWith(fontWeight: Weight.bold),
+                    ),
                   ),
                 ),
-              ),
-              action(
-                S.next,
-                Symbols.next,
-                () => onSelect(moveDate(selected, mode, 1)),
-              ),
-            ],
-          ),
+                action(
+                  S.next,
+                  Symbols.next,
+                  () => onSelect(moveDate(selected, mode, 1)),
+                ),
+              ],
+            ),
           if (mode != 0) ...[
             Row(
               children: [
@@ -174,7 +258,7 @@ class Calendar extends StatelessWidget {
             const SizedBox(height: Gap.s),
             for (int w = 0; w < weeks; w++) weekRow(addDays(first, w * 7)),
           ],
-          if (selected != today)
+          if (showToday && selected != today)
             textAction(onPressed: () => onSelect(today), title: S.today),
         ],
       ),

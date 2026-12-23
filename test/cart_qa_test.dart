@@ -143,6 +143,30 @@ void main() {
     expect(carts.find(cart.id)!.items, hasLength(1));
   });
 
+  testWidgets('Teclado aberto não estoura a tela do carrinho', (t) async {
+    t.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await openCart(t, details());
+    expect(find.byType(CartDetails), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Inserir item tem X e título à esquerda, e o X fecha', (t) async {
+    await openCart(t, details());
+    final header = find.byType(SheetHeader);
+    final close = find.descendant(
+      of: header,
+      matching: find.byTooltip(S.close),
+    );
+    final title = find.text(S.insertItem);
+    expect(t.getCenter(close).dx, lessThan(t.getTopLeft(title).dx));
+    expect(t.getTopLeft(title).dx - t.getTopRight(close).dx, lessThan(Gap.l));
+    await tap(t, close);
+    expect(header, findsNothing);
+    expect(input(S.itemName), findsNothing);
+    await tap(t, find.text(S.cartManual.toUpperCase()));
+    expect(header, findsOneWidget);
+  });
+
   testWidgets('Adicionar e remover item pelos botões de quantidade', (t) async {
     await openCart(t, details());
     final line = carts.find(cart.id)!.items.single;
@@ -159,7 +183,7 @@ void main() {
   ) async {
     camera.label = const ScannedProduct();
     await openCart(t, details());
-    await tap(t, find.text(S.cartLabel));
+    await tap(t, find.text(S.cartLabel.toUpperCase()));
     await tap(t, find.text(S.capture));
     expect(find.text(S.labelUnread), findsOneWidget);
     expect(find.byType(LetterKeypad), findsNothing);
@@ -170,7 +194,7 @@ void main() {
   ) async {
     camera.failLabel = true;
     await openCart(t, details());
-    await tap(t, find.text(S.cartLabel));
+    await tap(t, find.text(S.cartLabel.toUpperCase()));
     await tap(t, find.text(S.capture));
     expect(find.text(S.labelFailed), findsOneWidget);
     expect(find.byType(CartScanner), findsOneWidget);
@@ -184,7 +208,7 @@ void main() {
       measurement: Measurement(250000, MeasureUnit.g),
     );
     await openCart(t, details());
-    await tap(t, find.text(S.cartLabel));
+    await tap(t, find.text(S.cartLabel.toUpperCase()));
     await tap(t, find.text(S.capture));
     expect(find.text('Café Torrado'), findsWidgets);
     expect(find.text(S.labelNoPrice), findsOneWidget);
@@ -196,7 +220,7 @@ void main() {
     t,
   ) async {
     await openCart(t, details());
-    await tap(t, find.text(S.cartScan));
+    await tap(t, find.text(S.cartScan.toUpperCase()));
     camera.detect!([
       Barcode(rawValue: '7891000100103', format: BarcodeFormat.ean13),
     ]);
@@ -215,7 +239,7 @@ void main() {
     );
     await carts.save(cart.withItems([farinha]), product: farinha);
     await openCart(t, details());
-    await tap(t, find.text(S.cartScan));
+    await tap(t, find.text(S.cartScan.toUpperCase()));
     camera.detect!([Barcode(rawValue: 'ABC', format: BarcodeFormat.qrCode)]);
     await t.pumpAndSettle();
     expect(carts.find(cart.id)!.items.last.units, 2000);

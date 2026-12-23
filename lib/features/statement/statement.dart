@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
 import '../finance/domain/money.dart';
 
-/// Lançamentos do mês agrupados por vencimento.
+/// Lançamentos do período [start, end) agrupados por vencimento, com totais e busca.
 class Resumo extends StatefulWidget {
   final Ledger book;
-  final DateTime date;
+  final DateTime start, end;
   final String currency;
-  final ValueChanged<DateTime> onSelect;
-  const Resumo(this.book, this.date, this.currency, this.onSelect, {super.key});
+  final ValueChanged<Occurrence> onOpen;
+  const Resumo(
+    this.book,
+    this.start,
+    this.end,
+    this.currency,
+    this.onOpen, {
+    super.key,
+  });
 
   @override
   State<Resumo> createState() => _ResumoState();
@@ -40,8 +46,12 @@ class _ResumoState extends State<Resumo> {
 
   @override
   Widget build(BuildContext context) {
-    final book = widget.book, date = widget.date, currency = widget.currency;
-    final rows = book.range(month(date), month(date, 1), currency: currency);
+    final currency = widget.currency;
+    final rows = widget.book.range(
+      widget.start,
+      widget.end,
+      currency: currency,
+    );
     final today = DateTime.now();
     var entered = 0, left = 0;
     for (final item in rows) {
@@ -68,96 +78,114 @@ class _ResumoState extends State<Resumo> {
         }
         return b.compareTo(a);
       });
-    final nav = Row(
+    if (rows.isEmpty) return const EmptyState();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Gap.m,
       children: [
-        action(
-          S.previous,
-          Symbols.prev,
-          () => widget.onSelect(addMonths(date, -1)),
-        ),
-        Expanded(
-          child: Text(
-            DateFormat("MMMM 'de' yyyy", 'pt_BR').format(date),
-            textAlign: TextAlign.center,
-            style: Type.body.copyWith(fontWeight: Weight.bold),
-          ),
-        ),
-        action(S.next, Symbols.next, () => widget.onSelect(addMonths(date, 1))),
-      ],
-    );
-    // Sem lançamentos, o estado vazio ocupa a página toda para ficar centralizado.
-    if (rows.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(top: Gap.l),
-        child: Stack(
+        Column(
+          spacing: Gap.s,
           children: [
-            Positioned.fill(child: const Center(child: EmptyState())),
-            nav,
+            Row(
+              spacing: Gap.s,
+              children: [
+                _StatCard(S.incomes, money(entered, currency), context.success),
+                _StatCard(S.expenses, money(left, currency), context.error),
+              ],
+            ),
+            Row(
+              spacing: Gap.s,
+              children: [
+                _StatCard(
+                  S.balanceShort,
+                  money(balance, currency),
+                  context.ink,
+                ),
+                _StatCard(S.monthEntries, '${rows.length}', context.ink),
+              ],
+            ),
           ],
         ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: Gap.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Gap.m,
-        children: [
-          nav,
-          Column(
-            spacing: Gap.s,
-            children: [
-              Row(
-                spacing: Gap.s,
-                children: [
-                  _StatCard(
-                    S.incomes,
-                    money(entered, currency),
-                    context.success,
+        SearchField(
+          hint: S.globalSearch,
+          controller: controller,
+          onChanged: (_) => setState(() {}),
+        ),
+        if (groups.isEmpty)
+          Center(child: label(context, S.empty))
+        else
+          for (final date in dates) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: Gap.s),
+              child: heading(relativeDate(date, today)),
+            ),
+            Column(
+              children: [
+                for (final (index, item) in groups[date]!.indexed)
+                  RowCard(
+                    first: index == 0,
+                    last: index == groups[date]!.length - 1,
+                    onTap: () => widget.onOpen(item),
+                    child: _ResumoRow(item, today),
                   ),
-                  _StatCard(S.expenses, money(left, currency), context.error),
-                ],
-              ),
-              Row(
-                spacing: Gap.s,
-                children: [
-                  _StatCard(
-                    S.balanceShort,
-                    money(balance, currency),
-                    context.ink,
-                  ),
-                  _StatCard(S.monthEntries, '${rows.length}', context.ink),
-                ],
-              ),
-            ],
-          ),
-          SearchField(
-            hint: S.globalSearch,
-            controller: controller,
-            onChanged: (_) => setState(() {}),
-          ),
-          if (groups.isEmpty)
-            Center(child: label(context, S.empty))
-          else
-            for (final date in dates) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: Gap.s),
-                child: heading(relativeDate(date, today)),
-              ),
-              Column(
-                children: [
-                  for (final (index, item) in groups[date]!.indexed)
-                    RowCard(
-                      first: index == 0,
-                      last: index == groups[date]!.length - 1,
-                      onTap: null,
-                      child: _ResumoRow(item, today),
-                    ),
-                ],
-              ),
-            ],
-        ],
+              ],
+            ),
+          ],
+      ],
+    );
+  }
+}
+
+/// Navegação de período: seta, título tocável (abre a escolha de data) e seta.
+class PeriodNav extends StatelessWidget {
+  final String label;
+  final VoidCallback onPrevious, onNext;
+  final VoidCallback? onTitle;
+  const PeriodNav({
+    super.key,
+    required this.label,
+    required this.onPrevious,
+    required this.onNext,
+    this.onTitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget arrow(String tooltip, Glyph icon, VoidCallback onPressed) => Tooltip(
+      message: tooltip,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.square(Dim.tap),
+          padding: EdgeInsets.zero,
+        ),
+        onPressed: onPressed,
+        child: Mark(icon, color: IconTheme.of(context).color),
       ),
+    );
+    return Row(
+      spacing: Gap.s,
+      children: [
+        arrow(S.previous, Symbols.prev, onPrevious),
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, Dim.tap),
+              padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+            ),
+            onPressed: onTitle,
+            child: Text(
+              label,
+              key: const ValueKey('periodo'),
+              textAlign: TextAlign.center,
+              style: Type.body.copyWith(
+                color: DefaultTextStyle.of(context).style.color,
+                fontWeight: Weight.bold,
+              ),
+            ),
+          ),
+        ),
+        arrow(S.next, Symbols.next, onNext),
+      ],
     );
   }
 }

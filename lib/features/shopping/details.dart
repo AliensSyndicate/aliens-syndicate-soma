@@ -313,9 +313,11 @@ class _CartDetailsState extends State<CartDetails> {
     listenable: Listenable.merge([widget.carts, widget.store]),
     builder: (context, _) {
       if (widget.carts.find(widget.id) == null) return const SizedBox.shrink();
+      // O teclado encolhe a área útil; resumo e barra precisam caber nela.
       final visibleHeight =
           MediaQuery.sizeOf(context).height -
-          MediaQuery.paddingOf(context).vertical;
+          MediaQuery.paddingOf(context).vertical -
+          MediaQuery.viewInsetsOf(context).bottom;
       final pinned =
           visibleHeight >= Dim.cartSummaryHeight &&
           MediaQuery.textScalerOf(context).scale(TypeSize.body) <=
@@ -870,6 +872,7 @@ class _ProductBarState extends State<ProductBar> {
           ),
           Row(
             spacing: Gap.xs,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
                 flex: 3,
@@ -919,6 +922,21 @@ class _ProductBarState extends State<ProductBar> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (mode != null)
+            SheetHeader(title: S.insertItem, onClose: () => select(mode!)),
+          Padding(
+            padding: Pad.tile.copyWith(top: 0),
+            child: FilterTabs(
+              labels: const [
+                S.cartManual,
+                S.cartScan,
+                S.cartLabel,
+                S.cartReceipt,
+              ],
+              index: mode?.index ?? -1,
+              onChanged: (i) => select(_Mode.values[i]),
+            ),
+          ),
           Flexible(
             child: NotificationListener<ScrollNotification>(
               onNotification: (scroll) {
@@ -945,15 +963,7 @@ class _ProductBarState extends State<ProductBar> {
               ),
             ),
           ),
-          Padding(
-            padding: Pad.tile,
-            child: picker(
-              const [S.cartManual, S.cartScan, S.cartLabel, S.cartReceipt],
-              mode?.index ?? -1,
-              (i) => select(_Mode.values[i]),
-              glyphs: const [null, null, null, Symbols.receipt],
-            ),
-          ),
+          const SizedBox(height: Gap.m),
         ],
       ),
     );

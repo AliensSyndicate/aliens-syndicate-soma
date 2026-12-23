@@ -376,10 +376,10 @@ class _CalculatorFormState extends State<CalculatorForm> {
           ),
         for (final key in fields) input(key),
         if (financing) ...[
-          picker(
-            Copy.periods,
-            annual ? 1 : 0,
-            (i) => setState(() {
+          FilterTabs(
+            labels: Copy.periods,
+            index: annual ? 1 : 0,
+            onChanged: (i) => setState(() {
               annual = i == 1;
               dirty = true;
               final rate = double.tryParse(manual[Input.rate] ?? '');

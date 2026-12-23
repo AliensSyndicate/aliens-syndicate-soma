@@ -4,7 +4,8 @@ import '../../features/finance/domain/money.dart';
 import '../foundation.dart';
 
 class CalendarCell extends StatelessWidget {
-  final DateTime d, selected, today;
+  final DateTime d, today;
+  final bool picked;
   final int count, income, expense;
   final String currency;
   final double height, valueHeight;
@@ -12,7 +13,7 @@ class CalendarCell extends StatelessWidget {
   const CalendarCell({
     super.key,
     required this.d,
-    required this.selected,
+    required this.picked,
     required this.today,
     required this.count,
     required this.income,
@@ -24,7 +25,7 @@ class CalendarCell extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final isSelected = d == selected;
+    final isSelected = picked;
     final fill = d == today ? InkTone.blue : null;
     final text = fill != null ? InkTone.canvas : context.ink;
     return Semantics(
