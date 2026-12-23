@@ -15,13 +15,23 @@ class SlideSwitcher extends StatefulWidget {
 class _SlideSwitcherState extends State<SlideSwitcher> {
   // 1 entra pela direita, -1 pela esquerda, 0 só abre ou fecha.
   double direction = 0;
+  // Abrir passa um pouco do tamanho; fechar estica antes de recolher.
+  Duration duration = Motion.slide;
+  Curve curve = Curves.easeOutCubic;
 
   @override
   void didUpdateWidget(SlideSwitcher old) {
     super.didUpdateWidget(old);
     final from = old.index, to = widget.index;
     if (from == to) return;
-    direction = from == null || to == null ? 0 : (to - from).sign.toDouble();
+    final toggles = from == null || to == null;
+    direction = toggles ? 0 : (to - from).sign.toDouble();
+    duration = toggles ? Motion.elastic : Motion.slide;
+    curve = !toggles
+        ? Curves.easeOutCubic
+        : to == null
+        ? Curves.easeInBack
+        : Curves.easeOutBack;
   }
 
   // A mesma estrutura nos dois estados, para o conteúdo que sai não ser remontado.
@@ -48,11 +58,11 @@ class _SlideSwitcherState extends State<SlideSwitcher> {
     // O conteúdo que sai é mais alto que o espaço e não pode vazar sobre as abas.
     return ClipRect(
       child: AnimatedSize(
-        duration: Motion.slide,
-        curve: Curves.easeOutCubic,
+        duration: duration,
+        curve: curve,
         alignment: Alignment.topCenter,
         child: AnimatedSwitcher(
-          duration: Motion.slide,
+          duration: duration,
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           transitionBuilder: (child, animation) => SlideTransition(

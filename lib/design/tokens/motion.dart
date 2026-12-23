@@ -4,6 +4,7 @@ abstract final class Motion {
   static const rescan = Duration(seconds: 2);
   static const cartRemoval = Duration(seconds: 3);
   static const slide = Duration(milliseconds: 280);
+  static const elastic = Duration(milliseconds: 420);
   static const quick = Duration(milliseconds: 160),
       sheet = Duration(milliseconds: 260),
       message = Duration(seconds: 4),

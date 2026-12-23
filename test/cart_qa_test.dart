@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
@@ -163,8 +164,37 @@ void main() {
     await tap(t, close);
     expect(header, findsNothing);
     expect(input(S.itemName), findsNothing);
+    expect(t.widget<FilterTabs>(find.byType(FilterTabs)).underline, isFalse);
     await tap(t, find.text(S.cartManual.toUpperCase()));
     expect(header, findsOneWidget);
+  });
+
+  testWidgets('Painel abre e fecha com efeito elástico', (t) async {
+    await openCart(t, details());
+    final panel = find.byType(ProductBar);
+    final open = t.getSize(panel).height;
+    Future<List<double>> heights() async {
+      final seen = <double>[];
+      for (var i = 0; i < 40; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+        seen.add(t.getSize(panel).height);
+      }
+      await t.pumpAndSettle();
+      return seen;
+    }
+
+    await t.tap(find.byTooltip(S.close).last);
+    await t.pump();
+    final closing = await heights();
+    final closed = t.getSize(panel).height;
+    expect(closed, lessThan(open / 2));
+    expect(closing.reduce(max), greaterThan(open));
+
+    await t.tap(find.text(S.cartManual.toUpperCase()));
+    await t.pump();
+    final opening = await heights();
+    expect(t.getSize(panel).height, closeTo(open, 0.5));
+    expect(opening.reduce(max), greaterThan(open));
   });
 
   testWidgets('Adicionar e remover item pelos botões de quantidade', (t) async {

@@ -922,11 +922,21 @@ class _ProductBarState extends State<ProductBar> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (mode != null)
-            SheetHeader(title: S.insertItem, onClose: () => select(mode!)),
-          Padding(
-            padding: Pad.tile.copyWith(top: 0),
+          SlideSwitcher(
+            index: mode == null ? null : 0,
+            child: mode == null
+                ? const SizedBox(width: double.infinity)
+                : SheetHeader(
+                    title: S.insertItem,
+                    onClose: () => select(mode!),
+                  ),
+          ),
+          AnimatedPadding(
+            duration: Motion.slide,
+            curve: Curves.easeOutCubic,
+            padding: Pad.tile.copyWith(top: 0, bottom: mode == null ? 0 : null),
             child: FilterTabs(
+              underline: mode != null,
               labels: const [
                 S.cartManual,
                 S.cartScan,
@@ -963,7 +973,11 @@ class _ProductBarState extends State<ProductBar> {
               ),
             ),
           ),
-          const SizedBox(height: Gap.m),
+          AnimatedContainer(
+            duration: Motion.slide,
+            curve: Curves.easeOutCubic,
+            height: mode == null ? 0 : Gap.m,
+          ),
         ],
       ),
     );
