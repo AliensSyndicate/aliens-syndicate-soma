@@ -165,7 +165,7 @@ class AvatarBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dim.rail),
             child: Padding(
-              padding: Pad.page.copyWith(bottom: Gap.xxl),
+              padding: Pad.page.copyWith(top: Gap.xxl, bottom: Gap.xxl),
               child: Row(
                 spacing: Gap.m,
                 children: [
