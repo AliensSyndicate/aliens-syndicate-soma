@@ -4,6 +4,7 @@ abstract final class InkTone {
   static const lime = Color(0xFFDFFF88),
       transparent = Colors.transparent,
       canvas = Color(0xFF131F28),
+      white = Color(0xFFFFFFFF),
       panel = Color(0xFF202F3C),
       border = Color(0xFF374656),
       inputArrow = Color(0xFF78909C),

@@ -46,31 +46,20 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
 
 class Home extends StatelessWidget {
   final Ledger book;
-  final String currency;
   final ValueChanged<Occurrence> open;
   final Widget footer;
-  const Home(
-    this.book,
-    this.currency,
-    this.open, {
-    super.key,
-    required this.footer,
-  });
+  const Home(this.book, this.open, {super.key, required this.footer});
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final late = closestBills(book, now, true);
     final upcoming = closestBills(book, now, false);
     return Column(
-      spacing: Gap.m,
+      spacing: Gap.xxl,
       children: [
-        if (late.isEmpty && upcoming.isEmpty)
-          const EmptyState()
-        else ...[
-          Entries(S.late, late, open, empty: S.noLate),
+        if (late.isNotEmpty) Entries(S.late, late, open),
+        if (late.isNotEmpty || upcoming.isNotEmpty)
           Entries(S.upcoming, upcoming, open, empty: S.noNext),
-        ],
-        Summary(Report(book, now, currency), currency),
         footer,
       ],
     );

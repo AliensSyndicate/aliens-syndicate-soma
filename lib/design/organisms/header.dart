@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../foundation.dart';
 import '../molecules/controls.dart';
@@ -14,8 +15,6 @@ class PageHeader extends StatelessWidget {
   final VoidCallback? settings;
   final String? subtitle;
   final Widget? trailing;
-  // Título maior e afastado da seção de cima.
-  final bool large;
   const PageHeader({
     super.key,
     required this.title,
@@ -24,19 +23,18 @@ class PageHeader extends StatelessWidget {
     this.trailing,
     this.name = '',
     this.photo,
-    this.large = false,
   });
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: large ? Pad.hero : Pad.page,
+      padding: Pad.page,
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: large ? Type.title : Type.heading),
+                Text(title, style: Type.heading),
                 if (subtitle != null)
                   Text(
                     subtitle!,
@@ -47,19 +45,7 @@ class PageHeader extends StatelessWidget {
           ),
           ?trailing,
           if (settings != null)
-            IconButton(
-              tooltip: S.settings,
-              onPressed: settings,
-              icon: name.isEmpty
-                  ? const Mark(Symbols.settings)
-                  : CircleAvatar(
-                      radius: Dim.avatarRadius,
-                      foregroundImage: photo == null
-                          ? null
-                          : NetworkImage(photo!),
-                      child: Text(name.characters.first.toUpperCase()),
-                    ),
-            ),
+            AvatarButton(name: name, photo: photo, onPressed: settings!),
         ],
       ),
     );
@@ -107,6 +93,97 @@ class CloseHeader extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+class AvatarButton extends StatelessWidget {
+  final String name;
+  final String? photo;
+  final VoidCallback onPressed;
+  const AvatarButton({
+    super.key,
+    required this.name,
+    required this.photo,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: S.settings,
+    onPressed: onPressed,
+    padding: EdgeInsets.zero,
+    alignment: Alignment.centerLeft,
+    // Sem a folga do alvo de toque, o avatar alinha com o texto.
+    style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+    icon: name.isEmpty
+        ? const Mark(Symbols.settings)
+        // Moldura como a do botão secundário: base mais grossa que o resto.
+        : DecoratedBox(
+            decoration: const ShapeDecoration(
+              color: InkTone.white,
+              shape: StadiumBorder(),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Lines.field,
+                Lines.field,
+                Lines.field,
+                Gap.xs,
+              ),
+              child: CircleAvatar(
+                radius: Dim.avatarRadius,
+                foregroundImage: photo == null ? null : NetworkImage(photo!),
+                child: Text(name.characters.first.toUpperCase()),
+              ),
+            ),
+          ),
+  );
+}
+
+/// Faixa do topo, no tom do menu principal: barra de status e avatar.
+class AvatarBar extends StatelessWidget {
+  final Widget avatar;
+  final String name;
+  const AvatarBar(this.avatar, {super.key, required this.name});
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light.copyWith(
+      statusBarColor: InkTone.transparent,
+    ),
+    child: ColoredBox(
+      // O menu é o painel a 60% sobre o fundo.
+      color: Color.alphaBlend(
+        context.surface.withValues(alpha: 0.6),
+        InkTone.canvas,
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Dim.rail),
+            child: Padding(
+              padding: Pad.page.copyWith(bottom: Gap.xxl),
+              child: Row(
+                spacing: Gap.m,
+                children: [
+                  avatar,
+                  Expanded(
+                    child: Text(
+                      name.isEmpty ? S.hello : '${S.hello}, $name',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Type.lead.copyWith(color: context.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

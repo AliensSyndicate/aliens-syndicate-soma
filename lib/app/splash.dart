@@ -188,7 +188,7 @@ class _Wordmark extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFFFFFFF);
+    final paint = Paint()..color = InkTone.white;
     canvas.save();
     canvas.scale(size.width / 174);
     for (final letter in _letters) {

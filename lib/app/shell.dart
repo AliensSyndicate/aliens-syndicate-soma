@@ -13,6 +13,7 @@ import '../features/finance/domain/dates.dart';
 import '../features/finance/presentation/editor.dart';
 import '../features/finance/presentation/management.dart';
 import '../features/calculators/simulations.dart';
+import '../features/home/balance.dart';
 import '../features/home/home.dart';
 import '../features/home/recent.dart';
 import '../features/home/search.dart';
@@ -368,53 +369,49 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       final photo = user?.photoURL;
       final book = store.book;
       final navigation = menu();
-      return Scaffold(
-        bottomNavigationBar: navigation,
-        body: HomeSearch(
-          topSection: widget.account != null && user == null
-              ? CloudInvite(
-                  () => openAccountOptions(
-                    active.overlay!.context,
-                    widget.account!,
-                    register: true,
-                  ),
-                )
-              : null,
-          header: PageHeader(
-            title: dayTitle(DateTime.now()),
-            large: true,
-            name: name,
-            photo: photo,
-            settings: user == null ? null : openSettings,
-          ),
-          alerts: alerts,
-          book: book,
-          carts: carts,
-          menu: navigation,
-          simulations: FinancingSimulationRepository(store.box, currency),
-          openSimulation: openSimulation,
-          openPeriod: (start, wholeMonth) => setState(() {
-            date = start;
-            pickFrom = pickTo = wholeMonth ? null : start;
-            pickPending = false;
-            this.tab = 1;
-          }),
-          open: open,
-          chooseCart: chooseCart,
-          child: Home(
-            book,
-            currency,
-            open,
-            footer: RecentShortcuts(
-              carts: carts,
-              box: store.box,
-              currency: currency,
-              openCart: chooseCart,
-              openSimulation: openSimulation,
-            ),
+      final Widget home = HomeSearch(
+        topSection: widget.account != null && user == null
+            ? CloudInvite(
+                () => openAccountOptions(
+                  active.overlay!.context,
+                  widget.account!,
+                  register: true,
+                ),
+              )
+            : user != null
+            ? AvatarBar(
+                AvatarButton(name: name, photo: photo, onPressed: openSettings),
+                name: user.displayName ?? '',
+              )
+            : null,
+        header: Balance(Report(book, DateTime.now(), currency), currency),
+        alerts: alerts,
+        book: book,
+        carts: carts,
+        menu: navigation,
+        simulations: FinancingSimulationRepository(store.box, currency),
+        openSimulation: openSimulation,
+        openPeriod: (start, wholeMonth) => setState(() {
+          date = start;
+          pickFrom = pickTo = wholeMonth ? null : start;
+          pickPending = false;
+          this.tab = 1;
+        }),
+        open: open,
+        chooseCart: chooseCart,
+        child: Home(
+          book,
+          open,
+          footer: RecentShortcuts(
+            carts: carts,
+            box: store.box,
+            currency: currency,
+            openCart: chooseCart,
+            openSimulation: openSimulation,
           ),
         ),
       );
+      return Scaffold(bottomNavigationBar: navigation, body: home);
     }
     return PageFrame(
       header: switch (tab) {

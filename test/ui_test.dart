@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 
+import 'package:soma/features/home/balance.dart';
 import 'package:soma/features/shopping/page.dart';
 import 'package:soma/features/calendar/calendar.dart';
 import 'package:soma/features/calculators/page.dart';
@@ -251,7 +252,7 @@ void main() {
       });
       await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
-      expect(find.text(S.realized), findsOneWidget);
+      expect(find.byType(Balance), findsOneWidget);
       for (final (name, index) in [
         (S.tabs[1], 1),
         (S.filters.first, 2),

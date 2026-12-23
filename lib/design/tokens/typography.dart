@@ -33,6 +33,12 @@ abstract final class Type {
         fontWeight: Weight.bold,
         letterSpacing: -.8,
       ),
+      hero = TextStyle(
+        fontSize: TypeSize.hero,
+        height: 1,
+        fontWeight: Weight.bold,
+        letterSpacing: -1,
+      ),
       itemLabel = TextStyle(
         fontSize: TypeSize.small,
         fontWeight: Weight.medium,

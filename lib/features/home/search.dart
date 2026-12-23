@@ -252,7 +252,7 @@ class _HomeSearchState extends State<HomeSearch> {
                   widget.header,
                   ...widget.alerts,
                   Padding(
-                    padding: Pad.page.copyWith(bottom: Gap.m),
+                    padding: Pad.page.copyWith(top: Gap.xxl, bottom: Gap.xxl),
                     child: SearchField(
                       hint: S.globalSearch,
                       controller: controller,
@@ -391,15 +391,11 @@ class CloudInvite extends StatelessWidget {
                         children: [
                           Text(
                             S.createAccount,
-                            style: Type.heading.copyWith(
-                              color: InkTone.text,
-                            ),
+                            style: Type.heading.copyWith(color: InkTone.text),
                           ),
                           Text(
                             S.cloudAction,
-                            style: Type.body.copyWith(
-                              color: InkTone.muted,
-                            ),
+                            style: Type.body.copyWith(color: InkTone.muted),
                           ),
                         ],
                       ),

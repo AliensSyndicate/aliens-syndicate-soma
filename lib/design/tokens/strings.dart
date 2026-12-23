@@ -125,9 +125,9 @@ abstract final class S {
       statuses = ['Pago', 'Recebido', 'Parcial', 'Atrasado', 'No prazo'],
       late = 'Em atraso',
       upcoming = 'Próximos vencimentos',
+      hello = 'Olá',
       all = 'Todos',
       empty = 'Sem lançamentos neste período.',
-      noLate = 'Nenhuma conta atrasada.',
       noNext = 'Nenhum vencimento próximo.',
       newEntry = 'Novo lançamento',
       editEntry = 'Editar lançamento',
@@ -368,15 +368,11 @@ abstract final class S {
       notNow = 'Agora não',
       openSettings = 'Abrir configurações',
       permissionNotificationsTitle = 'Permitir notificações',
-      permissionNotificationsBody =
-          'Usamos notificações apenas para avisar sobre os lembretes que você configurar nos lançamentos.',
-      permissionNotificationsBlocked =
-          'As notificações estão desativadas nas configurações do aparelho. Ative-as para receber seus lembretes.',
+      permissionNotificationsBody = 'Usamos notificações apenas para avisar sobre os lembretes que você configurar nos lançamentos.',
+      permissionNotificationsBlocked = 'As notificações estão desativadas nas configurações do aparelho. Ative-as para receber seus lembretes.',
       permissionCameraTitle = 'Permitir câmera',
-      permissionCameraBody =
-          'Usamos a câmera para ler códigos de barras, etiquetas de preço e notas fiscais no carrinho.',
-      permissionCameraBlocked =
-          'O acesso à câmera está desativado nas configurações do aparelho. Ative-o para ler códigos, etiquetas e notas.',
+      permissionCameraBody = 'Usamos a câmera para ler códigos de barras, etiquetas de preço e notas fiscais no carrinho.',
+      permissionCameraBlocked = 'O acesso à câmera está desativado nas configurações do aparelho. Ative-o para ler códigos, etiquetas e notas.',
       unknownCode = 'Produto desconhecido. Preencha os dados.',
       priceHint = 'Último preço sugerido. Confira antes de adicionar.',
       invalidQuantity = 'Informe uma quantidade positiva com até três casas decimais.',

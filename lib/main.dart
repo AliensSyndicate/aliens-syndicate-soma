@@ -73,8 +73,9 @@ class _RootState extends State<Root> {
     unawaited(reminders.init().catchError((Object _) {}));
     try {
       await (widget.hiveReady ?? Hive.initFlutter());
-      cloud = await (widget.firebaseReady ??
-          initFirebase().then((_) => true).catchError((Object _) => false));
+      cloud =
+          await (widget.firebaseReady ??
+              initFirebase().then((_) => true).catchError((Object _) => false));
       if (!mounted) return;
       if (cloud) {
         _appCheck = activateAppCheck().catchError((Object _) {});

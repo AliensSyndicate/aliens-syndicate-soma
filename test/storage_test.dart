@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:soma/features/home/balance.dart';
 import 'package:soma/design/ui.dart';
 import 'package:soma/features/auth/account.dart';
 import 'package:soma/features/finance/data/store.dart';
@@ -131,7 +132,7 @@ void main() {
     await t.pumpAndSettle();
     final items = [
       find.byType(CloudInvite),
-      find.byType(PageHeader),
+      find.byType(Balance),
       find.byType(SearchField),
     ];
     final initial = items.map(t.getTopLeft).toList();
@@ -160,7 +161,7 @@ void main() {
     );
     expect(
       section.bottom,
-      lessThanOrEqualTo(t.getTopLeft(find.byType(PageHeader)).dy),
+      lessThanOrEqualTo(t.getTopLeft(find.byType(Balance)).dy),
     );
     await t.tap(find.text(S.createAccount));
     await t.pumpAndSettle();
