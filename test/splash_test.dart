@@ -4,13 +4,11 @@ import 'package:soma/app/splash.dart';
 
 void main() {
   testWidgets('Abertura mostra o logo e sai quando já está pronta', (t) async {
-    final logo = await t.runAsync(loadWordmark);
-    expect(logo, isNotNull);
     var finished = 0;
     await t.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: Splash(logo: logo, onFinished: () => finished++),
+        child: Splash(onFinished: () => finished++),
       ),
     );
     // O primeiro é o fundo azul; o último, o logo.
@@ -25,11 +23,10 @@ void main() {
   testWidgets('Abertura segura o fundo azul até a Home ficar pronta', (
     t,
   ) async {
-    final logo = await t.runAsync(loadWordmark);
     var finished = 0;
     Widget build(bool ready) => Directionality(
       textDirection: TextDirection.ltr,
-      child: Splash(logo: logo, ready: ready, onFinished: () => finished++),
+      child: Splash(ready: ready, onFinished: () => finished++),
     );
     double fade(Finder f) => t.widget<FadeTransition>(f).opacity.value;
 

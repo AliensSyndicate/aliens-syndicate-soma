@@ -251,4 +251,113 @@ void main() {
       expect(memory.length, 2);
     });
   }
+
+  testWidgets('Recalcula automaticamente ao editar o campo derivado sem limpar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final memory = await tester.runAsync(
+      () => Hive.openBox<String>('auto', bytes: Uint8List(0)),
+    );
+    int mode = 1;
+    final formKey = GlobalKey<CalculatorFormState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme(),
+        home: StatefulBuilder(
+          builder: (context, update) => Scaffold(
+            body: SingleChildScrollView(
+              child: Calculators(
+                box: memory!,
+                currency: 'BRL',
+                mode: mode,
+                formKey: formKey,
+                onMode: (value) => update(() => mode = value),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> enter(int index, String text) async {
+      final target = find.byType(TextFormField).at(index);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.enterText(target, text);
+      await tester.pumpAndSettle();
+    }
+
+    // Financiamento: 3 campos (financiado, parcela, parcelas) -> taxa automática.
+    await enter(1, '1000000');
+    await enter(2, '55000');
+    await enter(3, '24');
+    expect(find.text(Copy.invalidLoan), findsNothing);
+    expect(formKey.currentState!.controllers[r]!.text, isNotEmpty);
+
+    // Editar a taxa com os 3 preenchidos recalcula a parcela automaticamente.
+    await enter(4, '2');
+    expect(find.text(Copy.invalidLoan), findsNothing);
+    expect(formKey.currentState!.controllers[a]!.text, '528,71');
+
+    // Editar a parcela novamente recalcula a taxa automaticamente.
+    await enter(2, '55000');
+    expect(find.text(Copy.invalidLoan), findsNothing);
+    expect(formKey.currentState!.loan!.payment, 55000);
+    expect(formKey.currentState!.manual.containsKey(r), isFalse);
+
+    // Promoções: editar total com unitário e quantidade preenchidos recalcula unitário.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Calculators(
+              box: memory!,
+              currency: 'BRL',
+              mode: 0,
+              formKey: formKey,
+              onMode: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await enter(0, '100');
+    await enter(1, '10');
+    await enter(3, '900');
+    expect(formKey.currentState!.controllers[t]!.text, '10,00');
+    await enter(2, '1200');
+    expect(find.text(Copy.invalid), findsNothing);
+    expect(formKey.currentState!.controllers[u]!.text, '1,20');
+
+    // À vista ou parcelado: editar total parcelado recalcula o valor da parcela.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Calculators(
+              box: memory,
+              currency: 'BRL',
+              mode: 2,
+              formKey: formKey,
+              onMode: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await enter(0, '100000');
+    await enter(1, '10');
+    await enter(2, '11000');
+    expect(find.text(Copy.cashWins), findsOneWidget);
+    await enter(3, '95000');
+    expect(find.text(Copy.invalid), findsNothing);
+    expect(formKey.currentState!.controllers[a]!.text, '95,00');
+    expect(find.text(Copy.partsWin), findsOneWidget);
+  });
 }

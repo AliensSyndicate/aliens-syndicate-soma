@@ -199,6 +199,20 @@ class CalculatorFormState extends State<CalculatorForm> {
     super.dispose();
   }
 
+  void _evictOverflow(Input edited) {
+    if (financing) {
+      if (manual.length <= 3) return;
+      final drop = edited == Input.payment ? Input.rate : Input.payment;
+      manual.remove(drop);
+      return;
+    }
+    final unit = promotion ? Input.unit : Input.payment;
+    final linked = [unit, Input.count, Input.total];
+    if (linked.every(manual.containsKey)) {
+      manual.remove(edited == Input.total ? unit : Input.total);
+    }
+  }
+
   void calculate() {
     invalid = false;
     loan = null;
@@ -356,8 +370,10 @@ class CalculatorFormState extends State<CalculatorForm> {
                         double.nan) /
                     100;
                 manual[key] = (annual ? monthlyRate(v) : v).toString();
+                _evictOverflow(key);
               } else {
                 manual[key] = value;
+                _evictOverflow(key);
               }
               calculate();
             }),
