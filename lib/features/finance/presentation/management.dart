@@ -43,7 +43,7 @@ class _ManagementState extends State<Management> {
         (book) => book.pay(o, o.remaining, DateTime.now()),
       );
     } catch (_) {
-      if (mounted) showMessage(ScaffoldMessenger.of(context), S.error);
+      if (mounted) message(context, S.error, status: MessageStatus.error);
     }
   }
 
@@ -51,7 +51,7 @@ class _ManagementState extends State<Management> {
     try {
       await widget.store.write((book) => book.reopen(o));
     } catch (_) {
-      if (mounted) showMessage(ScaffoldMessenger.of(context), S.error);
+      if (mounted) message(context, S.error, status: MessageStatus.error);
     }
   }
 
@@ -215,7 +215,7 @@ class Overview extends StatelessWidget {
               trailing: action(S.invoice, Symbols.add, () {
                 final title = "${S.invoice} ${card['name']} • ${card['last']}";
                 if (r.entries.any((o) => o.bill.name == title)) {
-                  message(context, S.duplicate);
+                  message(context, S.duplicate, status: MessageStatus.info);
                   return;
                 }
                 final due = DateTime(

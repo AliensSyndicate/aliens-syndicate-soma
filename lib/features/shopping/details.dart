@@ -8,7 +8,6 @@ import '../finance/data/store.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
 import '../finance/domain/money.dart';
-import '../finance/presentation/editor.dart';
 import 'cart.dart';
 import 'form.dart';
 import 'label/label_review.dart';
@@ -105,7 +104,9 @@ class _CartDetailsState extends State<CartDetails> {
         (book) => book.retotal(id, current.total, oldName, current.name),
       );
     } catch (_) {
-      if (mounted) message(context, S.entryNotUpdated);
+      if (mounted) {
+        message(context, S.entryNotUpdated, status: MessageStatus.error);
+      }
     }
     await shown;
     if (mounted) setState(() => syncing = false);
@@ -120,7 +121,7 @@ class _CartDetailsState extends State<CartDetails> {
         await carts.save(change(current), product: product);
         return true;
       } catch (_) {
-        if (mounted) message(context, S.error);
+        if (mounted) message(context, S.error, status: MessageStatus.error);
         return false;
       }
     });
@@ -206,7 +207,7 @@ class _CartDetailsState extends State<CartDetails> {
     final current = draft ?? (ReceiptDraft()..addListener(refresh));
     if (imported.contains(scan.fingerprint) || !current.add(scan)) {
       if (draft == null) current.dispose();
-      message(context, S.receiptRepeated);
+      message(context, S.receiptRepeated, status: MessageStatus.info);
       return;
     }
     final receipt = current.receipt;
@@ -215,7 +216,9 @@ class _CartDetailsState extends State<CartDetails> {
       receiptDate.text = shortDate(receipt.date!);
     }
     setState(() => draft = current);
-    if (current.incomplete) message(context, S.receiptUnread);
+    if (current.incomplete) {
+      message(context, S.receiptUnread, status: MessageStatus.info);
+    }
   }
 
   void refresh() => setState(() {});
@@ -277,17 +280,13 @@ class _CartDetailsState extends State<CartDetails> {
         currency: widget.currency,
         description: cart.name,
       );
-      await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => Editor(
-            widget.store,
-            bill,
-            frequency: Frequency.once,
-            sourceId: cart.id,
-          ),
-        ),
-      );
+      while (store.writing) {
+        await Future<void>.delayed(Motion.quick);
+      }
+      await store.write((book) => book.create(bill, sourceId: cart.id));
+      if (mounted) message(context, S.sentCart, status: MessageStatus.success);
+    } catch (_) {
+      if (mounted) message(context, S.error, status: MessageStatus.error);
     } finally {
       if (mounted) setState(() => sending = false);
     }
@@ -304,7 +303,7 @@ class _CartDetailsState extends State<CartDetails> {
     } catch (_) {
       if (!mounted) return;
       setState(() => busy = false);
-      message(context, S.error);
+      message(context, S.error, status: MessageStatus.error);
     }
   }
 
@@ -705,7 +704,9 @@ class _ProductBarState extends State<ProductBar> {
       });
       return;
     }
-    if (result == null) message(context, S.invalidCode);
+    if (result == null) {
+      message(context, S.invalidCode, status: MessageStatus.error);
+    }
     setState(() {
       clearLabel();
       code = result;
@@ -739,6 +740,7 @@ class _ProductBarState extends State<ProductBar> {
             : units == null
             ? S.invalidQuantity
             : S.invalidMoney,
+        status: MessageStatus.error,
       );
       return;
     }

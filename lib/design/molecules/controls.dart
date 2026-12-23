@@ -126,10 +126,6 @@ Widget sendAction(String tooltip, VoidCallback? onTap) => Builder(
     );
   },
 );
-void message(BuildContext context, String text) {
-  showMessage(ScaffoldMessenger.of(context), text);
-}
-
 Widget textAction({
   required VoidCallback? onPressed,
   required String title,
@@ -270,26 +266,6 @@ class _ExpandableSectionState extends State<ExpandableSection> {
     ),
     children: widget.children,
   );
-}
-
-void showMessage(
-  ScaffoldMessengerState messenger,
-  String text, {
-  VoidCallback? undo,
-}) {
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(text),
-        duration: undo == null ? Motion.message : Motion.undo,
-        // Com ação, o Flutter mantém a faixa até alguém dispensar e ignora a duração.
-        persist: false,
-        action: undo == null
-            ? null
-            : SnackBarAction(label: S.undo, onPressed: undo),
-      ),
-    );
 }
 
 class CreateButton extends StatelessWidget {

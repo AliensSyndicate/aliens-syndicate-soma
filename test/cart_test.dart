@@ -344,28 +344,23 @@ void main() {
     await tap(t, find.text(S.cartManual.toUpperCase()));
     expect(find.byType(NumericKeypad), findsOneWidget);
   });
-  testWidgets('Cancelar, confirmar despesa única e evitar duplicação', (
+  testWidgets('Enviar o carrinho lança direto, sem formulário nem duplicar', (
     t,
   ) async {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
     await tap(t, find.byTooltip(S.sendCart));
-    final editor = t.widget<Editor>(find.byType(Editor));
-    expect(editor.initial.income, false);
-    expect(editor.frequency, Frequency.once);
-    expect(editor.initial.due, day(DateTime.now()));
-    expect(editor.initial.description, cart.name);
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
-    expect(store.book.series, isEmpty);
-    expect(find.text('Arroz'), findsOneWidget);
-    await tap(t, find.byTooltip(S.sendCart));
-    await tap(t, find.text(S.save));
-    expect(store.book.series.single.id, cart.id);
-    expect(store.book.series.single.base.amount, 500);
+    expect(find.byType(Editor), findsNothing);
+    final series = store.book.series.single;
+    expect(series.id, cart.id);
+    expect(series.base.name, cart.name);
+    expect(series.base.amount, 500);
+    expect(series.base.income, false);
+    expect(series.base.due, day(DateTime.now()));
+    expect(find.text(S.sentCart), findsOneWidget);
     expect(find.byTooltip(S.sendCart), findsNothing);
     expect(
-      () => store.book.create(editor.initial, sourceId: cart.id),
+      () => store.book.create(series.base, sourceId: cart.id),
       throwsStateError,
     );
     expect(carts.carts.single.items, hasLength(1));

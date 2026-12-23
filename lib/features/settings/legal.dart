@@ -69,9 +69,10 @@ class _LegalDocumentState extends State<LegalDocument> {
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
     } catch (_) {}
     if (mounted) {
-      showMessage(
-        ScaffoldMessenger.of(context),
+      message(
+        context,
         'Não foi possível abrir o link.',
+        status: MessageStatus.error,
       );
     }
   }

@@ -3,6 +3,7 @@ export 'theme.dart';
 export 'molecules/inputs.dart';
 export 'molecules/date_field.dart';
 export 'molecules/controls.dart';
+export 'molecules/notice.dart';
 export 'molecules/content.dart';
 export 'molecules/keypad.dart';
 export 'molecules/slide_switcher.dart';

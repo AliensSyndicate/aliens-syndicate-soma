@@ -244,7 +244,7 @@ class _DeleteAccountFormState extends State<DeleteAccountForm> {
       widget.sync.user.providerData.any((p) => p.providerId == 'password');
 
   Future<void> delete() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     final navigator = Navigator.of(context);
     setState(() => busy = true);
     try {
@@ -254,9 +254,13 @@ class _DeleteAccountFormState extends State<DeleteAccountForm> {
         password: password.text,
       );
       if (mounted) navigator.pop();
-      if (messenger.mounted) showMessage(messenger, S.accountDeleted);
+      if (overlay.mounted) {
+        showMessage(overlay, S.accountDeleted, status: MessageStatus.success);
+      }
     } catch (e) {
-      if (messenger.mounted) showMessage(messenger, authError(e));
+      if (overlay.mounted) {
+        showMessage(overlay, authError(e), status: MessageStatus.error);
+      }
       if (mounted) setState(() => busy = false);
     }
   }

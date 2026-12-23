@@ -49,7 +49,7 @@ class _CartFormState extends State<CartForm> {
     } catch (_) {
       if (mounted) {
         setState(() => saving = false);
-        message(context, S.error);
+        message(context, S.error, status: MessageStatus.error);
       }
     }
   }

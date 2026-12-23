@@ -118,22 +118,24 @@ class _StorageSelectionState extends State<StorageSelection> {
         'Apagar ${all ? "todos os dados listados" : names}?\n\n${cloud ? "A exclusão dos dados sincronizados será aplicada também nos outros aparelhos desta conta. " : ""}Esta ação não pode ser desfeita.';
     if (!await confirm(context, prompt) || !mounted) return;
     setState(() => busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       await clearStorage(widget.store, widget.carts, areas);
       if (!mounted) return;
       setState(() => selected.clear());
       showMessage(
-        messenger,
+        overlay,
         cloud
             ? 'Dados apagados no aparelho. Confira o estado da sincronização no perfil.'
             : 'Dados selecionados apagados.',
+        status: MessageStatus.success,
       );
     } catch (_) {
       if (mounted) {
         showMessage(
-          messenger,
+          overlay,
           'Não foi possível concluir a limpeza. Confira os dados antes de tentar novamente.',
+          status: MessageStatus.error,
         );
       }
     } finally {

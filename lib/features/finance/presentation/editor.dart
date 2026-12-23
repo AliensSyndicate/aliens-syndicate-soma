@@ -240,20 +240,21 @@ class _EditorState extends State<Editor> {
         !mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     final navigator = Navigator.of(context);
     try {
       final undo = widget.store.removalUndo(item);
       await widget.store.write((book) => book.change(item, scope, null));
       navigator.pop(true);
       showMessage(
-        messenger,
+        overlay,
         S.deleted,
+        status: MessageStatus.success,
         undo: () async {
           try {
             await undo();
           } catch (_) {
-            showMessage(messenger, S.restoreFailed);
+            showMessage(overlay, S.restoreFailed, status: MessageStatus.error);
           }
         },
       );
@@ -675,7 +676,7 @@ Future<void> openAttachment(BuildContext context, Attachment attachment) async {
   final file = await attachmentFile(attachment);
   if (!context.mounted) return;
   if (file == null) {
-    showMessage(ScaffoldMessenger.of(context), S.attachmentMissing);
+    message(context, S.attachmentMissing, status: MessageStatus.error);
     return;
   }
   await OpenFilex.open(file.path);

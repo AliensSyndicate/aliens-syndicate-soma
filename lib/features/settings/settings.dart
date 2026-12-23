@@ -32,7 +32,7 @@ class Settings extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = sync?.user;
     Future<void> auth(bool? apple) async {
-      final messenger = ScaffoldMessenger.of(context);
+      final overlay = Overlay.of(context, rootOverlay: true);
       try {
         if (apple == null) {
           await account!.logout();
@@ -40,8 +40,8 @@ class Settings extends StatelessWidget {
           await account!.login(apple);
         }
       } catch (_) {
-        if (messenger.mounted) {
-          showMessage(messenger, S.loginError);
+        if (overlay.mounted) {
+          showMessage(overlay, S.loginError, status: MessageStatus.error);
         }
       }
     }

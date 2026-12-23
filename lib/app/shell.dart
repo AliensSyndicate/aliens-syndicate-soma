@@ -35,6 +35,9 @@ class Shell extends StatefulWidget {
 
 class ShellState extends State<Shell> with WidgetsBindingObserver {
   int tab = 0, filter = 0, calculation = -1;
+  final calculatorForms = <(int, String), GlobalKey<CalculatorFormState>>{};
+  GlobalKey<CalculatorFormState> calculatorForm(int mode) =>
+      calculatorForms.putIfAbsent((mode, currency), GlobalKey.new);
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   int previousTab = 0;
@@ -89,7 +92,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
         setState(() => tab = 2);
       }
     } catch (_) {
-      if (mounted) message(context, S.error);
+      if (mounted) message(context, S.error, status: MessageStatus.error);
     }
   }
 
@@ -245,9 +248,10 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                 end,
                 currency,
                 previewCalendar
-                    ? (_) => showMessage(
-                        ScaffoldMessenger.of(context),
+                    ? (_) => message(
+                        context,
                         'Lançamento de demonstração',
+                        status: MessageStatus.info,
                       )
                     : open,
               ),
@@ -270,6 +274,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
         currency: currency,
         mode: calculator,
         onMode: (i) => setState(() => calculation = i),
+        formKey: calculator < 0 ? null : calculatorForm(calculator),
       ),
     };
   }
@@ -361,6 +366,13 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
             children: [
               closeAction(onPressed: () => setState(() => calculation = -1)),
               Expanded(child: Text(S.modes[calculator], style: Type.heading)),
+              CalculatorHistoryButton(
+                box: store.box,
+                currency: currency,
+                mode: calculator,
+                onPressed: () =>
+                    calculatorForm(calculator).currentState?.showHistory(),
+              ),
             ],
           ),
         ),

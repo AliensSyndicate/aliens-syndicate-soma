@@ -120,6 +120,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       int mode = -1;
+      final forms = List.generate(3, (_) => GlobalKey<CalculatorFormState>());
       final memory = await tester.runAsync(
         () => Hive.openBox<String>("widget", bytes: Uint8List(0)),
       );
@@ -129,11 +130,24 @@ void main() {
           home: StatefulBuilder(
             builder: (context, update) => Scaffold(
               body: SingleChildScrollView(
-                child: Calculators(
-                  box: memory!,
-                  currency: 'BRL',
-                  mode: mode,
-                  onMode: (value) => update(() => mode = value),
+                child: Column(
+                  children: [
+                    if (mode >= 0)
+                      CalculatorHistoryButton(
+                        box: memory!,
+                        currency: 'BRL',
+                        mode: mode,
+                        onPressed: () =>
+                            forms[mode].currentState!.showHistory(),
+                      ),
+                    Calculators(
+                      box: memory!,
+                      currency: 'BRL',
+                      mode: mode,
+                      formKey: mode < 0 ? null : forms[mode],
+                      onMode: (value) => update(() => mode = value),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -158,6 +172,14 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      Future<void> openHistory() async {
+        final button = find.byTooltip(Copy.recent);
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
       await tap(S.modes[0]);
       await enter(0, '100');
       await enter(1, '10');
@@ -167,8 +189,37 @@ void main() {
       expect(find.text(Copy.bad), findsOneWidget);
       tester.testTextInput.hide();
       await tester.pumpAndSettle();
+      expect(find.byTooltip(Copy.recent), findsNothing);
+      await tap(Copy.save);
+      expect(find.byTooltip(Copy.recent), findsOneWidget);
+      await tester.pump(Motion.message);
+      await tester.pumpAndSettle();
       await tap(Copy.clear);
       expect(find.text(Copy.start), findsOneWidget);
+      await openHistory();
+      await tester.tap(find.byType(RowCard));
+      await tester.pumpAndSettle();
+      expect(find.byType(RowCard), findsNothing);
+      expect(find.text(Copy.bad), findsOneWidget);
+      expect(find.text(S.remove), findsOneWidget);
+      await openHistory();
+      expect(find.byTooltip(S.remove), findsNothing);
+      await tester.tap(find.byType(RowCard));
+      await tester.pumpAndSettle();
+      await tap(S.remove);
+      await tap(S.confirm);
+      expect(find.text(S.remove), findsNothing);
+      expect(find.text(Copy.start), findsOneWidget);
+      expect(
+        tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .map((field) => field.controller.text),
+        everyElement(isIn(['', '0,00'])),
+      );
+      expect(find.byTooltip(Copy.recent), findsNothing);
+      expect(memory!.length, 0);
+      await tester.pump(Motion.undo);
+      await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tap(S.modes[2]);
@@ -184,15 +235,14 @@ void main() {
       await enter(3, '24');
       await tap(Copy.periods.last.toUpperCase());
       await tap(Copy.save);
-      expect(memory!.length, 1);
+      expect(memory.length, 1);
       expect(find.text(Copy.saved), findsOneWidget);
       await tester.pump(Motion.message);
       await tester.pumpAndSettle();
       await tap(Copy.clear);
       expect(find.text(Copy.pay), findsNothing);
-      expect(find.text(Copy.recent), findsOneWidget);
-      await tester.ensureVisible(find.byType(RowCard));
-      await tester.pumpAndSettle();
+      expect(find.byType(RowCard), findsNothing);
+      await openHistory();
       await tester.tap(find.byType(RowCard));
       await tester.pumpAndSettle();
       expect(find.text(Copy.pay), findsOneWidget);

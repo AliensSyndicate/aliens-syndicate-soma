@@ -96,6 +96,7 @@ abstract final class Symbols {
   static const completed = HugeIcons.strokeRoundedCircleCheck;
   static const everything = HugeIcons.strokeRoundedInfinity01;
   static const search = HugeIcons.strokeRoundedSearch01;
+  static const history = HugeIcons.strokeRoundedTransactionHistory;
   static const views = [
     HugeIcons.strokeRoundedCalendarDate1,
     HugeIcons.strokeRoundedCalendarRange,

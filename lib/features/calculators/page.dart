@@ -15,8 +15,11 @@ class Calculators extends StatelessWidget {
   final String currency;
   final int mode;
   final ValueChanged<int> onMode;
+  // Permite ao cabeçalho abrir o histórico do formulário.
+  final GlobalKey<CalculatorFormState>? formKey;
   const Calculators({
     super.key,
+    this.formKey,
     required this.box,
     required this.currency,
     required this.mode,
@@ -39,7 +42,7 @@ class Calculators extends StatelessWidget {
               if (!popped) onMode(-1);
             },
             child: CalculatorForm(
-              key: ValueKey((mode, currency, box.name)),
+              key: formKey ?? ValueKey((mode, currency, box.name)),
               mode: mode,
               repository: FinancingSimulationRepository(box, currency),
             ),
@@ -102,6 +105,29 @@ class CalculatorListItem extends StatelessWidget {
   );
 }
 
+/// Só aparece quando a calculadora tem algo salvo.
+class CalculatorHistoryButton extends StatelessWidget {
+  final Box<String> box;
+  final String currency;
+  final int mode;
+  final VoidCallback onPressed;
+  const CalculatorHistoryButton({
+    super.key,
+    required this.box,
+    required this.currency,
+    required this.mode,
+    required this.onPressed,
+  });
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: box.listenable(),
+    builder: (context, _, _) =>
+        FinancingSimulationRepository(box, currency).recent(mode).isEmpty
+        ? const SizedBox.shrink()
+        : action(Copy.recent, Symbols.history, onPressed),
+  );
+}
+
 class CalculatorForm extends StatefulWidget {
   final int mode;
   final FinancingSimulationRepository repository;
@@ -111,10 +137,10 @@ class CalculatorForm extends StatefulWidget {
     required this.repository,
   });
   @override
-  State<CalculatorForm> createState() => _CalculatorFormState();
+  State<CalculatorForm> createState() => CalculatorFormState();
 }
 
-class _CalculatorFormState extends State<CalculatorForm> {
+class CalculatorFormState extends State<CalculatorForm> {
   final name = TextEditingController();
   final controllers = {
     for (final key in Input.values) key: TextEditingController(),
@@ -143,19 +169,22 @@ class _CalculatorFormState extends State<CalculatorForm> {
     super.dispose();
   }
 
+  Map<Input, num> parse(Map<Input, String> inputs) => {
+    for (final e in inputs.entries)
+      e.key: switch (e.key) {
+        Input.rate => double.parse(e.value),
+        Input.count => int.parse(e.value),
+        _ => parseCents(e.value) ?? (throw ArgumentError()),
+      },
+  };
+
   void calculate() {
     invalid = false;
     loan = null;
     comparison = null;
-    final values = <Input, num>{};
+    var values = <Input, num>{};
     try {
-      for (final e in manual.entries) {
-        values[e.key] = switch (e.key) {
-          Input.rate => double.parse(e.value),
-          Input.count => int.parse(e.value),
-          _ => parseCents(e.value) ?? (throw ArgumentError()),
-        };
-      }
+      values = parse(manual);
       if (financing) {
         loan = simulate(values);
       } else {
@@ -209,28 +238,37 @@ class _CalculatorFormState extends State<CalculatorForm> {
       }
       calculate();
     });
-    if (item != null && item.changed(loan)) message(context, Copy.changed);
+    if (financing && item != null && item.changed(loan)) {
+      message(context, Copy.changed, status: MessageStatus.info);
+    }
   }
 
   Future<void> save({bool create = false}) async {
-    if (busy || loan == null) return;
+    if (busy || (loan == null && comparison == null)) return;
     FocusScope.of(context).unfocus();
     setState(() => busy = true);
     try {
-      final item = await repository.save(
-        loan!,
-        manual,
-        name.text,
-        annual,
-        previous: create ? null : selected,
-      );
+      final previous = create ? null : selected;
+      final item = financing
+          ? await repository.save(
+              loan!,
+              manual,
+              name.text,
+              annual,
+              previous: previous,
+            )
+          : await repository.saveComparison(
+              widget.mode,
+              manual,
+              previous: previous,
+            );
       if (mounted) {
         selected = item;
         dirty = false;
-        message(context, Copy.saved);
+        message(context, Copy.saved, status: MessageStatus.success);
       }
     } catch (_) {
-      if (mounted) message(context, Copy.failed);
+      if (mounted) message(context, Copy.failed, status: MessageStatus.error);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -241,15 +279,11 @@ class _CalculatorFormState extends State<CalculatorForm> {
     final repo = repository;
     await repo.delete(item);
     if (!mounted) return;
-    if (selected?.id == item.id) {
-      setState(() {
-        selected = null;
-        dirty = true;
-      });
-    }
+    if (selected?.id == item.id) load();
     showMessage(
-      ScaffoldMessenger.of(context),
+      Overlay.of(context, rootOverlay: true),
       Copy.removed,
+      status: MessageStatus.success,
       undo: () => repo.restore(item),
     );
   }
@@ -313,47 +347,63 @@ class _CalculatorFormState extends State<CalculatorForm> {
     );
   }
 
-  Widget recent() => ValueListenableBuilder(
-    valueListenable: repository.box.listenable(),
-    builder: (context, _, child) {
-      final records = repository.recent();
-      if (records.isEmpty) return const SizedBox.shrink();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          heading(Copy.recent),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              spacing: Gap.s,
-              children: [for (final item in records) simulationItem(item)],
-            ),
-          ),
-        ],
-      );
-    },
-  );
+  Future<void> showHistory() async {
+    FocusScope.of(context).unfocus();
+    final item = await sheet<FinancingSimulation>(
+      context,
+      title: Copy.recent,
+      child: ValueListenableBuilder(
+        valueListenable: repository.box.listenable(),
+        builder: (sheetContext, _, _) => Column(
+          spacing: Gap.s,
+          children: [
+            for (final item in repository.recent(widget.mode))
+              historyItem(sheetContext, item),
+          ],
+        ),
+      ),
+    );
+    if (item != null && mounted) load(item);
+  }
 
-  Widget simulationItem(FinancingSimulation item) {
-    final amount = money(item.data['principalAmount'], currency),
-        payment = money(item.data['installmentAmount'], currency);
-    final int count = item.data['installmentCount'];
+  (String, String) describe(FinancingSimulation item) {
+    if (financing) {
+      final amount = money(item.data['principalAmount'], currency),
+          payment = money(item.data['installmentAmount'], currency);
+      final int count = item.data['installmentCount'];
+      return (
+        item.name ?? Copy.title(amount, count),
+        Copy.summary(amount, count, payment),
+      );
+    }
+    final result = compare(parse(item.inputs), promotion: promotion)!;
+    final original = money(result.original, currency),
+        other = money(result.alternative, currency);
+    return (
+      promotion ? Copy.offer(original, other) : Copy.options(other, original),
+      '${promotion ? Copy.fields[Input.count] : Copy.parts}: ${result.count ?? '-'}',
+    );
+  }
+
+  Widget historyItem(BuildContext sheetContext, FinancingSimulation item) {
+    final (title, summary) = describe(item);
     return onPanel(
       RowCard(
         first: true,
         last: true,
-        onTap: () => load(item),
+        onTap: () => Navigator.pop(sheetContext, item),
         child: Row(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.name ?? Copy.title(amount, count), style: Type.lead),
-                Text(Copy.summary(amount, count, payment)),
-                Text(shortDate(item.updated), style: Type.small),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Type.lead),
+                  Text(summary),
+                  Text(shortDate(item.updated), style: Type.small),
+                ],
+              ),
             ),
-            action(S.remove, Symbols.remove, () => remove(item)),
           ],
         ),
       ),
@@ -367,7 +417,6 @@ class _CalculatorFormState extends State<CalculatorForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Gap.m,
       children: [
-        if (financing) recent(),
         if (financing)
           field(
             Copy.name,
@@ -399,18 +448,26 @@ class _CalculatorFormState extends State<CalculatorForm> {
           comparisonResult(context, comparison!, promotion, currency)
         else if (promotion)
           resultMessage(Copy.start, Copy.prompt),
-        if (financing) ...[
-          SaveButton(
-            label: selected == null ? Copy.save : Copy.update,
-            onPressed: loan != null && dirty && !busy ? save : null,
+        SaveButton(
+          label: selected == null ? Copy.save : Copy.update,
+          onPressed: (loan != null || comparison != null) && dirty && !busy
+              ? save
+              : null,
+        ),
+        if (selected != null && dirty)
+          textAction(
+            title: Copy.another,
+            onPressed: loan == null && comparison == null
+                ? null
+                : () => save(create: true),
           ),
-          if (selected != null && dirty)
-            textAction(
-              title: Copy.another,
-              onPressed: loan == null ? null : () => save(create: true),
-            ),
-        ],
-        textAction(title: Copy.clear, onPressed: load),
+        boxAction(title: Copy.clear, onPressed: load, color: context.error),
+        if (selected != null)
+          boxAction(
+            title: S.remove,
+            onPressed: () => remove(selected!),
+            color: context.error,
+          ),
       ],
     ),
   );

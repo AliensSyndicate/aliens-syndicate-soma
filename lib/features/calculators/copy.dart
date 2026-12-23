@@ -58,6 +58,10 @@ abstract final class Copy {
   static String adjustment(String value) =>
       'O total inclui um ajuste de $value por arredondamento das parcelas.';
   static String title(String amount, int count) => '$amount em $count parcelas';
+  static String offer(String original, String price) =>
+      'De $original por $price';
+  static String options(String cash, String parts) =>
+      '$cash à vista ou $parts parcelado';
   static String summary(String amount, int count, String payment) =>
       '$amount · ${count}x de $payment';
   static const start = 'Vamos comparar?',

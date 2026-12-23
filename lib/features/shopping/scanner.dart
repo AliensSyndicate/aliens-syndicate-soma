@@ -150,13 +150,13 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
       final product = await source();
       if (product == null || !current || !widget.labels) return;
       if (product.isEmpty) {
-        message(context, S.labelUnread);
+        message(context, S.labelUnread, status: MessageStatus.error);
       } else {
         widget.onLabel(product);
       }
     } catch (e, stack) {
       debugPrint('Leitura de etiqueta: $e\n$stack');
-      if (mounted) message(context, S.labelFailed);
+      if (mounted) message(context, S.labelFailed, status: MessageStatus.error);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -169,13 +169,15 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
       final scan = await source();
       if (scan == null || !current || !receipt) return;
       if (scan.lines.isEmpty) {
-        message(context, S.receiptUnread);
+        message(context, S.receiptUnread, status: MessageStatus.error);
       } else {
         widget.onReceipt!(scan);
       }
     } catch (e, stack) {
       debugPrint('Leitura de nota: $e\n$stack');
-      if (mounted) message(context, S.receiptUnread);
+      if (mounted) {
+        message(context, S.receiptUnread, status: MessageStatus.error);
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -186,7 +188,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
       await camera.setTorch(!torch);
       if (mounted) setState(() => torch = !torch);
     } on CameraException {
-      if (mounted) message(context, S.noTorch);
+      if (mounted) message(context, S.noTorch, status: MessageStatus.info);
     }
   }
 

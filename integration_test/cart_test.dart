@@ -98,9 +98,6 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.sendCart));
     await t.pumpAndSettle();
-    expect(store.book.series, isEmpty);
-    await t.tap(find.text(S.save));
-    await t.pumpAndSettle();
     expect(store.book.series.single.base.amount, 1500);
     await t.pumpWidget(const SizedBox());
     await box.close();
