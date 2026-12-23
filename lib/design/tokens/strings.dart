@@ -279,7 +279,6 @@ abstract final class S {
       time = 'Horário',
       reminderDate = 'Data',
       denied = 'Notificações indisponíveis. Verifique as permissões.',
-      scheduleError = 'Dados salvos. Não foi possível atualizar os lembretes.',
       total = 'Total',
       quantity = 'Quantidade',
       quantityShort = 'Qtd.',

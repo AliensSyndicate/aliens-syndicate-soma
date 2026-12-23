@@ -352,7 +352,6 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       return PopScope(canPop: false, child: SettingsPage(settingsPanel()));
     }
     final alerts = <Widget>[
-      if (store.scheduleError) ErrorLabel(S.scheduleError),
       if (store.status == SyncState.offline ||
           store.status == SyncState.conflict)
         textAction(

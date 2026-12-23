@@ -16,7 +16,9 @@ class Reminders {
   Future<void> Function(String id)? onSettle;
   Reminders({FlutterLocalNotificationsPlugin? plugin})
     : plugin = plugin ?? FlutterLocalNotificationsPlugin();
-  Future<void> init() async {
+  Future<void>? _initializing;
+  Future<void> init() => _initializing ??= _init();
+  Future<void> _init() async {
     listenForSettle((id) => onSettle?.call(id));
     await plugin.initialize(
       onDidReceiveNotificationResponse: (r) => action.value = r,
@@ -66,7 +68,10 @@ class Reminders {
 
   Future<void> _queue = Future.value();
   Future<void> schedule(Ledger book) {
-    final task = _queue.then((_) => _schedule(book));
+    final task = _queue.then((_) async {
+      await _initializing;
+      await _schedule(book);
+    });
     _queue = task.catchError((Object _) {});
     return task;
   }

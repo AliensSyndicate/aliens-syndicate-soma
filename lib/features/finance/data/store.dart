@@ -38,7 +38,6 @@ class Store extends ChangeNotifier {
     return true;
   }
 
-  bool scheduleError = false;
   Store(this.box, {this.reminders})
     : book = Ledger.decode(
         box.get('ledger', defaultValue: Ledger().encode())!,
@@ -104,11 +103,7 @@ class Store extends ChangeNotifier {
         await box.delete(key);
       }
       await reminders!.schedule(book);
-      scheduleError = false;
-    } catch (_) {
-      scheduleError = true;
-    }
-    notifyListeners();
+    } catch (_) {}
   }
 
   Future<void> Function() removalUndo(Occurrence item) {

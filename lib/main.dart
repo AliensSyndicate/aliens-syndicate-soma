@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app/shell.dart';
 import 'app/splash.dart';
@@ -22,23 +21,21 @@ import 'features/shopping/cart.dart';
 import 'features/notifications/background_settle.dart';
 import 'features/notifications/reminders.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Mantém a marca do sistema até o primeiro quadro já ter o SVG pronto.
-  PictureInfo? logo;
-  try {
-    logo = await loadWordmark();
-  } catch (error) {
-    debugPrint('Falha ao carregar a marca: $error');
-  }
-  // Antes do primeiro quadro: trocar depois faz as barras do Android piscarem.
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(Root(logo));
+  // Sem await antes de runApp: o primeiro quadro sobe imediatamente.
+  final hiveReady = Hive.initFlutter();
+  final firebaseReady = initFirebase()
+      .then((_) => true)
+      .catchError((Object _) => false);
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  runApp(Root(hiveReady: hiveReady, firebaseReady: firebaseReady));
 }
 
 class Root extends StatefulWidget {
-  final PictureInfo? logo;
-  const Root(this.logo, {super.key});
+  final Future<void>? hiveReady;
+  final Future<bool>? firebaseReady;
+  const Root({super.key, this.hiveReady, this.firebaseReady});
   @override
   State<Root> createState() => _RootState();
 }
@@ -46,14 +43,26 @@ class Root extends StatefulWidget {
 class _RootState extends State<Root> {
   final reminders = Reminders();
   bool cloud = false, initialized = false, showingSplash = true;
-  late CartStore localCarts;
   StreamSubscription<User?>? sub;
   late CartStore activeCarts;
+  Future<void>? _appCheck;
+  (String?, bool)? _session;
   User? pending;
   Store? store;
   Sync? sync;
   bool failed = false;
   int version = 0;
+
+  bool get _ready => store != null || pending != null || failed;
+
+  bool _needsVerification(User? user) =>
+      user != null &&
+      !user.emailVerified &&
+      user.providerData.any((p) => p.providerId == 'password');
+
+  bool _sameSession(User? user) =>
+      _session == (user?.uid, _needsVerification(user));
+
   @override
   void initState() {
     super.initState();
@@ -61,21 +70,24 @@ class _RootState extends State<Root> {
   }
 
   Future<void> initialize() async {
+    unawaited(reminders.init().catchError((Object _) {}));
     try {
-      await Hive.initFlutter();
-      try {
-        await reminders.init();
-      } catch (_) {}
-      try {
-        await bootFirebase();
-        cloud = true;
-      } catch (_) {
-        cloud = false;
-      }
-      localCarts = CartStore(await Hive.openBox<String>('carts'));
+      await (widget.hiveReady ?? Hive.initFlutter());
+      cloud = await (widget.firebaseReady ??
+          initFirebase().then((_) => true).catchError((Object _) => false));
       if (!mounted) return;
       if (cloud) {
-        sub = FirebaseAuth.instance.authStateChanges().listen(open);
+        _appCheck = activateAppCheck().catchError((Object _) {});
+        if (hasTestCredentials) {
+          await _appCheck;
+          await signInTestUser();
+        }
+        if (!mounted) return;
+        await open(FirebaseAuth.instance.currentUser);
+        if (!mounted) return;
+        sub = FirebaseAuth.instance.authStateChanges().listen((user) {
+          if (!_sameSession(user)) open(user);
+        });
       } else {
         await open(null);
       }
@@ -96,33 +108,48 @@ class _RootState extends State<Root> {
 
   Future<void> open(User? user) async {
     final v = ++version;
+    final needsVerify = _needsVerification(user);
+    _session = (user?.uid, needsVerify);
     sync?.close();
     sync = null;
-    setState(() {
-      pending =
-          user != null &&
-              !user.emailVerified &&
-              user.providerData.any((p) => p.providerId == 'password')
-          ? user
-          : null;
-      store = null;
-      failed = false;
-    });
-    if (pending != null) return;
+    if (needsVerify) {
+      setState(() {
+        pending = user;
+        store = null;
+        failed = false;
+      });
+      return;
+    }
+    if (pending != null || store != null || failed) {
+      setState(() {
+        pending = null;
+        store = null;
+        failed = false;
+      });
+    }
     try {
       final key = user == null
           ? 'local'
           : 'uid_${sha256.convert(utf8.encode(user.uid))}';
-      final box = await Hive.openBox<String>(key);
-      final carts = user == null
-          ? localCarts
-          : CartStore(await Hive.openBox<String>('carts_$key'), key);
+      final cartsBoxName = user == null ? 'carts' : 'carts_$key';
+      final boxes = await Future.wait([
+        Hive.openBox<String>(key),
+        Hive.openBox<String>(cartsBoxName),
+      ]);
       unawaited(rememberActiveBox(key));
       if (v != version || !mounted) return;
-      activeCarts = carts;
-      final local = Store(box, reminders: reminders);
+      activeCarts = CartStore(boxes[1], user == null ? 'local' : key);
+      final local = Store(boxes[0], reminders: reminders);
       previewCalendar = kDebugMode;
-      if (user != null) sync = Sync(user, local)..start();
+      if (user != null) {
+        final nextSync = Sync(user, local);
+        sync = nextSync;
+        unawaited(
+          (_appCheck ?? Future.value()).then((_) {
+            if (mounted && v == version && !nextSync.closed) nextSync.start();
+          }),
+        );
+      }
       setState(() => store = local);
       unawaited(local.schedule());
     } catch (_) {
@@ -147,7 +174,7 @@ class _RootState extends State<Root> {
           destination(),
           if (showingSplash)
             Splash(
-              logo: widget.logo,
+              ready: _ready,
               onFinished: () => setState(() => showingSplash = false),
             ),
         ],
@@ -161,6 +188,7 @@ class _RootState extends State<Root> {
     }
     final local = store;
     if (local == null) {
+      if (showingSplash && !failed) return const SizedBox.shrink();
       return SomaApp(
         home: Scaffold(
           body: Center(
