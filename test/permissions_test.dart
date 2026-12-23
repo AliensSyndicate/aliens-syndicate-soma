@@ -149,6 +149,7 @@ void main() {
     // Recusa no sheet: não dispara prompt nativo.
     await t.tap(find.text('pedir'));
     await t.pumpAndSettle();
+    expect(find.byTooltip(S.close), findsNothing);
     expect(find.text(S.permissionCameraTitle), findsOneWidget);
     expect(find.text(S.permissionCameraBody), findsOneWidget);
     await t.tap(find.text(S.notNow));

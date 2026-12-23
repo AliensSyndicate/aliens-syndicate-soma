@@ -124,7 +124,6 @@ class DevicePermissions implements PermissionGateway {
 }
 
 typedef _PermissionCopy = ({
-  Glyph glyph,
   String title,
   String body,
   String blocked,
@@ -136,13 +135,11 @@ abstract final class AppPermissions {
   static _PermissionCopy _copy(AppPermission permission) =>
       switch (permission) {
         AppPermission.notifications => (
-          glyph: Symbols.bell,
           title: S.permissionNotificationsTitle,
           body: S.permissionNotificationsBody,
           blocked: S.permissionNotificationsBlocked,
         ),
         AppPermission.camera => (
-          glyph: Symbols.camera,
           title: S.permissionCameraTitle,
           body: S.permissionCameraBody,
           blocked: S.permissionCameraBlocked,
@@ -166,7 +163,6 @@ abstract final class AppPermissions {
     final blocked = current == PermissionStatus.permanentlyDenied;
     final proceed = await permissionSheet(
       context,
-      glyph: copy.glyph,
       title: copy.title,
       description: blocked ? copy.blocked : (reason ?? copy.body),
       actionLabel: blocked ? S.openSettings : S.allow,

@@ -9,10 +9,11 @@ import '../molecules/controls.dart';
 /// arraste vertical para o conteúdo.
 Future<T?> sheet<T>(
   BuildContext context, {
-  required String title,
+  String title = '',
   required Widget child,
   Widget? top,
   Widget? action,
+  bool showHeader = true,
   bool headerDragOnly = false,
   Color barrierColor = InkTone.scrim,
 }) {
@@ -30,6 +31,7 @@ Future<T?> sheet<T>(
         data: localTheme,
         child: _Sheet(
           title: title,
+          showHeader: showHeader,
           headerDragOnly: headerDragOnly,
           animation: animation,
           top: top,
@@ -55,13 +57,14 @@ Widget stack(List<Widget> children) => Column(
 
 class _Sheet extends StatefulWidget {
   final String title;
-  final bool headerDragOnly;
+  final bool showHeader, headerDragOnly;
   final Animation<double> animation;
   final Widget? top, action;
   final Widget child;
   const _Sheet({
     required this.animation,
     required this.title,
+    required this.showHeader,
     required this.headerDragOnly,
     required this.top,
     required this.action,
@@ -178,7 +181,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _grab(header),
+        if (widget.showHeader) _grab(header),
         if (widget.top != null)
           Padding(padding: Pad.sheetTop, child: widget.top),
         Flexible(child: body),
