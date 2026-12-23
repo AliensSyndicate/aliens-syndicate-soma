@@ -6,7 +6,7 @@ import '../organisms/navigation.dart';
 class PageFrame extends StatelessWidget {
   final Widget header, child;
   final TabBarMenu? navigation;
-  final Widget? footer;
+  final Widget? footer, topSection;
   final List<Widget> alerts;
   final bool scrollable, bleed;
   final Key? pageKey;
@@ -15,6 +15,7 @@ class PageFrame extends StatelessWidget {
     required this.header,
     this.navigation,
     this.footer,
+    this.topSection,
     required this.child,
     this.alerts = const [],
     this.scrollable = true,
@@ -26,48 +27,60 @@ class PageFrame extends StatelessWidget {
     final menu = navigation ?? MenuScope.of(context);
     return Scaffold(
       bottomNavigationBar: menu,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Dim.rail),
-            child: Column(
-              children: [
-                header,
-                ...alerts,
-                Expanded(
-                  child: Builder(
-                    builder: (bodyContext) => bleed
-                        ? child
-                        : scrollable
-                        ? ListView(
-                            key: pageKey,
-                            padding: Pad.page.copyWith(
-                              bottom:
-                                  Pad.page.bottom +
-                                  (footer == null
-                                      ? MediaQuery.paddingOf(bodyContext).bottom
-                                      : 0),
-                            ),
-                            children: [child],
-                          )
-                        : SafeArea(
-                            top: false,
-                            left: false,
-                            right: false,
-                            child: Padding(padding: Pad.page, child: child),
-                          ),
+      body: Column(
+        children: [
+          ?topSection,
+          Expanded(
+            child: SafeArea(
+              top: topSection == null,
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: Dim.rail),
+                  child: Column(
+                    children: [
+                      header,
+                      ...alerts,
+                      Expanded(
+                        child: Builder(
+                          builder: (bodyContext) => bleed
+                              ? child
+                              : scrollable
+                              ? ListView(
+                                  key: pageKey,
+                                  padding: Pad.page.copyWith(
+                                    bottom:
+                                        Pad.page.bottom +
+                                        (footer == null
+                                            ? MediaQuery.paddingOf(bodyContext)
+                                                  .bottom
+                                            : 0),
+                                  ),
+                                  children: [child],
+                                )
+                              : SafeArea(
+                                  top: false,
+                                  left: false,
+                                  right: false,
+                                  child: Padding(
+                                    padding: Pad.page,
+                                    child: child,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      if (footer != null)
+                        SafeArea(
+                          top: false,
+                          child: Padding(padding: Pad.page, child: footer),
+                        ),
+                    ],
                   ),
                 ),
-                if (footer != null)
-                  SafeArea(
-                    top: false,
-                    child: Padding(padding: Pad.page, child: footer),
-                  ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

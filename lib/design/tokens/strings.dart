@@ -29,7 +29,8 @@ abstract final class S {
       invalidDown = 'A entrada deve ser menor que o valor financiado.',
       invalidCategory = 'Escolha outro nome para a categoria.';
   static const dueOn = 'vence', channel = 'Vencimentos';
-  static const loginGoogle = "Entrar com Google",
+  static const loginAccount = "Entrar com conta",
+      loginGoogle = "Entrar com Google",
       loginApple = "Entrar com Apple",
       logout = "Sair",
       loginEmail = "Entrar com e-mail",
@@ -53,7 +54,9 @@ abstract final class S {
       loginError = "Não foi possível entrar. Verifique o provedor e a conexão.",
       authHint = "Seus dados ficam neste aparelho. Entre na sua conta para fazer backup dos novos lançamentos na nuvem.",
       cloudTitle = "Salve na nuvem",
-      cloudInvite = "Seus dados estão só neste aparelho. Crie uma conta para sincronizar novos lançamentos.",
+      cloudLocal = "MODO LOCAL",
+      cloudInvite = "Seus dados estão só neste aparelho.",
+      cloudAction = "Sincronize novos lançamentos.",
       sync = ["Somente neste aparelho", "Sincronizando…", "Sincronizado", "Falha de sincronização • tentar novamente", "Conflito de sincronização"],
       chooseVersion = "Escolha qual histórico completo manter. O outro será substituído.",
       device = "Manter deste aparelho",

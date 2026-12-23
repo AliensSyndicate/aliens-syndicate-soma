@@ -18,7 +18,6 @@ import '../features/shopping/cart.dart';
 import '../features/shopping/page.dart';
 import '../features/calculators/page.dart';
 import '../features/auth/account.dart';
-import '../features/auth/forms.dart';
 import '../features/notifications/background_settle.dart';
 import '../features/settings/settings.dart';
 import '../features/settings/settings_page.dart';
@@ -158,13 +157,6 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
     final book = store.book;
     return switch (tab) {
       0 => HomeSearch(
-        register: widget.account != null && widget.sync == null
-            ? () => openSettingsChild(
-                active.overlay!.context,
-                'Conta',
-                EmailForm(widget.account!, register: true),
-              )
-            : null,
         book: book,
         carts: carts,
         menu: menu(),
@@ -357,6 +349,15 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
     final name = user?.displayName ?? user?.email ?? '';
     final photo = user?.photoURL;
     return PageFrame(
+      topSection: tab == 0 && widget.account != null && user == null
+          ? CloudInvite(
+              () => openAccountOptions(
+                active.overlay!.context,
+                widget.account!,
+                register: true,
+              ),
+            )
+          : null,
       header: switch (tab) {
         1 || 2 || 3 => const SizedBox.shrink(),
         4 when calculator < 0 => sectionHeader(S.tools),

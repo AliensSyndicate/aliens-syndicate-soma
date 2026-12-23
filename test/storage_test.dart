@@ -6,6 +6,7 @@ import 'package:soma/design/ui.dart';
 import 'package:soma/features/auth/account.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/ledger.dart';
+import 'package:soma/features/home/search.dart';
 import 'package:soma/features/settings/storage.dart';
 import 'package:soma/features/shopping/cart.dart';
 import 'package:soma/main.dart';
@@ -121,20 +122,56 @@ void main() {
       expect(store.box.containsKey('simulation/USD/2'), isFalse);
     },
   );
-  testWidgets('Convite na Home abre cadastro e Conta explica o modo local', (
+  testWidgets('Home e Configurações oferecem os mesmos métodos de acesso', (
     t,
   ) async {
+    t.view.padding = const FakeViewPadding(top: 72);
+    addTearDown(t.view.resetPadding);
     await t.pumpWidget(Soma(store, account: Account()));
     await t.pumpAndSettle();
     expect(find.text(S.cloudTitle), findsOneWidget);
+    final section = t.getRect(find.byType(CloudInvite));
+    expect(section.topLeft, Offset.zero);
+    expect(section.width, t.view.physicalSize.width / t.view.devicePixelRatio);
+    expect(
+      t.getTopLeft(find.text(S.cloudTitle)).dy,
+      greaterThanOrEqualTo(72 / t.view.devicePixelRatio),
+    );
+    expect(
+      section.bottom,
+      lessThanOrEqualTo(t.getTopLeft(find.byType(PageHeader)).dy),
+    );
     await t.tap(find.text(S.createAccount));
     await t.pumpAndSettle();
+    Future<void> closePage() async {
+      await t.tap(find.byTooltip(S.close));
+      await t.pumpAndSettle();
+    }
+
+    Future<void> chooseEmail() async {
+      expect(find.text(S.loginGoogle), findsOneWidget);
+      expect(find.text(S.loginApple), findsNothing);
+      expect(find.text(S.authHint), findsOneWidget);
+      await t.tap(find.text(S.loginEmail));
+      await t.pumpAndSettle();
+    }
+
+    await chooseEmail();
     expect(find.text('Confirmar senha'), findsOneWidget);
-    await t.tap(find.byTooltip(S.close));
-    await t.pumpAndSettle();
+    await closePage();
+    await closePage();
     await t.tap(find.byTooltip(S.settings));
     await t.pumpAndSettle();
-    expect(find.text(S.authHint), findsOneWidget);
+    expect(find.text(S.loginEmail), findsNothing);
+    expect(find.text(S.loginGoogle), findsNothing);
+    expect(find.text(S.authHint), findsNothing);
+    await t.tap(find.text(S.loginAccount));
+    await t.pumpAndSettle();
+    await chooseEmail();
+    expect(find.text(S.signIn), findsOneWidget);
+    expect(find.text('Confirmar senha'), findsNothing);
+    await closePage();
+    await closePage();
     await t.ensureVisible(find.text('Apagar dados'));
     await t.pumpAndSettle();
     await t.tap(find.text('Apagar dados'));

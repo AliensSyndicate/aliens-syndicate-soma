@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../design/ui.dart';
 import '../finance/data/catalog.dart';
@@ -13,7 +15,6 @@ class HomeSearch extends StatefulWidget {
   final ValueChanged<Occurrence> open;
   final ValueChanged<String> chooseCart;
   final Widget child;
-  final VoidCallback? register;
   const HomeSearch({
     super.key,
     required this.book,
@@ -22,7 +23,6 @@ class HomeSearch extends StatefulWidget {
     required this.open,
     required this.chooseCart,
     required this.child,
-    this.register,
   });
 
   @override
@@ -153,22 +153,13 @@ class _HomeSearchState extends State<HomeSearch> {
           ? <Widget>[]
           : results(query).take(limit + 1).toList();
       return ResultsView(
-        header: Column(
-          children: [
-            if (query.isEmpty && widget.register != null)
-              Padding(
-                padding: Pad.listItem,
-                child: _CloudInvite(widget.register!),
-              ),
-            Padding(
-              padding: Pad.tile.copyWith(top: 0, left: 0, right: 0),
-              child: SearchField(
-                hint: S.globalSearch,
-                controller: controller,
-                onChanged: (_) => setState(() => limit = 20),
-              ),
-            ),
-          ],
+        header: Padding(
+          padding: Pad.tile.copyWith(top: 0, left: 0, right: 0),
+          child: SearchField(
+            hint: S.globalSearch,
+            controller: controller,
+            onChanged: (_) => setState(() => limit = 20),
+          ),
         ),
         content: query.isEmpty
             ? widget.child
@@ -193,71 +184,133 @@ class _HomeSearchState extends State<HomeSearch> {
   );
 }
 
-class _CloudInvite extends StatelessWidget {
+class CloudInvite extends StatelessWidget {
   final VoidCallback register;
-  const _CloudInvite(this.register);
+  const CloudInvite(this.register, {super.key});
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: InkTone.lime,
-    borderRadius: Corners.card,
-    child: InkWell(
-      borderRadius: Corners.card,
-      onTap: register,
-      child: Padding(
-        padding: Pad.panel,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              spacing: Gap.s,
-              children: [
-                const Mark(
-                  Symbols.cloudUpload,
-                  color: InkTone.canvas,
-                  size: Gap.wide,
-                ),
-                Expanded(
-                  child: Text(
-                    S.cloudTitle,
-                    style: Type.heading.copyWith(color: InkTone.canvas),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Gap.s),
-            Text(
-              S.cloudInvite,
-              style: Type.body.copyWith(color: InkTone.canvas),
-            ),
-            const SizedBox(height: Gap.m),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: InkTone.canvas,
-                borderRadius: Corners.pill,
-              ),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.dark.copyWith(
+      statusBarColor: InkTone.transparent,
+    ),
+    child: Material(
+      color: InkTone.cloudBlue,
+      child: InkWell(
+        onTap: register,
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: Dim.rail),
               child: Padding(
-                padding: Pad.tile,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: Gap.s,
+                padding: Pad.sheetBody,
+                child: Column(
                   children: [
-                    Flexible(
-                      child: Text(
-                        S.createAccount,
-                        style: Type.lead.copyWith(color: InkTone.lime),
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Padding(
+                            padding: Pad.listItem,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: Gap.xs,
+                              children: [
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: InkTone.text,
+                                    borderRadius: Corners.card,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Gap.m,
+                                      vertical: Gap.xs,
+                                    ),
+                                    child: Text(
+                                      S.cloudLocal,
+                                      style: Type.small.copyWith(
+                                        color: InkTone.canvas,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: .7,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: Gap.s),
+                                Text(
+                                  S.cloudTitle,
+                                  style: Type.large.copyWith(
+                                    color: InkTone.canvas,
+                                    height: 1.08,
+                                  ),
+                                ),
+                                Text(
+                                  S.cloudInvite,
+                                  style: Type.body.copyWith(
+                                    color: InkTone.canvas,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Flexible(
+                          flex: 2,
+                          child: SvgPicture.asset(
+                            'assets/design/cloud.svg',
+                            width: 160,
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Mark(
-                      Symbols.next,
-                      color: InkTone.lime,
-                      size: Dim.sealIcon,
+                    Ink(
+                      decoration: BoxDecoration(
+                        color: InkTone.canvas,
+                        borderRadius: Corners.card,
+                      ),
+                      padding: Pad.input,
+                      child: Row(
+                        spacing: Gap.s,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  S.createAccount,
+                                  style: Type.heading.copyWith(
+                                    color: InkTone.text,
+                                  ),
+                                ),
+                                Text(
+                                  S.cloudAction,
+                                  style: Type.body.copyWith(
+                                    color: InkTone.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const CircleAvatar(
+                            backgroundColor: InkTone.blue,
+                            child: Mark(
+                              Symbols.next,
+                              color: InkTone.canvas,
+                              size: Dim.sealIcon,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     ),

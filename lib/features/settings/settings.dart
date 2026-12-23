@@ -31,14 +31,10 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = sync?.user;
-    Future<void> auth(bool? apple) async {
+    Future<void> logout() async {
       final overlay = Overlay.of(context, rootOverlay: true);
       try {
-        if (apple == null) {
-          await account!.logout();
-        } else {
-          await account!.login(apple);
-        }
+        await account!.logout();
       } catch (_) {
         if (overlay.mounted) {
           showMessage(overlay, S.loginError, status: MessageStatus.error);
@@ -74,13 +70,10 @@ class Settings extends StatelessWidget {
                 stack([const AppText(S.local), label(context, S.cloudError)]),
               ),
             )
-          else if (user == null) ...[
-            (S.loginEmail, () => open(S.loginEmail, EmailForm(account!))),
-            (S.loginGoogle, () => auth(false)),
-            if (const bool.fromEnvironment('APPLE_LOGIN'))
-              (S.loginApple, () => auth(true)),
-          ] else ...[
-            (S.logout, () => auth(null)),
+          else if (user == null)
+            (S.loginAccount, () => openAccountOptions(context, account!))
+          else ...[
+            (S.logout, logout),
             (
               S.deleteAccount,
               () => open(
@@ -90,8 +83,6 @@ class Settings extends StatelessWidget {
             ),
           ],
         ]),
-        if (account != null && user == null)
-          Padding(padding: Pad.page, child: label(context, S.authHint)),
         const SizedBox(height: Gap.l),
         _Group('Preferências', [
           (
@@ -126,6 +117,49 @@ class Settings extends StatelessWidget {
       ],
     );
   }
+}
+
+void openAccountOptions(
+  BuildContext context,
+  Account account, {
+  bool register = false,
+}) {
+  openSettingsChild(
+    context,
+    S.loginAccount,
+    Builder(
+      builder: (context) {
+        Future<void> login(bool apple) async {
+          final overlay = Overlay.of(context, rootOverlay: true);
+          try {
+            await account.login(apple);
+          } catch (_) {
+            if (overlay.mounted) {
+              showMessage(overlay, S.loginError, status: MessageStatus.error);
+            }
+          }
+        }
+
+        return stack([
+          _Group('Escolha como continuar', [
+            (
+              S.loginEmail,
+              () => openSettingsChild(
+                context,
+                register ? S.createAccount : S.loginEmail,
+                EmailForm(account, register: register),
+              ),
+            ),
+            (S.loginGoogle, () => login(false)),
+            if (const bool.fromEnvironment('APPLE_LOGIN') &&
+                Theme.of(context).platform == TargetPlatform.iOS)
+              (S.loginApple, () => login(true)),
+          ]),
+          label(context, S.authHint),
+        ]);
+      },
+    ),
+  );
 }
 
 class _Group extends StatelessWidget {

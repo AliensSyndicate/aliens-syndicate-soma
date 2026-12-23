@@ -12,6 +12,7 @@ abstract final class InkTone {
       muted = Color(0xFFDCE6EC),
       green = Color(0xFF93D333),
       blue = Color(0xFF49C0F8),
+      cloudBlue = Color(0xFF40AADE),
       blueSoft = Color(0xBF49C0F8),
       deepBlue = Color(0xFF3A8FC8),
       purple = Color(0xFF9069CD),
