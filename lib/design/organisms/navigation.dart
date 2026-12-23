@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 
+BorderSide navigationEdge(BuildContext context) =>
+    Theme.of(context).inputDecorationTheme.enabledBorder?.borderSide ??
+    const BorderSide(color: InkTone.border, width: Lines.field);
+
 /// Disponibiliza a navegação da tela principal às rotas abertas sobre ela.
 class MenuScope extends InheritedWidget {
   final TabBarMenu? Function() menu;
@@ -183,9 +187,7 @@ class _Frosted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final edge =
-        Theme.of(context).inputDecorationTheme.enabledBorder?.borderSide ??
-        const BorderSide(color: InkTone.border, width: Lines.field);
+    final edge = navigationEdge(context);
     final clipped = BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
       child: Material(

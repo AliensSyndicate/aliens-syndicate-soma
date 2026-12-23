@@ -111,3 +111,8 @@ List<int> splitAmount(int amount, int count) {
     (i) => amount ~/ count + (i < amount % count ? 1 : 0),
   );
 }
+
+/// Valor curto para células pequenas, como "1,2 mil".
+String compactMoney(int cents, String currency) =>
+    NumberFormat.compact(locale: _currencyFormats[currency]?.locale ?? 'pt_BR')
+        .format(cents / 100);

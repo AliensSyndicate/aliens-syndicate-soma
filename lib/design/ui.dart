@@ -7,6 +7,7 @@ export 'molecules/content.dart';
 export 'molecules/keypad.dart';
 export 'molecules/slide_switcher.dart';
 export 'molecules/empty_state.dart';
+export 'molecules/search_field.dart';
 export 'molecules/pill.dart';
 export 'molecules/seal.dart';
 export 'molecules/animated_items.dart';

@@ -4,6 +4,7 @@ import '../foundation.dart';
 import '../molecules/controls.dart';
 import '../molecules/empty_state.dart';
 import '../molecules/pill.dart';
+import '../molecules/search_field.dart';
 import '../../features/finance/data/catalog.dart' show foldText;
 import '../templates/sheet.dart';
 
@@ -161,17 +162,8 @@ class ChoiceField<T extends Object> extends StatelessWidget {
       // Sem nada cadastrado não há o que buscar.
       top: searchHint == null || (emptyText != null && options.length == 1)
           ? null
-          : TextField(
-              style: Type.input,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: searchHint,
-                prefixIcon: const Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Mark(Symbols.search),
-                ),
-              ),
+          : SearchField(
+              hint: searchHint!,
               onChanged: (v) => query.value = foldText(v.trim()),
             ),
       child: ValueListenableBuilder(

@@ -68,7 +68,7 @@ class Home extends StatelessWidget {
     return Column(
       spacing: Gap.m,
       children: [
-        Calendar(book, date, choose),
+        Calendar(book, date, currency, choose),
         Summary(Report(book, date, currency), currency),
         if (today.isEmpty && late.isEmpty && upcoming.isEmpty)
           const EmptyState()

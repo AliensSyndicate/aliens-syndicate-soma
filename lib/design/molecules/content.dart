@@ -77,9 +77,9 @@ class SelectionCircle extends StatelessWidget {
 /// Linha de lista que se encosta às vizinhas; a última tem a base grossa.
 class RowCard extends StatelessWidget {
   final bool first, last;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget child;
-  // Sem fundo, borda nem margem lateral: a linha usa a largura da página.
+  // A variante simples não tem borda.
   final bool plain;
   const RowCard({
     super.key,
@@ -93,9 +93,10 @@ class RowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padded = Padding(
-      padding: plain
-          ? const EdgeInsets.symmetric(vertical: Gap.s)
-          : const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.m, Gap.m),
+      padding: EdgeInsets.symmetric(
+        horizontal: Gap.xl,
+        vertical: plain ? Gap.s : Gap.m,
+      ),
       child: child,
     );
     if (plain) {
@@ -107,12 +108,11 @@ class RowCard extends StatelessWidget {
     // Linha de borda igual à dos inputs, com a base grossa como nas bandeiras de referência.
     final line = BorderSide(color: InkTone.border, width: Lines.field);
     final radius = BorderRadius.vertical(
-      top: first ? Corners.panel.topLeft : Radius.zero,
-      bottom: last ? Corners.panel.bottomLeft : Radius.zero,
+      top: first ? const Radius.circular(20) : Radius.zero,
+      bottom: last ? const Radius.circular(20) : Radius.zero,
     );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.surface,
         borderRadius: radius,
         border: Border(
           top: first ? line : BorderSide.none,

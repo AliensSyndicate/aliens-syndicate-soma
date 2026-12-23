@@ -13,6 +13,7 @@ abstract final class Pad {
       buttonEdge = EdgeInsets.only(bottom: Gap.xs),
       none = EdgeInsets.zero,
       calendar = EdgeInsets.fromLTRB(Gap.m, Gap.s, Gap.m, Gap.m),
+      calendarPill = EdgeInsets.fromLTRB(Gap.xs, Gap.s / 2, Gap.xs, 0),
       page = EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
       panel = EdgeInsets.all(Gap.l),
       tile = EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.m),

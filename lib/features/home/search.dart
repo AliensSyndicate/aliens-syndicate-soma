@@ -162,26 +162,10 @@ class _HomeSearchState extends State<HomeSearch> {
               ),
             Padding(
               padding: Pad.tile.copyWith(top: 0, left: 0, right: 0),
-              child: TextField(
+              child: SearchField(
+                hint: S.globalSearch,
                 controller: controller,
-                style: Type.input,
-                textInputAction: TextInputAction.search,
                 onChanged: (_) => setState(() => limit = 20),
-                decoration: InputDecoration(
-                  hintText: S.globalSearch,
-                  prefixIcon: const Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Mark(Symbols.search),
-                  ),
-                  suffixIcon: controller.text.isEmpty
-                      ? null
-                      : action(
-                          S.clearSearch,
-                          Symbols.close,
-                          () => setState(controller.clear),
-                        ),
-                ),
               ),
             ),
           ],

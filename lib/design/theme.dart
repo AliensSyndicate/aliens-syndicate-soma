@@ -14,9 +14,17 @@ final _silentButton = ButtonStyle(
   overlayColor: _pressOverlay,
 );
 
+// Mesma borda do item da lista de Resumo: cor da divisa, espessura de campo e cantos de cartão.
 OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
   borderSide: BorderSide(color: color, width: Lines.field),
-  borderRadius: Corners.field,
+  borderRadius: Corners.card,
+);
+
+// Mesma borda dos campos e dos itens: botões primário e secundário usam esta moldura.
+final _buttonSide = BorderSide(color: InkTone.border, width: Lines.field);
+final _buttonShape = RoundedRectangleBorder(
+  borderRadius: Corners.card,
+  side: _buttonSide,
 );
 
 ThemeData appTheme() {
@@ -67,7 +75,8 @@ ThemeData appTheme() {
       style: _silentButton.merge(
         OutlinedButton.styleFrom(
           foregroundColor: InkTone.lilac,
-          side: const BorderSide(color: InkTone.purple, width: Lines.thin),
+          side: _buttonSide,
+          shape: _buttonShape,
         ),
       ),
     ),
@@ -85,6 +94,8 @@ ThemeData appTheme() {
           foregroundColor: InkTone.canvas,
           minimumSize: const Size(0, Dim.tap),
           textStyle: Type.lead,
+          side: _buttonSide,
+          shape: _buttonShape,
         ),
       ),
     ),

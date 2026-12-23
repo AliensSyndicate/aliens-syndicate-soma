@@ -190,21 +190,24 @@ class SwipePages extends StatefulWidget {
 
 class _SwipePagesState extends State<SwipePages> {
   late final controller = PageController(initialPage: widget.index);
-  bool animating = false;
+  int? target;
 
   @override
   void didUpdateWidget(SwipePages old) {
     super.didUpdateWidget(old);
-    final page = controller.page?.round();
-    if (page == null || page == widget.index) return;
-    animating = true;
+    if (old.index == widget.index || !controller.hasClients) return;
+    if (target == null && controller.page?.round() == widget.index) return;
+    final index = widget.index;
+    target = index;
     controller
         .animateToPage(
           widget.index,
           duration: Motion.slide,
           curve: Curves.easeOutCubic,
         )
-        .whenComplete(() => animating = false);
+        .whenComplete(() {
+          if (mounted && target == index) target = null;
+        });
   }
 
   @override
@@ -214,38 +217,57 @@ class _SwipePagesState extends State<SwipePages> {
   }
 
   @override
-  Widget build(BuildContext context) => PageView.builder(
-    physics: widget.physics,
-    controller: controller,
-    itemCount: widget.count,
-    onPageChanged: (i) {
-      if (!animating) widget.onChanged(i);
-    },
-    itemBuilder: (context, i) {
-      final padding = Pad.page.copyWith(
-        top: widget.topInset > 0 ? widget.topInset : Pad.page.top,
-        bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
-      );
-      return CustomScrollView(
-        key: PageStorageKey(i),
-        slivers: [
-          SliverPadding(
-            padding: padding,
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) => SliverToBoxAdapter(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight:
-                        (constraints.viewportMainAxisExtent - padding.vertical)
-                            .clamp(0.0, double.infinity),
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollEndNotification>(
+        onNotification: (event) {
+          if (event.depth == 0 && event.metrics.axis == Axis.horizontal) {
+            // Um toque pode interromper a animação em uma aba intermediária.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted ||
+                  !controller.hasClients ||
+                  target != null ||
+                  controller.position.isScrollingNotifier.value) {
+                return;
+              }
+              final page = controller.page?.round();
+              if (page != null && page != widget.index) widget.onChanged(page);
+            });
+          }
+          return false;
+        },
+        child: PageView.builder(
+          physics: widget.physics,
+          controller: controller,
+          itemCount: widget.count,
+          onPageChanged: (i) {
+            if (target == null) widget.onChanged(i);
+          },
+          itemBuilder: (context, i) {
+            final padding = Pad.page.copyWith(
+              top: widget.topInset > 0 ? widget.topInset : Pad.page.top,
+              bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
+            );
+            // A altura depende da janela, não da posição de rolagem.
+            return LayoutBuilder(
+              builder: (context, constraints) => CustomScrollView(
+                key: PageStorageKey(i),
+                slivers: [
+                  SliverPadding(
+                    padding: padding,
+                    sliver: SliverToBoxAdapter(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - padding.vertical)
+                              .clamp(0.0, double.infinity),
+                        ),
+                        child: widget.builder(context, i),
+                      ),
+                    ),
                   ),
-                  child: widget.builder(context, i),
-                ),
+                ],
               ),
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       );
-    },
-  );
 }

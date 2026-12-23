@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import 'navigation.dart';
 
 /// Abas de texto em caixa alta, com a mesma largura e sem rolagem horizontal.
 class FilterTabs extends StatelessWidget {
@@ -13,8 +14,6 @@ class FilterTabs extends StatelessWidget {
     required this.index,
     required this.onChanged,
   });
-
-  static const _bar = 3.0;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -49,14 +48,13 @@ class FilterTabs extends StatelessWidget {
       ),
       LayoutBuilder(
         builder: (context, box) {
+          final edge = navigationEdge(context);
           final width = box.maxWidth / labels.length;
           return SizedBox(
-            height: _bar,
+            height: edge.width,
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: ColoredBox(color: context.elementSecondary),
-                ),
+                Positioned.fill(child: ColoredBox(color: edge.color)),
                 AnimatedPositioned(
                   duration: Motion.slide,
                   curve: Curves.easeOutCubic,

@@ -392,7 +392,7 @@ class Ledger {
     if (value <= 0 || value > s.at(item.index)!.remaining) {
       throw ArgumentError();
     }
-    (s.history[item.index] ??= []).add(Payment(value, day(date)));
+    (s.history[item.index] ??= []).add(Payment(value, date));
   }
 
   void reopen(Occurrence item) {

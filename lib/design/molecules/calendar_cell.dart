@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../features/finance/domain/money.dart';
 import '../foundation.dart';
 
 class CalendarCell extends StatelessWidget {
   final DateTime d, selected, today;
-  final int count;
-  final bool overdue;
-  final Set<bool> markers;
-  final double height;
+  final int count, income, expense;
+  final String currency;
+  final double height, valueHeight;
   final ValueChanged<DateTime> onSelect;
   const CalendarCell({
     super.key,
@@ -15,21 +15,18 @@ class CalendarCell extends StatelessWidget {
     required this.selected,
     required this.today,
     required this.count,
-    required this.overdue,
-    required this.markers,
+    required this.income,
+    required this.expense,
+    required this.currency,
     required this.height,
+    required this.valueHeight,
     required this.onSelect,
   });
   @override
   Widget build(BuildContext context) {
     final isSelected = d == selected;
-    final outside = d.month != selected.month;
-
-    final text = isSelected
-        ? InkTone.canvas
-        : outside
-        ? context.secondary
-        : context.ink;
+    final fill = d == today ? InkTone.blue : null;
+    final text = fill != null ? InkTone.canvas : context.ink;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -39,57 +36,79 @@ class CalendarCell extends StatelessWidget {
         enableFeedback: false,
         borderRadius: Corners.field,
         onTap: () => onSelect(d),
-        child: Center(
-          child: AnimatedContainer(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : Motion.quick,
-            height: height,
-            width: height,
-            decoration: BoxDecoration(
-              color: isSelected ? InkTone.lilac : null,
-              shape: BoxShape.circle,
-              border: d == today && !isSelected
-                  ? Border.all(color: context.ink, width: Lines.thin)
-                  : null,
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                ExcludeSemantics(
-                  child: Text(
-                    '${d.day}',
-                    style: Type.body
-                        .merge(Type.digits)
-                        .copyWith(
-                          fontWeight: isSelected || d == today
-                              ? Weight.bold
-                              : Weight.medium,
-                          color: text,
+        child: SizedBox(
+          height: height + valueHeight,
+          child: Column(
+            children: [
+              SizedBox(
+                height: height,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : Motion.quick,
+                    height: height - Gap.s,
+                    width: height - Gap.s,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      shape: BoxShape.circle,
+                      border: isSelected && d != today
+                          ? Border.all(color: InkTone.blue, width: Lines.field)
+                          : null,
+                    ),
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '${d.day}',
+                          style: Type.body
+                              .merge(Type.digits)
+                              .copyWith(fontWeight: Weight.bold, color: text),
                         ),
-                  ),
-                ),
-                if (count > 0)
-                  Positioned(
-                    bottom: Gap.xs,
-                    child: Row(
-                      spacing: Gap.xs,
-                      children: [
-                        for (final income in markers)
-                          StatusMark(
-                            round: income,
-                            color: overdue && !isSelected
-                                ? context.error
-                                : text,
-                          ),
-                      ],
+                      ),
                     ),
                   ),
-              ],
-            ),
+                ),
+              ),
+              if (expense > 0)
+                _Value(
+                  money(expense, currency),
+                  compactMoney(expense, currency),
+                  context.error,
+                ),
+              if (income > 0)
+                _Value(
+                  money(income, currency),
+                  compactMoney(income, currency),
+                  context.success,
+                ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+class _Value extends StatelessWidget {
+  final String label, short;
+  final Color color;
+  const _Value(this.label, this.short, this.color);
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    child: ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          short,
+          style: Type.digits.copyWith(
+            fontSize: TypeSize.mini,
+            height: 1,
+            fontWeight: Weight.bold,
+            color: color.withValues(alpha: Alpha.subdued),
+          ),
+        ),
+      ),
+    ),
+  );
 }

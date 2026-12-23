@@ -120,10 +120,9 @@ class _CatalogListState extends State<_CatalogList> {
                   if (i.search.contains(query)) i,
               ];
         return stack([
-          TextField(
+          SearchField(
+            hint: widget.searchHint,
             controller: search,
-            style: Type.input,
-            decoration: InputDecoration(hintText: widget.searchHint),
             onChanged: (v) => setState(() => query = foldText(v.trim())),
           ),
           if (matches.isEmpty)

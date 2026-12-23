@@ -1,7 +1,11 @@
+import 'package:flutter/gestures.dart';
+
 import 'package:flutter/material.dart';
 
 import '../design/ui.dart';
 import '../features/calendar/calendar.dart';
+import '../features/statement/statement.dart';
+import '../features/statement/resumo_mock.dart';
 import '../features/finance/data/store.dart';
 import '../features/finance/domain/ledger.dart';
 import '../features/finance/domain/dates.dart';
@@ -28,17 +32,10 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => ShellState();
 }
 
-class ShellState extends State<Shell>
-    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+class ShellState extends State<Shell> with WidgetsBindingObserver {
   int tab = 0, mode = 2, filter = 0, calculation = -1;
-  // 1 = cabeçalho inteiro à mostra, 0 = escondido.
-  late final reveal = AnimationController(
-    vsync: this,
-    value: 1,
-    duration: Motion.slide,
-  );
-  bool revealing = false;
-
+  // Ordem das abas do Calendário: Resumo (3), Mês, Semana e Dia.
+  static const viewOrder = [3, 2, 1, 0];
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   int previousTab = 0;
@@ -69,7 +66,6 @@ class ShellState extends State<Shell>
   void dispose() {
     store.reminders?.action.removeListener(notification);
     WidgetsBinding.instance.removeObserver(this);
-    reveal.dispose();
     super.dispose();
   }
 
@@ -134,71 +130,15 @@ class ShellState extends State<Shell>
     );
   }
 
-  final entriesKey = GlobalKey();
-  double entriesExtent = Dim.entriesHeader;
-
-  // Mede a altura real do cabeçalho, que cresce com o texto ampliado.
-  void measureEntries() {
-    final height = entriesKey.currentContext?.size?.height;
-    if (mounted && height != null && height != entriesExtent) {
-      setState(() => entriesExtent = height);
-    }
-  }
-
-  Widget entriesHeader() => Column(
-    key: entriesKey,
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: Pad.page,
-        child: Row(
-          children: [
-            Expanded(child: Text(S.accounts, style: Type.heading)),
-            captionAction(onPressed: create, title: S.create),
-          ],
-        ),
-      ),
-      FilterTabs(
-        labels: S.filters,
-        index: filter,
-        onChanged: (v) {
-          setState(() => filter = v);
-          reveal.value = 1;
-        },
-      ),
-    ],
-  );
-
-  // O cabeçalho acompanha o dedo: esconde ao descer a lista, volta ao subir
-  // e, ao soltar, termina o movimento com animação.
-  bool collapse(ScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    if (n is ScrollUpdateNotification && n.scrollDelta != null) {
-      final delta = n.scrollDelta!;
-      if (n.metrics.pixels <= 0) {
-        reveal.value = 1;
-      } else if (!n.metrics.outOfRange && delta != 0) {
-        revealing = delta < 0;
-        reveal.value = (reveal.value - delta / entriesExtent).clamp(0.0, 1.0);
-      }
-    } else if (n is ScrollEndNotification && reveal.value % 1 != 0) {
-      reveal.animateTo(revealing ? 1 : 0, curve: Curves.easeOutCubic);
-    }
-    return false;
-  }
-
-  void choose(DateTime d) => setState(() => date = d);
+  // Dia escolhido na grade do Mês: a lista mostra só esse dia.
+  bool pickedDay = false;
+  void choose(DateTime d) => setState(() {
+    date = d;
+    pickedDay = false;
+  });
   void open(Occurrence o) => openEntry(active.overlay!.context, store, o);
   Widget page(int tab, int calculator) {
-    if (tab == 2 && this.tab == 2) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => measureEntries());
-    }
     final book = store.book;
-    final start = mode == 1 ? weekStart(date) : date;
-    final calendarItems = tab == 1
-        ? book.range(start, addDays(start, mode == 1 ? 7 : 1))
-        : <Occurrence>[];
     return switch (tab) {
       0 => HomeSearch(
         register: widget.account != null && widget.sync == null
@@ -220,71 +160,83 @@ class ShellState extends State<Shell>
         },
         child: Home(book, date, currency, open, choose),
       ),
-      1 => ResultsView(
-        header: Column(
-          spacing: Gap.m,
-          children: [
-            Calendar(
-              book,
-              date,
-              choose,
-              mode: mode,
-              onMode: (v) => setState(() => mode = v),
-            ),
-            heading(
-              mode == 1
-                  ? '${shortDate(start)} – ${shortDate(addDays(start, 6))}'
-                  : shortDate(date),
-            ),
-          ],
-        ),
-        content: calendarItems.isEmpty
-            ? null
-            : Entries('', calendarItems, open),
-      ),
-      2 => Stack(
-        children: [
-          NotificationListener<ScrollNotification>(
-            onNotification: collapse,
-            child: SwipePages(
-              index: filter,
-              count: 3,
-              topInset: entriesExtent,
-              onChanged: (v) {
-                setState(() => filter = v);
-                reveal.animateTo(1, curve: Curves.easeOutCubic);
-              },
-              builder: (context, i) => Management(
-                store,
-                date,
-                currency,
-                choose,
-                open,
-                edit,
-                filter: i,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: AnimatedBuilder(
-              animation: reveal,
-              builder: (context, child) => Opacity(
-                opacity: reveal.value,
-                child: Transform.translate(
-                  offset: Offset(0, -(1 - reveal.value) * entriesExtent),
-                  child: child,
+      1 => _TabbedPage(
+        title: S.dates,
+        labels: [for (final m in viewOrder) m == 3 ? S.resumo : S.views[m]],
+        index: viewOrder.indexOf(mode),
+        onChanged: (v) => setState(() => mode = viewOrder[v]),
+        create: () => edit(Bill('', 0, date, currency: currency)),
+        builder: (context, page) {
+          final i = viewOrder[page];
+          final calendarBook = previewCalendar
+              ? calendarPreview(date, currency, i)
+              : book;
+          if (i == 3) {
+            return Resumo(calendarBook, date, currency, choose);
+          }
+          final weekList = i == 1;
+          final monthList = i == 2 && !pickedDay;
+          final start = weekList
+              ? weekStart(date)
+              : monthList
+              ? month(date)
+              : date;
+          final end = weekList
+              ? addDays(start, 7)
+              : monthList
+              ? month(date, 1)
+              : addDays(date, 1);
+          final items = calendarBook.range(start, end, currency: currency);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Gap.m,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: Gap.l),
+                child: Calendar(
+                  calendarBook,
+                  date,
+                  currency,
+                  choose,
+                  mode: i,
+                  onPick: (d) {
+                    choose(d);
+                    pickedDay = true;
+                  },
                 ),
               ),
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: entriesHeader(),
-              ),
-            ),
-          ),
-        ],
+              if (!monthList)
+                heading(
+                  weekList
+                      ? '${shortDate(start)} – ${shortDate(addDays(start, 6))}'
+                      : shortDate(date),
+                ),
+              if (items.isEmpty)
+                const EmptyState()
+              else
+                Entries(
+                  '',
+                  items,
+                  previewCalendar
+                      ? (_) => showMessage(
+                          ScaffoldMessenger.of(context),
+                          'Lançamento de demonstração',
+                        )
+                      : open,
+                  showDate: i != 0,
+                ),
+            ],
+          );
+        },
+      ),
+      2 => _TabbedPage(
+        title: S.accounts,
+        labels: S.filters,
+        index: filter,
+        onChanged: (v) => setState(() => filter = v),
+        create: create,
+        builder: (context, i) =>
+            Management(store, date, currency, choose, open, edit, filter: i),
       ),
       3 => Shopping(carts, store, key: shoppingKey, currency: currency),
       _ => Calculators(
@@ -313,7 +265,6 @@ class ShellState extends State<Shell>
         tab = 2;
         filter = value;
       });
-      reveal.value = 1;
     },
     tab: tab,
     onSelect: (index) => setState(() => tab = index),
@@ -379,7 +330,7 @@ class ShellState extends State<Shell>
     final photo = user?.photoURL;
     return PageFrame(
       header: switch (tab) {
-        2 || 3 => const SizedBox.shrink(),
+        1 || 2 || 3 => const SizedBox.shrink(),
         4 when calculator < 0 => sectionHeader(S.tools),
         4 => Padding(
           padding: Pad.sheetHeader,
@@ -391,7 +342,7 @@ class ShellState extends State<Shell>
           ),
         ),
         _ => PageHeader(
-          title: tab == 0 ? S.home : S.dates,
+          title: S.home,
           name: name,
           photo: photo,
           settings: user == null ? null : openSettings,
@@ -411,9 +362,162 @@ class ShellState extends State<Shell>
       ],
       navigation: menu(),
       scrollable: tab == 4,
-      bleed: tab == 2 || tab == 3,
+      bleed: tab == 1 || tab == 2 || tab == 3,
       pageKey: ValueKey(tab),
       child: page(tab, calculator),
+    );
+  }
+}
+
+class _TabbedPage extends StatefulWidget {
+  final String title;
+  final List<String> labels;
+  final int index;
+  final VoidCallback create;
+  final ValueChanged<int> onChanged;
+  final IndexedWidgetBuilder builder;
+  const _TabbedPage({
+    required this.title,
+    required this.labels,
+    required this.index,
+    required this.create,
+    required this.onChanged,
+    required this.builder,
+  });
+  @override
+  State<_TabbedPage> createState() => _TabbedPageState();
+}
+
+class _TabbedPageState extends State<_TabbedPage>
+    with SingleTickerProviderStateMixin {
+  // 1 = cabeçalho inteiro à mostra, 0 = escondido.
+  late final reveal = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: Motion.slide,
+  );
+  bool revealing = false;
+
+  @override
+  void dispose() {
+    reveal.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(_TabbedPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      reveal.animateTo(1, curve: Curves.easeOutCubic);
+    }
+  }
+
+  final entriesKey = GlobalKey();
+  double entriesExtent = Dim.entriesHeader;
+
+  // Mede a altura real do cabeçalho, que cresce com o texto ampliado.
+  void measureEntries() {
+    final height = entriesKey.currentContext?.size?.height;
+    if (mounted && height != null && height != entriesExtent) {
+      setState(() => entriesExtent = height);
+    }
+  }
+
+  Widget entriesHeader() => Column(
+    key: entriesKey,
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: Pad.page,
+        child: Row(
+          children: [
+            Expanded(child: Text(widget.title, style: Type.heading)),
+            captionAction(onPressed: widget.create, title: S.create),
+          ],
+        ),
+      ),
+      FilterTabs(
+        labels: widget.labels,
+        index: widget.index,
+        onChanged: (v) {
+          widget.onChanged(v);
+          reveal.value = 1;
+        },
+      ),
+    ],
+  );
+
+  // Só a rolagem do usuário (dedo ou roda do mouse) mexe no cabeçalho; o
+  // ajuste automático da lista, como ao subir o teclado, não conta.
+  bool userScrolling = false;
+  void markWheel(PointerSignalEvent event) {
+    if (event is PointerScrollEvent) userScrolling = true;
+  }
+
+  // O cabeçalho acompanha o dedo: esconde ao descer a lista, volta ao subir
+  // e, ao soltar, termina o movimento com animação.
+  bool collapse(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is ScrollStartNotification && n.dragDetails != null) {
+      userScrolling = true;
+    }
+    if (n is ScrollUpdateNotification && n.scrollDelta != null) {
+      if (!userScrolling) return false;
+      final delta = n.scrollDelta!;
+      if (n.metrics.pixels <= 0) {
+        reveal.value = 1;
+      } else if (!n.metrics.outOfRange && delta != 0) {
+        revealing = delta < 0;
+        reveal.value = (reveal.value - delta / entriesExtent).clamp(0.0, 1.0);
+      }
+    } else if (n is ScrollEndNotification) {
+      userScrolling = false;
+      if (reveal.value % 1 != 0) {
+        reveal.animateTo(revealing ? 1 : 0, curve: Curves.easeOutCubic);
+      }
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => measureEntries());
+    return Stack(
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: collapse,
+          child: Listener(
+            onPointerSignal: markWheel,
+            child: SwipePages(
+              index: widget.index,
+              count: widget.labels.length,
+              topInset: entriesExtent,
+              onChanged: widget.onChanged,
+              builder: widget.builder,
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedBuilder(
+            animation: reveal,
+            builder: (context, child) => Opacity(
+              opacity: reveal.value,
+              child: Transform.translate(
+                offset: Offset(0, -(1 - reveal.value) * entriesExtent),
+                child: child,
+              ),
+            ),
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: entriesHeader(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
@@ -16,16 +17,19 @@ DateTime moveDate(DateTime d, int mode, int delta) => switch (mode) {
 class Calendar extends StatelessWidget {
   final DateTime selected;
   final Ledger book;
+  final String currency;
   final ValueChanged<DateTime> onSelect;
+  // Toque num dia da grade; sem ele, as setas e o botão Hoje usam onSelect.
+  final ValueChanged<DateTime>? onPick;
   final int mode;
-  final ValueChanged<int>? onMode;
   const Calendar(
     this.book,
     this.selected,
+    this.currency,
     this.onSelect, {
+    this.onPick,
     super.key,
     this.mode = 2,
-    this.onMode,
   });
   @override
   Widget build(BuildContext context) {
@@ -37,83 +41,143 @@ class Calendar extends StatelessWidget {
                   7)
               .ceil();
     final today = day(DateTime.now());
-    final marks = <DateTime, List<Occurrence>>{};
-    for (final o in book.range(first, addDays(first, weeks * 7))) {
-      (marks[o.bill.due] ??= []).add(o);
+    final marks = <DateTime, int>{};
+    final income = <DateTime, int>{}, expense = <DateTime, int>{};
+    for (final o in book.range(
+      first,
+      addDays(first, weeks * 7),
+      currency: currency,
+    )) {
+      marks.update(o.bill.due, (count) => count + 1, ifAbsent: () => 1);
+      (o.bill.income ? income : expense).update(
+        o.bill.due,
+        (sum) => sum + o.bill.amount,
+        ifAbsent: () => o.bill.amount,
+      );
     }
-    final height = max(
-      Dim.cell,
-      MediaQuery.textScalerOf(context).scale(TypeSize.body) + Gap.xxl,
-    );
+    final textScaler = MediaQuery.textScalerOf(context);
+    final height = max(Dim.cell, textScaler.scale(TypeSize.body) + Gap.xxl);
+    final valueHeight =
+        textScaler.scale(TypeSize.mini).ceilToDouble() * 2 + Gap.xs;
+    bool visible(DateTime d) => mode == 1 || d.month == selected.month;
+
     Widget cell(DateTime d) {
-      final items = marks[d] ?? [];
+      if (!visible(d)) return const Spacer();
       return Expanded(
         child: CalendarCell(
           d: d,
           selected: selected,
           today: today,
-          count: items.length,
-          overdue: items.any((o) => o.overdue(today)),
-          markers: items.map((o) => o.bill.income).toSet(),
+          count: marks[d] ?? 0,
+          income: income[d] ?? 0,
+          expense: expense[d] ?? 0,
+          currency: currency,
           height: height,
-          onSelect: onSelect,
+          valueHeight: valueHeight,
+          onSelect: onPick ?? onSelect,
         ),
       );
     }
 
-    return panel(context, [
-      if (onMode != null) picker(S.views, mode, onMode!),
-      Row(
+    Widget weekRow(DateTime sunday) {
+      final days = List.generate(7, (i) => addDays(sunday, i));
+      final start = days.indexWhere(visible);
+      final past = days.where((d) => visible(d) && d.isBefore(today)).length;
+      return Stack(
+        alignment: Alignment.topCenter,
         children: [
-          Expanded(
-            child: InkWell(
-              enableFeedback: false,
-              onTap: () async {
-                final date = await pickDate(context, selected);
-                if (date != null) onSelect(date);
-              },
-              child: AppText(
-                mode == 0 ? shortDate(selected) : monthName(selected),
-                style: Type.heading,
-              ),
+          if (past > 0)
+            Row(
+              children: [
+                if (start > 0) Spacer(flex: start),
+                Expanded(
+                  flex: past,
+                  child: Container(
+                    margin: Pad.calendarPill,
+                    height: height - Gap.s,
+                    decoration: BoxDecoration(
+                      color: context.surface,
+                      borderRadius: Corners.pill,
+                    ),
+                  ),
+                ),
+                if (start + past < 7) Spacer(flex: 7 - start - past),
+              ],
             ),
-          ),
-          if (selected != today)
-            textAction(onPressed: () => onSelect(today), title: S.today),
-          action(
-            S.previous,
-            Symbols.prev,
-            () => onSelect(moveDate(selected, mode, -1)),
-          ),
-          action(
-            S.next,
-            Symbols.next,
-            () => onSelect(moveDate(selected, mode, 1)),
-          ),
+          Row(children: days.map(cell).toList()),
         ],
+      );
+    }
+
+    return Container(
+      padding: Pad.calendar,
+      decoration: BoxDecoration(
+        borderRadius: Corners.card,
+        border: Border.all(color: context.elementSecondary, width: Lines.field),
       ),
-      if (mode != 0) ...[
-        Row(
-          children: [
-            for (final name in S.week)
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              action(
+                S.previous,
+                Symbols.prev,
+                () => onSelect(moveDate(selected, mode, -1)),
+              ),
               Expanded(
-                child: Center(
-                  child: AppText(name, style: Type.small, muted: true),
+                child: InkWell(
+                  enableFeedback: false,
+                  onTap: () async {
+                    final date = await pickDate(context, selected);
+                    if (date != null) onSelect(date);
+                  },
+                  child: Text(
+                    mode == 0
+                        ? shortDate(selected)
+                        : DateFormat(
+                            "MMMM 'de' yyyy",
+                            'pt_BR',
+                          ).format(selected),
+                    textAlign: TextAlign.center,
+                    style: Type.body.copyWith(fontWeight: Weight.bold),
+                  ),
                 ),
               ),
-          ],
-        ),
-        Column(
-          children: [
-            for (int w = 0; w < weeks; w++)
-              Row(
-                children: [
-                  for (int i = 0; i < 7; i++) cell(addDays(first, 7 * w + i)),
-                ],
+              action(
+                S.next,
+                Symbols.next,
+                () => onSelect(moveDate(selected, mode, 1)),
               ),
+            ],
+          ),
+          if (mode != 0) ...[
+            Row(
+              children: [
+                for (final name in S.week)
+                  Expanded(
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          name,
+                          style: Type.body.copyWith(
+                            fontWeight: Weight.bold,
+                            color: InkTone.inputArrow,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Gap.s),
+            for (int w = 0; w < weeks; w++) weekRow(addDays(first, w * 7)),
           ],
-        ),
-      ],
-    ], padding: Pad.calendar);
+          if (selected != today)
+            textAction(onPressed: () => onSelect(today), title: S.today),
+        ],
+      ),
+    );
   }
 }

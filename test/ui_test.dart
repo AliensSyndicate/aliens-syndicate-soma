@@ -210,7 +210,7 @@ void main() {
         await t.tap(find.byTooltip(index == 2 ? S.accounts : S.tabs[index]));
         await t.pumpAndSettle();
         if (index != 3) {
-          final target = find.text(index == 2 ? name.toUpperCase() : name);
+          final target = find.text(index <= 2 ? name.toUpperCase() : name);
           await t.ensureVisible(target);
           await t.pumpAndSettle();
           await t.tap(target);
