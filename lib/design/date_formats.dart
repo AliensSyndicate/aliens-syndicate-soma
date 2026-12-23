@@ -57,6 +57,9 @@ String relativeDate(DateTime d, DateTime today) {
   return DateFormat(pattern, 'pt_BR').format(d);
 }
 
+String dayTitle(DateTime d) =>
+    '${_weekdays[d.weekday - 1]}, ${DateFormat("d 'de' MMMM", 'pt_BR').format(d)}';
+
 String monthName(DateTime d) =>
     toBeginningOfSentenceCase(DateFormat('MMMM yyyy', 'pt_BR').format(d));
 

@@ -14,6 +14,7 @@ abstract final class Dim {
       dragSlop = 8,
       captionWidth = 80,
       calculatorArt = 64,
+      shortcutArt = 32,
       emptyArt = 116,
       chart = 8,
       avatar = 40,

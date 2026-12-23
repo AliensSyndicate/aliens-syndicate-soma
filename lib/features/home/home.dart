@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../design/ui.dart';
-import '../calendar/calendar.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
 
@@ -47,36 +46,32 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
 
 class Home extends StatelessWidget {
   final Ledger book;
-  final DateTime date;
   final String currency;
   final ValueChanged<Occurrence> open;
-  final ValueChanged<DateTime> choose;
+  final Widget footer;
   const Home(
     this.book,
-    this.date,
     this.currency,
-    this.open,
-    this.choose, {
+    this.open, {
     super.key,
+    required this.footer,
   });
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final today = book.range(date, addDays(date, 1));
     final late = closestBills(book, now, true);
     final upcoming = closestBills(book, now, false);
     return Column(
       spacing: Gap.m,
       children: [
-        Calendar(book, date, currency, choose, from: date, to: date),
-        Summary(Report(book, date, currency), currency),
-        if (today.isEmpty && late.isEmpty && upcoming.isEmpty)
+        if (late.isEmpty && upcoming.isEmpty)
           const EmptyState()
         else ...[
-          Entries(shortDate(date), today, open),
           Entries(S.late, late, open, empty: S.noLate),
           Entries(S.upcoming, upcoming, open, empty: S.noNext),
         ],
+        Summary(Report(book, now, currency), currency),
+        footer,
       ],
     );
   }

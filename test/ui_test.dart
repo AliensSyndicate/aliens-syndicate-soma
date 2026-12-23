@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:soma/features/shopping/page.dart';
+import 'package:soma/features/calendar/calendar.dart';
+import 'package:soma/features/calculators/page.dart';
 import 'package:flutter/services.dart';
 
 import 'package:soma/features/settings/settings_page.dart';
@@ -60,6 +62,53 @@ void main() {
     expect(find.byTooltip(S.settings), findsOneWidget);
   });
 
+  testWidgets('Busca abre calendário e encontra vencimentos recorrentes', (
+    t,
+  ) async {
+    store.book.series.add(
+      Series(
+        Bill('Aluguel', 10000, DateTime(2024, 1, 8)),
+        frequency: Frequency.monthly,
+      ),
+    );
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'lancamento fevereiro 2026');
+    await t.pumpAndSettle();
+    expect(find.text('Aluguel'), findsOneWidget);
+    expect(find.textContaining('08/02/2026'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'calendario 08/02/2026');
+    await t.pumpAndSettle();
+    await t.tap(find.text('08/02/2026'));
+    await t.pumpAndSettle();
+    final calendar = t.widget<Calendar>(find.byType(Calendar));
+    expect(calendar.selected, DateTime(2026, 2, 8));
+    expect(calendar.from, calendar.selected);
+  });
+
+  testWidgets('Busca abre uma simulação salva pelo nome', (t) async {
+    const id = 'simulation/BRL/1';
+    await store.box.put(
+      id,
+      jsonEncode({
+        'id': id,
+        'name': 'Apartamento Centro',
+        'principalAmount': 100000,
+        'installmentAmount': 11000,
+        'installmentCount': 10,
+        'updatedAt': '2026-01-01T00:00:00Z',
+        'inputs': {'principal': '1000', 'count': '10', 'rate': '1'},
+      }),
+    );
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'calculadora apartamento');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Apartamento Centro'));
+    await t.pumpAndSettle();
+    expect(t.widget<CalculatorForm>(find.byType(CalculatorForm)).mode, 1);
+  });
+
   testWidgets('Busca global encontra registros e abre o carrinho do item', (
     t,
   ) async {
@@ -83,7 +132,9 @@ void main() {
     await t.tap(find.byTooltip(S.clearSearch));
     await t.pumpAndSettle();
     expect(find.text(S.emptyState), findsNothing);
-    await search('cafe');
+    await search('carrinho');
+    expect(find.text('Feira'), findsOneWidget);
+    await search('carrinho mercado cafe');
     await t.tap(find.text('Café'));
     await t.pumpAndSettle();
     expect(

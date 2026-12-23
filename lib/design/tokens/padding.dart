@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'spacing.dart';
 
 abstract final class Pad {
+  static const heading = EdgeInsets.symmetric(horizontal: Gap.s);
   static const listItem = EdgeInsets.only(bottom: Gap.m);
+  static const hero = EdgeInsets.fromLTRB(Gap.l, Gap.wide, Gap.l, Gap.s);
   static const navigation = EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.xs),
       sheetHeader = EdgeInsets.fromLTRB(Gap.xs, Gap.s, Gap.l, 0),
       sheetBody = EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.m),

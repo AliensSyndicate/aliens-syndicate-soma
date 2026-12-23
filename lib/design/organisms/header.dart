@@ -14,6 +14,8 @@ class PageHeader extends StatelessWidget {
   final VoidCallback? settings;
   final String? subtitle;
   final Widget? trailing;
+  // Título maior e afastado da seção de cima.
+  final bool large;
   const PageHeader({
     super.key,
     required this.title,
@@ -22,18 +24,19 @@ class PageHeader extends StatelessWidget {
     this.trailing,
     this.name = '',
     this.photo,
+    this.large = false,
   });
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: Pad.page,
+      padding: large ? Pad.hero : Pad.page,
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Type.heading),
+                Text(title, style: large ? Type.title : Type.heading),
                 if (subtitle != null)
                   Text(
                     subtitle!,

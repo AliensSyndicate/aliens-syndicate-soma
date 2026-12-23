@@ -84,6 +84,7 @@ abstract final class S {
       previous = 'Período anterior',
       next = 'Próximo período',
       home = 'Visão geral',
+      resumeTitle = 'Continue de onde parou',
       dates = 'Calendário',
       resumo = 'Resumo',
       allEntries = 'Todos',

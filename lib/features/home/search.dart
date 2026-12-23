@@ -3,26 +3,62 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../design/ui.dart';
+import '../calculators/page.dart' show describeSimulation;
+import '../calculators/simulations.dart';
+import '../finance/domain/dates.dart';
 import '../finance/data/catalog.dart';
 import '../finance/domain/ledger.dart';
 import '../finance/domain/money.dart';
 import '../shopping/cart.dart';
 
+(DateTime, bool, String)? _period(List<String> terms, DateTime today) {
+  for (final term in terms) {
+    final offset = const {'ontem': -1, 'hoje': 0, 'amanha': 1}[term];
+    if (offset != null) return (addDays(today, offset), false, term);
+    final parts = RegExp(r'^(?:(\d{1,2})/)?(\d{1,2})/(\d{4})$')
+        .firstMatch(term);
+    if (parts == null) continue;
+    final d = int.parse(parts[1] ?? '1');
+    final m = int.parse(parts[2]!);
+    final y = int.parse(parts[3]!);
+    final date = DateTime(y, m, d);
+    if (date.month == m && date.day == d) return (date, parts[1] == null, term);
+  }
+  final year = terms.where((t) => RegExp(r'^\d{4}$').hasMatch(t)).firstOrNull;
+  for (var i = 1; i <= 12; i++) {
+    final start = DateTime(year == null ? today.year : int.parse(year), i);
+    final name = foldText(monthName(start)).split(' ').first;
+    if (terms.contains(name)) return (start, true, name);
+  }
+  return null;
+}
+
 class HomeSearch extends StatefulWidget {
+  final FinancingSimulationRepository simulations;
+  final ValueChanged<FinancingSimulation> openSimulation;
+  final void Function(DateTime start, bool wholeMonth) openPeriod;
   final Ledger book;
   final CartStore carts;
   final TabBarMenu menu;
   final ValueChanged<Occurrence> open;
   final ValueChanged<String> chooseCart;
-  final Widget child;
+  final Widget child, header;
+  final Widget? topSection;
+  final List<Widget> alerts;
   const HomeSearch({
     super.key,
     required this.book,
+    required this.simulations,
+    required this.openSimulation,
+    required this.openPeriod,
     required this.carts,
     required this.menu,
     required this.open,
     required this.chooseCart,
     required this.child,
+    required this.header,
+    required this.alerts,
+    this.topSection,
   });
 
   @override
@@ -76,47 +112,89 @@ class _HomeSearchState extends State<HomeSearch> {
         if (matches('$group $label')) yield row(label, group, () => select(i));
       }
     }
-    for (final s in widget.book.series) {
-      // Uma ocorrência padrão por série, mais as edições individuais.
-      var first = 0;
-      while (s.exceptions.containsKey(first)) {
-        first++;
-      }
-      for (final i in [first, ...s.exceptions.keys]) {
-        final o = s.at(i);
-        if (o == null) continue;
-        final b = o.bill;
-        final detail = '${shortDate(b.due)} • ${money(b.amount, b.currency)}';
+    final currency = widget.simulations.currency;
+    for (final mode in S.modes.asMap().keys) {
+      for (final item in widget.simulations.recent(mode)) {
+        if (item.data['inputs'] == null) continue;
+        final (title, summary) = describeSimulation(item, currency);
+        final detail = '${S.modes[mode]} • $summary';
         if (matches(
-          [
-            b.name,
-            b.description,
-            b.notes,
-            b.bank,
-            b.card,
-            b.account,
-            b.category,
-            b.method,
-            b.income ? S.incomes : S.expenses,
-            detail,
-            ...b.attachments.map((a) => a.name),
-          ].join(' '),
+          '${S.tools} simulações $title $detail ${item.inputs.values.join(' ')}',
         )) {
-          yield row(b.name, detail, () => widget.open(o));
+          yield row(title, detail, () => widget.openSimulation(item));
         }
       }
     }
+
+    final today = day(DateTime.now());
+    final period = _period(terms, today);
+    if (period != null) {
+      final (start, wholeMonth, keys) = period;
+      final label = wholeMonth ? monthName(start) : shortDate(start);
+      if (matches('${S.dates} $label $keys')) {
+        yield row(label, S.dates, () => widget.openPeriod(start, wholeMonth));
+      }
+    }
+    Iterable<Occurrence> entries() sync* {
+      if (period != null) {
+        final (start, wholeMonth, _) = period;
+        yield* widget.book.range(
+          start,
+          wholeMonth ? month(start, 1) : addDays(start, 1),
+        );
+        return;
+      }
+      // Sem período, representa séries infinitas pela primeira ocorrência e pelas edições.
+      for (final s in widget.book.series) {
+        var first = 0;
+        while (s.exceptions.containsKey(first)) {
+          first++;
+        }
+        for (final i in [first, ...s.exceptions.keys]) {
+          final o = s.at(i);
+          if (o != null) yield o;
+        }
+      }
+    }
+
+    for (final o in entries()) {
+      final b = o.bill;
+      final detail =
+          'Lançamento • ${shortDate(b.due)} • ${money(b.amount, b.currency)}';
+      if (matches(
+        [
+          S.accounts,
+          S.dates,
+          if (period != null) period.$3,
+          monthName(b.due),
+          b.name,
+          b.description,
+          b.notes,
+          b.bank,
+          b.card,
+          b.account,
+          b.category,
+          b.method,
+          b.income ? S.incomes : S.expenses,
+          detail,
+          ...b.attachments.map((a) => a.name),
+        ].join(' '),
+      )) {
+        yield row(b.name, detail, () => widget.open(o));
+      }
+    }
     for (final cart in widget.carts.carts) {
-      if (matches(cart.name)) {
-        yield row(cart.name, S.cart, () => widget.chooseCart(cart.id));
+      final detail = '${S.cart} • ${money(cart.total, currency)}';
+      if (matches('${S.tabs[3]} ${cart.name} $detail')) {
+        yield row(cart.name, detail, () => widget.chooseCart(cart.id));
       }
       for (final item in cart.items) {
-        if (matches(item.name)) {
-          yield row(
-            item.name,
-            '${S.cart} • ${cart.name}',
-            () => widget.chooseCart(cart.id),
-          );
+        final product =
+            '${S.cart} • ${cart.name} • ${money(item.subtotal, currency)}';
+        if (matches(
+          '${S.tabs[3]} produto ${item.name} $product ${item.barcode ?? ''}',
+        )) {
+          yield row(item.name, product, () => widget.chooseCart(cart.id));
         }
       }
     }
@@ -152,31 +230,65 @@ class _HomeSearchState extends State<HomeSearch> {
       final hits = query.isEmpty
           ? <Widget>[]
           : results(query).take(limit + 1).toList();
-      return ResultsView(
-        header: Padding(
-          padding: Pad.tile.copyWith(top: 0, left: 0, right: 0),
-          child: SearchField(
-            hint: S.globalSearch,
-            controller: controller,
-            onChanged: (_) => setState(() => limit = 20),
+      Widget rail(Widget child) => SafeArea(
+        top: false,
+        bottom: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Dim.rail),
+            child: child,
           ),
         ),
-        content: query.isEmpty
-            ? widget.child
-            : hits.isEmpty
+      );
+      return ResultsView(
+        header: Column(
+          children: [
+            widget.topSection ??
+                SizedBox(height: MediaQuery.paddingOf(context).top),
+            rail(
+              Column(
+                children: [
+                  widget.header,
+                  ...widget.alerts,
+                  Padding(
+                    padding: Pad.page.copyWith(bottom: Gap.m),
+                    child: SearchField(
+                      hint: S.globalSearch,
+                      controller: controller,
+                      onChanged: (_) => setState(() => limit = 20),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        content: query.isNotEmpty && hits.isEmpty
             ? null
-            : Material(
-                color: context.surface,
-                borderRadius: Corners.panel,
-                child: Column(
-                  children: [
-                    ...hits.take(limit),
-                    if (hits.length > limit)
-                      textAction(
-                        title: S.moreResults,
-                        onPressed: () => setState(() => limit += 20),
-                      ),
-                  ],
+            : rail(
+                Padding(
+                  padding: Pad.page.copyWith(
+                    top: 0,
+                    bottom:
+                        Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: query.isEmpty
+                      ? widget.child
+                      : Material(
+                          color: context.surface,
+                          borderRadius: Corners.panel,
+                          child: Column(
+                            children: [
+                              ...hits.take(limit),
+                              if (hits.length > limit)
+                                textAction(
+                                  title: S.moreResults,
+                                  onPressed: () => setState(() => limit += 20),
+                                ),
+                            ],
+                          ),
+                        ),
                 ),
               ),
       );

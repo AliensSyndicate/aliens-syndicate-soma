@@ -23,6 +23,11 @@ abstract final class Type {
         fontWeight: Weight.bold,
         letterSpacing: -.6,
       ),
+      title = TextStyle(
+        fontSize: TypeSize.title,
+        fontWeight: Weight.bold,
+        letterSpacing: -.7,
+      ),
       large = TextStyle(
         fontSize: TypeSize.large,
         fontWeight: Weight.bold,

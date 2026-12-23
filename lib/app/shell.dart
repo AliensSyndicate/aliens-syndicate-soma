@@ -12,7 +12,9 @@ import '../features/finance/domain/ledger.dart';
 import '../features/finance/domain/dates.dart';
 import '../features/finance/presentation/editor.dart';
 import '../features/finance/presentation/management.dart';
+import '../features/calculators/simulations.dart';
 import '../features/home/home.dart';
+import '../features/home/recent.dart';
 import '../features/home/search.dart';
 import '../features/shopping/cart.dart';
 import '../features/shopping/page.dart';
@@ -152,23 +154,27 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       pickPending = true;
     }
   });
+  void chooseCart(String id) {
+    setState(() => tab = 3);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => shoppingKey.currentState?.selectCart(id),
+    );
+  }
+
+  void openSimulation(FinancingSimulation item) {
+    setState(() {
+      tab = 4;
+      calculation = item.mode;
+    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => calculatorForm(item.mode).currentState?.load(item),
+    );
+  }
+
   void open(Occurrence o) => openEntry(active.overlay!.context, store, o);
   Widget page(int tab, int calculator) {
     final book = store.book;
     return switch (tab) {
-      0 => HomeSearch(
-        book: book,
-        carts: carts,
-        menu: menu(),
-        open: open,
-        chooseCart: (id) {
-          setState(() => this.tab = 3);
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => shoppingKey.currentState?.selectCart(id),
-          );
-        },
-        child: Home(book, date, currency, open, choose),
-      ),
       1 => _TabbedPage(
         title: S.dates,
         labels: [S.resumo],
@@ -345,19 +351,73 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
     if (tab == 5) {
       return PopScope(canPop: false, child: SettingsPage(settingsPanel()));
     }
-    final user = widget.sync?.user;
-    final name = user?.displayName ?? user?.email ?? '';
-    final photo = user?.photoURL;
+    final alerts = <Widget>[
+      if (store.scheduleError) ErrorLabel(S.scheduleError),
+      if (store.status == SyncState.offline ||
+          store.status == SyncState.conflict)
+        textAction(
+          onPressed: () => store.status == SyncState.conflict
+              ? resolve(context, widget.sync!)
+              : widget.sync?.run(),
+          title: S.sync[store.status.index],
+          destructive: true,
+        ),
+    ];
+    if (tab == 0) {
+      final user = widget.sync?.user;
+      final name = user?.displayName ?? user?.email ?? '';
+      final photo = user?.photoURL;
+      final book = store.book;
+      final navigation = menu();
+      return Scaffold(
+        bottomNavigationBar: navigation,
+        body: HomeSearch(
+          topSection: widget.account != null && user == null
+              ? CloudInvite(
+                  () => openAccountOptions(
+                    active.overlay!.context,
+                    widget.account!,
+                    register: true,
+                  ),
+                )
+              : null,
+          header: PageHeader(
+            title: dayTitle(DateTime.now()),
+            large: true,
+            name: name,
+            photo: photo,
+            settings: user == null ? null : openSettings,
+          ),
+          alerts: alerts,
+          book: book,
+          carts: carts,
+          menu: navigation,
+          simulations: FinancingSimulationRepository(store.box, currency),
+          openSimulation: openSimulation,
+          openPeriod: (start, wholeMonth) => setState(() {
+            date = start;
+            pickFrom = pickTo = wholeMonth ? null : start;
+            pickPending = false;
+            this.tab = 1;
+          }),
+          open: open,
+          chooseCart: chooseCart,
+          child: Home(
+            book,
+            currency,
+            open,
+            footer: RecentShortcuts(
+              carts: carts,
+              box: store.box,
+              currency: currency,
+              openCart: chooseCart,
+              openSimulation: openSimulation,
+            ),
+          ),
+        ),
+      );
+    }
     return PageFrame(
-      topSection: tab == 0 && widget.account != null && user == null
-          ? CloudInvite(
-              () => openAccountOptions(
-                active.overlay!.context,
-                widget.account!,
-                register: true,
-              ),
-            )
-          : null,
       header: switch (tab) {
         1 || 2 || 3 => const SizedBox.shrink(),
         4 when calculator < 0 => sectionHeader(S.tools),
@@ -377,25 +437,9 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
             ],
           ),
         ),
-        _ => PageHeader(
-          title: S.home,
-          name: name,
-          photo: photo,
-          settings: user == null ? null : openSettings,
-        ),
+        _ => const SizedBox.shrink(),
       },
-      alerts: [
-        if (store.scheduleError) ErrorLabel(S.scheduleError),
-        if (store.status == SyncState.offline ||
-            store.status == SyncState.conflict)
-          textAction(
-            onPressed: () => store.status == SyncState.conflict
-                ? resolve(context, widget.sync!)
-                : widget.sync?.run(),
-            title: S.sync[store.status.index],
-            destructive: true,
-          ),
-      ],
+      alerts: alerts,
       navigation: menu(),
       scrollable: tab == 4,
       bleed: tab == 1 || tab == 2 || tab == 3,

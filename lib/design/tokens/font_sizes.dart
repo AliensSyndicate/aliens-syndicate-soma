@@ -4,5 +4,6 @@ abstract final class TypeSize {
       body = 14,
       lead = 16,
       heading = 21,
+      title = 25,
       large = 29;
 }

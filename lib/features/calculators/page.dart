@@ -10,6 +10,36 @@ import 'copy.dart';
 import 'results.dart';
 import 'simulations.dart';
 
+Map<Input, num> parseInputs(Map<Input, String> inputs) => {
+  for (final e in inputs.entries)
+    e.key: switch (e.key) {
+      Input.rate => double.parse(e.value),
+      Input.count => int.parse(e.value),
+      _ => parseCents(e.value) ?? (throw ArgumentError()),
+    },
+};
+
+/// Título e resumo de uma simulação salva.
+(String, String) describeSimulation(FinancingSimulation item, String currency) {
+  if (item.mode == 1) {
+    final amount = money(item.data['principalAmount'], currency),
+        payment = money(item.data['installmentAmount'], currency);
+    final int count = item.data['installmentCount'];
+    return (
+      item.name ?? Copy.title(amount, count),
+      Copy.summary(amount, count, payment),
+    );
+  }
+  final promotion = item.mode == 0;
+  final result = compare(parseInputs(item.inputs), promotion: promotion)!;
+  final original = money(result.original, currency),
+      other = money(result.alternative, currency);
+  return (
+    promotion ? Copy.offer(original, other) : Copy.options(other, original),
+    '${promotion ? Copy.fields[Input.count] : Copy.parts}: ${result.count ?? '-'}',
+  );
+}
+
 class Calculators extends StatelessWidget {
   final Box<String> box;
   final String currency;
@@ -169,22 +199,13 @@ class CalculatorFormState extends State<CalculatorForm> {
     super.dispose();
   }
 
-  Map<Input, num> parse(Map<Input, String> inputs) => {
-    for (final e in inputs.entries)
-      e.key: switch (e.key) {
-        Input.rate => double.parse(e.value),
-        Input.count => int.parse(e.value),
-        _ => parseCents(e.value) ?? (throw ArgumentError()),
-      },
-  };
-
   void calculate() {
     invalid = false;
     loan = null;
     comparison = null;
     var values = <Input, num>{};
     try {
-      values = parse(manual);
+      values = parseInputs(manual);
       if (financing) {
         loan = simulate(values);
       } else {
@@ -366,27 +387,8 @@ class CalculatorFormState extends State<CalculatorForm> {
     if (item != null && mounted) load(item);
   }
 
-  (String, String) describe(FinancingSimulation item) {
-    if (financing) {
-      final amount = money(item.data['principalAmount'], currency),
-          payment = money(item.data['installmentAmount'], currency);
-      final int count = item.data['installmentCount'];
-      return (
-        item.name ?? Copy.title(amount, count),
-        Copy.summary(amount, count, payment),
-      );
-    }
-    final result = compare(parse(item.inputs), promotion: promotion)!;
-    final original = money(result.original, currency),
-        other = money(result.alternative, currency);
-    return (
-      promotion ? Copy.offer(original, other) : Copy.options(other, original),
-      '${promotion ? Copy.fields[Input.count] : Copy.parts}: ${result.count ?? '-'}',
-    );
-  }
-
   Widget historyItem(BuildContext sheetContext, FinancingSimulation item) {
-    final (title, summary) = describe(item);
+    final (title, summary) = describeSimulation(item, currency);
     return onPanel(
       RowCard(
         first: true,

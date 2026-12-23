@@ -122,6 +122,27 @@ void main() {
       expect(store.box.containsKey('simulation/USD/2'), isFalse);
     },
   );
+  testWidgets('Convite, título, busca e conteúdo da Home rolam juntos', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(360, 560));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(Soma(store, account: Account()));
+    await t.pumpAndSettle();
+    final items = [
+      find.byType(CloudInvite),
+      find.byType(PageHeader),
+      find.byType(SearchField),
+    ];
+    final initial = items.map(t.getTopLeft).toList();
+    await t.drag(find.byType(CloudInvite), const Offset(0, -100));
+    await t.pumpAndSettle();
+    final delta = initial.first.dy - t.getTopLeft(items.first).dy;
+    expect(delta, greaterThan(0));
+    for (final (i, item) in items.indexed) {
+      expect(initial[i].dy - t.getTopLeft(item).dy, closeTo(delta, 0.1));
+    }
+  });
   testWidgets('Home e Configurações oferecem os mesmos métodos de acesso', (
     t,
   ) async {
