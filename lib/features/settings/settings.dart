@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../shopping/cart.dart';
+import 'payment_records.dart';
 import 'storage.dart';
 import 'legal.dart';
 import 'info.dart';
@@ -95,6 +96,18 @@ class Settings extends StatelessWidget {
               pills: true,
               searchHint: S.searchCurrencies,
             ).open(context),
+          ),
+        ]),
+        const SizedBox(height: Gap.l),
+        _Group(S.records, [
+          (S.bankAccount, () => openBankAccounts(context, store)),
+          (
+            S.creditCards,
+            () => openCreditCards(
+              context,
+              store,
+              store.box.get('currency') ?? currency,
+            ),
           ),
         ]),
         const SizedBox(height: Gap.l),

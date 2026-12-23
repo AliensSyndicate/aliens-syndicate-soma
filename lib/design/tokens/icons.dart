@@ -13,6 +13,7 @@ abstract final class Symbols {
   static const minus = HugeIcons.strokeRoundedMinusSign;
   static const eraseDigit = HugeIcons.strokeRoundedArrowTurnBackward;
   static const scan = HugeIcons.strokeRoundedBarcodeScan;
+  static const camera = HugeIcons.strokeRoundedCamera01;
   static const cart = HugeIcons.strokeRoundedShoppingCart02;
   static const torch = HugeIcons.strokeRoundedFlash;
   static const torchOff = HugeIcons.strokeRoundedFlashOff;

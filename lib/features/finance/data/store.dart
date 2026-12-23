@@ -55,22 +55,29 @@ class Store extends ChangeNotifier {
     void Function(Ledger) operation, {
     bool clearing = false,
     bool clearRecords = false,
+    Iterable<String> removeRecords = const [],
   }) async {
     if (writing) throw StateError('busy');
     writing = true;
     try {
       final next = Ledger.decode(book.encode());
       operation(next);
+      final removed = {
+        if (clearRecords) ...[
+          for (final card in book.cards)
+            if (card['id'] != null) 'creditCards/${card['id']}',
+          for (final account in book.accounts)
+            if (account['id'] != null) 'accounts/${account['id']}',
+        ],
+        ...removeRecords,
+      };
       await box.putAll({
         'ledger': next.encode(),
-        if (clearRecords && afterSave != null)
+        if (removed.isNotEmpty && afterSave != null)
           'clearRecords': jsonEncode(
             {
               ...List<String>.from(jsonDecode(box.get('clearRecords') ?? '[]')),
-              for (final card in book.cards)
-                if (card['id'] != null) 'creditCards/${card['id']}',
-              for (final account in book.accounts)
-                if (account['id'] != null) 'accounts/${account['id']}',
+              ...removed,
             }.toList(),
           ),
       });

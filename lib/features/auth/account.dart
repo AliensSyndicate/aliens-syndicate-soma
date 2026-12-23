@@ -123,7 +123,7 @@ class Sync {
   Timer? timer;
   bool busy = false, again = false, closed = false, profileDone = false;
   String? conflictRemote, conflictLocal;
-  final Set<String> _published = {};
+  final Map<String, String> _published = {};
   Sync(this.user, this.store);
 
   /// Para a sincronização e apaga todos os documentos da conta.
@@ -220,19 +220,25 @@ class Sync {
 
   void _send(String collection, Json record, List<String> fields) {
     final id = record['id'] as String?;
-    if (id == null || !_published.add('$collection/$id')) return;
+    if (id == null) return;
+    final key = '$collection/$id';
     final data = {
       for (final f in fields)
         if (record[f] != null) f: record[f],
       'uid': user.uid,
     };
+    final encoded = jsonEncode(data);
+    if (_published[key] == encoded) return;
+    _published[key] = encoded;
     FirebaseFirestore.instance
         .collection(collection)
         .doc(id)
         .set(data, SetOptions(merge: true))
         .then<void>(
           (_) {},
-          onError: (Object _) => _published.remove('$collection/$id'),
+          onError: (Object _) {
+            if (_published[key] == encoded) _published.remove(key);
+          },
         );
   }
 

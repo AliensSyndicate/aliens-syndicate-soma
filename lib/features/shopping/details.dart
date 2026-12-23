@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../app/permissions.dart';
 import '../../design/ui.dart';
 import '../finance/data/store.dart';
 import '../finance/domain/dates.dart';
@@ -538,7 +539,7 @@ class _ProductBarState extends State<ProductBar> {
   MeasureUnit unit = MeasureUnit.un;
   _Mode? mode = _Mode.manual;
   ProductCode? code;
-  bool weight = false, saving = false;
+  bool weight = false, saving = false, askingPermission = false;
   // Aba da câmera que preencheu o manual e para onde voltar depois.
   _Mode? origin;
   // Último código lido: enquanto continua à vista, não é contado de novo.
@@ -554,13 +555,24 @@ class _ProductBarState extends State<ProductBar> {
     super.dispose();
   }
 
-  void select(_Mode value) {
+  Future<void> select(_Mode value) async {
     FocusScope.of(context).unfocus();
+    final closing = mode == value;
+    if (!closing && value != _Mode.manual) {
+      if (askingPermission) return;
+      askingPermission = true;
+      final allowed = await AppPermissions.ensure(
+        context,
+        AppPermission.camera,
+      );
+      askingPermission = false;
+      if (!mounted || !allowed) return;
+    }
     setState(() {
       onName = false;
       added = null;
       clearLabel();
-      mode = mode == value ? null : value;
+      mode = closing ? null : value;
       origin = null;
     });
   }

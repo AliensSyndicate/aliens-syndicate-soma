@@ -381,6 +381,7 @@ void main() {
         return ByteData.sublistView(File(path).readAsBytesSync());
       });
       await t.ensureVisible(find.text(title));
+      await t.pumpAndSettle();
       await t.tap(find.text(title));
       await t.pumpAndSettle();
       expect(find.widgetWithText(CloseHeader, title), findsOneWidget);
@@ -390,6 +391,7 @@ void main() {
       await t.pumpAndSettle();
     }
     await t.ensureVisible(find.text('Info'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Info'));
     await t.pumpAndSettle();
     expect(find.text('Sobre o app'), findsOneWidget);

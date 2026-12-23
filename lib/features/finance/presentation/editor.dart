@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart'
     show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter/material.dart';
 
+import '../../../app/permissions.dart';
 import '../../../design/ui.dart';
 
 import 'package:file_picker/file_picker.dart';
@@ -181,7 +182,11 @@ class _EditorState extends State<Editor> {
       error = null;
     });
     try {
-      if (notify && !(await widget.store.reminders?.request() ?? false)) {
+      if (notify &&
+          !(await AppPermissions.ensure(
+            context,
+            AppPermission.notifications,
+          ))) {
         if (mounted) setState(() => error = S.denied);
         return;
       }
@@ -318,13 +323,19 @@ class _EditorState extends State<Editor> {
   Future<void> pickReminder(BuildContext context) async {
     FocusScope.of(context).unfocus();
     final picked = await reminderSheet(context, advance, time);
-    if (mounted && picked != null) {
-      setState(() {
-        advance = picked.$1;
-        time = picked.$2;
-        error = null;
-      });
+    if (!context.mounted || picked == null) return;
+    if (picked.$1 >= 0) {
+      final allowed = await AppPermissions.ensure(
+        context,
+        AppPermission.notifications,
+      );
+      if (!mounted || !allowed) return;
     }
+    setState(() {
+      advance = picked.$1;
+      time = picked.$2;
+      error = null;
+    });
   }
 
   Future<void> addAttachments() async {

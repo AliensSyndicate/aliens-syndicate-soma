@@ -380,39 +380,25 @@ class CloudInvite extends StatelessWidget {
                       ],
                     ),
                     Ink(
+                      width: double.infinity,
                       decoration: BoxDecoration(
                         color: InkTone.canvas,
                         borderRadius: Corners.card,
                       ),
                       padding: Pad.input,
-                      child: Row(
-                        spacing: Gap.s,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  S.createAccount,
-                                  style: Type.heading.copyWith(
-                                    color: InkTone.text,
-                                  ),
-                                ),
-                                Text(
-                                  S.cloudAction,
-                                  style: Type.body.copyWith(
-                                    color: InkTone.muted,
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            S.createAccount,
+                            style: Type.heading.copyWith(
+                              color: InkTone.text,
                             ),
                           ),
-                          const CircleAvatar(
-                            backgroundColor: InkTone.blue,
-                            child: Mark(
-                              Symbols.next,
-                              color: InkTone.canvas,
-                              size: Dim.sealIcon,
+                          Text(
+                            S.cloudAction,
+                            style: Type.body.copyWith(
+                              color: InkTone.muted,
                             ),
                           ),
                         ],

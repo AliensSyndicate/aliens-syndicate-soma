@@ -1,14 +1,90 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../design/ui.dart';
 import '../data/card_secret.dart';
+import '../data/catalog.dart';
 import '../data/store.dart';
+import '../domain/ledger.dart';
 import '../domain/money.dart';
 import 'catalog_field.dart';
-import '../data/catalog.dart';
 import 'validation.dart';
+
+String _formatCardDigits(String raw) {
+  final digits = raw.replaceAll(RegExp(r'\D'), '');
+  final clipped = digits.length > 19 ? digits.substring(0, 19) : digits;
+  return RegExp(r'.{1,4}')
+      .allMatches(clipped)
+      .map((m) => m.group(0)!)
+      .join(' ');
+}
+
+bool _sameRecord(Json a, Json b) {
+  final idA = a['id'] as String?;
+  final idB = b['id'] as String?;
+  if (idA != null && idB != null) return idA == idB;
+  return a['name'] == b['name'];
+}
+
+/// Pede confirmação e exclui um cartão de crédito, enfileirando a remoção na nuvem.
+Future<bool> deleteCardRecord(
+  BuildContext context,
+  Store store,
+  Json record,
+) async {
+  if (!await confirm(context, S.deleteCardQuestion) || !context.mounted) {
+    return false;
+  }
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final id = record['id'] as String?;
+  try {
+    await store.write(
+      (book) => book.cards.removeWhere((c) => _sameRecord(c, record)),
+      removeRecords: [if (id != null) 'creditCards/$id'],
+    );
+    if (overlay.mounted) {
+      showMessage(overlay, S.cardDeleted, status: MessageStatus.success);
+    }
+    return true;
+  } catch (_) {
+    if (overlay.mounted) {
+      showMessage(overlay, S.error, status: MessageStatus.error);
+    }
+    return false;
+  }
+}
+
+/// Pede confirmação e exclui uma conta bancária, enfileirando a remoção na nuvem.
+Future<bool> deleteAccountRecord(
+  BuildContext context,
+  Store store,
+  Json record,
+) async {
+  if (!await confirm(context, S.deleteBankAccountQuestion) ||
+      !context.mounted) {
+    return false;
+  }
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final id = record['id'] as String?;
+  try {
+    await store.write(
+      (book) => book.accounts.removeWhere((a) => _sameRecord(a, record)),
+      removeRecords: [if (id != null) 'accounts/$id'],
+    );
+    if (overlay.mounted) {
+      showMessage(overlay, S.bankAccountDeleted, status: MessageStatus.success);
+    }
+    return true;
+  } catch (_) {
+    if (overlay.mounted) {
+      showMessage(overlay, S.error, status: MessageStatus.error);
+    }
+    return false;
+  }
+}
 
 /// Agrupa dígitos em blocos de 4, com até 19 dígitos.
 class _CardNumberFormatter extends TextInputFormatter {
@@ -17,12 +93,7 @@ class _CardNumberFormatter extends TextInputFormatter {
     TextEditingValue old,
     TextEditingValue value,
   ) {
-    final digits = value.text.replaceAll(RegExp(r'\D'), '');
-    final clipped = digits.length > 19 ? digits.substring(0, 19) : digits;
-    final text = RegExp(r'.{1,4}')
-        .allMatches(clipped)
-        .map((m) => m.group(0)!)
-        .join(' ');
+    final text = _formatCardDigits(value.text);
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -55,28 +126,73 @@ final _dayInput = [
   LengthLimitingTextInputFormatter(2),
 ];
 
-/// Tela de cadastro de cartão de crédito. Devolve o nome salvo.
+/// Tela de cadastro e edição de cartão de crédito. Devolve o nome salvo.
 class NewCardPage extends StatefulWidget {
   final Store store;
   final String currency;
-  const NewCardPage(this.store, this.currency, {super.key});
+  final Json? initial;
+  const NewCardPage(this.store, this.currency, {this.initial, super.key});
   @override
   State<NewCardPage> createState() => _NewCardPageState();
 }
 
 class _NewCardPageState extends State<NewCardPage> {
-  final name = TextEditingController(),
-      bank = TextEditingController(),
-      brand = TextEditingController(),
-      limit = TextEditingController(),
-      expiry = TextEditingController(),
+  late final name = TextEditingController(
+        text: widget.initial?['name'] as String? ?? '',
+      ),
+      bank = TextEditingController(
+        text: widget.initial?['bank'] as String? ?? '',
+      ),
+      brand = TextEditingController(
+        text: widget.initial?['brand'] as String? ?? '',
+      ),
+      limit = TextEditingController(
+        text: widget.initial?['limit'] is int
+            ? decimal(widget.initial!['limit'] as int)
+            : '',
+      ),
+      expiry = TextEditingController(
+        text: widget.initial?['expiry'] as String? ?? '',
+      ),
       number = TextEditingController(),
-      holder = TextEditingController(),
-      closing = TextEditingController(),
-      due = TextEditingController();
+      holder = TextEditingController(
+        text: widget.initial?['holder'] as String? ?? '',
+      ),
+      closing = TextEditingController(
+        text: widget.initial?['closing'] is int
+            ? (widget.initial!['closing'] as int).toString().padLeft(2, '0')
+            : '',
+      ),
+      due = TextEditingController(
+        text: widget.initial?['due'] is int
+            ? (widget.initial!['due'] as int).toString().padLeft(2, '0')
+            : '',
+      );
   final key = GlobalKey<FormState>();
   String? error;
   bool busy = false;
+
+  bool get editing => widget.initial != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final sealed = widget.initial?['numberEnc'] as String?;
+    if (sealed != null && sealed.isNotEmpty) {
+      unawaited(_loadNumber(sealed));
+    }
+  }
+
+  Future<void> _loadNumber(String sealed) async {
+    try {
+      final plain = await CardSecret.open(sealed);
+      if (mounted && number.text.isEmpty) {
+        number.text = _formatCardDigits(plain);
+      }
+    } catch (_) {
+      // Cartão sincronizado de outro aparelho pode usar outra chave local.
+    }
+  }
 
   @override
   void dispose() {
@@ -99,7 +215,11 @@ class _NewCardPageState extends State<NewCardPage> {
   Future<void> save() async {
     if (!key.currentState!.validate()) return;
     final nickname = name.text.trim();
-    if (widget.store.book.cards.any((c) => c['name'] == nickname)) {
+    if (widget.store.book.cards.any(
+      (c) =>
+          (widget.initial == null || !_sameRecord(c, widget.initial!)) &&
+          c['name'] == nickname,
+    )) {
       setState(() => error = S.nameTaken);
       return;
     }
@@ -109,22 +229,40 @@ class _NewCardPageState extends State<NewCardPage> {
     });
     try {
       final digits = number.text.replaceAll(' ', '');
-      final sealed = await CardSecret.seal(digits);
-      await widget.store.write(
-        (book) => book.cards.add({
-          'id': const Uuid().v4(),
-          'name': nickname,
-          'numberEnc': sealed,
-          'holder': holder.text.trim(),
-          'bank': bank.text.trim(),
-          'brand': brand.text.trim(),
-          'limit': parseCents(limit.text)!,
-          'expiry': expiry.text.trim(),
-          'last': digits.substring(digits.length - 4),
-          'closing': int.parse(closing.text.trim()),
-          'due': int.parse(due.text.trim()),
-        }),
-      );
+      final String? sealed;
+      final String? last;
+      if (digits.isNotEmpty) {
+        sealed = await CardSecret.seal(digits);
+        last = digits.substring(digits.length - 4);
+      } else {
+        sealed = widget.initial?['numberEnc'] as String?;
+        last = widget.initial?['last'] as String?;
+      }
+      final record = <String, dynamic>{
+        'id': (widget.initial?['id'] as String?) ?? const Uuid().v4(),
+        'name': nickname,
+        'numberEnc': ?sealed,
+        'holder': holder.text.trim(),
+        'bank': bank.text.trim(),
+        'brand': brand.text.trim(),
+        'limit': parseCents(limit.text)!,
+        'expiry': expiry.text.trim(),
+        'last': ?last,
+        'closing': int.parse(closing.text.trim()),
+        'due': int.parse(due.text.trim()),
+      };
+      await widget.store.write((book) {
+        if (widget.initial != null) {
+          final index = book.cards.indexWhere(
+            (c) => _sameRecord(c, widget.initial!),
+          );
+          if (index >= 0) {
+            book.cards[index] = record;
+            return;
+          }
+        }
+        book.cards.add(record);
+      });
       if (mounted) Navigator.of(context).pop(nickname);
     } catch (_) {
       if (mounted) {
@@ -136,16 +274,40 @@ class _NewCardPageState extends State<NewCardPage> {
     }
   }
 
+  Future<void> remove() async {
+    if (widget.initial == null) return;
+    setState(() => busy = true);
+    final deleted = await deleteCardRecord(
+      context,
+      widget.store,
+      widget.initial!,
+    );
+    if (!mounted) return;
+    if (deleted) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasStoredNumber =
+        widget.initial?['numberEnc'] != null || widget.initial?['last'] != null;
     return PageFrame(
-      header: CloseHeader(S.newCard),
+      header: CloseHeader(editing ? S.editCard : S.newCard),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.s,
         children: [
           if (error != null) ErrorLabel(error!),
           SaveButton(onPressed: busy ? null : save),
+          if (editing)
+            boxAction(
+              onPressed: busy ? null : remove,
+              title: S.remove,
+              color: InkTone.red,
+            ),
         ],
       ),
       child: Form(
@@ -162,7 +324,7 @@ class _NewCardPageState extends State<NewCardPage> {
             S.cardNumber,
             number,
             integer: true,
-            required: true,
+            required: !editing || !hasStoredNumber,
             validate: InputRules.cardNumber,
             formatters: [_CardNumberFormatter()],
             hint: S.cardNumberHint,
@@ -229,23 +391,52 @@ class _NewCardPageState extends State<NewCardPage> {
   }
 }
 
-/// Tela de cadastro de conta bancária. Devolve o nome salvo.
+/// Tela de cadastro e edição de conta bancária. Devolve o nome salvo.
 class NewAccountPage extends StatefulWidget {
   final Store store;
-  const NewAccountPage(this.store, {super.key});
+  final Json? initial;
+  const NewAccountPage(this.store, {this.initial, super.key});
   @override
   State<NewAccountPage> createState() => _NewAccountPageState();
 }
 
 class _NewAccountPageState extends State<NewAccountPage> {
-  final name = TextEditingController(),
-      bank = TextEditingController(),
-      agency = TextEditingController(),
+  late final name = TextEditingController(
+        text: widget.initial?['name'] as String? ?? '',
+      ),
+      bank = TextEditingController(
+        text: widget.initial?['bank'] as String? ?? '',
+      ),
+      agency = TextEditingController(
+        text: widget.initial?['agency'] as String? ?? '',
+      ),
       number = TextEditingController();
   final key = GlobalKey<FormState>();
-  int kind = 0;
+  late int kind = (widget.initial?['type'] as int?) ?? 0;
   String? error;
   bool busy = false;
+
+  bool get editing => widget.initial != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final sealed = widget.initial?['numberEnc'] as String?;
+    if (sealed != null && sealed.isNotEmpty) {
+      unawaited(_loadNumber(sealed));
+    }
+  }
+
+  Future<void> _loadNumber(String sealed) async {
+    try {
+      final plain = await CardSecret.open(sealed);
+      if (mounted && number.text.isEmpty) {
+        number.text = plain;
+      }
+    } catch (_) {
+      // Conta sincronizada de outro aparelho pode usar outra chave local.
+    }
+  }
 
   @override
   void dispose() {
@@ -258,7 +449,11 @@ class _NewAccountPageState extends State<NewAccountPage> {
   Future<void> save() async {
     if (!key.currentState!.validate()) return;
     final nickname = name.text.trim();
-    if (widget.store.book.accounts.any((a) => a['name'] == nickname)) {
+    if (widget.store.book.accounts.any(
+      (a) =>
+          (widget.initial == null || !_sameRecord(a, widget.initial!)) &&
+          a['name'] == nickname,
+    )) {
       setState(() => error = S.nameTaken);
       return;
     }
@@ -267,17 +462,30 @@ class _NewAccountPageState extends State<NewAccountPage> {
       error = null;
     });
     try {
-      final sealed = await CardSecret.seal(number.text.trim());
-      await widget.store.write(
-        (book) => book.accounts.add({
-          'id': const Uuid().v4(),
-          'name': nickname,
-          'bank': bank.text.trim(),
-          'type': kind,
-          'agency': agency.text.trim(),
-          'numberEnc': sealed,
-        }),
-      );
+      final rawNumber = number.text.trim();
+      final sealed = rawNumber.isNotEmpty
+          ? await CardSecret.seal(rawNumber)
+          : widget.initial?['numberEnc'] as String?;
+      final record = <String, dynamic>{
+        'id': (widget.initial?['id'] as String?) ?? const Uuid().v4(),
+        'name': nickname,
+        'bank': bank.text.trim(),
+        'type': kind,
+        'agency': agency.text.trim(),
+        'numberEnc': ?sealed,
+      };
+      await widget.store.write((book) {
+        if (widget.initial != null) {
+          final index = book.accounts.indexWhere(
+            (a) => _sameRecord(a, widget.initial!),
+          );
+          if (index >= 0) {
+            book.accounts[index] = record;
+            return;
+          }
+        }
+        book.accounts.add(record);
+      });
       if (mounted) Navigator.of(context).pop(nickname);
     } catch (_) {
       if (mounted) {
@@ -289,16 +497,39 @@ class _NewAccountPageState extends State<NewAccountPage> {
     }
   }
 
+  Future<void> remove() async {
+    if (widget.initial == null) return;
+    setState(() => busy = true);
+    final deleted = await deleteAccountRecord(
+      context,
+      widget.store,
+      widget.initial!,
+    );
+    if (!mounted) return;
+    if (deleted) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasStoredNumber = widget.initial?['numberEnc'] != null;
     return PageFrame(
-      header: CloseHeader(S.newAccount),
+      header: CloseHeader(editing ? S.editAccount : S.newAccount),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.s,
         children: [
           if (error != null) ErrorLabel(error!),
           SaveButton(onPressed: busy ? null : save),
+          if (editing)
+            boxAction(
+              onPressed: busy ? null : remove,
+              title: S.remove,
+              color: InkTone.red,
+            ),
         ],
       ),
       child: Form(
@@ -333,7 +564,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
           field(
             S.accountNumber,
             number,
-            required: true,
+            required: !editing || !hasStoredNumber,
             validate: InputRules.safeText,
           ),
         ]),

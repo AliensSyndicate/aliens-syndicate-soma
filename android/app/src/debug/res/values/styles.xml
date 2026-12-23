@@ -1,0 +1,10 @@
+<resources>
+    <style name="DebugHostTheme" parent="LaunchBase">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <style name="DebugLaunchTheme" parent="DebugHostTheme">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
+</resources>

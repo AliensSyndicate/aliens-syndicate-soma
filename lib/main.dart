@@ -8,8 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app/shell.dart';
+import 'app/splash.dart';
 import 'design/ui.dart';
 import 'features/auth/account.dart';
 import 'features/auth/verify_email.dart';
@@ -22,33 +24,29 @@ import 'features/notifications/reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  await Hive.initFlutter();
-  final reminders = Reminders();
+  // Mantém a marca do sistema até o primeiro quadro já ter o SVG pronto.
+  PictureInfo? logo;
   try {
-    await reminders.init();
-  } catch (_) {}
-  bool cloud = true;
-  try {
-    await bootFirebase();
-  } catch (_) {
-    cloud = false;
+    logo = await loadWordmark();
+  } catch (error) {
+    debugPrint('Falha ao carregar a marca: $error');
   }
-  // Box próprio e fora da conta: carrinhos nunca vão para o Firebase.
-  final carts = CartStore(await Hive.openBox<String>('carts'));
-  runApp(Root(reminders, cloud, carts));
+  // Antes do primeiro quadro: trocar depois faz as barras do Android piscarem.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(Root(logo));
 }
 
 class Root extends StatefulWidget {
-  final Reminders reminders;
-  final bool cloud;
-  final CartStore carts;
-  const Root(this.reminders, this.cloud, this.carts, {super.key});
+  final PictureInfo? logo;
+  const Root(this.logo, {super.key});
   @override
   State<Root> createState() => _RootState();
 }
 
 class _RootState extends State<Root> {
+  final reminders = Reminders();
+  bool cloud = false, initialized = false, showingSplash = true;
+  late CartStore localCarts;
   StreamSubscription<User?>? sub;
   late CartStore activeCarts;
   User? pending;
@@ -59,10 +57,40 @@ class _RootState extends State<Root> {
   @override
   void initState() {
     super.initState();
-    if (widget.cloud) {
-      sub = FirebaseAuth.instance.authStateChanges().listen(open);
+    initialize();
+  }
+
+  Future<void> initialize() async {
+    try {
+      await Hive.initFlutter();
+      try {
+        await reminders.init();
+      } catch (_) {}
+      try {
+        await bootFirebase();
+        cloud = true;
+      } catch (_) {
+        cloud = false;
+      }
+      localCarts = CartStore(await Hive.openBox<String>('carts'));
+      if (!mounted) return;
+      if (cloud) {
+        sub = FirebaseAuth.instance.authStateChanges().listen(open);
+      } else {
+        await open(null);
+      }
+      initialized = true;
+    } catch (_) {
+      if (mounted) setState(() => failed = true);
+    }
+  }
+
+  void retry() {
+    if (initialized) {
+      open(cloud ? FirebaseAuth.instance.currentUser : null);
     } else {
-      open(null);
+      setState(() => failed = false);
+      initialize();
     }
   }
 
@@ -87,12 +115,12 @@ class _RootState extends State<Root> {
           : 'uid_${sha256.convert(utf8.encode(user.uid))}';
       final box = await Hive.openBox<String>(key);
       final carts = user == null
-          ? widget.carts
+          ? localCarts
           : CartStore(await Hive.openBox<String>('carts_$key'), key);
       unawaited(rememberActiveBox(key));
       if (v != version || !mounted) return;
       activeCarts = carts;
-      final local = Store(box, reminders: widget.reminders);
+      final local = Store(box, reminders: reminders);
       previewCalendar = kDebugMode;
       if (user != null) sync = Sync(user, local)..start();
       setState(() => store = local);
@@ -111,6 +139,23 @@ class _RootState extends State<Root> {
 
   @override
   Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          destination(),
+          if (showingSplash)
+            Splash(
+              logo: widget.logo,
+              onFinished: () => setState(() => showingSplash = false),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget destination() {
     if (pending case final user?) {
       return SomaApp(home: VerifyEmail(user, open, key: ValueKey(user.uid)));
     }
@@ -124,14 +169,7 @@ class _RootState extends State<Root> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const AppText(S.loadError),
-                      primary(
-                        S.retry,
-                        () => open(
-                          widget.cloud
-                              ? FirebaseAuth.instance.currentUser
-                              : null,
-                        ),
-                      ),
+                      primary(S.retry, retry),
                     ],
                   )
                 : const LoadingIndicator(),
@@ -144,7 +182,7 @@ class _RootState extends State<Root> {
       key: ValueKey(version),
       carts: activeCarts,
       sync: sync,
-      account: widget.cloud ? Account() : null,
+      account: cloud ? Account() : null,
     );
   }
 }

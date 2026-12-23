@@ -15,6 +15,7 @@ export 'molecules/animated_items.dart';
 export 'molecules/calendar_cell.dart';
 export 'organisms/navigation.dart';
 export 'templates/sheet.dart';
+export 'templates/permission_sheet.dart';
 export 'templates/capture.dart';
 export 'templates/page.dart';
 export 'organisms/header.dart';
