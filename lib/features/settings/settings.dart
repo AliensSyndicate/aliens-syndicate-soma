@@ -32,17 +32,6 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = sync?.user;
-    Future<void> logout() async {
-      final overlay = Overlay.of(context, rootOverlay: true);
-      try {
-        await account!.logout();
-      } catch (_) {
-        if (overlay.mounted) {
-          showMessage(overlay, S.loginError, status: MessageStatus.error);
-        }
-      }
-    }
-
     void open(String title, Widget child) =>
         openSettingsChild(context, title, child);
 
@@ -52,18 +41,8 @@ class Settings extends StatelessWidget {
         const SizedBox(height: Gap.s),
         _Group('Conta', [
           if (user != null)
-            (
-              'Perfil',
-              () => open(
-                'Perfil',
-                stack([
-                  heading(user.displayName ?? user.email ?? S.settings),
-                  label(context, user.email ?? ''),
-                  label(context, S.sync[store.status.index]),
-                ]),
-              ),
-            ),
-          if (account == null)
+            ('Perfil', () => open('Perfil', _Profile(store, sync!, account!)))
+          else if (account == null)
             (
               'Dados locais',
               () => open(
@@ -71,18 +50,8 @@ class Settings extends StatelessWidget {
                 stack([const AppText(S.local), label(context, S.cloudError)]),
               ),
             )
-          else if (user == null)
-            (S.loginAccount, () => openAccountOptions(context, account!))
-          else ...[
-            (S.logout, logout),
-            (
-              S.deleteAccount,
-              () => open(
-                S.deleteAccount,
-                DeleteAccountForm(account!, sync!, store),
-              ),
-            ),
-          ],
+          else
+            (S.loginAccount, () => openAccountOptions(context, account!)),
         ]),
         const SizedBox(height: Gap.l),
         _Group('Preferências', [
@@ -129,6 +98,39 @@ class Settings extends StatelessWidget {
         const SizedBox(height: Gap.m),
       ],
     );
+  }
+}
+
+class _Profile extends StatelessWidget {
+  final Store store;
+  final Sync sync;
+  final Account account;
+  const _Profile(this.store, this.sync, this.account);
+
+  Future<void> logout(BuildContext context) async {
+    final overlay = Overlay.of(context, rootOverlay: true);
+    if (!await confirm(context, S.logoutQuestion)) return;
+    try {
+      await account.logout();
+    } catch (_) {
+      if (overlay.mounted) {
+        showMessage(overlay, S.loginError, status: MessageStatus.error);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = sync.user;
+    return stack([
+      heading(user.displayName ?? user.email ?? S.settings),
+      label(context, user.email ?? ''),
+      label(context, S.sync[store.status.index]),
+      _Group('Conta', [
+        (S.logout, () => logout(context)),
+        (S.deleteAccount, () => deleteAccount(context, account, sync, store)),
+      ]),
+    ]);
   }
 }
 

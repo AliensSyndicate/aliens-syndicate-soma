@@ -15,6 +15,24 @@ import '../finance/domain/ledger.dart';
 
 class Account {
   static Future<void>? _google;
+
+  static Future<void> _initGoogle() {
+    final pending = _google;
+    if (pending != null) return pending;
+    final init = GoogleSignIn.instance.initialize();
+    _google = init;
+    return init.catchError((Object error, StackTrace stack) {
+      if (identical(_google, init)) _google = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
+
+  static bool needsPassword(User user) {
+    final providers = user.providerData.map((p) => p.providerId);
+    return !providers.contains('google.com') &&
+        !providers.contains('apple.com');
+  }
+
   Future<void> login(bool apple) async {
     if (apple) {
       await FirebaseAuth.instance.signInWithProvider(
@@ -23,7 +41,7 @@ class Account {
           ..addScope('name'),
       );
     } else {
-      await (_google ??= GoogleSignIn.instance.initialize());
+      await _initGoogle();
       final user = await GoogleSignIn.instance.authenticate();
       await FirebaseAuth.instance.signInWithCredential(
         GoogleAuthProvider.credential(idToken: user.authentication.idToken),
@@ -50,42 +68,82 @@ class Account {
   Future<void> resetPassword(String email) =>
       FirebaseAuth.instance.sendPasswordResetEmail(email: email);
 
-  /// Apaga nuvem, dados da conta neste aparelho e, por último, o login.
+  /// Apaga nuvem, login e dados da conta neste aparelho.
   Future<void> delete(Sync sync, Store store, {String password = ''}) async {
     final user = sync.user;
-    await _reauthenticate(user, password);
-    await sync.erase();
+    final usedGoogle = user.providerData.any(
+      (p) => p.providerId == 'google.com',
+    );
     final files = [
       for (final series in store.book.series)
         for (final bill in [series.base, ...series.exceptions.values.nonNulls])
           ...bill.attachments,
     ];
-    for (final file in files) {
-      await deleteAttachment(file);
-    }
-    await store.box.clear();
-    await store.reminders?.plugin.cancelAll();
-    final carts = 'carts_uid_${sha256.convert(utf8.encode(user.uid))}';
-    await Hive.deleteBoxFromDisk(carts);
+    final userBox = store.box.name;
+    final cartsBox = 'carts_uid_${sha256.convert(utf8.encode(user.uid))}';
+    await _ensureRecentLogin(user, password);
+    await sync.erase();
     await user.delete();
-    if (_google != null) await GoogleSignIn.instance.signOut();
+    // Em alguns aparelhos user.delete() não dispara authStateChanges(null) sozinho.
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
+    await _cleanupLocal(
+      files: files,
+      store: store,
+      userBox: userBox,
+      cartsBox: cartsBox,
+      google: _google != null || usedGoogle,
+    );
   }
 
-  /// O Firebase só apaga o login de quem acabou de se autenticar.
-  Future<void> _reauthenticate(User user, String password) async {
-    final providers = user.providerData.map((p) => p.providerId);
-    if (providers.contains('google.com')) {
-      await (_google ??= GoogleSignIn.instance.initialize());
-      final google = await GoogleSignIn.instance.authenticate();
-      await user.reauthenticateWithCredential(
-        GoogleAuthProvider.credential(idToken: google.authentication.idToken),
-      );
-    } else if (providers.contains('apple.com')) {
-      await user.reauthenticateWithProvider(AppleAuthProvider());
-    } else {
+  Future<void> _cleanupLocal({
+    required List<Attachment> files,
+    required Store store,
+    required String userBox,
+    required String cartsBox,
+    required bool google,
+  }) async {
+    for (final file in files) {
+      try {
+        await deleteAttachment(file);
+      } catch (_) {}
+    }
+    try {
+      await store.reminders?.plugin.cancelAll();
+    } catch (_) {}
+    try {
+      await store.box.clear();
+    } catch (_) {}
+    try {
+      await Hive.deleteBoxFromDisk(userBox);
+    } catch (_) {}
+    try {
+      await Hive.deleteBoxFromDisk(cartsBox);
+    } catch (_) {}
+    if (google) {
+      try {
+        await _initGoogle();
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
+  }
+
+  /// Garante sessão recente sem abrir modal de provedor externo.
+  Future<void> _ensureRecentLogin(User user, String password) async {
+    if (needsPassword(user)) {
       await user.reauthenticateWithCredential(
         EmailAuthProvider.credential(email: user.email!, password: password),
       );
+      return;
+    }
+    final token = await user.getIdTokenResult();
+    final authTime = token.authTime;
+    // O Firebase rejeita user.delete() se o login tiver mais de 5 minutos.
+    if (authTime != null &&
+        DateTime.now().difference(authTime) >=
+            const Duration(minutes: 4, seconds: 30)) {
+      throw FirebaseAuthException(code: 'requires-recent-login');
     }
   }
 
@@ -124,32 +182,56 @@ class Sync {
   bool busy = false, again = false, closed = false, profileDone = false;
   String? conflictRemote, conflictLocal;
   final Map<String, String> _published = {};
+  final Set<Future<void>> _pendingWrites = {};
   Sync(this.user, this.store);
 
-  /// Para a sincronização e apaga todos os documentos da conta.
+  static const _collections = ['entries', 'creditCards', 'accounts'];
+
+  /// Para a sincronização e apaga todos os documentos da conta no servidor.
   Future<void> erase() async {
     close();
     while (busy) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
+    if (_pendingWrites.isNotEmpty) {
+      await Future.wait(_pendingWrites.toList(), eagerError: false);
+    }
     try {
+      await FirebaseFirestore.instance.waitForPendingWrites();
       const server = GetOptions(source: Source.server);
-      final refs = [
-        for (final name in ['entries', 'creditCards', 'accounts'])
-          ...(await FirebaseFirestore.instance
-                  .collection(name)
-                  .where('uid', isEqualTo: user.uid)
-                  .get(server))
-              .docs
-              .map((d) => d.reference),
-        legacyRef,
-        profile,
-      ];
-      // O Firestore aceita no máximo 500 operações por lote.
-      for (var i = 0; i < refs.length; i += 500) {
-        final batch = FirebaseFirestore.instance.batch();
-        refs.skip(i).take(500).forEach(batch.delete);
-        await batch.commit();
+      for (var pass = 0; pass < 3; pass++) {
+        final refs = <DocumentReference>[
+          for (final name in _collections)
+            ...(await FirebaseFirestore.instance
+                    .collection(name)
+                    .where('uid', isEqualTo: user.uid)
+                    .get(server))
+                .docs
+                .map((d) => d.reference),
+          if (pass == 0 || (await legacyRef.get(server)).exists) legacyRef,
+          if (pass == 0 || (await profile.get(server)).exists) profile,
+        ];
+        if (refs.isEmpty) return;
+        // O Firestore aceita no máximo 500 operações por lote.
+        for (var i = 0; i < refs.length; i += 500) {
+          final batch = FirebaseFirestore.instance.batch();
+          refs.skip(i).take(500).forEach(batch.delete);
+          await batch.commit();
+        }
+      }
+      for (final name in _collections) {
+        final left = await FirebaseFirestore.instance
+            .collection(name)
+            .where('uid', isEqualTo: user.uid)
+            .limit(1)
+            .get(server);
+        if (left.docs.isNotEmpty) {
+          throw StateError('Documentos restantes em $name');
+        }
+      }
+      if ((await legacyRef.get(server)).exists ||
+          (await profile.get(server)).exists) {
+        throw StateError('Documentos de perfil restantes');
       }
     } catch (_) {
       closed = false;
@@ -219,6 +301,7 @@ class Sync {
   static const _accountFields = ['name', 'bank', 'type', 'agency', 'numberEnc'];
 
   void _send(String collection, Json record, List<String> fields) {
+    if (closed) return;
     final id = record['id'] as String?;
     if (id == null) return;
     final key = '$collection/$id';
@@ -230,7 +313,8 @@ class Sync {
     final encoded = jsonEncode(data);
     if (_published[key] == encoded) return;
     _published[key] = encoded;
-    FirebaseFirestore.instance
+    late final Future<void> write;
+    write = FirebaseFirestore.instance
         .collection(collection)
         .doc(id)
         .set(data, SetOptions(merge: true))
@@ -239,7 +323,9 @@ class Sync {
           onError: (Object _) {
             if (_published[key] == encoded) _published.remove(key);
           },
-        );
+        )
+        .whenComplete(() => _pendingWrites.remove(write));
+    _pendingWrites.add(write);
   }
 
   // Só remove os cadastros selecionados, depois de sincronizar o livro.

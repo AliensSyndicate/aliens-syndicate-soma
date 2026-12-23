@@ -1,12 +1,52 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:soma/design/ui.dart';
 import 'package:soma/features/auth/account.dart';
 import 'package:soma/features/auth/forms.dart';
+import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/main.dart';
+
+class FakeUserInfo implements UserInfo {
+  @override
+  final String providerId;
+  FakeUserInfo(this.providerId);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeUser implements User {
+  @override
+  final String uid;
+  @override
+  final List<UserInfo> providerData;
+  FakeUser(this.uid, List<String> providers)
+    : providerData = [for (final p in providers) FakeUserInfo(p)];
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeSync implements Sync {
+  @override
+  final User user;
+  FakeSync(this.user);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeStore implements Store {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class FakeAccount extends Account {
   String? reset;
+  String? deletedPassword;
+  Object? deleteFailure;
+  Completer<void>? deleteGate;
+
   @override
   Future<void> resetPassword(String email) async {
     reset = email;
@@ -19,6 +59,13 @@ class FakeAccount extends Account {
     String password, {
     required bool create,
   }) async => calls.add((email, create));
+
+  @override
+  Future<void> delete(Sync sync, Store store, {String password = ''}) async {
+    deletedPassword = password;
+    if (deleteGate != null) await deleteGate!.future;
+    if (deleteFailure != null) throw deleteFailure!;
+  }
 }
 
 void main() {
@@ -71,5 +118,105 @@ void main() {
     await t.pumpAndSettle();
     await submit();
     expect(account.calls, [('a@b.com', true)]);
+  });
+
+  test('Account.needsPassword e deleteError cobrem provedores e falhas', () {
+    expect(Account.needsPassword(FakeUser('u1', ['password'])), isTrue);
+    expect(Account.needsPassword(FakeUser('u2', ['google.com'])), isFalse);
+    expect(Account.needsPassword(FakeUser('u3', ['apple.com'])), isFalse);
+    expect(
+      Account.needsPassword(FakeUser('u4', ['google.com', 'password'])),
+      isFalse,
+    );
+    expect(
+      deleteError(FirebaseAuthException(code: 'wrong-password')),
+      S.wrongCredential,
+    );
+    expect(
+      deleteError(FirebaseAuthException(code: 'requires-recent-login')),
+      S.recentLoginRequired,
+    );
+    expect(
+      deleteError(FirebaseException(plugin: 'cloud_firestore', code: 'unavailable')),
+      'Confira sua conexão e tente novamente.',
+    );
+    expect(deleteError(StateError('falha')), S.deleteAccountError);
+  });
+
+  testWidgets('Exclusão pede senha só quando necessário e bloqueia durante operação', (
+    t,
+  ) async {
+    final account = FakeAccount()..deleteGate = Completer<void>();
+    final sync = FakeSync(FakeUser('u1', ['password']));
+    final store = FakeStore();
+    int? selectedTab;
+    await t.pumpWidget(
+      MenuScope(
+        menu: () => TabBarMenu(
+          onCalendar: (_) {},
+          onCalculation: (_) {},
+          onFilter: (_) {},
+          onSelect: (i) => selectedTab = i,
+          newEntry: () {},
+          newCart: () {},
+          openSettings: () {},
+          tab: 5,
+        ),
+        child: SomaApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => primary(
+                S.deleteAccount,
+                () => deleteAccount(context, account, sync, store),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text(S.deleteAccount));
+    await t.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
+    await t.enterText(find.byType(TextFormField), 'Senha123');
+    await t.tap(find.text(S.confirm));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+    account.deleteGate!.complete();
+    await t.pumpAndSettle();
+    expect(account.deletedPassword, 'Senha123');
+    expect(selectedTab, 0);
+    expect(find.byType(LoadingIndicator), findsNothing);
+    expect(find.text(S.accountDeleted), findsOneWidget);
+  });
+
+  testWidgets('Exclusão com Google não pede senha e exibe erro adequado', (
+    t,
+  ) async {
+    final account = FakeAccount()
+      ..deleteFailure = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+      );
+    final sync = FakeSync(FakeUser('u2', ['google.com']));
+    final store = FakeStore();
+    await t.pumpWidget(
+      SomaApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => primary(
+              S.deleteAccount,
+              () => deleteAccount(context, account, sync, store),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text(S.deleteAccount));
+    await t.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+    await t.tap(find.text(S.confirm));
+    await t.pumpAndSettle();
+    expect(find.text(S.deleteAccountError), findsOneWidget);
   });
 }

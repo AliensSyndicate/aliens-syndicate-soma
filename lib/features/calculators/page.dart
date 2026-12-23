@@ -89,49 +89,16 @@ class CalculatorListItem extends StatelessWidget {
     required this.onTap,
   });
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: Material(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: Corners.card,
-        side: BorderSide(color: context.elementSecondary, width: Lines.field),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        enableFeedback: false,
-        child: Padding(
-          padding: Pad.panel,
-          child: Row(
-            spacing: Gap.xl,
-            children: [
-              SvgPicture.asset(
-                Symbols.calculatorMarks[index],
-                width: Dim.calculatorArt,
-                height: Dim.calculatorArt,
-                excludeFromSemantics: true,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Gap.s,
-                  children: [
-                    Text(S.modes[index], style: Type.lead),
-                    Text(
-                      Copy.descriptions[index],
-                      style: Type.body.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => ArtCard(
+    art: SvgPicture.asset(
+      Symbols.calculatorMarks[index],
+      width: Dim.calculatorArt,
+      height: Dim.calculatorArt,
+      excludeFromSemantics: true,
     ),
+    title: S.modes[index],
+    description: Copy.descriptions[index],
+    onTap: onTap,
   );
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -13,11 +15,28 @@ String authError(Object error) =>
       'user-not-found' => S.wrongCredential,
       'email-already-in-use' => S.emailInUse,
       'weak-password' => S.weakPassword,
+      'requires-recent-login' => S.recentLoginRequired,
       'too-many-requests' => 'Muitas tentativas. Aguarde e tente novamente.',
       'network-request-failed' => 'Confira sua conexão e tente novamente.',
       'invalid-email' => S.invalidEmail,
       _ => S.loginError,
     };
+
+String deleteError(Object error) {
+  if (error is FirebaseException) {
+    return switch (error.code) {
+      'invalid-credential' ||
+      'wrong-password' ||
+      'user-not-found' => S.wrongCredential,
+      'requires-recent-login' => S.recentLoginRequired,
+      'too-many-requests' => 'Muitas tentativas. Aguarde e tente novamente.',
+      'network-request-failed' ||
+      'unavailable' => 'Confira sua conexão e tente novamente.',
+      _ => S.deleteAccountError,
+    };
+  }
+  return S.deleteAccountError;
+}
 
 class EmailForm extends StatefulWidget {
   final Account account;
@@ -221,18 +240,68 @@ class _EmailFormState extends State<EmailForm> {
   );
 }
 
-class DeleteAccountForm extends StatefulWidget {
-  final Account account;
-  final Sync sync;
-  final Store store;
-  const DeleteAccountForm(this.account, this.sync, this.store, {super.key});
-  @override
-  State<DeleteAccountForm> createState() => _DeleteAccountFormState();
+/// Confirma no diálogo padrão e apaga a conta. Conta com senha a pede ali.
+Future<void> deleteAccount(
+  BuildContext context,
+  Account account,
+  Sync sync,
+  Store store,
+) async {
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final localNavigator = Navigator.of(context);
+  final menu = MenuScope.of(context);
+  var password = '';
+  final usesPassword = Account.needsPassword(sync.user);
+  final confirmed = await confirm(
+    context,
+    S.deleteAccountQuestion,
+    content: stack([
+      const AppText(S.deleteAccountWarning),
+      if (usesPassword) _PasswordField((value) => password = value),
+    ]),
+  );
+  if (!confirmed || !context.mounted) return;
+  final navigator = Navigator.of(context, rootNavigator: true);
+  var loading = true;
+  unawaited(
+    showGeneralDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false,
+      barrierColor: InkTone.scrim,
+      pageBuilder: (_, _, _) => const PopScope(
+        canPop: false,
+        child: Center(child: LoadingIndicator()),
+      ),
+    ).whenComplete(() => loading = false),
+  );
+  try {
+    await account.delete(sync, store, password: password);
+    if (loading && navigator.mounted) navigator.pop();
+    if (localNavigator.mounted) {
+      localNavigator.popUntil((route) => route.isFirst);
+      menu?.onSelect(0);
+    }
+    if (overlay.mounted) {
+      showMessage(overlay, S.accountDeleted, status: MessageStatus.success);
+    }
+  } catch (e) {
+    if (loading && navigator.mounted) navigator.pop();
+    if (overlay.mounted) {
+      showMessage(overlay, deleteError(e), status: MessageStatus.error);
+    }
+  }
 }
 
-class _DeleteAccountFormState extends State<DeleteAccountForm> {
+class _PasswordField extends StatefulWidget {
+  final ValueChanged<String> onChanged;
+  const _PasswordField(this.onChanged);
+  @override
+  State<_PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<_PasswordField> {
   final password = TextEditingController();
-  bool busy = false;
 
   @override
   void dispose() {
@@ -240,39 +309,12 @@ class _DeleteAccountFormState extends State<DeleteAccountForm> {
     super.dispose();
   }
 
-  bool get usesPassword =>
-      widget.sync.user.providerData.any((p) => p.providerId == 'password');
-
-  Future<void> delete() async {
-    final overlay = Overlay.of(context, rootOverlay: true);
-    final navigator = Navigator.of(context);
-    setState(() => busy = true);
-    try {
-      await widget.account.delete(
-        widget.sync,
-        widget.store,
-        password: password.text,
-      );
-      if (mounted) navigator.pop();
-      if (overlay.mounted) {
-        showMessage(overlay, S.accountDeleted, status: MessageStatus.success);
-      }
-    } catch (e) {
-      if (overlay.mounted) {
-        showMessage(overlay, authError(e), status: MessageStatus.error);
-      }
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
   @override
-  Widget build(BuildContext context) => stack([
-    const AppText(S.deleteAccountWarning),
-    if (usesPassword) field(S.password, password, obscure: true, maxLines: 1),
-    textAction(
-      onPressed: busy ? null : delete,
-      title: S.deleteAccount,
-      destructive: true,
-    ),
-  ]);
+  Widget build(BuildContext context) => field(
+    S.password,
+    password,
+    obscure: true,
+    maxLines: 1,
+    onChanged: widget.onChanged,
+  );
 }

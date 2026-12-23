@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
@@ -48,7 +49,14 @@ class Home extends StatelessWidget {
   final Ledger book;
   final ValueChanged<Occurrence> open;
   final Widget footer;
-  const Home(this.book, this.open, {super.key, required this.footer});
+  final VoidCallback create;
+  const Home(
+    this.book,
+    this.open, {
+    super.key,
+    required this.create,
+    required this.footer,
+  });
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -57,6 +65,18 @@ class Home extends StatelessWidget {
     return Column(
       spacing: Gap.xxl,
       children: [
+        if (book.series.isEmpty)
+          ArtCard(
+            art: SvgPicture.asset(
+              'assets/design/first_entry.svg',
+              width: Dim.calculatorArt,
+              height: Dim.calculatorArt,
+              excludeFromSemantics: true,
+            ),
+            title: S.firstEntry,
+            description: S.firstEntryHint,
+            onTap: create,
+          ),
         if (late.isNotEmpty) Entries(S.late, late, open),
         if (late.isNotEmpty || upcoming.isNotEmpty)
           Entries(S.upcoming, upcoming, open, empty: S.noNext),

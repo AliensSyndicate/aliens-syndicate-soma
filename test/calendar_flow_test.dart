@@ -11,7 +11,6 @@ import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/money.dart';
 import 'package:soma/features/statement/statement.dart';
 import 'package:soma/main.dart';
-import 'package:soma/features/statement/resumo_mock.dart';
 
 import 'support/calendar_mock.dart';
 
@@ -42,33 +41,6 @@ void main() {
     await t.tap(find.text('$d').first);
     await t.pumpAndSettle();
   }
-
-  testWidgets('Prévia agrupa dois trades no Resumo sem alterar o livro', (
-    t,
-  ) async {
-    final original = store.book.encode();
-    previewCalendar = true;
-    addTearDown(() => previewCalendar = false);
-    await openCalendar(t);
-    expect(find.byType(RowCard), findsNWidgets(24));
-    expect(find.text('Salário empresa'), findsWidgets);
-    final lastDay = DateTime(now.year, now.month + 1, 0);
-    expect(find.text(relativeDate(lastDay, now)), findsOneWidget);
-    expect(find.text('Trade PETR4'), findsOneWidget);
-    expect(find.text('Trade VALE3'), findsOneWidget);
-    final cards = [
-      for (final trade in ['Trade PETR4', 'Trade VALE3'])
-        find.ancestor(of: find.text(trade), matching: find.byType(RowCard)),
-    ]..sort((a, b) => t.getTopLeft(a).dy.compareTo(t.getTopLeft(b).dy));
-    expect(
-      t.getBottomLeft(cards.first).dy,
-      closeTo(t.getTopLeft(cards.last).dy, 0.01),
-    );
-    expect(t.widget<RowCard>(cards.first).last, isFalse);
-    expect(t.widget<RowCard>(cards.last).first, isFalse);
-    expect(calendarPreview(now, 'BRL', 3).series, hasLength(24));
-    expect(store.book.encode(), original);
-  });
 
   testWidgets('Mês mostra despesas em vermelho e receitas em verde', (t) async {
     await openCalendar(t);

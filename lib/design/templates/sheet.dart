@@ -266,27 +266,31 @@ class SheetHeader extends StatelessWidget {
   );
 }
 
-Future<bool> confirm(BuildContext context, String prompt) => sheet<bool>(
-  context,
-  title: prompt,
-  child: Builder(
-    builder: (c) => Row(
-      spacing: Gap.s,
-      children: [
-        Expanded(
-          child: boxAction(
-            onPressed: () => Navigator.pop(c, false),
-            title: S.cancel,
-            color: c.ink,
+Future<bool> confirm(BuildContext context, String prompt, {Widget? content}) =>
+    sheet<bool>(
+      context,
+      title: prompt,
+      child: Builder(
+        builder: (c) => stack([
+          ?content,
+          Row(
+            spacing: Gap.s,
+            children: [
+              Expanded(
+                child: boxAction(
+                  onPressed: () => Navigator.pop(c, false),
+                  title: S.cancel,
+                  color: c.ink,
+                ),
+              ),
+              Expanded(
+                child: SaveButton(
+                  label: S.confirm,
+                  onPressed: () => Navigator.pop(c, true),
+                ),
+              ),
+            ],
           ),
-        ),
-        Expanded(
-          child: SaveButton(
-            label: S.confirm,
-            onPressed: () => Navigator.pop(c, true),
-          ),
-        ),
-      ],
-    ),
-  ),
-).then((v) => v ?? false).whenComplete(releaseFocus);
+        ]),
+      ),
+    ).then((v) => v ?? false).whenComplete(releaseFocus);

@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import '../design/ui.dart';
 import '../features/calendar/calendar.dart';
 import '../features/statement/statement.dart';
-import '../features/statement/resumo_mock.dart';
 import '../features/finance/data/store.dart';
 import '../features/finance/domain/ledger.dart';
 import '../features/finance/domain/dates.dart';
@@ -184,9 +183,6 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
         onChanged: (_) {},
         create: () => edit(Bill('', 0, date, currency: currency)),
         builder: (context, _) {
-          final calendarBook = previewCalendar
-              ? calendarPreview(date, currency, 3)
-              : book;
           final from = pickFrom;
           final to = pickTo;
           final start = from ?? month(date);
@@ -212,7 +208,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                 onTitle: () async {
                   final range = await pickCalendarPeriod(
                     context,
-                    calendarBook,
+                    book,
                     currency,
                     date,
                     from: from,
@@ -231,7 +227,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                 },
               ),
               Calendar(
-                calendarBook,
+                book,
                 date,
                 currency,
                 choose,
@@ -241,19 +237,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                 to: to,
                 onPick: tapDay,
               ),
-              Resumo(
-                calendarBook,
-                start,
-                end,
-                currency,
-                previewCalendar
-                    ? (_) => message(
-                        context,
-                        'Lançamento de demonstração',
-                        status: MessageStatus.info,
-                      )
-                    : open,
-              ),
+              Resumo(book, start, end, currency, open),
             ],
           );
         },
@@ -402,6 +386,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
         child: Home(
           book,
           open,
+          create: create,
           footer: RecentShortcuts(
             carts: carts,
             box: store.box,

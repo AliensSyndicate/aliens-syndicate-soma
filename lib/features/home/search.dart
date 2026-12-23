@@ -75,6 +75,13 @@ class _HomeSearchState extends State<HomeSearch> {
     super.dispose();
   }
 
+  bool get hasData =>
+      widget.book.series.isNotEmpty ||
+      widget.carts.carts.isNotEmpty ||
+      S.modes.asMap().keys.any(
+        (mode) => widget.simulations.recent(mode).isNotEmpty,
+      );
+
   Iterable<Widget> results(String query) sync* {
     final terms = foldText(query).split(RegExp(r'\s+'));
     bool matches(String text) {
@@ -226,7 +233,8 @@ class _HomeSearchState extends State<HomeSearch> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.carts,
     builder: (context, _) {
-      final query = controller.text.trim();
+      final searchable = hasData;
+      final query = searchable ? controller.text.trim() : '';
       final hits = query.isEmpty
           ? <Widget>[]
           : results(query).take(limit + 1).toList();
@@ -251,14 +259,17 @@ class _HomeSearchState extends State<HomeSearch> {
                 children: [
                   widget.header,
                   ...widget.alerts,
-                  Padding(
-                    padding: Pad.page.copyWith(top: Gap.xxl, bottom: Gap.xxl),
-                    child: SearchField(
-                      hint: S.globalSearch,
-                      controller: controller,
-                      onChanged: (_) => setState(() => limit = 20),
-                    ),
-                  ),
+                  if (searchable)
+                    Padding(
+                      padding: Pad.page.copyWith(top: Gap.xxl, bottom: Gap.xxl),
+                      child: SearchField(
+                        hint: S.globalSearch,
+                        controller: controller,
+                        onChanged: (_) => setState(() => limit = 20),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: Gap.xxl),
                 ],
               ),
             ),

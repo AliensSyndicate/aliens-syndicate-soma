@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,7 +15,6 @@ import 'features/auth/account.dart';
 import 'features/auth/verify_email.dart';
 import 'features/auth/firebase_boot.dart';
 import 'features/finance/data/store.dart';
-import 'features/statement/resumo_mock.dart';
 import 'features/shopping/cart.dart';
 import 'features/notifications/background_settle.dart';
 import 'features/notifications/reminders.dart';
@@ -141,7 +139,6 @@ class _RootState extends State<Root> {
       if (v != version || !mounted) return;
       activeCarts = CartStore(boxes[1], user == null ? 'local' : key);
       final local = Store(boxes[0], reminders: reminders);
-      previewCalendar = kDebugMode;
       if (user != null) {
         final nextSync = Sync(user, local);
         sync = nextSync;
