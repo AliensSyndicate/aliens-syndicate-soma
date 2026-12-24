@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart';
@@ -73,49 +71,8 @@ class PlayStoreAppUpdateService implements AppUpdateService {
   }
 }
 
-/// Serviço simulado para validar o botão sem Play Store em builds não-release.
-class SimulatedAppUpdateService implements AppUpdateService {
-  SimulatedAppUpdateService({
-    required this.updateAvailable,
-    AppUpdateService? store,
-  }) : _store = store ?? PlayStoreAppUpdateService();
-
-  final bool updateAvailable;
-  final AppUpdateService _store;
-
-  @override
-  Future<bool> isUpdateAvailable() async => updateAvailable;
-
-  @override
-  Future<bool> openStorePage() => _store.openStorePage();
-}
-
-AppUpdateService resolveAppUpdateService({
-  required bool isAndroid,
-  String simulation = const String.fromEnvironment('SOMA_UPDATE_SIM'),
-  bool isRelease = kReleaseMode,
-}) {
-  if (!isAndroid) return const UnsupportedAppUpdateService();
-  // Temporário para validar o botão em produção; remover após o teste.
-  if (simulation.isEmpty) {
-    return SimulatedAppUpdateService(updateAvailable: true);
-  }
-  return switch (simulation) {
-    'available' => SimulatedAppUpdateService(updateAvailable: true),
-    'uptodate' => SimulatedAppUpdateService(updateAvailable: false),
-    'offline' => PlayStoreAppUpdateService(
-      checkForUpdate: () async =>
-          throw const SocketException('Sem conexão (simulado)'),
-    ),
-    'failure' => PlayStoreAppUpdateService(
-      checkForUpdate: () async => throw PlatformException(
-        code: 'TASK_FAILURE',
-        message: 'Falha na Play Store (simulado)',
-      ),
-    ),
-    _ => PlayStoreAppUpdateService(),
-  };
-}
+AppUpdateService resolveAppUpdateService({required bool isAndroid}) =>
+    isAndroid ? PlayStoreAppUpdateService() : const UnsupportedAppUpdateService();
 
 /// Estado do aviso de atualização na tela inicial.
 class AppUpdateTracker extends ChangeNotifier {
