@@ -16,9 +16,15 @@ class ReceiptDraft extends ChangeNotifier {
   DateTime? _date;
   bool blurred = false;
 
-  /// Acrescenta uma foto, inteira ou parte da nota; a mesma foto é ignorada.
+  /// Acrescenta uma nota lida; a mesma nota é ignorada.
   bool add(ReceiptScan scan) {
     if (!fingerprints.add(scan.fingerprint)) return false;
+    if (scan.parsed != null) {
+      _parsed = scan.parsed!;
+      blurred = false;
+      notifyListeners();
+      return true;
+    }
     _rows = ReceiptParserService.mergeParts(
       _rows,
       ReceiptParserService.assembleRows(scan.lines),

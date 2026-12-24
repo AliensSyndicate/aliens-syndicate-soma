@@ -48,20 +48,6 @@ Future<bool> confirmMovement(
     ) ??
     false;
 
-const customUnits = [
-  Frequency.daily,
-  Frequency.weekly,
-  Frequency.monthly,
-  Frequency.yearly,
-];
-
-String unitName(Frequency f) => switch (f) {
-  Frequency.daily => S.unitDay,
-  Frequency.weekly => S.unitWeek,
-  Frequency.monthly => S.unitMonth,
-  _ => S.unitYear,
-};
-
 class Editor extends StatefulWidget {
   final Store store;
   final Bill initial;
@@ -89,7 +75,6 @@ class _EditorState extends State<Editor> {
       ),
       bank = TextEditingController(text: b.bank),
       parts = TextEditingController(),
-      everyText = TextEditingController(text: '1'),
       notes = TextEditingController(text: b.notes);
   late List<Attachment> attachments = [...b.attachments];
   final List<Attachment> removed = [];
@@ -104,16 +89,24 @@ class _EditorState extends State<Editor> {
       method = b.method,
       card = b.card,
       account = b.account;
-  late Frequency repeat = widget.frequency;
-  Frequency unit = Frequency.monthly;
+  late Frequency repeat = widget.frequency == Frequency.custom
+      ? Frequency.monthly
+      : widget.frequency;
+  Frequency get activeFrequency => widget.item?.series.frequency ?? repeat;
   late TimeOfDay time = TimeOfDay(
     hour: ((b.reminder ?? 540) % 1440) ~/ 60,
     minute: (b.reminder ?? 540) % 60,
   );
   bool saving = false;
-  String? everyIssue(String text) {
-    final n = int.tryParse(text.trim());
-    return n != null && n >= 1 && n <= 999 ? null : S.integerRange(1, 999);
+
+  String _reminderDateText() {
+    final target = addDays(date, -advance);
+    if (activeFrequency == Frequency.weekdays ||
+        activeFrequency == Frequency.weekends ||
+        activeFrequency == Frequency.weekly) {
+      return S.week[target.weekday % 7];
+    }
+    return shortDate(target);
   }
 
   String? partsIssue(String text) =>
@@ -146,8 +139,7 @@ class _EditorState extends State<Editor> {
       InputRules.safeText(bank.text) == null &&
       InputRules.amount(amount.text) == null &&
       validDate &&
-      (!split || partsIssue(parts.text.trim()) == null) &&
-      (repeat != Frequency.custom || everyIssue(everyText.text) == null);
+      (!split || partsIssue(parts.text.trim()) == null);
   void refresh(String _) => setState(() => error = null);
   bool get split =>
       !income &&
@@ -156,7 +148,7 @@ class _EditorState extends State<Editor> {
   String? error;
   @override
   void dispose() {
-    for (final c in [name, amount, bank, parts, everyText, notes]) {
+    for (final c in [name, amount, bank, parts, notes]) {
       c.dispose();
     }
     super.dispose();
@@ -167,9 +159,6 @@ class _EditorState extends State<Editor> {
     key.currentState!.save();
     final value = parseCents(amount.text)!;
     final count = split ? int.parse(parts.text.trim()) : 1;
-    final every = repeat == Frequency.custom
-        ? int.parse(everyText.text.trim())
-        : 1;
     final cat = category;
     var scope = Scope.current;
     if (widget.item != null) {
@@ -218,8 +207,6 @@ class _EditorState extends State<Editor> {
             bill,
             sourceId: widget.sourceId,
             frequency: repeat,
-            every: every,
-            unit: unit,
             parts: count,
           );
         }
@@ -468,7 +455,8 @@ class _EditorState extends State<Editor> {
             repeat,
             {
               for (final v in Frequency.values)
-                if (!(income && v == Frequency.installment))
+                if (v != Frequency.custom &&
+                    !(income && v == Frequency.installment))
                   v: S.frequencies[v.index],
             },
             (value) => setState(() => repeat = value),
@@ -476,22 +464,6 @@ class _EditorState extends State<Editor> {
             isRequired: true,
             barrierColor: InkTone.movementScrim,
           ),
-        if (widget.item == null && repeat == Frequency.custom) ...[
-          field(
-            S.repeatEvery,
-            everyText,
-            integer: true,
-            validate: everyIssue,
-            onChanged: refresh,
-          ),
-          ChoiceField<Frequency>(
-            S.repeatUnit,
-            unit,
-            {for (final u in customUnits) u: unitName(u)},
-            (value) => setState(() => unit = value),
-            barrierColor: InkTone.movementScrim,
-          ),
-        ],
         if (widget.item == null) ...[
           if (!income && repeat == Frequency.installment)
             field(
@@ -506,12 +478,15 @@ class _EditorState extends State<Editor> {
         DateField(
           income ? S.entryDate : S.date,
           initial: date,
-          onChanged: (value) => setState(() => validDate = value != null),
+          onChanged: (value) => setState(() {
+            validDate = value != null;
+            if (value != null) date = value;
+          }),
           onSaved: (value) => date = value,
         ),
         _ReminderField(
           notify
-              ? '${shortDate(addDays(date, -advance))} · ${time.format(context)}'
+              ? '${_reminderDateText()} · ${time.format(context)}'
               : S.noReminder,
           () => pickReminder(context),
         ),
@@ -725,5 +700,12 @@ Future<Scope?> chooseScope(
 
 Future<void> openEntry(BuildContext context, Store store, Occurrence item) =>
     Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => Editor(store, item.bill, item: item)),
+      MaterialPageRoute(
+        builder: (_) => Editor(
+          store,
+          item.bill,
+          item: item,
+          frequency: item.series.frequency,
+        ),
+      ),
     );

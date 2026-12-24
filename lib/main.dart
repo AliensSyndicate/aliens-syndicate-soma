@@ -27,6 +27,9 @@ void main() {
       .then((_) => true)
       .catchError((Object _) => false);
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  unawaited(
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+  );
   runApp(Root(hiveReady: hiveReady, firebaseReady: firebaseReady));
 }
 

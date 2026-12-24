@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../design/ui.dart';
 import 'label/scanned_product.dart';
 import 'receipt/receipt_model.dart';
+import 'receipt/receipt_qr_service.dart';
 import 'scan_camera.dart';
 
 typedef ProductCode = ({String value, String format});
@@ -77,6 +78,8 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   final camera = ScanCamera.create();
   bool ready = false, busy = false, torch = false, starting = false;
   String? error;
+  String? _lastReceiptRaw;
+  DateTime? _lastReceiptAt;
 
   bool get receipt => widget.onReceipt != null;
 
@@ -130,7 +133,8 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   bool get current => mounted && ModalRoute.of(context)?.isCurrent == true;
 
   void detect(List<Barcode> codes) {
-    if (widget.labels || receipt || busy || codes.isEmpty || !current) return;
+    if (widget.labels || busy || codes.isEmpty || !current) return;
+    if (receipt && _detectReceiptQr(codes)) return;
     // Com vários códigos à vista, vale o primeiro que for de produto.
     final barcode = codes.firstWhere(
       (b) => ProductReader.decode(b) != null,
@@ -138,6 +142,30 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
     );
     final raw = barcode.rawValue;
     if (raw != null) widget.onRead(raw, ProductReader.decode(barcode));
+  }
+
+  bool _detectReceiptQr(List<Barcode> codes) {
+    final qr = codes
+        .where(
+          (b) =>
+              b.format == BarcodeFormat.qrCode &&
+              b.rawValue != null &&
+              ReceiptQrService.isReceiptQr(b.rawValue!),
+        )
+        .firstOrNull;
+    final raw = qr?.rawValue?.trim();
+    if (raw == null || raw.isEmpty) return false;
+    final now = DateTime.now();
+    // Evita repetir a mesma leitura em quadros seguidos.
+    if (raw == _lastReceiptRaw &&
+        _lastReceiptAt != null &&
+        now.difference(_lastReceiptAt!) < const Duration(seconds: 3)) {
+      return true;
+    }
+    _lastReceiptRaw = raw;
+    _lastReceiptAt = now;
+    readReceipt(() => ReceiptQrService.fetch(raw));
+    return true;
   }
 
   // Em debug, RenderBox.size guarda o próprio RenderBox e não passa para o isolate.
@@ -168,7 +196,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
     try {
       final scan = await source();
       if (scan == null || !current || !receipt) return;
-      if (scan.lines.isEmpty) {
+      if (scan.isEmpty) {
         message(context, S.receiptUnread, status: MessageStatus.error);
       } else {
         widget.onReceipt!(scan);
@@ -194,7 +222,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: receipt ? Dim.receiptHeight : Dim.scannerHeight,
+    height: Dim.scannerHeight,
     width: double.infinity,
     child: ScanWindow(
       preview: error != null
@@ -205,23 +233,14 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
       busy: busy,
       torch: torch,
       onTorch: ready && !busy ? toggleTorch : null,
-      captureLabel: receipt
-          ? S.takePhoto
-          : widget.labels
-          ? S.capture
+      captureLabel: widget.labels ? S.capture : null,
+      captureGlyph: Symbols.tag,
+      busyText: !widget.labels && receipt ? S.readingReceipt : null,
+      onGallery: !busy && widget.labels
+          ? () => label(camera.pickLabel)
           : null,
-      captureGlyph: receipt ? Symbols.receipt : Symbols.tag,
-      framed: receipt,
-      busyText: receipt ? S.readingReceipt : null,
-      onGallery: busy
-          ? null
-          : receipt
-          ? () => readReceipt(camera.pickReceipt)
-          : () => label(camera.pickLabel),
-      onCapture: ready && !busy
-          ? receipt
-                ? () => readReceipt(camera.readReceipt)
-                : () => label(() => camera.readLabel(window))
+      onCapture: ready && !busy && widget.labels
+          ? () => label(() => camera.readLabel(window))
           : null,
     ),
   );

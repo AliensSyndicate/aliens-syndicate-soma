@@ -16,6 +16,7 @@ import 'package:soma/features/shopping/details.dart';
 import 'package:soma/features/shopping/label/measurement.dart';
 import 'package:soma/features/shopping/label/scanned_product.dart';
 import 'package:soma/features/shopping/receipt/receipt_model.dart';
+import 'package:soma/features/shopping/receipt/receipt_qr_service.dart';
 import 'package:soma/features/shopping/scan_camera.dart';
 import 'package:soma/features/shopping/scanner.dart';
 import 'package:soma/features/shopping/page.dart';
@@ -490,21 +491,41 @@ void main() {
   });
   testWidgets('Nota preenche a lista e só grava após confirmar', (t) async {
     await carts.save(cart.withItems([]));
-    final camera = Camera()
-      ..receipt = const ReceiptScan('nota', [
-        LabelLine('MERCADO CENTRAL', 0, 0, 200, 20),
-        LabelLine('CNPJ 12.345.678/0001-90', 0, 30, 200, 20),
-        LabelLine('ARROZ 5KG', 0, 60, 200, 20),
-        LabelLine('2 UN X 24,90 49,80', 0, 90, 200, 20),
-        LabelLine('TOTAL 50,00', 0, 120, 200, 20),
-        LabelLine('Emissao 15/03/2026', 0, 150, 200, 20),
-      ]);
+    final camera = Camera();
+    const qrUrl =
+        'https://www.nfce.fazenda.sp.gov.br/qrcode?p=35260312345678000190650010000001231000001234|2|1|1|abc';
+    final oldFetch = ReceiptQrService.fetch;
+    addTearDown(() => ReceiptQrService.fetch = oldFetch);
+    ReceiptQrService.fetch = (_) async => ReceiptScan(
+      ReceiptQrService.fingerprint(qrUrl),
+      const [],
+      parsed: ReceiptModel(
+        store: 'Mercado Central',
+        date: DateTime(2026, 3, 15),
+        total: 5000,
+        items: const [
+          ReceiptItemModel(
+            key: 0,
+            name: 'Arroz 5kg',
+            units: 2000,
+            unit: 'UN',
+            unitPrice: 2490,
+            total: 4980,
+          ),
+        ],
+      ),
+    );
     ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.cartReceipt.toUpperCase()));
-    expect(find.text(S.receiptGuide), findsOneWidget);
-    await tap(t, find.text(S.takePhoto));
+    await tap(t, find.text(S.cartScan.toUpperCase()));
+    expect(find.text(S.cartReceipt.toUpperCase()), findsNothing);
+    expect(find.text(S.scanGuide), findsOneWidget);
+    expect(find.text(S.takePhoto), findsNothing);
+    camera.detect!([
+      const Barcode(rawValue: qrUrl, format: BarcodeFormat.qrCode),
+    ]);
+    await t.pumpAndSettle();
     Future<void> reveal(Finder f) async {
       await t.scrollUntilVisible(
         f,
@@ -526,16 +547,29 @@ void main() {
     expect(find.text(S.confirmPurchase), findsNothing);
   });
   testWidgets('Nota: editar, excluir e descartar não gravam nada', (t) async {
-    final camera = Camera()
-      ..receipt = const ReceiptScan('outra', [
-        LabelLine('CAFE 9,00', 0, 0, 200, 20),
-        LabelLine('LEITE 5,00', 0, 30, 200, 20),
-      ]);
+    final camera = Camera();
+    const qrUrl =
+        'https://www.nfce.fazenda.sp.gov.br/qrcode?p=35260312345678000190650010000004561000004567|2|1|1|xyz';
+    final oldFetch = ReceiptQrService.fetch;
+    addTearDown(() => ReceiptQrService.fetch = oldFetch);
+    ReceiptQrService.fetch = (_) async => const ReceiptScan(
+      'outra',
+      [],
+      parsed: ReceiptModel(
+        items: [
+          ReceiptItemModel(key: 0, name: 'Cafe', total: 900),
+          ReceiptItemModel(key: 1, name: 'Leite', total: 500),
+        ],
+      ),
+    );
     ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.cartReceipt.toUpperCase()));
-    await tap(t, find.text(S.takePhoto));
+    await tap(t, find.text(S.cartScan.toUpperCase()));
+    camera.detect!([
+      const Barcode(rawValue: qrUrl, format: BarcodeFormat.qrCode),
+    ]);
+    await t.pumpAndSettle();
     Future<void> reveal(Finder f) async {
       await t.scrollUntilVisible(
         f,

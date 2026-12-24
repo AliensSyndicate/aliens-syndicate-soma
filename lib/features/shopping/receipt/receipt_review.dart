@@ -20,7 +20,6 @@ List<Widget> receiptReview(
   required bool keepsName,
   required VoidCallback? confirm,
   required VoidCallback retake,
-  required VoidCallback addPart,
   required VoidCallback discard,
 }) {
   final receipt = draft.receipt;
@@ -107,7 +106,6 @@ List<Widget> receiptReview(
               save: draft.put,
             ),
           ),
-          textAction(title: S.addPart, onPressed: addPart),
           textAction(title: S.retake, onPressed: retake),
           textAction(
             title: S.discardReceipt,

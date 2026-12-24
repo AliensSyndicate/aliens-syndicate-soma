@@ -543,7 +543,14 @@ void main() {
       await t.pumpAndSettle();
       final panel = find.byKey(const ValueKey('sheet'));
       for (final option in S.frequencies) {
-        if (option == S.frequencies[Frequency.installment.index]) continue;
+        if (option == S.frequencies[Frequency.installment.index] ||
+            option == S.frequencies[Frequency.custom.index]) {
+          expect(
+            find.descendant(of: panel, matching: find.text(option)),
+            findsNothing,
+          );
+          continue;
+        }
         expect(
           find.descendant(of: panel, matching: find.text(option)),
           findsOneWidget,

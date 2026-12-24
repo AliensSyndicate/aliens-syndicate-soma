@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:soma/design/ui.dart';
 import 'package:soma/features/auth/account.dart';
 import 'package:soma/features/auth/forms.dart';
 import 'package:soma/features/finance/data/store.dart';
+import 'package:soma/features/settings/settings.dart';
 import 'package:soma/main.dart';
 
 class FakeUserInfo implements UserInfo {
@@ -46,6 +48,16 @@ class FakeAccount extends Account {
   String? deletedPassword;
   Object? deleteFailure;
   Completer<void>? deleteGate;
+  Object? loginFailure;
+  Completer<void>? loginGate;
+  int loginCalls = 0;
+
+  @override
+  Future<void> login(bool apple) async {
+    loginCalls++;
+    if (loginGate != null) await loginGate!.future;
+    if (loginFailure != null) throw loginFailure!;
+  }
 
   @override
   Future<void> resetPassword(String email) async {
@@ -218,5 +230,59 @@ void main() {
     await t.tap(find.text(S.confirm));
     await t.pumpAndSettle();
     expect(find.text(S.deleteAccountError), findsOneWidget);
+  });
+
+  testWidgets('Login com Google ignora cancelamento e evita duplo toque', (
+    t,
+  ) async {
+    final account = FakeAccount()
+      ..loginGate = Completer<void>()
+      ..loginFailure = const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+      );
+    await t.pumpWidget(
+      SomaApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => primary(
+              S.loginAccount,
+              () => openAccountOptions(context, account),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text(S.loginAccount));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.loginGoogle));
+    await t.tap(find.text(S.loginGoogle));
+    account.loginGate!.complete();
+    await t.pumpAndSettle();
+    expect(account.loginCalls, 1);
+    expect(find.text(S.loginError), findsNothing);
+  });
+
+  testWidgets('Login com Google exibe erro específico de rede do Firebase', (
+    t,
+  ) async {
+    final account = FakeAccount()
+      ..loginFailure = FirebaseAuthException(code: 'network-request-failed');
+    await t.pumpWidget(
+      SomaApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => primary(
+              S.loginAccount,
+              () => openAccountOptions(context, account),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text(S.loginAccount));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.loginGoogle));
+    await t.pumpAndSettle();
+    expect(find.text('Confira sua conexão e tente novamente.'), findsOneWidget);
   });
 }

@@ -16,10 +16,19 @@ import '../finance/domain/ledger.dart';
 class Account {
   static Future<void>? _google;
 
+  // Cliente OAuth Web do projeto Firebase soma-2817e (identificador público).
+  static const _googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '343999995436-j1f2b0fchissrf2kk4s260u0a66n3qbc.apps.googleusercontent.com',
+  );
+
   static Future<void> _initGoogle() {
     final pending = _google;
     if (pending != null) return pending;
-    final init = GoogleSignIn.instance.initialize();
+    final init = GoogleSignIn.instance.initialize(
+      serverClientId: _googleServerClientId,
+    );
     _google = init;
     return init.catchError((Object error, StackTrace stack) {
       if (identical(_google, init)) _google = null;
@@ -43,8 +52,15 @@ class Account {
     } else {
       await _initGoogle();
       final user = await GoogleSignIn.instance.authenticate();
+      final idToken = user.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw const GoogleSignInException(
+          code: GoogleSignInExceptionCode.unknownError,
+          description: 'Token de autenticação ausente.',
+        );
+      }
       await FirebaseAuth.instance.signInWithCredential(
-        GoogleAuthProvider.credential(idToken: user.authentication.idToken),
+        GoogleAuthProvider.credential(idToken: idToken),
       );
     }
   }

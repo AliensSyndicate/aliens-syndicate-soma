@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../scanner.dart';
 import 'receipt_model.dart';
 
-/// Conteúdo da aba Nota: a mesma câmera, com enquadramento de nota fiscal.
+/// Conteúdo da aba Nota: a mesma câmera, lendo o QR Code da nota fiscal.
 class ReceiptScannerTab extends StatelessWidget {
   final ValueChanged<ReceiptScan> onReceipt;
   const ReceiptScannerTab({super.key, required this.onReceipt});

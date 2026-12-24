@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../shopping/cart.dart';
 import 'payment_records.dart';
@@ -139,19 +140,31 @@ void openAccountOptions(
   Account account, {
   bool register = false,
 }) {
+  var busy = false;
   openSettingsChild(
     context,
     S.loginAccount,
     Builder(
       builder: (context) {
         Future<void> login(bool apple) async {
+          if (busy) return;
+          busy = true;
           final overlay = Overlay.of(context, rootOverlay: true);
           try {
             await account.login(apple);
-          } catch (_) {
+          } on GoogleSignInException catch (e) {
+            if (e.code == GoogleSignInExceptionCode.canceled) return;
+            debugPrint('GoogleSignInException: ${e.code} ${e.description}');
             if (overlay.mounted) {
               showMessage(overlay, S.loginError, status: MessageStatus.error);
             }
+          } catch (e) {
+            debugPrint('Account login error: $e');
+            if (overlay.mounted) {
+              showMessage(overlay, authError(e), status: MessageStatus.error);
+            }
+          } finally {
+            busy = false;
           }
         }
 

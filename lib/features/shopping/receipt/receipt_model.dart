@@ -79,10 +79,18 @@ class ReceiptModel {
   });
 }
 
-/// Resultado do reconhecimento de uma foto; a imagem em si é descartada.
+/// Resultado da leitura de uma nota fiscal (QR Code ou linhas reconhecidas).
 class ReceiptScan {
   final String fingerprint;
   final List<LabelLine> lines;
   final bool blurred;
-  const ReceiptScan(this.fingerprint, this.lines, {this.blurred = false});
+  final ReceiptModel? parsed;
+  const ReceiptScan(
+    this.fingerprint,
+    this.lines, {
+    this.blurred = false,
+    this.parsed,
+  });
+
+  bool get isEmpty => parsed != null ? parsed!.items.isEmpty : lines.isEmpty;
 }

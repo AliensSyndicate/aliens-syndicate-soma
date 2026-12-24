@@ -17,7 +17,6 @@ import 'label/scanned_product.dart';
 import 'receipt/receipt_draft.dart';
 import 'receipt/receipt_model.dart';
 import 'receipt/receipt_review.dart';
-import 'receipt/receipt_scanner_tab.dart';
 import 'receipt/receipt_validation_service.dart';
 import 'row.dart';
 import 'scanner.dart';
@@ -346,7 +345,6 @@ class _CartDetailsState extends State<CartDetails> {
                 discard();
                 bar.currentState?.openReceipt();
               },
-              addPart: () => bar.currentState?.openReceipt(),
               discard: discard,
             );
       return PopScope(
@@ -525,7 +523,7 @@ class ProductBar extends StatefulWidget {
   State<ProductBar> createState() => _ProductBarState();
 }
 
-enum _Mode { manual, scan, label, receipt }
+enum _Mode { manual, scan, label }
 
 class _ProductBarState extends State<ProductBar> {
   final name = TextEditingController();
@@ -578,7 +576,7 @@ class _ProductBarState extends State<ProductBar> {
   }
 
   void openReceipt() {
-    if (mode != _Mode.receipt) select(_Mode.receipt);
+    if (mode != _Mode.scan) select(_Mode.scan);
   }
 
   // Fecha o painel para a lista preenchida aparecer.
@@ -822,6 +820,7 @@ class _ProductBarState extends State<ProductBar> {
                       onRead: read,
                       onLabel: fill,
                       labels: mode == _Mode.label,
+                      onReceipt: mode == _Mode.scan ? deliver : null,
                     )
                   : const SizedBox(height: Dim.scannerHeight),
             ),
@@ -831,22 +830,6 @@ class _ProductBarState extends State<ProductBar> {
             style: Type.small,
             muted: added == null,
           ),
-        ],
-      ),
-      _Mode.receipt => Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: Gap.xs,
-        children: [
-          ClipRRect(
-            borderRadius: Corners.field,
-            child: Builder(
-              builder: (context) =>
-                  visible && TickerMode.valuesOf(context).enabled
-                  ? ReceiptScannerTab(onReceipt: deliver)
-                  : const SizedBox(height: Dim.receiptHeight),
-            ),
-          ),
-          const AppText(S.receiptGuide, style: Type.small, muted: true),
         ],
       ),
       _Mode.manual => Column(
@@ -955,7 +938,6 @@ class _ProductBarState extends State<ProductBar> {
                 S.cartManual,
                 S.cartScan,
                 S.cartLabel,
-                S.cartReceipt,
               ],
               index: mode?.index ?? -1,
               onChanged: (i) => select(_Mode.values[i]),
