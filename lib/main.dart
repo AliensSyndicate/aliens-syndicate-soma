@@ -79,7 +79,12 @@ class _RootState extends State<Root> {
               initFirebase().then((_) => true).catchError((Object _) => false));
       if (!mounted) return;
       if (cloud) {
-        _appCheck = activateAppCheck().catchError((Object _) {});
+        _appCheck = activateAppCheck()
+            .timeout(const Duration(seconds: 10))
+            .then((_) => debugPrint('[Auth] app_check:activated'))
+            .catchError((Object e) {
+              debugPrint('[Auth] app_check:skipped type=${e.runtimeType}');
+            });
         if (hasTestCredentials) {
           await _appCheck;
           await signInTestUser();
@@ -112,6 +117,10 @@ class _RootState extends State<Root> {
     final v = ++version;
     final needsVerify = _needsVerification(user);
     _session = (user?.uid, needsVerify);
+    debugPrint(
+      '[Auth] session:open authenticated=${user != null} '
+      'needsVerify=$needsVerify',
+    );
     sync?.close();
     sync = null;
     if (needsVerify) {
@@ -120,6 +129,7 @@ class _RootState extends State<Root> {
         store = null;
         failed = false;
       });
+      debugPrint('[Auth] session:verify_email');
       return;
     }
     if (pending != null || store != null || failed) {
@@ -134,10 +144,12 @@ class _RootState extends State<Root> {
           ? 'local'
           : 'uid_${sha256.convert(utf8.encode(user.uid))}';
       final cartsBoxName = user == null ? 'carts' : 'carts_$key';
+      debugPrint('[Auth] session:load_boxes:start');
       final boxes = await Future.wait([
         Hive.openBox<String>(key),
         Hive.openBox<String>(cartsBoxName),
-      ]);
+      ]).timeout(const Duration(seconds: 15));
+      debugPrint('[Auth] session:load_boxes:ok');
       unawaited(rememberActiveBox(key));
       if (v != version || !mounted) return;
       activeCarts = CartStore(boxes[1], user == null ? 'local' : key);
@@ -147,13 +159,18 @@ class _RootState extends State<Root> {
         sync = nextSync;
         unawaited(
           (_appCheck ?? Future.value()).then((_) {
-            if (mounted && v == version && !nextSync.closed) nextSync.start();
+            if (mounted && v == version && !nextSync.closed) {
+              debugPrint('[Auth] session:sync:start');
+              nextSync.start();
+            }
           }),
         );
       }
       setState(() => store = local);
+      debugPrint('[Auth] session:ready authenticated=${user != null}');
       unawaited(local.schedule());
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[Auth] session:open:error type=${e.runtimeType}');
       if (mounted && v == version) setState(() => failed = true);
     }
   }

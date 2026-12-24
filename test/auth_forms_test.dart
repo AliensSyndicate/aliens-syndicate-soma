@@ -232,7 +232,7 @@ void main() {
     expect(find.text(S.deleteAccountError), findsOneWidget);
   });
 
-  testWidgets('Login com Google ignora cancelamento e evita duplo toque', (
+  testWidgets('Login com Google ignora cancelamento, evita duplo toque e permite nova tentativa', (
     t,
   ) async {
     final account = FakeAccount()
@@ -255,11 +255,47 @@ void main() {
     await t.tap(find.text(S.loginAccount));
     await t.pumpAndSettle();
     await t.tap(find.text(S.loginGoogle));
+    await t.pump();
+    expect(find.byType(LoadingIndicator), findsOneWidget);
     await t.tap(find.text(S.loginGoogle));
     account.loginGate!.complete();
     await t.pumpAndSettle();
     expect(account.loginCalls, 1);
+    expect(find.byType(LoadingIndicator), findsNothing);
     expect(find.text(S.loginError), findsNothing);
+
+    // Nova tentativa imediata após cancelamento.
+    account
+      ..loginGate = null
+      ..loginFailure = null;
+    await t.tap(find.text(S.loginGoogle));
+    await t.pumpAndSettle();
+    expect(account.loginCalls, 2);
+    expect(find.byType(LoadingIndicator), findsNothing);
+  });
+
+  testWidgets('Login com Google encerra carregamento em timeout e exibe mensagem clara', (
+    t,
+  ) async {
+    final account = FakeAccount()..loginFailure = TimeoutException('timeout');
+    await t.pumpWidget(
+      SomaApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => primary(
+              S.loginAccount,
+              () => openAccountOptions(context, account),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text(S.loginAccount));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.loginGoogle));
+    await t.pumpAndSettle();
+    expect(find.byType(LoadingIndicator), findsNothing);
+    expect(find.text(S.loginTimeout), findsOneWidget);
   });
 
   testWidgets('Login com Google exibe erro específico de rede do Firebase', (
@@ -283,6 +319,21 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text(S.loginGoogle));
     await t.pumpAndSettle();
+    expect(find.byType(LoadingIndicator), findsNothing);
     expect(find.text('Confira sua conexão e tente novamente.'), findsOneWidget);
+  });
+
+  test('authError mapeia timeout, conta desativada e provedor diferente', () {
+    expect(authError(TimeoutException('timeout')), S.loginTimeout);
+    expect(
+      authError(FirebaseAuthException(code: 'user-disabled')),
+      S.accountDisabled,
+    );
+    expect(
+      authError(
+        FirebaseAuthException(code: 'account-exists-with-different-credential'),
+      ),
+      S.accountExistsDifferentMethod,
+    );
   });
 }

@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../shopping/cart.dart';
@@ -140,54 +144,90 @@ void openAccountOptions(
   Account account, {
   bool register = false,
 }) {
-  var busy = false;
   openSettingsChild(
     context,
     S.loginAccount,
-    Builder(
-      builder: (context) {
-        Future<void> login(bool apple) async {
-          if (busy) return;
-          busy = true;
-          final overlay = Overlay.of(context, rootOverlay: true);
-          try {
-            await account.login(apple);
-          } on GoogleSignInException catch (e) {
-            if (e.code == GoogleSignInExceptionCode.canceled) return;
-            debugPrint('GoogleSignInException: ${e.code} ${e.description}');
-            if (overlay.mounted) {
-              showMessage(overlay, S.loginError, status: MessageStatus.error);
-            }
-          } catch (e) {
-            debugPrint('Account login error: $e');
-            if (overlay.mounted) {
-              showMessage(overlay, authError(e), status: MessageStatus.error);
-            }
-          } finally {
-            busy = false;
-          }
-        }
-
-        return stack([
-          _Group('Escolha como continuar', [
-            (
-              S.loginEmail,
-              () => openSettingsChild(
-                context,
-                register ? S.createAccount : S.loginEmail,
-                EmailForm(account, register: register),
-              ),
-            ),
-            (S.loginGoogle, () => login(false)),
-            if (const bool.fromEnvironment('APPLE_LOGIN') &&
-                Theme.of(context).platform == TargetPlatform.iOS)
-              (S.loginApple, () => login(true)),
-          ]),
-          label(context, S.authHint),
-        ]);
-      },
-    ),
+    _AccountOptions(account, register: register),
   );
+}
+
+class _AccountOptions extends StatefulWidget {
+  final Account account;
+  final bool register;
+  const _AccountOptions(this.account, {required this.register});
+
+  @override
+  State<_AccountOptions> createState() => _AccountOptionsState();
+}
+
+class _AccountOptionsState extends State<_AccountOptions> {
+  bool busy = false;
+
+  Future<void> login(bool apple) async {
+    if (busy) return;
+    setState(() => busy = true);
+    final overlay = Overlay.of(context, rootOverlay: true);
+    try {
+      await widget.account.login(apple);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        debugPrint('[Auth] login:canceled provider=google');
+        return;
+      }
+      debugPrint(
+        '[Auth] login:error provider=google code=${e.code.name}',
+      );
+      if (overlay.mounted) {
+        showMessage(overlay, authError(e), status: MessageStatus.error);
+      }
+    } on TimeoutException {
+      debugPrint('[Auth] login:timeout provider=${apple ? 'apple' : 'google'}');
+      if (overlay.mounted) {
+        showMessage(overlay, S.loginTimeout, status: MessageStatus.error);
+      }
+    } on FirebaseAuthException catch (e) {
+      debugPrint(
+        '[Auth] login:error provider=firebase code=${e.code}',
+      );
+      if (overlay.mounted) {
+        showMessage(overlay, authError(e), status: MessageStatus.error);
+      }
+    } on PlatformException catch (e) {
+      debugPrint('[Auth] login:error provider=platform code=${e.code}');
+      if (overlay.mounted) {
+        showMessage(overlay, authError(e), status: MessageStatus.error);
+      }
+    } catch (e) {
+      debugPrint('[Auth] login:error type=${e.runtimeType}');
+      if (overlay.mounted) {
+        showMessage(overlay, authError(e), status: MessageStatus.error);
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => stack([
+    _Group('Escolha como continuar', [
+      (
+        S.loginEmail,
+        busy
+            ? () {}
+            : () => openSettingsChild(
+                context,
+                widget.register ? S.createAccount : S.loginEmail,
+                EmailForm(widget.account, register: widget.register),
+              ),
+      ),
+      (S.loginGoogle, busy ? () {} : () => login(false)),
+      if (const bool.fromEnvironment('APPLE_LOGIN') &&
+          Theme.of(context).platform == TargetPlatform.iOS)
+        (S.loginApple, busy ? () {} : () => login(true)),
+    ]),
+    if (busy) const Center(child: LoadingIndicator()),
+    label(context, S.authHint),
+  ]);
 }
 
 class _Group extends StatelessWidget {

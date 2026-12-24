@@ -2,25 +2,39 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../design/ui.dart';
 import '../finance/data/store.dart';
 import 'account.dart';
 import '../settings/legal.dart';
 
-String authError(Object error) =>
-    switch (error is FirebaseAuthException ? error.code : '') {
-      'invalid-credential' ||
-      'wrong-password' ||
-      'user-not-found' => S.wrongCredential,
-      'email-already-in-use' => S.emailInUse,
-      'weak-password' => S.weakPassword,
-      'requires-recent-login' => S.recentLoginRequired,
-      'too-many-requests' => 'Muitas tentativas. Aguarde e tente novamente.',
-      'network-request-failed' => 'Confira sua conexão e tente novamente.',
-      'invalid-email' => S.invalidEmail,
-      _ => S.loginError,
-    };
+String authError(Object error) {
+  if (error is TimeoutException) return S.loginTimeout;
+  if (error is GoogleSignInException) return S.loginError;
+  if (error is PlatformException) {
+    if (error.code.toLowerCase().contains('network')) {
+      return 'Confira sua conexão e tente novamente.';
+    }
+    return S.loginError;
+  }
+  return switch (error is FirebaseAuthException ? error.code : '') {
+    'invalid-credential' ||
+    'wrong-password' ||
+    'user-not-found' => S.wrongCredential,
+    'email-already-in-use' => S.emailInUse,
+    'account-exists-with-different-credential' =>
+      S.accountExistsDifferentMethod,
+    'user-disabled' => S.accountDisabled,
+    'weak-password' => S.weakPassword,
+    'requires-recent-login' => S.recentLoginRequired,
+    'too-many-requests' => 'Muitas tentativas. Aguarde e tente novamente.',
+    'network-request-failed' => 'Confira sua conexão e tente novamente.',
+    'invalid-email' => S.invalidEmail,
+    _ => S.loginError,
+  };
+}
 
 String deleteError(Object error) {
   if (error is FirebaseException) {

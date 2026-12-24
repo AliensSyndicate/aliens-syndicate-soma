@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -70,9 +71,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   late String currency = store.box.get('currency') ?? 'BRL';
   late final AppUpdateTracker appUpdate = AppUpdateTracker(
     widget.updateService ??
-        resolveAppUpdateService(
-          isAndroid: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
-        ),
+        resolveAppUpdateService(isAndroid: !kIsWeb && Platform.isAndroid),
   );
   @override
   void initState() {
@@ -360,7 +359,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                 return SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: Pad.page.copyWith(top: 0, bottom: 0),
                     child: UpdateAvailableButton(
                       key: const ValueKey('update-available-button'),
                       label: S.updateAvailable,

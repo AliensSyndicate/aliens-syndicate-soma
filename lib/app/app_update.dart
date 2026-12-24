@@ -206,19 +206,14 @@ class _UpdateAvailableButtonState extends State<UpdateAvailableButton>
               onTap: widget.onTap,
               borderRadius: Corners.card,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
+                padding: Pad.tile,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     UpdateAvailableButton.twoLines(widget.label),
                     textAlign: TextAlign.center,
-                    style: Type.body.copyWith(
+                    style: Type.small.copyWith(
                       color: InkTone.canvas,
-                      fontSize: 13,
-                      height: 1.15,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.5,
                     ),

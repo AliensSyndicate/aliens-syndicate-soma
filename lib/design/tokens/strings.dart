@@ -58,6 +58,11 @@ abstract final class S {
       recentLoginRequired = "Entre novamente para confirmar a exclusão da conta.",
       privacy = "Política de privacidade",
       loginError = "Não foi possível entrar. Verifique o provedor e a conexão.",
+      loginTimeout =
+          "Tempo esgotado ao entrar. Verifique sua conexão e tente novamente.",
+      accountDisabled = "Esta conta foi desativada.",
+      accountExistsDifferentMethod =
+          "Este e-mail já está cadastrado com outro método de entrada.",
       authHint = "Seus dados ficam neste aparelho. Entre na sua conta para fazer backup dos novos lançamentos na nuvem.",
       cloudTitle = "Salve na nuvem",
       cloudLocal = "MODO LOCAL",

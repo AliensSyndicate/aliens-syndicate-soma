@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:crypto/crypto.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -16,21 +17,32 @@ import '../finance/domain/ledger.dart';
 class Account {
   static Future<void>? _google;
 
-  // Cliente OAuth Web do projeto Firebase soma-2817e (identificador público).
+  static const _initTimeout = Duration(seconds: 15);
+  static const _firebaseSignInTimeout = Duration(seconds: 20);
+  static const _providerSignInTimeout = Duration(seconds: 30);
+
+  // Opcional via --dart-define; no Android, o plugin lê default_web_client_id do google-services.json.
   static const _googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    defaultValue:
-        '343999995436-j1f2b0fchissrf2kk4s260u0a66n3qbc.apps.googleusercontent.com',
   );
+  static const _googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
 
   static Future<void> _initGoogle() {
     final pending = _google;
     if (pending != null) return pending;
-    final init = GoogleSignIn.instance.initialize(
-      serverClientId: _googleServerClientId,
-    );
+    debugPrint('[Auth] google:init:start');
+    final init = GoogleSignIn.instance
+        .initialize(
+          clientId: _googleClientId.isEmpty ? null : _googleClientId,
+          serverClientId: _googleServerClientId.isEmpty
+              ? null
+              : _googleServerClientId,
+        )
+        .timeout(_initTimeout)
+        .then((_) => debugPrint('[Auth] google:init:ok'));
     _google = init;
     return init.catchError((Object error, StackTrace stack) {
+      debugPrint('[Auth] google:init:error type=${error.runtimeType}');
       if (identical(_google, init)) _google = null;
       Error.throwWithStackTrace(error, stack);
     });
@@ -43,25 +55,42 @@ class Account {
   }
 
   Future<void> login(bool apple) async {
+    debugPrint('[Auth] login:start provider=${apple ? 'apple' : 'google'}');
     if (apple) {
-      await FirebaseAuth.instance.signInWithProvider(
-        AppleAuthProvider()
-          ..addScope('email')
-          ..addScope('name'),
-      );
+      await FirebaseAuth.instance
+          .signInWithProvider(
+            AppleAuthProvider()
+              ..addScope('email')
+              ..addScope('name'),
+          )
+          .timeout(_providerSignInTimeout);
+      debugPrint('[Auth] firebase:sign_in:ok provider=apple');
     } else {
       await _initGoogle();
+      if (!GoogleSignIn.instance.supportsAuthenticate()) {
+        debugPrint('[Auth] google:unsupported');
+        throw const GoogleSignInException(
+          code: GoogleSignInExceptionCode.clientConfigurationError,
+          description: 'Autenticação Google indisponível nesta plataforma.',
+        );
+      }
+      debugPrint('[Auth] google:picker:open');
       final user = await GoogleSignIn.instance.authenticate();
+      debugPrint('[Auth] google:picker:selected');
       final idToken = user.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
+        debugPrint('[Auth] google:credential:missing_id_token');
         throw const GoogleSignInException(
           code: GoogleSignInExceptionCode.unknownError,
           description: 'Token de autenticação ausente.',
         );
       }
-      await FirebaseAuth.instance.signInWithCredential(
-        GoogleAuthProvider.credential(idToken: idToken),
-      );
+      debugPrint('[Auth] google:credential:ok');
+      debugPrint('[Auth] firebase:sign_in:start provider=google');
+      await FirebaseAuth.instance
+          .signInWithCredential(GoogleAuthProvider.credential(idToken: idToken))
+          .timeout(_firebaseSignInTimeout);
+      debugPrint('[Auth] firebase:sign_in:ok provider=google');
     }
   }
 
