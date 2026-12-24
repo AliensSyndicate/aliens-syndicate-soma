@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'app/biometric_lock.dart';
 import 'app/shell.dart';
 import 'app/splash.dart';
 import 'design/ui.dart';
@@ -74,6 +75,7 @@ class _RootState extends State<Root> {
     unawaited(reminders.init().catchError((Object _) {}));
     try {
       await (widget.hiveReady ?? Hive.initFlutter());
+      await BiometricLock.init();
       cloud =
           await (widget.firebaseReady ??
               initFirebase().then((_) => true).catchError((Object _) => false));
@@ -189,7 +191,7 @@ class _RootState extends State<Root> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          destination(),
+          BiometricGate(child: destination()),
           if (showingSplash)
             Splash(
               ready: _ready,

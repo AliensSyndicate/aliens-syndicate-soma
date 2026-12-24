@@ -71,7 +71,7 @@ class _EditorState extends State<Editor> {
   late final b = widget.initial;
   late final name = TextEditingController(text: b.name),
       amount = TextEditingController(
-        text: b.amount == 0 ? '' : decimal(b.amount),
+        text: widget.item == null && b.amount == 0 ? '' : decimal(b.amount),
       ),
       bank = TextEditingController(text: b.bank),
       parts = TextEditingController(),
@@ -94,8 +94,8 @@ class _EditorState extends State<Editor> {
       : widget.frequency;
   Frequency get activeFrequency => widget.item?.series.frequency ?? repeat;
   late TimeOfDay time = TimeOfDay(
-    hour: ((b.reminder ?? 540) % 1440) ~/ 60,
-    minute: (b.reminder ?? 540) % 60,
+    hour: ((b.reminder ?? 420) % 1440) ~/ 60,
+    minute: (b.reminder ?? 420) % 60,
   );
   bool saving = false;
 
@@ -118,7 +118,7 @@ class _EditorState extends State<Editor> {
   bool get changed =>
       widget.item == null ||
       name.text.trim() != b.name ||
-      parseCents(amount.text) != b.amount ||
+      (parseCents(amount.text) ?? 0) != b.amount ||
       bank.text.trim() != b.bank ||
       notes.text.trim() != b.notes ||
       income != b.income ||
@@ -137,7 +137,8 @@ class _EditorState extends State<Editor> {
       name.text.trim().isNotEmpty &&
       InputRules.safeText(name.text) == null &&
       InputRules.safeText(bank.text) == null &&
-      InputRules.amount(amount.text) == null &&
+      (amount.text.trim().isEmpty ||
+          InputRules.amount(amount.text, allowZero: true) == null) &&
       validDate &&
       (!split || partsIssue(parts.text.trim()) == null);
   void refresh(String _) => setState(() => error = null);
@@ -157,7 +158,7 @@ class _EditorState extends State<Editor> {
   Future<void> save() async {
     if (!canSave || !key.currentState!.validate()) return;
     key.currentState!.save();
-    final value = parseCents(amount.text)!;
+    final value = parseCents(amount.text) ?? 0;
     final count = split ? int.parse(parts.text.trim()) : 1;
     final cat = category;
     var scope = Scope.current;
@@ -414,9 +415,8 @@ class _EditorState extends State<Editor> {
           S.amount,
           amount,
           currency: currency,
-          validate: InputRules.amount,
+          validate: (v) => InputRules.amount(v, allowZero: true),
           number: true,
-          required: true,
           onChanged: refresh,
         ),
         ChoiceField<String>(
@@ -436,6 +436,7 @@ class _EditorState extends State<Editor> {
             emptyText: S.noCard,
             searchHint: S.searchCards,
             onCreate: addCard,
+            pills: true,
             barrierColor: InkTone.movementScrim,
           ),
         if (accountMethods.contains(method))
@@ -447,6 +448,7 @@ class _EditorState extends State<Editor> {
             emptyText: S.noAccount,
             searchHint: S.searchAccounts,
             onCreate: addAccount,
+            pills: true,
             barrierColor: InkTone.movementScrim,
           ),
         if (widget.item == null)
@@ -574,7 +576,8 @@ class _ReminderOptions extends StatefulWidget {
 }
 
 class _ReminderOptionsState extends State<_ReminderOptions> {
-  late int days = widget.advance;
+  // Ao abrir sem lembrete ativo, inicia pré-selecionado em "No dia".
+  late int days = widget.advance < 0 ? 0 : widget.advance;
   late TimeOfDay hour = widget.time;
 
   /// -1 = sem lembrete; demais valores são dias de antecedência.

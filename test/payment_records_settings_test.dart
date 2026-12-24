@@ -83,7 +83,7 @@ void main() {
 
     expect(find.text(S.noAccount), findsOneWidget);
 
-    await t.tap(find.text(S.newAccount));
+    await t.tap(find.text(S.create.toUpperCase()));
     await t.pumpAndSettle();
 
     await typeField(t, S.accountNickname, 'Conta Principal');
@@ -96,14 +96,17 @@ void main() {
     expect(store.book.accounts, hasLength(1));
     final originalId = store.book.accounts.single['id'] as String;
     expect(find.text('Conta Principal'), findsOneWidget);
+    expect(find.byTooltip(S.edit), findsNothing);
+    expect(find.byTooltip(S.remove), findsNothing);
     expect(
       find.text('341 - Itaú Unibanco • ${S.checking} • ${S.agency} 1234'),
       findsOneWidget,
     );
 
-    await t.tap(find.byTooltip(S.edit));
+    await t.tap(find.text('Conta Principal'));
     await t.pumpAndSettle();
     expect(find.widgetWithText(CloseHeader, S.editAccount), findsOneWidget);
+    expect(find.byTooltip(S.copy), findsWidgets);
 
     await typeField(t, S.accountNickname, 'Reserva');
     await t.ensureVisible(find.text(S.savings));
@@ -124,13 +127,15 @@ void main() {
       findsOneWidget,
     );
 
-    await t.tap(find.byTooltip(S.remove));
+    await t.tap(find.text('Reserva'));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.remove));
     await t.pumpAndSettle();
     await t.tap(find.text(S.cancel));
     await t.pumpAndSettle();
     expect(store.book.accounts, hasLength(1));
 
-    await t.tap(find.byTooltip(S.remove));
+    await t.tap(find.text(S.remove));
     await t.pumpAndSettle();
     await t.tap(find.text(S.confirm));
     await t.pumpAndSettle();
@@ -156,7 +161,7 @@ void main() {
 
     expect(find.text(S.noCard), findsOneWidget);
 
-    await t.tap(find.text(S.newCard));
+    await t.tap(find.text(S.create.toUpperCase()));
     await t.pumpAndSettle();
 
     await typeField(t, S.nickname, 'Visa Ouro');
@@ -166,6 +171,7 @@ void main() {
     await pickFromCatalog(t, S.brand, 'visa', 'Visa');
     await typeField(t, S.limit, '5000,00');
     await typeField(t, S.expiry, '1230');
+    await typeField(t, S.cvv, '987');
     await typeField(t, S.closing, '05');
     await typeField(t, S.due, '12');
     await t.tap(find.text(S.save));
@@ -173,13 +179,18 @@ void main() {
 
     expect(store.book.cards, hasLength(1));
     final originalId = store.book.cards.single['id'] as String;
+    expect(store.book.cards.single['cvvEnc'], isNotNull);
     expect(find.text('Visa Ouro'), findsOneWidget);
+    expect(find.byTooltip(S.edit), findsNothing);
+    expect(find.byTooltip(S.remove), findsNothing);
     expect(find.text('Visa • 341 - Itaú Unibanco • •••• 1111'), findsOneWidget);
 
     await t.tap(find.text('Visa Ouro'));
     await t.pumpAndSettle();
     expect(find.widgetWithText(CloseHeader, S.editCard), findsOneWidget);
     expect(find.text('4111 1111 1111 1111'), findsOneWidget);
+    expect(find.text('987'), findsOneWidget);
+    expect(find.byTooltip(S.copy), findsWidgets);
 
     await typeField(t, S.nickname, 'Visa Platinum');
     await typeField(t, S.due, '15');

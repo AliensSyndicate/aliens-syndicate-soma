@@ -26,6 +26,7 @@ Widget field(
   int? maxLines,
   List<TextInputFormatter>? formatters,
   TextInputType? keyboard,
+  Widget? suffix,
 }) {
   final mask = currency == null ? null : MoneyFormatter(currency);
   final input = TextFormField(
@@ -74,6 +75,7 @@ Widget field(
               padding: Pad.input,
               child: Text(currencySymbol(currency), style: Type.lead),
             ),
+      suffixIcon: suffix,
       hintText: mask?.display('0') ?? (bare ? name : hint),
       errorMaxLines: 3,
     ),

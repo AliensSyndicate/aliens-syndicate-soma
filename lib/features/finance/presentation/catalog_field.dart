@@ -11,6 +11,7 @@ class CatalogField extends StatelessWidget {
   final String searchHint;
   final bool isRequired;
   final String? hint;
+  final Widget? trailing;
 
   const CatalogField(
     this.label,
@@ -20,6 +21,7 @@ class CatalogField extends StatelessWidget {
     required this.searchHint,
     this.isRequired = false,
     this.hint,
+    this.trailing,
   });
 
   @override
@@ -55,11 +57,16 @@ class CatalogField extends StatelessWidget {
           child: InputDecorator(
             decoration: InputDecoration(
               errorText: state.errorText,
-              suffixIcon: const Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: InputArrow(),
-              ),
+              suffixIcon: trailing == null
+                  ? const Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: InputArrow(),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [trailing!, const InputArrow(), const SizedBox(width: Gap.s)],
+                    ),
             ),
             child: Text(
               controller.text.isEmpty ? (hint ?? '') : controller.text,

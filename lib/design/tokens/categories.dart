@@ -134,6 +134,8 @@ const expenseGroups = <CategoryGroup>[
   (
     'Financeiro',
     [
+      ('Cartão de crédito', HugeIcons.strokeRoundedCreditCard, Color(0xFF70B8DB)),
+      ('Contabilidade', HugeIcons.strokeRoundedFile01, Color(0xFF8EDB70)),
       ('Empréstimos', HugeIcons.strokeRoundedHandCoins, Color(0xFF70DBAB)),
       ('Financiamentos', HugeIcons.strokeRoundedMoney03, Color(0xFFCA70DB)),
       ('Tarifas bancárias', HugeIcons.strokeRoundedBank, Color(0xFF70CDDB)),
@@ -145,9 +147,11 @@ const expenseGroups = <CategoryGroup>[
   (
     'Outros',
     [
+      ('Documentos', HugeIcons.strokeRoundedFileValidation, Color(0xFF70A0DB)),
       ('Presentes', HugeIcons.strokeRoundedGift, Color(0xFF9070DB)),
       ('Doações', HugeIcons.strokeRoundedHeart, Color(0xFF70DBB0)),
       ('Seguros', HugeIcons.strokeRoundedShieldCheck, Color(0xFFCF70DB)),
+      ('Outros', HugeIcons.strokeRoundedMoreHorizontalCircle01, Color(0xFF94A3B8)),
     ],
   ),
 ];
@@ -171,6 +175,7 @@ const incomeGroups = <CategoryGroup>[
       ('Venda de bens', HugeIcons.strokeRoundedTag01, Color(0xFF70DBB9)),
       ('Reembolso', HugeIcons.strokeRoundedUndo, Color(0xFFD870DB)),
       ('Cashback', HugeIcons.strokeRoundedCashback, Color(0xFF70BFDB)),
+      ('Ajuda de custo', HugeIcons.strokeRoundedMoneyBag02, Color(0xFF70DBA0)),
     ],
   ),
 ];

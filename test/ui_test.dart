@@ -419,9 +419,11 @@ void main() {
     await t.ensureVisible(find.text(S.create.toUpperCase()));
     await t.tap(find.text(S.create.toUpperCase()));
     await t.pumpAndSettle();
-    for (final name in [S.name, S.amount, S.date]) {
+    for (final name in [S.name, S.date]) {
       expect(find.text('$name *'), findsOneWidget);
     }
+    expect(find.text(S.amount), findsOneWidget);
+    expect(find.text('${S.amount} *'), findsNothing);
     final frequency = find.text('${S.repeat} *');
     expect(frequency, findsOneWidget);
     expect(
@@ -440,8 +442,8 @@ void main() {
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Compra');
     await t.enterText(find.byKey(const ValueKey(S.amount)), '0,00');
     await t.pumpAndSettle();
-    expect(t.widget<SaveButton>(save).onPressed, isNull);
-    expect(find.text(S.positiveMoney), findsOneWidget);
+    expect(t.widget<SaveButton>(save).onPressed, isNotNull);
+    expect(find.text(S.positiveMoney), findsNothing);
     await t.enterText(find.byKey(const ValueKey(S.amount)), '30,00');
     await t.ensureVisible(find.text(S.frequencies[Frequency.monthly.index]));
     await t.pumpAndSettle();

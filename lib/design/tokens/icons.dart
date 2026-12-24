@@ -74,6 +74,7 @@ abstract final class Symbols {
   static const expense = arrowUp;
   static const remove = HugeIcons.strokeRoundedDelete02;
   static const edit = HugeIcons.strokeRoundedEdit02;
+  static const copy = HugeIcons.strokeRoundedCopy01;
   static const check = HugeIcons.strokeRoundedTick02;
   static const close = HugeIcons.strokeRoundedCancel01;
   static const card = HugeIcons.strokeRoundedCreditCard;

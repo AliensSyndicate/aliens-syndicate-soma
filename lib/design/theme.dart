@@ -65,7 +65,20 @@ ThemeData appTheme() {
     highlightColor: InkTone.transparent,
     tooltipTheme: const TooltipThemeData(enableFeedback: false),
     listTileTheme: const ListTileThemeData(enableFeedback: false),
-    switchTheme: SwitchThemeData(overlayColor: _pressOverlay),
+    switchTheme: SwitchThemeData(
+      overlayColor: _pressOverlay,
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? InkTone.canvas : InkTone.text,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? InkTone.green : InkTone.panel,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? InkTone.green
+            : InkTone.border,
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
       style: _silentButton.merge(
         TextButton.styleFrom(foregroundColor: InkTone.blue),

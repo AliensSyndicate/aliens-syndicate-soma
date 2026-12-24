@@ -34,6 +34,7 @@ class Management extends StatefulWidget {
 
 class _ManagementState extends State<Management> {
   int get filter => widget.filter;
+  bool sortByDate = false;
 
   void open(Occurrence o) => openEntry(context, widget.store, o);
 
@@ -82,10 +83,13 @@ class _ManagementState extends State<Management> {
       if (current == null || current.remaining == 0) bySeries[o.series.id] = o;
     }
     final names = bySeries.values.toList()
-      ..sort(
-        (a, b) =>
-            a.bill.name.toLowerCase().compareTo(b.bill.name.toLowerCase()),
-      );
+      ..sort((a, b) {
+        if (sortByDate) {
+          final byDate = a.bill.due.compareTo(b.bill.due);
+          if (byDate != 0) return byDate;
+        }
+        return a.bill.name.toLowerCase().compareTo(b.bill.name.toLowerCase());
+      });
 
     AnimatedItem list(
       Object key,
@@ -132,7 +136,29 @@ class _ManagementState extends State<Management> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [AnimatedItems(body, key: ValueKey(filter), gap: Gap.m)],
+      children: [
+        if (filter == 2) ...[
+          const SizedBox(height: Gap.s),
+          Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.s,
+            children: [
+              Pill(
+                S.sortByName,
+                selected: !sortByDate,
+                onPressed: () => setState(() => sortByDate = false),
+              ),
+              Pill(
+                S.sortByDate,
+                selected: sortByDate,
+                onPressed: () => setState(() => sortByDate = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: Gap.s),
+        ],
+        AnimatedItems(body, key: ValueKey((filter, sortByDate)), gap: Gap.m),
+      ],
     );
   }
 }

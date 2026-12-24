@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Leia códigos de produtos e notas fiscais para preencher o carrinho.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Confirme sua identidade para desbloquear o Soma.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

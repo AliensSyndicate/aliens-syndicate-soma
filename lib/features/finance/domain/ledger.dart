@@ -66,7 +66,7 @@ class Bill {
     reminder: clearReminder ? null : reminder,
   );
   void validate() {
-    if (name.trim().isEmpty || amount <= 0 || !currencies.contains(currency)) {
+    if (name.trim().isEmpty || amount < 0 || !currencies.contains(currency)) {
       throw ArgumentError();
     }
   }

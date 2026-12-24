@@ -79,7 +79,8 @@ class TitleHeader extends StatelessWidget {
 /// Cabeçalho das telas de cadastro: X para fechar e título ao lado.
 class CloseHeader extends StatelessWidget {
   final String title;
-  const CloseHeader(this.title, {super.key});
+  final Widget? trailing;
+  const CloseHeader(this.title, {super.key, this.trailing});
   @override
   Widget build(BuildContext context) => Padding(
     padding: Pad.sheetHeader,
@@ -92,6 +93,7 @@ class CloseHeader extends StatelessWidget {
             child: Text(title, style: Type.heading),
           ),
         ),
+        ?trailing,
       ],
     ),
   );

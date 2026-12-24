@@ -155,6 +155,7 @@ void main() {
     await t.pumpAndSettle();
     await type(S.limit, '5000,00');
     await type(S.expiry, '1230');
+    await type(S.cvv, '123');
     await type(S.closing, '05');
     await type(S.due, '12');
     await t.ensureVisible(find.text(S.save));

@@ -25,7 +25,9 @@ abstract final class InputRules {
   static String? installments(String value, int? cents) {
     final issue = integer(value, min: 2, max: 120);
     if (issue != null) return issue;
-    if (cents != null && int.parse(value) > cents) return S.partTooSmall;
+    if (cents != null && cents > 0 && int.parse(value) > cents) {
+      return S.partTooSmall;
+    }
     return null;
   }
 
@@ -76,4 +78,7 @@ abstract final class InputRules {
 
   static String? day(String value) =>
       RegExp(r'^(0[1-9]|[12]\d|3[01])$').hasMatch(value) ? null : S.invalidDay;
+
+  static String? cvv(String value) =>
+      RegExp(r'^\d{3,4}$').hasMatch(value.trim()) ? null : S.invalidCvv;
 }

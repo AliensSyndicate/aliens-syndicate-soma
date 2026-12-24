@@ -126,6 +126,22 @@ final _dayInput = [
   LengthLimitingTextInputFormatter(2),
 ];
 
+final _cvvInput = [
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(4),
+];
+
+Widget _copySuffix(BuildContext context, String Function() read) => action(
+  S.copy,
+  Symbols.copy,
+  () {
+    final text = read().trim();
+    if (text.isEmpty) return;
+    unawaited(Clipboard.setData(ClipboardData(text: text)));
+    message(context, S.copied, status: MessageStatus.success);
+  },
+);
+
 /// Tela de cadastro e edição de cartão de crédito. Devolve o nome salvo.
 class NewCardPage extends StatefulWidget {
   final Store store;
@@ -154,6 +170,7 @@ class _NewCardPageState extends State<NewCardPage> {
       expiry = TextEditingController(
         text: widget.initial?['expiry'] as String? ?? '',
       ),
+      cvv = TextEditingController(),
       number = TextEditingController(),
       holder = TextEditingController(
         text: widget.initial?['holder'] as String? ?? '',
@@ -181,6 +198,10 @@ class _NewCardPageState extends State<NewCardPage> {
     if (sealed != null && sealed.isNotEmpty) {
       unawaited(_loadNumber(sealed));
     }
+    final sealedCvv = widget.initial?['cvvEnc'] as String?;
+    if (sealedCvv != null && sealedCvv.isNotEmpty) {
+      unawaited(_loadCvv(sealedCvv));
+    }
   }
 
   Future<void> _loadNumber(String sealed) async {
@@ -194,6 +215,15 @@ class _NewCardPageState extends State<NewCardPage> {
     }
   }
 
+  Future<void> _loadCvv(String sealed) async {
+    try {
+      final plain = await CardSecret.open(sealed);
+      if (mounted && cvv.text.isEmpty) {
+        cvv.text = plain;
+      }
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
     for (final c in [
@@ -202,6 +232,7 @@ class _NewCardPageState extends State<NewCardPage> {
       brand,
       limit,
       expiry,
+      cvv,
       number,
       holder,
       closing,
@@ -238,10 +269,15 @@ class _NewCardPageState extends State<NewCardPage> {
         sealed = widget.initial?['numberEnc'] as String?;
         last = widget.initial?['last'] as String?;
       }
+      final rawCvv = cvv.text.trim();
+      final sealedCvv = rawCvv.isNotEmpty
+          ? await CardSecret.seal(rawCvv)
+          : widget.initial?['cvvEnc'] as String?;
       final record = <String, dynamic>{
         'id': (widget.initial?['id'] as String?) ?? const Uuid().v4(),
         'name': nickname,
         'numberEnc': ?sealed,
+        'cvvEnc': ?sealedCvv,
         'holder': holder.text.trim(),
         'bank': bank.text.trim(),
         'brand': brand.text.trim(),
@@ -319,6 +355,7 @@ class _NewCardPageState extends State<NewCardPage> {
             required: true,
             validate: InputRules.safeText,
             hint: S.nicknameHint,
+            suffix: editing ? _copySuffix(context, () => name.text) : null,
           ),
           field(
             S.cardNumber,
@@ -328,6 +365,9 @@ class _NewCardPageState extends State<NewCardPage> {
             validate: InputRules.cardNumber,
             formatters: [_CardNumberFormatter()],
             hint: S.cardNumberHint,
+            suffix: editing
+                ? _copySuffix(context, () => number.text.replaceAll(' ', ''))
+                : null,
           ),
           field(
             S.holderName,
@@ -335,6 +375,7 @@ class _NewCardPageState extends State<NewCardPage> {
             required: true,
             validate: InputRules.holderName,
             hint: S.holderHint,
+            suffix: editing ? _copySuffix(context, () => holder.text) : null,
           ),
           CatalogField(
             S.bank,
@@ -342,6 +383,7 @@ class _NewCardPageState extends State<NewCardPage> {
             asset: institutionsAsset,
             searchHint: S.searchInstitutions,
             hint: S.cardBankHint,
+            trailing: editing ? _copySuffix(context, () => bank.text) : null,
           ),
           CatalogField(
             S.brand,
@@ -350,6 +392,7 @@ class _NewCardPageState extends State<NewCardPage> {
             searchHint: S.searchBrands,
             isRequired: true,
             hint: S.brandHint,
+            trailing: editing ? _copySuffix(context, () => brand.text) : null,
           ),
           field(
             S.limit,
@@ -357,6 +400,7 @@ class _NewCardPageState extends State<NewCardPage> {
             currency: widget.currency,
             required: true,
             validate: (text) => InputRules.amount(text, allowZero: true),
+            suffix: editing ? _copySuffix(context, () => limit.text) : null,
           ),
           field(
             S.expiry,
@@ -366,6 +410,17 @@ class _NewCardPageState extends State<NewCardPage> {
             validate: InputRules.expiry,
             formatters: [_ExpiryFormatter()],
             hint: S.expiryHint,
+            suffix: editing ? _copySuffix(context, () => expiry.text) : null,
+          ),
+          field(
+            S.cvv,
+            cvv,
+            integer: true,
+            required: !editing,
+            validate: InputRules.cvv,
+            formatters: _cvvInput,
+            hint: S.cvvHint,
+            suffix: editing ? _copySuffix(context, () => cvv.text) : null,
           ),
           field(
             S.closing,
@@ -375,6 +430,7 @@ class _NewCardPageState extends State<NewCardPage> {
             validate: InputRules.day,
             formatters: _dayInput,
             hint: S.closingHint,
+            suffix: editing ? _copySuffix(context, () => closing.text) : null,
           ),
           field(
             S.due,
@@ -384,6 +440,7 @@ class _NewCardPageState extends State<NewCardPage> {
             validate: InputRules.day,
             formatters: _dayInput,
             hint: S.dueHint,
+            suffix: editing ? _copySuffix(context, () => due.text) : null,
           ),
         ]),
       ),
@@ -540,6 +597,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
             name,
             required: true,
             validate: InputRules.safeText,
+            suffix: editing ? _copySuffix(context, () => name.text) : null,
           ),
           CatalogField(
             S.bank,
@@ -547,6 +605,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
             asset: institutionsAsset,
             searchHint: S.searchInstitutions,
             isRequired: true,
+            trailing: editing ? _copySuffix(context, () => bank.text) : null,
           ),
           ChoiceField<int>(
             S.accountType,
@@ -560,12 +619,14 @@ class _NewAccountPageState extends State<NewAccountPage> {
             agency,
             required: true,
             validate: InputRules.safeText,
+            suffix: editing ? _copySuffix(context, () => agency.text) : null,
           ),
           field(
             S.accountNumber,
             number,
             required: !editing || !hasStoredNumber,
             validate: InputRules.safeText,
+            suffix: editing ? _copySuffix(context, () => number.text) : null,
           ),
         ]),
       ),

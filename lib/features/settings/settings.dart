@@ -12,6 +12,7 @@ import 'legal.dart';
 import 'info.dart';
 import 'settings_page.dart';
 
+import '../../app/biometric_lock.dart';
 import '../../design/ui.dart';
 import '../auth/account.dart';
 import '../auth/forms.dart';
@@ -70,6 +71,10 @@ class Settings extends StatelessWidget {
               pills: true,
               searchHint: S.searchCurrencies,
             ).open(context),
+          ),
+          (
+            S.biometricLock,
+            () => open(S.biometricLock, const _BiometricPage()),
           ),
         ]),
         const SizedBox(height: Gap.l),
@@ -228,6 +233,64 @@ class _AccountOptionsState extends State<_AccountOptions> {
     if (busy) const Center(child: LoadingIndicator()),
     label(context, S.authHint),
   ]);
+}
+
+class _BiometricPage extends StatefulWidget {
+  const _BiometricPage();
+
+  @override
+  State<_BiometricPage> createState() => _BiometricPageState();
+}
+
+class _BiometricPageState extends State<_BiometricPage> {
+  bool busy = false;
+
+  Future<void> _toggle(bool next) async {
+    if (busy) return;
+    setState(() => busy = true);
+    final overlay = Overlay.of(context, rootOverlay: true);
+    try {
+      final result = await BiometricLock.setEnabled(next);
+      if (result == null && overlay.mounted) {
+        showMessage(
+          overlay,
+          S.biometricUnavailable,
+          status: MessageStatus.info,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: BiometricLock.enabled,
+    builder: (context, on, _) => stack([
+      const AppText(S.biometricDescription),
+      Material(
+        color: InkTone.transparent,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: Corners.card,
+          side: const BorderSide(color: InkTone.border, width: Lines.field),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Dim.tap),
+          child: Padding(
+            padding: Pad.page,
+            child: Row(
+              children: [
+                Expanded(child: Text(S.biometricLock, style: Type.lead)),
+                Switch(value: on, onChanged: busy ? null : _toggle),
+              ],
+            ),
+          ),
+        ),
+      ),
+      label(context, S.biometricDetails),
+    ]),
+  );
 }
 
 class _Group extends StatelessWidget {
