@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "343999995436-2r05102eeq9m7aj2i7uooit8rvbij34b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alienssyndicate.soma",
+            "certificate_hash": "db63c43446fe203703fb035ae1ae640ac4201a67"
+          }
+        },
+        {
           "client_id": "343999995436-7sbdq8a8dllbtqomgjonfc3jg64qb2ch.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
