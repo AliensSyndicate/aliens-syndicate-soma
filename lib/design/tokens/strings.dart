@@ -218,6 +218,7 @@ abstract final class S {
       error = 'Falha ao salvar. Seus dados foram mantidos.',
       loadError = 'Não foi possível abrir os dados locais.',
       retry = 'Tentar novamente',
+      updateAvailable = 'ATUALIZAÇÃO DISPONÍVEL. TOQUE PARA ATUALIZAR',
       conflict = 'Revise o valor e os pagamentos existentes. Há um conflito com o histórico.',
       distribution = 'Despesas por categoria',
       report = 'Relatório mensal',

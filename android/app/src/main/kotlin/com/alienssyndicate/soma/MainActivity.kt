@@ -1,6 +1,7 @@
 package com.alienssyndicate.soma
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -41,6 +42,14 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "soma/store").setMethodCallHandler { call, result ->
+            if (call.method == "openPlayStore") {
+                val pkg = call.argument<String>("packageName")
+                result.success(pkg != null && openPlayStore(pkg))
+            } else {
+                result.notImplemented()
+            }
+        }
         MethodChannel(engine.dartExecutor.binaryMessenger, "soma/speech").setMethodCallHandler { call, result ->
             if (call.method == "local") {
                 result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -152,5 +161,30 @@ class MainActivity : FlutterActivity() {
             }
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    // Abre direto na Play Store sem seletor de apps; sem ela, cai para a web.
+    private fun openPlayStore(packageName: String): Boolean {
+        val playStore = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("market://details?id=$packageName"),
+        ).setPackage("com.android.vending")
+        try {
+            startActivity(playStore)
+            return true
+        } catch (_: ActivityNotFoundException) {
+            // Sem Play Store neste aparelho.
+        }
+        return try {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=$packageName"),
+                ),
+            )
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
     }
 }

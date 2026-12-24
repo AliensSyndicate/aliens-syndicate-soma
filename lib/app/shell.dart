@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
+import 'app_update.dart';
 
 import '../design/ui.dart';
 import '../features/calendar/calendar.dart';
@@ -29,7 +34,15 @@ class Shell extends StatefulWidget {
   final Account? account;
   final Sync? sync;
   final CartStore? carts;
-  const Shell(this.store, this.account, this.sync, {super.key, this.carts});
+  final AppUpdateService? updateService;
+  const Shell(
+    this.store,
+    this.account,
+    this.sync, {
+    super.key,
+    this.carts,
+    this.updateService,
+  });
   @override
   State<Shell> createState() => ShellState();
 }
@@ -55,11 +68,18 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       });
   Store get store => widget.store;
   late String currency = store.box.get('currency') ?? 'BRL';
+  late final AppUpdateTracker appUpdate = AppUpdateTracker(
+    widget.updateService ??
+        resolveAppUpdateService(
+          isAndroid: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
+        ),
+  );
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     store.reminders?.action.addListener(notification);
+    unawaited(appUpdate.refresh());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) notification();
     });
@@ -67,6 +87,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    appUpdate.dispose();
     store.reminders?.action.removeListener(notification);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -75,6 +96,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(appUpdate.refresh());
       widget.sync?.run();
       store.schedule();
       setState(() {});
@@ -327,6 +349,28 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                 ),
               ),
             ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ListenableBuilder(
+              listenable: appUpdate,
+              builder: (context, _) {
+                if (!appUpdate.isAvailable) return const SizedBox.shrink();
+                return SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: UpdateAvailableButton(
+                      key: const ValueKey('update-available-button'),
+                      label: S.updateAvailable,
+                      onTap: () => unawaited(appUpdate.openStore()),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ],
       );
     },
