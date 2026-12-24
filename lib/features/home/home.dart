@@ -21,11 +21,16 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
     final initial = late && s.end != null && s.end! <= start
         ? s.end! - 1
         : start;
-    for (var i = initial, n = 0; i >= 0 && n < 3; i += step) {
+    final limit = s.history.length + s.exceptions.length + 12;
+    for (
+      var i = initial, n = 0, steps = 0;
+      i >= 0 && n < 3 && steps < limit;
+      i += step, steps++
+    ) {
       if (s.end != null && i >= s.end!) break;
       if (exceptions.contains(i)) continue;
       final o = s.at(i);
-      if (o == null || o.bill.income) break;
+      if (o == null || o.bill.income || o.bill.amount == 0) break;
       if (o.bill.due.isBefore(today) == late && o.remaining > 0) {
         results.add(o);
         n++;

@@ -9,6 +9,7 @@ import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/dates.dart';
 import 'package:soma/features/finance/domain/ledger.dart';
 import 'package:soma/features/finance/presentation/editor.dart';
+import 'package:soma/features/home/home.dart';
 import 'package:soma/main.dart';
 
 void main() {
@@ -149,4 +150,14 @@ void main() {
       expect(find.textContaining('Sex ·'), findsNothing);
     },
   );
+
+  test('closestBills não entra em loop infinito com lançamento recorrente de valor 0', () {
+    final book = Ledger();
+    book.create(
+      Bill('Lembrete sem valor', 0, DateTime(2026, 12, 24)),
+      frequency: Frequency.monthly,
+    );
+    expect(closestBills(book, DateTime(2026, 12, 24), false), isEmpty);
+    expect(closestBills(book, DateTime(2026, 12, 24), true), isEmpty);
+  });
 }
