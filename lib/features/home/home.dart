@@ -30,7 +30,7 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
       if (s.end != null && i >= s.end!) break;
       if (exceptions.contains(i)) continue;
       final o = s.at(i);
-      if (o == null || o.bill.income || o.bill.amount == 0) break;
+      if (o == null || o.bill.amount == 0) break;
       if (o.bill.due.isBefore(today) == late && o.remaining > 0) {
         results.add(o);
         n++;
@@ -38,10 +38,7 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
     }
     for (final i in exceptions) {
       final o = s.at(i);
-      if (o != null &&
-          !o.bill.income &&
-          o.remaining > 0 &&
-          o.bill.due.isBefore(today) == late) {
+      if (o != null && o.remaining > 0 && o.bill.due.isBefore(today) == late) {
         results.add(o);
       }
     }

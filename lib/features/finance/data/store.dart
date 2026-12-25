@@ -46,7 +46,7 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> settle(String id) async {
-    if ((book.occurrence(id)?.remaining ?? 0) <= 0) return;
+    if (book.occurrence(id)?.done ?? true) return;
     await write((next) => next.settle(id, DateTime.now()));
   }
 

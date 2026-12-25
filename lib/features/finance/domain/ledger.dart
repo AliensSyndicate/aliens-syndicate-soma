@@ -220,9 +220,10 @@ class Occurrence {
   List<Payment> get payments => series.history[index] ?? const [];
   int get paid => payments.fold(0, (v, p) => v + p.amount);
   int get remaining => bill.amount - paid;
-  bool overdue(DateTime today) =>
-      remaining > 0 && bill.due.isBefore(day(today));
-  Status status(DateTime today) => remaining == 0
+  // Sem valor, só um pagamento (mesmo de zero) marca a conclusão.
+  bool get done => remaining == 0 && (bill.amount > 0 || payments.isNotEmpty);
+  bool overdue(DateTime today) => !done && bill.due.isBefore(day(today));
+  Status status(DateTime today) => done
       ? (bill.income ? Status.received : Status.paid)
       : paid > 0
       ? Status.partial
@@ -283,7 +284,7 @@ class Ledger {
   /// Quita o que falta da ocorrência; false se não existe ou já está quitada.
   bool settle(String id, DateTime date) {
     final item = occurrence(id);
-    if (item == null || item.remaining <= 0) return false;
+    if (item == null || item.done) return false;
     pay(item, item.remaining, date);
     return true;
   }
@@ -389,7 +390,11 @@ class Ledger {
 
   void pay(Occurrence item, int value, DateTime date) {
     final s = _unchanged(item);
-    if (value <= 0 || value > s.at(item.index)!.remaining) {
+    final current = s.at(item.index)!;
+    if (current.done ||
+        value < 0 ||
+        value > current.remaining ||
+        value == 0 && current.remaining > 0) {
       throw ArgumentError();
     }
     (s.history[item.index] ??= []).add(Payment(value, date));

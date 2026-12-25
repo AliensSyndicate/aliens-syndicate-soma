@@ -98,6 +98,7 @@ class _EditorState extends State<Editor> {
     minute: (b.reminder ?? 420) % 60,
   );
   bool saving = false;
+  late bool settled = widget.item?.done ?? false;
 
   String _reminderDateText() {
     final target = addDays(date, -advance);
@@ -116,7 +117,8 @@ class _EditorState extends State<Editor> {
 
   // Na edição, o salvar só vale se algum campo ou anexo mudou.
   bool get changed =>
-      widget.item == null ||
+      widget.item == null || edited || settled != widget.item!.done;
+  bool get edited =>
       name.text.trim() != b.name ||
       (parseCents(amount.text) ?? 0) != b.amount ||
       bank.text.trim() != b.bank ||
@@ -155,8 +157,29 @@ class _EditorState extends State<Editor> {
     super.dispose();
   }
 
+  // Só concluir ou desconcluir vale para esta ocorrência, sem perguntar o alcance.
+  Future<void> _toggleSettled(Occurrence item) async {
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      await widget.store.write(
+        (book) => settled
+            ? book.pay(item, item.remaining, DateTime.now())
+            : book.reopen(item),
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) setState(() => error = S.error);
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   Future<void> save() async {
     if (!canSave || !key.currentState!.validate()) return;
+    if (widget.item != null && !edited) return _toggleSettled(widget.item!);
     key.currentState!.save();
     final value = parseCents(amount.text) ?? 0;
     final count = split ? int.parse(parts.text.trim()) : 1;
@@ -202,13 +225,14 @@ class _EditorState extends State<Editor> {
       );
       await widget.store.write((book) {
         if (widget.item != null) {
-          book.change(widget.item!, scope, bill);
+          _apply(book, widget.item!, scope, bill);
         } else {
           book.create(
             bill,
             sourceId: widget.sourceId,
             frequency: repeat,
             parts: count,
+            settled: settled,
           );
         }
       });
@@ -222,6 +246,23 @@ class _EditorState extends State<Editor> {
       if (mounted) setState(() => error = S.error);
     } finally {
       if (mounted) setState(() => saving = false);
+    }
+  }
+
+  void _apply(Ledger book, Occurrence item, Scope scope, Bill bill) {
+    var target = item;
+    // Reabre antes de editar: com pagamento, o valor não pode diminuir.
+    if (item.done && !settled) {
+      book.reopen(item);
+      target = book.occurrence(item.id)!;
+    }
+    book.change(target, scope, bill);
+    if (!item.done && settled) {
+      // Em "esta e futuras", a ocorrência passa a ser a primeira da série nova.
+      final saved = scope == Scope.current
+          ? book.occurrence(item.id)!
+          : book.series.last.at(0)!;
+      book.pay(saved, saved.remaining, DateTime.now());
     }
   }
 
@@ -550,6 +591,18 @@ class _EditorState extends State<Editor> {
           title: S.addAttachment,
           color: InkTone.blue,
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Pill(
+            widget.item == null
+                ? S.createDone
+                : settled
+                ? S.done
+                : S.conclude,
+            selected: settled,
+            onPressed: () => setState(() => settled = !settled),
+          ),
+        ),
       ]),
     );
   }
@@ -575,7 +628,47 @@ class _ReminderOptions extends StatefulWidget {
   State<_ReminderOptions> createState() => _ReminderOptionsState();
 }
 
-class _ReminderOptionsState extends State<_ReminderOptions> {
+class _ReminderOptionsState extends State<_ReminderOptions>
+    with WidgetsBindingObserver {
+  PermissionStatus? permission;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    checkPermission();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Na volta das configurações do aparelho.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) checkPermission();
+  }
+
+  Future<void> checkPermission() async {
+    final status = await AppPermissions.gateway.status(
+      AppPermission.notifications,
+    );
+    if (mounted) setState(() => permission = status);
+  }
+
+  Future<void> allow() async {
+    if (permission == PermissionStatus.permanentlyDenied) {
+      await AppPermissions.gateway.openSettings();
+      return;
+    }
+    final status = await AppPermissions.gateway.request(
+      AppPermission.notifications,
+    );
+    if (mounted) setState(() => permission = status);
+  }
+
   // Ao abrir sem lembrete ativo, inicia pré-selecionado em "No dia".
   late int days = widget.advance < 0 ? 0 : widget.advance;
   late TimeOfDay hour = widget.time;
@@ -596,8 +689,29 @@ class _ReminderOptionsState extends State<_ReminderOptions> {
     _ => '$value ${S.daysBefore}',
   };
 
+  Widget blocked(BuildContext context) {
+    final permanent = permission == PermissionStatus.permanentlyDenied;
+    return stack([
+      AppText(
+        permanent
+            ? S.permissionNotificationsBlocked
+            : S.permissionNotificationsBody,
+        muted: true,
+        textAlign: TextAlign.center,
+      ),
+      SaveButton(label: permanent ? S.openSettings : S.allow, onPressed: allow),
+      if (widget.advance >= 0)
+        textAction(
+          onPressed: () => Navigator.pop(context, (-1, hour)),
+          title: S.noReminder,
+        ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (permission == null) return const SizedBox.shrink();
+    if (permission != PermissionStatus.granted) return blocked(context);
     return Builder(
       builder: (c) => stack([
         heading(S.reminderDate),

@@ -71,10 +71,8 @@ Widget field(
     decoration: InputDecoration(
       prefixIcon: currency == null
           ? null
-          : Padding(
-              padding: Pad.input,
-              child: Text(currencySymbol(currency), style: Type.lead),
-            ),
+          : currencyPrefix(currencySymbol(currency)),
+      prefixIconConstraints: const BoxConstraints(),
       suffixIcon: suffix,
       hintText: mask?.display('0') ?? (bare ? name : hint),
       errorMaxLines: 3,
@@ -88,6 +86,12 @@ Widget field(
     child: input,
   );
 }
+
+/// Símbolo da moeda com a mesma fonte e linha do texto digitado.
+Widget currencyPrefix(String symbol) => Padding(
+  padding: const EdgeInsets.only(left: Gap.l, right: Gap.s),
+  child: Text(symbol, style: Type.input),
+);
 
 Widget select<T>(
   String label,

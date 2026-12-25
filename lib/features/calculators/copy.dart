@@ -6,17 +6,31 @@ abstract final class Copy {
     'Descubra se uma promoção realmente vale a pena.',
     'Simule parcelas e descubra quanto você pagará de juros.',
     'Compare as formas de pagamento e descubra qual compensa mais.',
+    'Descubra qual item sai mais barato por unidade.',
   ];
   static const fields = {
-    Input.unit: 'Valor unitário original',
+    Input.unit: 'Valor por unidade',
     Input.count: 'Quantidade',
-    Input.total: 'Valor total original',
+    Input.total: 'Valor esperado',
     Input.offer: 'Valor total promocional',
     Input.cash: S.cash,
     Input.payment: S.partPrice,
     Input.principal: 'Valor financiado',
     Input.rate: 'Taxa de juros (%)',
   };
+  static const addToCart = 'Incluir no carrinho',
+      discountItem = 'Item com desconto',
+      noCarts = 'Nenhum carrinho cadastrado',
+      addFailed = 'Não foi possível incluir no carrinho.';
+  static String addedTo(String cart) => 'Incluído em $cart';
+  static const itemPrice = 'Preço',
+      addItem = 'Adicionar item',
+      removeItem = 'Remover item',
+      sameUnit = 'Use a mesma unidade em todos os itens (un, g, ml).',
+      comparePrompt = 'Informe quantidade e preço de pelo menos dois itens.',
+      cheapest = 'Mais barato',
+      tie = 'Mesmo preço por unidade';
+  static String cheapestItem(int n) => 'O item $n é o mais barato';
   static const parts = 'Quantidade de parcelas',
       financed = 'Valor total parcelado',
       periods = ['Mensal', 'Anual'],

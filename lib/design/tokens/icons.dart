@@ -108,6 +108,7 @@ abstract final class Symbols {
     'assets/calculators/promotions.svg',
     'assets/calculators/financing.svg',
     'assets/calculators/payment.svg',
+    'assets/calculators/comparison.svg',
   ];
   static const calculations = [HugeIcons.strokeRoundedPercent, bank, wallet];
   static const filters = [planned, completed, everything];

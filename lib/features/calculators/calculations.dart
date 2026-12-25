@@ -55,6 +55,27 @@ Comparison? compare(Map<Input, num> values, {required bool promotion}) {
   );
 }
 
+/// Posições com o menor preço por unidade; mais de uma quando empatam.
+List<int> cheapest(List<({int price, int quantity})> items) {
+  var best = <int>[];
+  for (final (i, item) in items.indexed) {
+    // Multiplicação cruzada: compara sem arredondar.
+    final difference = best.isEmpty
+        ? -1
+        : (BigInt.from(item.price) * BigInt.from(items[best.first].quantity))
+              .compareTo(
+                BigInt.from(items[best.first].price) *
+                    BigInt.from(item.quantity),
+              );
+    if (difference < 0) {
+      best = [i];
+    } else if (difference == 0) {
+      best.add(i);
+    }
+  }
+  return best;
+}
+
 double annualRate(double monthly) => pow(1 + monthly, 12).toDouble() - 1;
 double monthlyRate(double annual) => pow(1 + annual, 1 / 12).toDouble() - 1;
 

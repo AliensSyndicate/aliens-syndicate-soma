@@ -53,6 +53,9 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   final calculatorForms = <(int, String), GlobalKey<CalculatorFormState>>{};
   GlobalKey<CalculatorFormState> calculatorForm(int mode) =>
       calculatorForms.putIfAbsent((mode, currency), GlobalKey.new);
+  final calculatorCarts = <(int, String), ValueNotifier<VoidCallback?>>{};
+  ValueNotifier<VoidCallback?> calculatorCart(int mode) =>
+      calculatorCarts.putIfAbsent((mode, currency), () => ValueNotifier(null));
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   int previousTab = 0;
@@ -275,6 +278,8 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       3 => Shopping(carts, store, key: shoppingKey, currency: currency),
       _ => Calculators(
         box: store.box,
+        carts: carts,
+        cartAction: calculator < 0 ? null : calculatorCart(calculator),
         currency: currency,
         mode: calculator,
         onMode: (i) => setState(() => calculation = i),
@@ -451,6 +456,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
             children: [
               closeAction(onPressed: () => setState(() => calculation = -1)),
               Expanded(child: Text(S.modes[calculator], style: Type.heading)),
+              CalculatorCartButton(calculatorCart(calculator)),
               CalculatorHistoryButton(
                 box: store.box,
                 currency: currency,

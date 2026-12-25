@@ -60,7 +60,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(Editor), findsOneWidget);
     expect(find.byKey(const ValueKey('sheet')), findsNothing);
-    expect(find.text(S.conclude), findsNothing);
     expect(find.text(S.changeScope), findsNothing);
   });
 

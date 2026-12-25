@@ -68,7 +68,10 @@ Widget squareAction(
 /// Dá a todos os ícones de um cabeçalho a mesma cor do botão de fechar.
 Widget toned(Color color, List<Widget> actions) => IconButtonTheme(
   data: IconButtonThemeData(
-    style: IconButton.styleFrom(foregroundColor: color),
+    style: IconButton.styleFrom(
+      foregroundColor: color,
+      disabledForegroundColor: InkTone.border,
+    ),
   ),
   child: Row(mainAxisSize: MainAxisSize.min, children: actions),
 );
@@ -95,32 +98,52 @@ Widget sendAction(String tooltip, VoidCallback? onTap) => Builder(
   builder: (context) {
     final accent = Theme.of(context).colorScheme.primary;
     final enabled = onTap != null;
+    final button = DecoratedBox(
+      decoration: BoxDecoration(
+        color: enabled
+            ? Color.alphaBlend(InkTone.buttonShade, accent)
+            : InkTone.panel,
+        borderRadius: Corners.field,
+      ),
+      child: Padding(
+        padding: Pad.buttonEdge,
+        child: FilledButton(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: EdgeInsets.zero,
+            backgroundColor: accent,
+            disabledBackgroundColor: InkTone.border,
+            disabledForegroundColor: InkTone.muted,
+            shape: RoundedRectangleBorder(borderRadius: Corners.field),
+          ),
+          child: Mark(
+            Symbols.cart,
+            color: enabled ? InkTone.canvas : InkTone.muted,
+          ),
+        ),
+      ),
+    );
+    // O campo invisível dá ao botão a mesma altura dos campos vizinhos.
     return Tooltip(
       message: tooltip,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: enabled
-              ? Color.alphaBlend(InkTone.buttonShade, accent)
-              : InkTone.panel,
-          borderRadius: Corners.field,
-        ),
-        child: Padding(
-          padding: Pad.buttonEdge,
-          child: FilledButton(
-            onPressed: onTap,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.square(Dim.tap),
-              padding: EdgeInsets.zero,
-              backgroundColor: accent,
-              disabledBackgroundColor: InkTone.border,
-              disabledForegroundColor: InkTone.muted,
-              shape: RoundedRectangleBorder(borderRadius: Corners.field),
+      child: SizedBox(
+        width: Dim.tap,
+        child: Stack(
+          children: [
+            const Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: InputDecorator(
+                decoration: InputDecoration(),
+                child: Text('', style: Type.input),
+              ),
             ),
-            child: Mark(
-              Symbols.cart,
-              color: enabled ? InkTone.canvas : InkTone.muted,
-            ),
-          ),
+            Positioned.fill(child: button),
+          ],
         ),
       ),
     );

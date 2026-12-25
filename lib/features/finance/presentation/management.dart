@@ -67,20 +67,20 @@ class _ManagementState extends State<Management> {
         .where((o) => q.isEmpty || o.bill.name.toLowerCase().contains(q))
         .toList();
     final planned = all
-        .where((o) => o.remaining > 0 || day(o.bill.due).isAfter(today))
+        .where((o) => !o.done || day(o.bill.due).isAfter(today))
         .toList();
     final late = planned.where((o) => o.overdue(now)).toList();
     final days = <DateTime, List<Occurrence>>{};
     for (final o in planned) {
       if (!o.overdue(now)) (days[day(o.bill.due)] ??= []).add(o);
     }
-    final done = all.where((o) => o.remaining == 0).toList()
+    final done = all.where((o) => o.done).toList()
       ..sort((a, b) => b.bill.due.compareTo(a.bill.due));
     // Um item por cadastro: o próximo em aberto ou, sem ele, o último.
     final bySeries = <String, Occurrence>{};
     for (final o in all) {
       final current = bySeries[o.series.id];
-      if (current == null || current.remaining == 0) bySeries[o.series.id] = o;
+      if (current == null || current.done) bySeries[o.series.id] = o;
     }
     final names = bySeries.values.toList()
       ..sort((a, b) {

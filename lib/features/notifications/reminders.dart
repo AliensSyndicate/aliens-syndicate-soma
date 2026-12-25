@@ -81,7 +81,7 @@ class Reminders {
     final pending = <(DateTime, Occurrence)>[];
     for (final o in book.range(addDays(now, -1), addMonths(now, 14))) {
       final offset = o.bill.reminder;
-      if (offset == null || o.remaining == 0) continue;
+      if (offset == null || o.done) continue;
       final d = o.bill.due;
       final when = DateTime(d.year, d.month, d.day, 0, offset);
       if (when.isAfter(now)) pending.add((when, o));

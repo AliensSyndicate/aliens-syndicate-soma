@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,10 +6,13 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/money.dart';
+import '../shopping/cart.dart';
+import 'add_to_cart.dart';
 import 'calculations.dart';
 import 'copy.dart';
 import 'results.dart';
 import 'simulations.dart';
+import 'unit_comparison.dart';
 
 Map<Input, num> parseInputs(Map<Input, String> inputs) => {
   for (final e in inputs.entries)
@@ -47,9 +51,14 @@ class Calculators extends StatelessWidget {
   final ValueChanged<int> onMode;
   // Permite ao cabeçalho abrir o histórico do formulário.
   final GlobalKey<CalculatorFormState>? formKey;
+  final CartStore? carts;
+  // Ação do botão de carrinho no cabeçalho; nula enquanto não há resultado.
+  final ValueNotifier<VoidCallback?>? cartAction;
   const Calculators({
     super.key,
     this.formKey,
+    this.carts,
+    this.cartAction,
     required this.box,
     required this.currency,
     required this.mode,
@@ -71,11 +80,20 @@ class Calculators extends StatelessWidget {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) onMode(-1);
             },
-            child: CalculatorForm(
-              key: formKey ?? ValueKey((mode, currency, box.name)),
-              mode: mode,
-              repository: FinancingSimulationRepository(box, currency),
-            ),
+            child: mode == UnitComparison.mode
+                ? UnitComparison(
+                    key: ValueKey((mode, currency, box.name)),
+                    currency: currency,
+                    carts: carts,
+                    cartAction: cartAction,
+                  )
+                : CalculatorForm(
+                    key: formKey ?? ValueKey((mode, currency, box.name)),
+                    mode: mode,
+                    repository: FinancingSimulationRepository(box, currency),
+                    carts: carts,
+                    cartAction: cartAction,
+                  ),
           ),
   );
 }
@@ -99,6 +117,18 @@ class CalculatorListItem extends StatelessWidget {
     title: S.modes[index],
     description: Copy.descriptions[index],
     onTap: onTap,
+  );
+}
+
+class CalculatorCartButton extends StatelessWidget {
+  final ValueListenable<VoidCallback?> cartAction;
+  const CalculatorCartButton(this.cartAction, {super.key});
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: cartAction,
+    builder: (context, include, _) => include == null
+        ? const SizedBox.shrink()
+        : action(Copy.addToCart, Symbols.cart, include),
   );
 }
 
@@ -128,10 +158,14 @@ class CalculatorHistoryButton extends StatelessWidget {
 class CalculatorForm extends StatefulWidget {
   final int mode;
   final FinancingSimulationRepository repository;
+  final CartStore? carts;
+  final ValueNotifier<VoidCallback?>? cartAction;
   const CalculatorForm({
     super.key,
     required this.mode,
     required this.repository,
+    this.carts,
+    this.cartAction,
   });
   @override
   State<CalculatorForm> createState() => CalculatorFormState();
@@ -148,12 +182,14 @@ class CalculatorFormState extends State<CalculatorForm> {
   FinancingSimulation? selected;
   Financing? loan;
   Comparison? comparison;
+  // Valor esperado da promoção, exibido antes de haver preço promocional.
+  int? expected;
   bool get financing => widget.mode == 1;
   bool get promotion => widget.mode == 0;
   FinancingSimulationRepository get repository => widget.repository;
   String get currency => repository.currency;
   List<Input> get fields => switch (widget.mode) {
-    0 => [Input.unit, Input.count, Input.total, Input.offer],
+    0 => [Input.unit, Input.count, Input.offer],
     1 => [Input.principal, Input.payment, Input.count, Input.rate],
     _ => [Input.cash, Input.count, Input.payment, Input.total],
   };
@@ -181,9 +217,20 @@ class CalculatorFormState extends State<CalculatorForm> {
   }
 
   void calculate() {
+    _solve();
+    widget.cartAction?.value = widget.carts != null && offer != null
+        ? includeInCart
+        : null;
+  }
+
+  void includeInCart() =>
+      addToCart(context, widget.carts!, currency, offer!, Copy.discountItem);
+
+  void _solve() {
     invalid = false;
     loan = null;
     comparison = null;
+    expected = null;
     var values = <Input, num>{};
     try {
       values = parseInputs(manual);
@@ -191,6 +238,7 @@ class CalculatorFormState extends State<CalculatorForm> {
         loan = simulate(values);
       } else {
         comparison = compare(values, promotion: promotion);
+        if (promotion) expected = values[Input.total] as int?;
       }
     } on ArgumentError {
       invalid = true;
@@ -351,6 +399,19 @@ class CalculatorFormState extends State<CalculatorForm> {
     );
   }
 
+  /// Quantidade, preço unitário e total da promoção, se já der para saber.
+  CartOffer? get offer {
+    if (!promotion) return null;
+    final total = comparison?.alternative ?? expected;
+    if (total == null || total <= 0) return null;
+    final count = comparison?.count ?? int.tryParse(manual[Input.count] ?? '');
+    return (
+      quantity: count ?? 1,
+      price: count == null ? total : (total / count).round(),
+      total: total,
+    );
+  }
+
   Future<void> showHistory() async {
     FocusScope.of(context).unfocus();
     final item = await sheet<FinancingSimulation>(
@@ -431,6 +492,12 @@ class CalculatorFormState extends State<CalculatorForm> {
           financingResult(context, loan!, currency)
         else if (comparison != null)
           comparisonResult(context, comparison!, promotion, currency)
+        else if (expected != null)
+          onPanel(
+            panel(context, [
+              pair(Copy.fields[Input.total]!, money(expected!, currency)),
+            ]),
+          )
         else if (promotion)
           resultMessage(Copy.start, Copy.prompt),
         SaveButton(

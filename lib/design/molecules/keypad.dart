@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import 'inputs.dart';
 
 /// Teclado numérico do app. O valor usa sempre vírgula; [separator] é só o que aparece na tecla.
 class NumericKeypad extends StatelessWidget {
@@ -100,12 +101,8 @@ class KeypadField extends StatelessWidget {
       child: InputDecorator(
         isFocused: active,
         decoration: InputDecoration(
-          prefixIcon: prefix == null
-              ? null
-              : Padding(
-                  padding: Pad.input,
-                  child: Text(prefix!, style: Type.lead),
-                ),
+          prefixIcon: prefix == null ? null : currencyPrefix(prefix!),
+          prefixIconConstraints: const BoxConstraints(),
         ),
         child: Text(value, maxLines: 1, style: Type.input),
       ),

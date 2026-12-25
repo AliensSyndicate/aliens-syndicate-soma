@@ -163,7 +163,7 @@ class _EntryTileState extends State<_EntryTile> {
       today.day,
     ).difference(DateTime.utc(b.due.year, b.due.month, b.due.day)).inDays;
     final late = 'há $days ${days == 1 ? 'dia' : 'dias'}';
-    final statusLabel = widget.doneSeal != null && item.remaining == 0
+    final statusLabel = widget.doneSeal != null && item.done
         ? widget.doneSeal!
         : !overdue
         ? S.statuses[status.index]
@@ -249,7 +249,7 @@ class _EntryTileState extends State<_EntryTile> {
                         ),
                       if (!widget.registry &&
                           widget.doneSeal != null &&
-                          item.remaining == 0 &&
+                          item.done &&
                           early)
                         Seal(
                           b.income ? S.receivedEarly : S.paidEarly,
@@ -275,7 +275,7 @@ class _EntryTileState extends State<_EntryTile> {
   }
 
   Widget _check(BuildContext context, Color tone) {
-    final done = item.remaining == 0;
+    final done = item.done;
     final marked = stage != _Stage.idle;
     final filled = done && !marked;
     return Tooltip(

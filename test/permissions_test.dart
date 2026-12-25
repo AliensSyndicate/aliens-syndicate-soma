@@ -83,7 +83,9 @@ void main() {
     gateway = _FakeGateway();
     AppPermissions.gateway = gateway;
     ScanCamera.create = _FakeCamera.new;
-    store = Store(await Hive.openBox<String>('perm_store', bytes: Uint8List(0)));
+    store = Store(
+      await Hive.openBox<String>('perm_store', bytes: Uint8List(0)),
+    );
     carts = CartStore();
     cart = Cart('Mercado');
     await carts.save(cart);
@@ -210,35 +212,23 @@ void main() {
     await t.pumpAndSettle();
     expect(gateway.requested, isEmpty);
 
-    // Abre o seletor de lembrete e escolhe "No dia".
+    // Sem permissão, o sheet mostra só o aviso e o botão de permitir.
     final reminderField = find.text(S.reminder);
     await t.drag(find.byType(Scrollable).first, const Offset(0, -400));
     await t.pumpAndSettle();
     await t.tap(reminderField);
     await t.pumpAndSettle();
-    await t.tap(find.text(S.sameDay));
-    await t.pumpAndSettle();
-    await t.tap(find.text(S.confirm));
-    await t.pumpAndSettle();
-
-    // Abre o modal sheet de permissão de notificações.
-    expect(find.text(S.permissionNotificationsTitle), findsOneWidget);
-    await t.tap(find.text(S.notNow));
-    await t.pumpAndSettle();
+    expect(find.text(S.permissionNotificationsBody), findsOneWidget);
+    expect(find.text(S.sameDay), findsNothing);
     expect(gateway.requested, isEmpty);
-    expect(find.text(S.noReminder), findsOneWidget);
 
-    // Tenta novamente e permite.
-    await t.tap(find.text(S.reminder));
-    await t.pumpAndSettle();
-    await t.tap(find.text(S.sameDay));
-    await t.pumpAndSettle();
-    await t.tap(find.text(S.confirm));
-    await t.pumpAndSettle();
     await t.tap(find.text(S.allow));
     await t.pumpAndSettle();
-
     expect(gateway.requested, [AppPermission.notifications]);
+    await t.tap(find.text(S.sameDay));
+    await t.pumpAndSettle();
+    await t.tap(find.text(S.confirm));
+    await t.pumpAndSettle();
     expect(find.text(S.noReminder), findsNothing);
   });
 
@@ -249,9 +239,7 @@ void main() {
     addTearDown(view.reset);
 
     await t.pumpWidget(
-      SomaApp(
-        home: CartDetails(carts, store, cart.id, 'BRL'),
-      ),
+      SomaApp(home: CartDetails(carts, store, cart.id, 'BRL')),
     );
     await t.pumpAndSettle();
     expect(gateway.requested, isEmpty);

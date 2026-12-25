@@ -154,7 +154,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(CalculatorListItem), findsNWidgets(3));
+      expect(find.byType(CalculatorListItem), findsNWidgets(4));
       expect(find.byType(TextFormField), findsNothing);
       Future<void> tap(String text) async {
         final target = find.text(text);
@@ -183,9 +183,9 @@ void main() {
       await tap(S.modes[0]);
       await enter(0, '100');
       await enter(1, '10');
-      await enter(3, '900');
+      await enter(2, '900');
       expect(find.text(Copy.good), findsOneWidget);
-      await enter(3, '1100');
+      await enter(2, '1100');
       expect(find.text(Copy.bad), findsOneWidget);
       tester.testTextInput.hide();
       await tester.pumpAndSettle();
@@ -327,11 +327,11 @@ void main() {
     await tester.pumpAndSettle();
     await enter(0, '100');
     await enter(1, '10');
-    await enter(3, '900');
-    expect(formKey.currentState!.controllers[t]!.text, '10,00');
-    await enter(2, '1200');
-    expect(find.text(Copy.invalid), findsNothing);
-    expect(formKey.currentState!.controllers[u]!.text, '1,20');
+    expect(find.text(Copy.fields[t]!), findsOneWidget);
+    expect(formKey.currentState!.expected, 1000);
+    await enter(2, '900');
+    expect(find.byType(TextFormField), findsNWidgets(3));
+    expect(find.text(Copy.good), findsOneWidget);
 
     // À vista ou parcelado: editar total parcelado recalcula o valor da parcela.
     await tester.pumpWidget(
