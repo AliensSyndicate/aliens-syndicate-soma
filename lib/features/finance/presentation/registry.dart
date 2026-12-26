@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../design/organisms/card_preview.dart';
+import '../../../design/organisms/card_stack.dart';
 import '../../../design/ui.dart';
 import '../data/card_secret.dart';
 import '../data/catalog.dart';
@@ -28,6 +31,20 @@ bool _sameRecord(Json a, Json b) {
   if (idA != null && idB != null) return idA == idB;
   return a['name'] == b['name'];
 }
+
+/// Dados do cartão como aparecem na pilha.
+StackedCard stackedCard(
+  Json card,
+  String currency,
+  VoidCallback onTap, {
+  bool selected = false,
+}) => (
+  title: card['name'] as String? ?? '',
+  amount: card['limit'] is int ? money(card['limit'] as int, currency) : '',
+  brand: card['brand'] as String? ?? '',
+  onTap: onTap,
+  selected: selected,
+);
 
 /// Pede confirmação e exclui um cartão de crédito, enfileirando a remoção na nuvem.
 Future<bool> deleteCardRecord(
@@ -131,16 +148,13 @@ final _cvvInput = [
   LengthLimitingTextInputFormatter(4),
 ];
 
-Widget _copySuffix(BuildContext context, String Function() read) => action(
-  S.copy,
-  Symbols.copy,
-  () {
-    final text = read().trim();
-    if (text.isEmpty) return;
-    unawaited(Clipboard.setData(ClipboardData(text: text)));
-    message(context, S.copied, status: MessageStatus.success);
-  },
-);
+Widget _copySuffix(BuildContext context, String Function() read) =>
+    action(S.copy, Symbols.copy, () {
+      final text = read().trim();
+      if (text.isEmpty) return;
+      unawaited(Clipboard.setData(ClipboardData(text: text)));
+      message(context, S.copied, status: MessageStatus.success);
+    });
 
 /// Tela de cadastro e edição de cartão de crédito. Devolve o nome salvo.
 class NewCardPage extends StatefulWidget {
@@ -188,12 +202,30 @@ class _NewCardPageState extends State<NewCardPage> {
   final key = GlobalKey<FormState>();
   String? error;
   bool busy = false;
+  late final controllers = [
+    name,
+    bank,
+    brand,
+    limit,
+    expiry,
+    cvv,
+    number,
+    holder,
+    closing,
+    due,
+  ];
+  // Valores na abertura: Salvar só habilita quando algum deles mudar.
+  late final original = _values();
 
   bool get editing => widget.initial != null;
+  bool get changed => !listEquals(_values(), original);
+
+  List<String> _values() => [for (final c in controllers) c.text];
 
   @override
   void initState() {
     super.initState();
+    original;
     final sealed = widget.initial?['numberEnc'] as String?;
     if (sealed != null && sealed.isNotEmpty) {
       unawaited(_loadNumber(sealed));
@@ -208,7 +240,9 @@ class _NewCardPageState extends State<NewCardPage> {
     try {
       final plain = await CardSecret.open(sealed);
       if (mounted && number.text.isEmpty) {
-        number.text = _formatCardDigits(plain);
+        final text = _formatCardDigits(plain);
+        original[controllers.indexOf(number)] = text;
+        number.text = text;
       }
     } catch (_) {
       // Cartão sincronizado de outro aparelho pode usar outra chave local.
@@ -219,6 +253,7 @@ class _NewCardPageState extends State<NewCardPage> {
     try {
       final plain = await CardSecret.open(sealed);
       if (mounted && cvv.text.isEmpty) {
+        original[controllers.indexOf(cvv)] = plain;
         cvv.text = plain;
       }
     } catch (_) {}
@@ -226,18 +261,7 @@ class _NewCardPageState extends State<NewCardPage> {
 
   @override
   void dispose() {
-    for (final c in [
-      name,
-      bank,
-      brand,
-      limit,
-      expiry,
-      cvv,
-      number,
-      holder,
-      closing,
-      due,
-    ]) {
+    for (final c in controllers) {
       c.dispose();
     }
     super.dispose();
@@ -337,7 +361,11 @@ class _NewCardPageState extends State<NewCardPage> {
         spacing: Gap.s,
         children: [
           if (error != null) ErrorLabel(error!),
-          SaveButton(onPressed: busy ? null : save),
+          ListenableBuilder(
+            listenable: Listenable.merge(controllers),
+            builder: (context, _) =>
+                SaveButton(onPressed: busy || !changed ? null : save),
+          ),
           if (editing)
             boxAction(
               onPressed: busy ? null : remove,
@@ -349,6 +377,16 @@ class _NewCardPageState extends State<NewCardPage> {
       child: Form(
         key: key,
         child: stack([
+          CardPreview(
+            name: name,
+            holder: holder,
+            bank: bank,
+            number: number,
+            expiry: expiry,
+            brand: brand,
+            cvv: cvv,
+            last: widget.initial?['last'] as String?,
+          ),
           field(
             S.nickname,
             name,

@@ -113,6 +113,13 @@ abstract final class Symbols {
   ];
   static const calculations = [HugeIcons.strokeRoundedPercent, bank, wallet];
   static const filters = [planned, completed, everything];
-  static const tabs = [home, calendar, wallet, cart, tools],
-      categories = [home, bag, car, health, money, tag, bank, receipt];
+  static const tabs = [
+    'assets/menu/home.svg',
+    'assets/menu/calendario.svg',
+    'assets/menu/carteira.svg',
+    'assets/menu/carrinho.svg',
+    'assets/menu/calculadora.svg',
+    'assets/menu/mais.svg',
+  ];
+  static const categories = [home, bag, car, health, money, tag, bank, receipt];
 }

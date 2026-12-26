@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart'
 import 'package:flutter/material.dart';
 
 import '../../../app/permissions.dart';
+import '../../../design/organisms/card_stack.dart';
 import '../../../design/ui.dart';
 
 import 'package:file_picker/file_picker.dart';
@@ -401,6 +402,27 @@ class _EditorState extends State<Editor> {
     for (final c in widget.store.book.cards)
       c['name'] as String: c['name'] as String,
   };
+  Widget cardList(List<String> names, ValueChanged<String> pick) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Gap.m,
+    children: [
+      if (card.isNotEmpty && names.contains(''))
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Pill(S.noCard, selected: false, onPressed: () => pick('')),
+        ),
+      CardStack([
+        for (final c in widget.store.book.cards)
+          if (names.contains(c['name']))
+            stackedCard(
+              c,
+              currency,
+              () => pick(c['name'] as String),
+              selected: c['name'] == card,
+            ),
+      ]),
+    ],
+  );
   Map<String, String> get accountOptions => {
     '': S.noAccount,
     for (final a in widget.store.book.accounts)
@@ -477,7 +499,7 @@ class _EditorState extends State<Editor> {
             emptyText: S.noCard,
             searchHint: S.searchCards,
             onCreate: addCard,
-            pills: true,
+            builder: cardList,
             barrierColor: InkTone.movementScrim,
           ),
         if (accountMethods.contains(method))

@@ -81,6 +81,9 @@ class ChoiceField<T extends Object> extends StatelessWidget {
   /// Com este callback, o cabeçalho do sheet ganha o botão Criar.
   final VoidCallback? onCreate;
 
+  /// Desenha as opções filtradas no lugar das linhas e pílulas.
+  final Widget Function(List<T> keys, ValueChanged<T> pick)? builder;
+
   const ChoiceField(
     this.label,
     this.value,
@@ -95,6 +98,7 @@ class ChoiceField<T extends Object> extends StatelessWidget {
     this.emptyText,
     this.isRequired = false,
     this.onCreate,
+    this.builder,
     this.barrierColor = InkTone.scrim,
   });
 
@@ -277,7 +281,12 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                         group.key,
                         style: Type.body.copyWith(color: context.secondary),
                       ),
-                    if (pills)
+                    if (builder != null)
+                      builder!(
+                        group.value,
+                        (key) => Navigator.pop(sheetContext, key),
+                      )
+                    else if (pills)
                       Wrap(
                         spacing: Gap.s,
                         runSpacing: Gap.s,
@@ -290,8 +299,8 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                               onPressed: () => Navigator.pop(sheetContext, key),
                             ),
                         ],
-                      ),
-                    if (!pills)
+                      )
+                    else
                       Column(
                         spacing: Gap.s,
                         crossAxisAlignment: CrossAxisAlignment.stretch,

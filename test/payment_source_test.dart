@@ -123,6 +123,8 @@ void main() {
       await loadCatalog(institutionsAsset);
       await loadCatalog(brandsAsset);
     });
+    await t.ensureVisible(find.byKey(ValueKey(S.bank)));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(ValueKey(S.bank)));
     await t.pumpAndSettle();
     await t.enterText(
@@ -136,6 +138,8 @@ void main() {
     await t.tap(find.text('341 - Itaú Unibanco'));
     await t.pumpAndSettle();
     expect(find.text('341 - Itaú Unibanco'), findsOneWidget);
+    await t.ensureVisible(find.byKey(ValueKey(S.brand)));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(ValueKey(S.brand)));
     await t.pumpAndSettle();
     await t.enterText(

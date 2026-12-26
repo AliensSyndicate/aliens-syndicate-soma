@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../foundation.dart';
 
@@ -93,13 +94,7 @@ class TabBarMenu extends StatelessWidget {
             padding: EdgeInsets.zero,
             style: _tight,
             onPressed: index == 5 ? openSettings : () => onSelect(index),
-            icon: index == 5
-                ? const Icon(
-                    Icons.more_horiz_rounded,
-                    size: 24,
-                    color: InkTone.lilac,
-                  )
-                : Mark(Symbols.tabs[index], color: _colors[index], size: 24),
+            icon: SvgPicture.asset(Symbols.tabs[index], width: 28, height: 28),
           ),
         ),
       );

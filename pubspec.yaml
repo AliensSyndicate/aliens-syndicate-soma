@@ -1,7 +1,7 @@
 name: soma
 description: Calendário de Contas
 publish_to: none
-version: 0.1.0+9
+version: 1.0.0+10
 
 environment:
   sdk: ^3.13.3
@@ -55,9 +55,11 @@ flutter:
   assets:
     - assets/fonts/OFL-Nunito.txt
     - assets/datas/
+    - assets/brands/
     - assets/calculators/
     - assets/design/
     - assets/legal/
+    - assets/menu/
   fonts:
     - family: Nunito
       fonts:

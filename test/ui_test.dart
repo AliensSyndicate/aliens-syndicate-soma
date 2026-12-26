@@ -14,6 +14,7 @@ import 'package:soma/design/ui.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/dates.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:soma/features/shopping/cart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -354,7 +355,11 @@ void main() {
     expect(
       find.descendant(
         of: buttons.at(5),
-        matching: find.byIcon(Icons.more_horiz_rounded),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SvgPicture &&
+              (w.bytesLoader as SvgAssetLoader).assetName == Symbols.tabs[5],
+        ),
       ),
       findsOneWidget,
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design/organisms/card_stack.dart';
 import '../../design/ui.dart';
 import '../finance/data/store.dart';
 import '../finance/domain/ledger.dart';
@@ -114,6 +115,21 @@ class CreditCardsPage extends StatelessWidget {
                   final cards = store.book.cards;
                   if (cards.isEmpty) {
                     return const Center(child: EmptyState(message: S.noCard));
+                  }
+                  if (cards.length > 1) {
+                    return ListView(
+                      padding: Pad.page,
+                      children: [
+                        CardStack([
+                          for (final card in cards)
+                            stackedCard(
+                              card,
+                              currency,
+                              () => _openForm(context, card),
+                            ),
+                        ]),
+                      ],
+                    );
                   }
                   return ListView.builder(
                     padding: Pad.page,
