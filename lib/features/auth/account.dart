@@ -447,9 +447,11 @@ class Sync {
 
   /// Registros vivos na nuvem. Se não há nenhum registro, migra o livro antigo.
   Future<Map<String, String>> _remote() async {
-    final snap = await mine.get();
+    // Sem rede, o cache pode estar velho e apagaria o que foi salvo no aparelho.
+    const server = GetOptions(source: Source.server);
+    final snap = await mine.get(server);
     if (snap.docs.isEmpty) {
-      final legacy = (await legacyRef.get()).data()?['payload'] as String?;
+      final legacy = (await legacyRef.get(server)).data()?['payload'] as String?;
       if (legacy == null) return {};
       final parts = splitLedger(Ledger.decode(legacy));
       final batch = FirebaseFirestore.instance.batch();

@@ -169,6 +169,8 @@ void main() {
       expect(find.byType(EditableText), findsNothing);
       expect(find.byTooltip(S.settings), findsOneWidget);
       for (final title in S.modes) {
+        await t.ensureVisible(find.text(title));
+        await t.pumpAndSettle();
         await t.tap(find.text(title));
         await t.pumpAndSettle();
         expect(find.byType(EditableText), findsWidgets);
@@ -176,6 +178,8 @@ void main() {
         await t.pumpAndSettle();
         expect(find.byType(EditableText), findsNothing);
       }
+      await t.ensureVisible(find.text(S.modes.first));
+      await t.pumpAndSettle();
       await t.tap(find.text(S.modes.first));
       await t.pumpAndSettle();
       final first = find.byType(EditableText).first;

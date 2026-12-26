@@ -154,7 +154,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(CalculatorListItem), findsNWidgets(4));
+      expect(find.byType(CalculatorListItem), findsNWidgets(5));
       expect(find.byType(TextFormField), findsNothing);
       Future<void> tap(String text) async {
         final target = find.text(text);

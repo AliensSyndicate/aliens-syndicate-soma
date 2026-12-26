@@ -25,6 +25,7 @@ import '../features/home/search.dart';
 import '../features/shopping/cart.dart';
 import '../features/shopping/page.dart';
 import '../features/calculators/page.dart';
+import '../features/calculators/copy.dart';
 import '../features/auth/account.dart';
 import '../features/notifications/background_settle.dart';
 import '../features/settings/settings.dart';
@@ -283,6 +284,16 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
         currency: currency,
         mode: calculator,
         onMode: (i) => setState(() => calculation = i),
+        onEntry: (total) => edit(
+          Bill(
+            Copy.fuelEntry,
+            total,
+            day(DateTime.now()),
+            currency: currency,
+            category: Copy.fuelEntry,
+          ),
+          Frequency.once,
+        ),
         formKey: calculator < 0 ? null : calculatorForm(calculator),
       ),
     };
@@ -385,12 +396,9 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       return PopScope(canPop: false, child: SettingsPage(settingsPanel()));
     }
     final alerts = <Widget>[
-      if (store.status == SyncState.offline ||
-          store.status == SyncState.conflict)
+      if (store.status == SyncState.conflict)
         textAction(
-          onPressed: () => store.status == SyncState.conflict
-              ? resolve(context, widget.sync!)
-              : widget.sync?.run(),
+          onPressed: () => resolve(context, widget.sync!),
           title: S.sync[store.status.index],
           destructive: true,
         ),

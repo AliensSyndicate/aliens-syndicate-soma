@@ -157,7 +157,7 @@ void main() {
       Bill('Lembrete sem valor', 0, DateTime(2026, 12, 24)),
       frequency: Frequency.monthly,
     );
-    expect(closestBills(book, DateTime(2026, 12, 24), false), isEmpty);
+    expect(closestBills(book, DateTime(2026, 12, 24), false), hasLength(3));
     expect(closestBills(book, DateTime(2026, 12, 24), true), isEmpty);
   });
 }

@@ -7,6 +7,7 @@ abstract final class Copy {
     'Simule parcelas e descubra quanto você pagará de juros.',
     'Compare as formas de pagamento e descubra qual compensa mais.',
     'Descubra qual item sai mais barato por unidade.',
+    'Calcule o preço do litro, os litros ou o total.',
   ];
   static const fields = {
     Input.unit: 'Valor por unidade',
@@ -18,6 +19,11 @@ abstract final class Copy {
     Input.principal: 'Valor financiado',
     Input.rate: 'Taxa de juros (%)',
   };
+  static const unitPrice = 'Valor unitário',
+      finalPrice = 'Valor final',
+      addToEntries = 'Adicionar aos lançamentos',
+      fuelEntry = 'Combustível',
+      fuelPrompt = 'Preencha dois campos e o terceiro é calculado.';
   static const addToCart = 'Incluir no carrinho',
       discountItem = 'Item com desconto',
       noCarts = 'Nenhum carrinho cadastrado',

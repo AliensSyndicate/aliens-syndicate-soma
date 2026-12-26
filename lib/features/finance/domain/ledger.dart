@@ -404,17 +404,102 @@ class Ledger {
     _unchanged(item).history.remove(item.index);
   }
 
+  /// Leva a todas as ocorrências só os campos alterados em [item].
+  /// As já quitadas mantêm o valor pago.
+  void _changeAll(Series s, Occurrence item, Bill after) {
+    final before = item.bill;
+    if (s.history.isNotEmpty &&
+        (after.currency != before.currency || after.income != before.income)) {
+      throw ArgumentError();
+    }
+    final number = RegExp(r' · \d+/\d+$');
+    T pick<T>(T old, T next, T current) => old == next ? current : next;
+    DateTime dated(int i, DateTime current) {
+      if (after.due == before.due) return current;
+      if (s.frequency != Frequency.weekdays &&
+          s.frequency != Frequency.weekends) {
+        return s.frequency.at(
+          after.due,
+          i - item.index,
+          every: s.every,
+          unit: s.unit,
+        );
+      }
+      final days = DateTime.utc(after.due.year, after.due.month, after.due.day)
+          .difference(
+            DateTime.utc(before.due.year, before.due.month, before.due.day),
+          )
+          .inDays;
+      return addDays(current, days);
+    }
+
+    Bill merged(int i, Bill b, int amount) => Bill(
+      after.name == before.name
+          ? b.name
+          : '${after.name.replaceFirst(number, '')}'
+                '${number.stringMatch(b.name) ?? ''}',
+      amount,
+      dated(i, b.due),
+      income: pick(before.income, after.income, b.income),
+      currency: pick(before.currency, after.currency, b.currency),
+      category: pick(before.category, after.category, b.category),
+      bank: pick(before.bank, after.bank, b.bank),
+      method: pick(before.method, after.method, b.method),
+      card: pick(before.card, after.card, b.card),
+      account: pick(before.account, after.account, b.account),
+      description: pick(before.description, after.description, b.description),
+      notes: pick(before.notes, after.notes, b.notes),
+      attachments: pick(before.attachments, after.attachments, b.attachments),
+      reminder: pick(before.reminder, after.reminder, b.reminder),
+    );
+
+    int amountOf(int i, Bill b) {
+      if (after.amount == before.amount) return b.amount;
+      if (i == item.index) return after.amount;
+      final current = s.at(i);
+      if (current != null && current.done) return b.amount;
+      if (current != null && current.paid > after.amount) throw ArgumentError();
+      return after.amount;
+    }
+
+    final exceptions = <int, Bill?>{
+      for (final i in {...s.exceptions.keys, ...s.history.keys, item.index})
+        i: switch (s.at(i)?.bill) {
+          null => null,
+          final b => merged(i, b, amountOf(i, b)),
+        },
+    };
+    final position = series.indexOf(s);
+    series[position] = Series(
+      merged(
+        0,
+        s.base,
+        after.amount == before.amount ? s.base.amount : after.amount,
+      ),
+      id: s.id,
+      frequency: s.frequency,
+      every: s.every,
+      unit: s.unit,
+      end: s.end,
+      exceptions: exceptions,
+      history: s.history,
+    );
+  }
+
   void change(Occurrence item, Scope scope, Bill? replacement) {
     final s = _unchanged(item);
     final i = item.index;
     replacement?.validate();
     if (replacement != null) {
-      if (scope == Scope.all ||
-          (item.paid > 0 &&
-              (replacement.amount < item.paid ||
-                  replacement.currency != item.bill.currency ||
-                  replacement.income != item.bill.income))) {
+      if (item.paid > 0 &&
+          (replacement.amount < item.paid ||
+              replacement.currency != item.bill.currency ||
+              replacement.income != item.bill.income)) {
         throw ArgumentError();
+      }
+      if (scope == Scope.all) {
+        _changeAll(s, item, replacement);
+        return;
       }
       if (scope == Scope.current) {
         s.exceptions[i] = replacement;

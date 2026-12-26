@@ -400,7 +400,7 @@ abstract final class S {
       priceHint = 'Último preço sugerido. Confira antes de adicionar.',
       invalidQuantity = 'Informe uma quantidade positiva com até três casas decimais.',
       emptyCart = 'Adicione o primeiro produto.',
-      modes = ['Desconto', 'Juros e Financiamentos', 'À Vista ou Parcelado', 'Comparativo'],
+      modes = ['Desconto', 'Juros e Financiamentos', 'À Vista ou Parcelado', 'Comparativo', 'Combustível'],
       units = ['Unidade', 'Quilo', 'Litro'],
       unit = 'Unidade de comparação',
       pack = 'Conteúdo por embalagem',

@@ -259,9 +259,9 @@ class _EditorState extends State<Editor> {
     book.change(target, scope, bill);
     if (!item.done && settled) {
       // Em "esta e futuras", a ocorrência passa a ser a primeira da série nova.
-      final saved = scope == Scope.current
-          ? book.occurrence(item.id)!
-          : book.series.last.at(0)!;
+      final saved = scope == Scope.future
+          ? book.series.last.at(0)!
+          : book.occurrence(item.id)!;
       book.pay(saved, saved.remaining, DateTime.now());
     }
   }
@@ -801,9 +801,7 @@ Future<Scope?> chooseScope(
         runSpacing: Gap.s,
         children: [
           for (final s in Scope.values)
-            if (deletion ||
-                s == Scope.current ||
-                s == Scope.future && o.series.end == null)
+            if (deletion || s != Scope.future || o.series.end == null)
               Pill(
                 S.scope[s.index],
                 selected: false,

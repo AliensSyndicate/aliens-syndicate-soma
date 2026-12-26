@@ -10,6 +10,7 @@ import '../shopping/cart.dart';
 import 'add_to_cart.dart';
 import 'calculations.dart';
 import 'copy.dart';
+import 'fuel.dart';
 import 'results.dart';
 import 'simulations.dart';
 import 'unit_comparison.dart';
@@ -54,11 +55,14 @@ class Calculators extends StatelessWidget {
   final CartStore? carts;
   // Ação do botão de carrinho no cabeçalho; nula enquanto não há resultado.
   final ValueNotifier<VoidCallback?>? cartAction;
+  // Abre um lançamento já com o valor calculado.
+  final ValueChanged<int>? onEntry;
   const Calculators({
     super.key,
     this.formKey,
     this.carts,
     this.cartAction,
+    this.onEntry,
     required this.box,
     required this.currency,
     required this.mode,
@@ -69,7 +73,6 @@ class Calculators extends StatelessWidget {
     data: cartTheme(context, InkTone.lime),
     child: mode < 0
         ? Column(
-            spacing: Gap.l,
             children: [
               for (final index in S.modes.asMap().keys)
                 CalculatorListItem(index: index, onTap: () => onMode(index)),
@@ -80,7 +83,13 @@ class Calculators extends StatelessWidget {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) onMode(-1);
             },
-            child: mode == UnitComparison.mode
+            child: mode == FuelCalculator.mode
+                ? FuelCalculator(
+                    key: ValueKey((mode, currency, box.name)),
+                    currency: currency,
+                    onEntry: onEntry,
+                  )
+                : mode == UnitComparison.mode
                 ? UnitComparison(
                     key: ValueKey((mode, currency, box.name)),
                     currency: currency,
@@ -107,16 +116,37 @@ class CalculatorListItem extends StatelessWidget {
     required this.onTap,
   });
   @override
-  Widget build(BuildContext context) => ArtCard(
-    art: SvgPicture.asset(
-      Symbols.calculatorMarks[index],
-      width: Dim.calculatorArt,
-      height: Dim.calculatorArt,
-      excludeFromSemantics: true,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: RowCard(
+      first: index == 0,
+      last: index == S.modes.length - 1,
+      onTap: onTap,
+      child: Row(
+        spacing: Gap.xl,
+        children: [
+          SvgPicture.asset(
+            Symbols.calculatorMarks[index],
+            width: Dim.calculatorArt,
+            height: Dim.calculatorArt,
+            excludeFromSemantics: true,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Gap.s,
+              children: [
+                Text(S.modes[index], style: Type.lead),
+                Text(
+                  Copy.descriptions[index],
+                  style: Type.body.copyWith(color: context.secondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
-    title: S.modes[index],
-    description: Copy.descriptions[index],
-    onTap: onTap,
   );
 }
 

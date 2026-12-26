@@ -162,3 +162,23 @@ Financing? simulate(Map<Input, num> values) {
   });
   return Financing(principal, payment, count, rate, total);
 }
+
+enum Fuel { price, quantity, total }
+
+/// Calcula o campo [missing] a partir dos outros dois: preço e total em
+/// centavos, quantidade em milésimos. Null se faltar dado ou passar do limite.
+int? solveFuel(Fuel missing, {int? price, int? quantity, int? total}) {
+  int? divide(int? value, int scale, int? by) =>
+      value == null || by == null || by <= 0
+      ? null
+      : (value * scale / by).round();
+  final result = switch (missing) {
+    Fuel.price => divide(total, 1000, quantity),
+    Fuel.quantity => divide(total, 1000, price),
+    Fuel.total =>
+      price == null || quantity == null
+          ? null
+          : (price * (quantity / 1000)).round(),
+  };
+  return result == null || result > maxCents ? null : result;
+}
