@@ -14,6 +14,7 @@ import 'form.dart';
 import 'label/label_review.dart';
 import 'label/measurement.dart';
 import 'label/scanned_product.dart';
+import 'receipt/receipt_capture.dart';
 import 'receipt/receipt_draft.dart';
 import 'receipt/receipt_model.dart';
 import 'receipt/receipt_review.dart';
@@ -25,12 +26,15 @@ class CartDetails extends StatefulWidget {
   final CartStore carts;
   final Store store;
   final String id, currency;
+  // Nota fotografada na criação do carrinho, ainda por conferir.
+  final ReceiptScan? scan;
   const CartDetails(
     this.carts,
     this.store,
     this.id,
     this.currency, {
     super.key,
+    this.scan,
   });
   @override
   State<CartDetails> createState() => _CartDetailsState();
@@ -69,6 +73,11 @@ class _CartDetailsState extends State<CartDetails> {
     super.initState();
     synced = cart;
     carts.addListener(changed);
+    if (widget.scan case final scan?) {
+      // O nome escolhido pelo usuário vale mais que o da nota.
+      if (cart.name != S.cartReceiptName) receiptStore.text = cart.name;
+      WidgetsBinding.instance.addPostFrameCallback((_) => receive(scan));
+    }
   }
 
   @override
@@ -216,12 +225,22 @@ class _CartDetailsState extends State<CartDetails> {
       receiptDate.text = shortDate(receipt.date!);
     }
     setState(() => draft = current);
+    bar.currentState?.close();
     if (current.incomplete) {
       message(context, S.receiptUnread, status: MessageStatus.info);
     }
   }
 
   void refresh() => setState(() {});
+
+  // Nota fotografada volta à câmera de foto; a de QR Code, à aba de leitura.
+  Future<void> retake() async {
+    final photo = draft?.photographed ?? false;
+    discard();
+    if (!photo) return bar.currentState?.openReceipt();
+    final scan = await captureReceipt(bar.currentContext!);
+    if (scan != null && mounted) receive(scan);
+  }
 
   void discard() {
     final old = draft;
@@ -247,7 +266,8 @@ class _CartDetailsState extends State<CartDetails> {
       }
       next = next.withItems([
         ...next.items,
-        for (final item in receipt.items) item.toCartLine(),
+        for (final (i, item) in receipt.items.indexed)
+          item.toCartLine(S.itemNumber(cart.items.length + i + 1)),
       ]);
       return next.discounted(
         next.discount + ReceiptValidationService.check(receipt).discount,
@@ -325,6 +345,7 @@ class _CartDetailsState extends State<CartDetails> {
         for (final item in cart.items)
           if (!pending.contains(item.id)) item,
       ]);
+      final empty = cart.items.isEmpty && draft == null;
       final summary = Align(
         alignment: Alignment.centerLeft,
         child: CartSummary(counted, widget.currency),
@@ -341,10 +362,7 @@ class _CartDetailsState extends State<CartDetails> {
               confirm: confirming || draft!.receipt.items.isEmpty
                   ? null
                   : confirmReceipt,
-              retake: () {
-                discard();
-                bar.currentState?.openReceipt();
-              },
+              retake: retake,
               discard: discard,
             );
       return PopScope(
@@ -387,7 +405,7 @@ class _CartDetailsState extends State<CartDetails> {
                             context,
                             widget.carts,
                             widget.currency,
-                            cart,
+                            cart: cart,
                           ),
                         ),
                         action(
@@ -400,43 +418,40 @@ class _CartDetailsState extends State<CartDetails> {
                   ),
                   if (pinned) Padding(padding: Pad.page, child: summary),
                   Expanded(
-                    child: cart.items.isEmpty && draft == null
-                        ? ResultsView(
-                            header: pinned
-                                ? null
-                                : Padding(padding: Pad.page, child: summary),
-                          )
-                        : ListView.builder(
-                            controller: scroll,
-                            padding: Pad.page,
-                            itemCount: cart.items.length + 1 + review.length,
-                            itemBuilder: (context, index) {
-                              if (index > cart.items.length) {
-                                return review[index - cart.items.length - 1];
-                              }
-                              if (index == 0) {
-                                return pinned
-                                    ? const SizedBox.shrink()
-                                    : summary;
-                              }
-                              final line = cart.items[index - 1];
-                              final zeroed = pending.contains(line.id);
-                              return CartItemLine(
-                                key: ValueKey(line.id),
-                                name: line.name,
-                                quantity:
-                                    '${zeroed ? 0 : line.quantity} ${line.unit?.toLowerCase() ?? (line.weight ? S.kg : S.un)}',
-                                unit: money(line.price, widget.currency),
-                                total: money(
-                                  zeroed ? 0 : line.subtotal,
-                                  widget.currency,
-                                ),
-                                pending: zeroed,
-                                decrease: () => decrease(line),
-                                increase: () => increase(line),
-                              );
-                            },
+                    child: ListView.builder(
+                      controller: scroll,
+                      padding: Pad.page,
+                      itemCount: empty
+                          ? 2
+                          : cart.items.length + 1 + review.length,
+                      itemBuilder: (context, index) {
+                        if (empty && index == 1) {
+                          return const CartEmptyLine();
+                        }
+                        if (index > cart.items.length) {
+                          return review[index - cart.items.length - 1];
+                        }
+                        if (index == 0) {
+                          return pinned ? const SizedBox.shrink() : summary;
+                        }
+                        final line = cart.items[index - 1];
+                        final zeroed = pending.contains(line.id);
+                        return CartItemLine(
+                          key: ValueKey(line.id),
+                          name: line.name,
+                          quantity:
+                              '${zeroed ? 0 : line.quantity} ${line.unit?.toLowerCase() ?? (line.weight ? S.kg : S.un)}',
+                          unit: money(line.price, widget.currency),
+                          total: money(
+                            zeroed ? 0 : line.subtotal,
+                            widget.currency,
                           ),
+                          pending: zeroed,
+                          decrease: () => decrease(line),
+                          increase: () => increase(line),
+                        );
+                      },
+                    ),
                   ),
                   ConstrainedBox(
                     constraints: BoxConstraints(
@@ -454,6 +469,7 @@ class _CartDetailsState extends State<CartDetails> {
                           key: bar,
                           itemCount: cart.items.length,
                           onReceipt: receive,
+                          closed: widget.scan != null,
                         ),
                       ),
                     ),
@@ -496,10 +512,8 @@ class CartSummary extends StatelessWidget {
         ReceiptLine(S.total, money(cart.total, currency)),
         ReceiptLine(S.totalUnits, '${cart.quantity}'),
         const DashedLine(),
-        if (cart.items.isNotEmpty) ...[
-          const CartColumnTitles(),
-          const DashedLine(),
-        ],
+        const CartColumnTitles(),
+        const DashedLine(),
       ],
     );
   }
@@ -511,6 +525,7 @@ class ProductBar extends StatefulWidget {
   final Future<bool> Function(CartLine) submit;
   final int itemCount;
   final ValueChanged<ReceiptScan>? onReceipt;
+  final bool closed;
   const ProductBar(
     this.carts,
     this.currency,
@@ -518,6 +533,7 @@ class ProductBar extends StatefulWidget {
     super.key,
     required this.itemCount,
     this.onReceipt,
+    this.closed = false,
   });
   @override
   State<ProductBar> createState() => _ProductBarState();
@@ -535,7 +551,7 @@ class _ProductBarState extends State<ProductBar> {
   ScannedProduct? label;
   String contents = '';
   MeasureUnit unit = MeasureUnit.un;
-  _Mode? mode = _Mode.manual;
+  late _Mode? mode = widget.closed ? null : _Mode.manual;
   ProductCode? code;
   bool weight = false, saving = false, askingPermission = false;
   // Aba da câmera que preencheu o manual e para onde voltar depois.
@@ -574,6 +590,9 @@ class _ProductBarState extends State<ProductBar> {
       origin = null;
     });
   }
+
+  // Deixa a lista da nota inteira à vista.
+  void close() => setState(() => mode = null);
 
   void openReceipt() {
     if (mode != _Mode.scan) select(_Mode.scan);
@@ -934,11 +953,7 @@ class _ProductBarState extends State<ProductBar> {
             padding: Pad.tile.copyWith(top: 0, bottom: mode == null ? 0 : null),
             child: FilterTabs(
               underline: mode != null,
-              labels: const [
-                S.cartManual,
-                S.cartScan,
-                S.cartLabel,
-              ],
+              labels: const [S.cartManual, S.cartScan, S.cartLabel],
               index: mode?.index ?? -1,
               onChanged: (i) => select(_Mode.values[i]),
             ),

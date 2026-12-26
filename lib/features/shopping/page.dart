@@ -6,6 +6,7 @@ import '../finance/domain/money.dart';
 import 'cart.dart';
 import 'details.dart';
 import 'form.dart';
+import 'receipt/receipt_model.dart';
 import 'row.dart';
 
 class Shopping extends StatefulWidget {
@@ -20,22 +21,33 @@ class Shopping extends StatefulWidget {
 class ShoppingState extends State<Shopping> {
   String? selected;
   Cart? get current => widget.carts.find(selected);
-  Future<void> selectCart(String id) async {
+  Future<void> selectCart(String id, [ReceiptScan? scan]) async {
     final nav = Navigator.of(context);
     nav.popUntil((route) => route.isFirst);
     selected = id;
     await nav.push(
       MaterialPageRoute(
-        builder: (_) =>
-            CartDetails(widget.carts, widget.store, id, widget.currency),
+        builder: (_) => CartDetails(
+          widget.carts,
+          widget.store,
+          id,
+          widget.currency,
+          scan: scan,
+        ),
       ),
     );
     if (selected == id) selected = null;
   }
 
   Future<void> create() async {
-    final cart = await editCart(context, widget.carts, widget.currency);
-    if (mounted && cart != null) await selectCart(cart.id);
+    ReceiptScan? scan;
+    final cart = await editCart(
+      context,
+      widget.carts,
+      widget.currency,
+      onReceipt: (value) => scan = value,
+    );
+    if (mounted && cart != null) await selectCart(cart.id, scan);
   }
 
   @override

@@ -15,14 +15,14 @@ class _Row {
 /// Interpreta as linhas reconhecidas numa nota fiscal ou cupom.
 abstract final class ReceiptParserService {
   static const _units =
-      'UNID|UND|UN|KGS|KG|GR|G|LTA|LT|L|ML|CXA|CX|PCT|PC|PÇ|FD|DZ|PAR|PT|BDJ|BD|BJ|SC|GFA|GF|FR|EMB|KIT|RL|MT|M';
+      'UNID|UNI|UND|UN|UH|UM|KGS|KG|GR|G|LTA|LT|L|ML|CXA|CX|PCT|PC|PÇ|FD|DZ|PAR|PT|BDJ|BD|BJ|SC|GFA|GF|FR|EMB|KIT|RL|MT|M2|M3|M';
   static const _amount = r'(?:\d{1,3}(?:[.,]\d{3})+|\d{1,7})';
   static const _money = '$_amount[.,]\\d{2}(?![\\d%]|[.,]\\d)';
-  static const _price = '$_amount[.,]\\d{2,3}(?![\\d%]|[.,]\\d)';
+  static const _price = '$_amount[.,]\\d{2,4}(?![\\d%]|[.,]\\d)';
   static const _quantity = r'(?<![\d.,])(\d{1,4}(?:[.,]\d{1,4})?)';
 
   static final _times = RegExp(
-    '$_quantity\\s*(?:($_units)\\b\\.?)?\\s*[X*×]\\s*(?:($_units)\\b\\.?\\s*)?'
+    '$_quantity\\s*(?:($_units|[A-WYZ]{2,4})\\b\\.?)?\\s*[X*×]\\s*(?:($_units)\\b\\.?\\s*)?'
     '(?:R\\\$\\s*)?($_price)(?:\\s*=?\\s*(?:R\\\$\\s*)?($_money))?\\s*\$',
   );
   static final _columns = RegExp(
@@ -44,6 +44,16 @@ abstract final class ReceiptParserService {
   static final _footer = RegExp(
     r'^\W*(SUB\s?-?\s?TOTAL|TOTAL\b|VALOR (TOTAL|A PAGAR|PAGO)|VL\.? TOTAL|'
     r'QTD\.?E?\.? (TOTAL )?DE ITENS|QUANTIDADE TOTAL|FORMAS? DE PAGAMENTO)',
+  );
+  // Rodapé como o OCR costuma errar ("Valor tatml", "Tartao"); só vale depois dos itens.
+  static final _payment = RegExp(
+    r'^\W*(VAL\w{0,3}\W+(A\s+)?(T\w{0,2}[AM]L|T[OA]T|PAG|PEG)|\w{0,3}TD\w?\.?\s+T\w{0,2}TAL|'
+    r'F[OE]RMA\b|[CT]ARTAO|DINHEIRO|CREDITO|DEBITO|PIX\b|PROCON|TRIBUT)|'
+    r'T[EO]TAL [DO0][EF]\b|DE PA[GD]AMENTO',
+  );
+  // "2 UN x 0,00" mal lido: é quantidade, não nome.
+  static final _brokenCount = RegExp(
+    r'^\s*(\d{1,3})\s*(?:UN|UH|UM|EN|LM|N|KG)\b[\s\d.,XF*$]*$',
   );
   static final _discount = RegExp(
     r'^\W*(VL\.? |VALOR )?DESC(ONTO|ONTOS|\.|\b)',
@@ -181,8 +191,21 @@ abstract final class ReceiptParserService {
     final digits = value.replaceAll(RegExp(r'[^\d]'), '');
     final decimals = value.length - value.lastIndexOf(RegExp(r'[.,]')) - 1;
     final number = int.parse(digits);
-    return decimals == 3 ? (number + 5) ~/ 10 : number;
+    return switch (decimals) {
+      4 => (number + 50) ~/ 100,
+      3 => (number + 5) ~/ 10,
+      _ => number,
+    };
   }
+
+  static int _exact(String value) {
+    final digits = int.parse(value.replaceAll(RegExp(r'[^\d]'), ''));
+    final decimals = value.length - value.lastIndexOf(RegExp(r'[.,]')) - 1;
+    return digits * const {2: 100, 3: 10, 4: 1}[decimals]!;
+  }
+
+  static int _exactTimes(int units, int exact) =>
+      (units * exact + 50000) ~/ 100000;
 
   static int? _units1000(String value) {
     final parts = value.replaceAll(',', '.').split('.');
@@ -196,7 +219,7 @@ abstract final class ReceiptParserService {
 
   static String? _unit(String? value) => switch (value) {
     null => null,
-    'UND' || 'UNID' => 'UN',
+    'UND' || 'UNID' || 'UNI' || 'UH' || 'UM' => 'UN',
     'KGS' => 'KG',
     'GR' => 'G',
     'LT' => 'L',
@@ -207,9 +230,52 @@ abstract final class ReceiptParserService {
 
   static int _times1000(int units, int price) => (units * price + 500) ~/ 1000;
 
+  static bool _isCode(String word) =>
+      word.length >= 6 &&
+      RegExp(r'[\dOoQD]').allMatches(word).length >= word.length * .7 &&
+      RegExp(r'\d').allMatches(word).length >= 3;
+
+  static ({int? sequence, String? code, String? barcode}) _source(String raw) {
+    final m = RegExp(r'^\s*(?:(\d{1,3})(?=\s))?\s*(?:(\d{4,14})(?=\s|$))?')
+        .firstMatch(raw)!;
+    final number = m[2];
+    final barcode = number != null && isGtin(number);
+    return (
+      sequence: m[1] == null ? null : int.parse(m[1]!),
+      code: barcode ? null : number,
+      barcode: barcode ? number : null,
+    );
+  }
+
+  /// Confere tamanho e dígito verificador de um código de barras.
+  static bool isGtin(String value) {
+    if (!const [8, 12, 13, 14].contains(value.length) ||
+        value.startsWith('00000')) {
+      return false;
+    }
+    var sum = 0;
+    for (var i = 0; i < value.length - 1; i++) {
+      sum += int.parse(value[value.length - 2 - i]) * (i.isEven ? 3 : 1);
+    }
+    return (10 - sum % 10) % 10 == int.parse(value[value.length - 1]);
+  }
+
+  // Devolve o trecho original que corresponde ao nome já limpo.
+  static String _description(String raw, String name) {
+    final start = raw.toLowerCase().indexOf(name.toLowerCase());
+    return start < 0 ? name : raw.substring(start, start + name.length);
+  }
+
   static String? _name(String raw) {
     var name = raw
         .replaceFirst(_code, '')
+        // Códigos longos, mesmo com zeros lidos como letra O.
+        .split(' ')
+        .where((word) => !_isCode(word))
+        .join(' ')
+        .replaceFirst(RegExp(r'^\W*[COco0]\d{1,2}\b'), '')
+        // Resto de "2 UN X" que sobrou no fim.
+        .replaceFirst(RegExp(r'\s+\d{1,3}\s+[A-Za-z]{1,3}(\s+\S)?\s*$'), '')
         .replaceAll(RegExp(r'^[\s\-*.:#|]+|[\s\-*.:=|]+$'), '')
         .replaceFirst(RegExp(r'\s*R\$$'), '')
         .trim();
@@ -341,6 +407,8 @@ abstract final class ReceiptParserService {
       required String? unit,
       required int? unitPrice,
       required int? printed,
+      int? exact,
+      Set<String> calculated = const {},
     }) {
       var name = _name(own);
       var key = index;
@@ -353,12 +421,17 @@ abstract final class ReceiptParserService {
       drop();
       final computed = units == null || unitPrice == null
           ? null
-          : _times1000(units, unitPrice);
+          : exact == null
+          ? _times1000(units, unitPrice)
+          : _exactTimes(units, exact);
+      final source = _source(rows[key].raw);
       final value = printed ?? computed;
-      if (name == null || units == null || value == null) {
+      if (units == null || value == null) {
         unread++;
         return;
       }
+      // Sem nome legível o valor entra assim mesmo, para o usuário completar.
+      name ??= '';
       items.add(
         ReceiptItemModel(
           key: key,
@@ -366,7 +439,17 @@ abstract final class ReceiptParserService {
           units: units,
           unit: unit ?? 'UN',
           unitPrice: unitPrice,
+          exactPrice: exact,
           total: value,
+          grossAmount: value,
+          description: name.isEmpty ? null : _description(rows[key].raw, name),
+          sequence: source.sequence,
+          code: source.code,
+          barcode: source.barcode,
+          calculated: {
+            ...calculated,
+            if (printed == null) ...{'grossAmount', 'netAmount'},
+          },
           doubts: {
             if (printed == null) ReceiptField.total,
             // Arredondar ou truncar o centavo é normal.
@@ -392,7 +475,8 @@ abstract final class ReceiptParserService {
         simple = false;
         continue;
       }
-      if (_footer.hasMatch(text) && (items.isNotEmpty || last != null)) {
+      if (_footer.hasMatch(text) && (items.isNotEmpty || last != null) ||
+          _payment.hasMatch(text) && items.isNotEmpty) {
         footer = true;
       }
       if (_discount.hasMatch(text) || (footer && text.contains('DESCONTO'))) {
@@ -410,9 +494,15 @@ abstract final class ReceiptParserService {
               ? item.total
               : _times1000(item.units, item.unitPrice!);
           // Se o impresso já é líquido, não desconta de novo.
-          if ((item.total - (gross - value)).abs() > 1 && item.total >= value) {
-            items.last = item.copyWith(total: item.total - value);
-          }
+          final net =
+              (item.total - (gross - value)).abs() > 1 && item.total >= value
+              ? item.total - value
+              : item.total;
+          items.last = item.copyWith(
+            total: net,
+            discount: value,
+            grossAmount: net + value,
+          );
         }
         continue;
       }
@@ -423,7 +513,7 @@ abstract final class ReceiptParserService {
             ? -1
             : RegExp(r'^\W*SUB').hasMatch(text)
             ? 0
-            : RegExp(r'^\W*(VALOR|VL\.?) TOTAL').hasMatch(text)
+            : RegExp(r'^\W*(VAL\w{0,3}|VL\.?) T[OA]').hasMatch(text)
             ? 1
             : RegExp(r'^\W*TOTAL\b').hasMatch(text)
             ? 2
@@ -475,6 +565,13 @@ abstract final class ReceiptParserService {
             unitPrice: price,
             total: item.total,
             doubts: item.doubts,
+            description: item.description,
+            sequence: item.sequence,
+            code: item.code,
+            barcode: item.barcode,
+            grossAmount: item.grossAmount,
+            discount: item.discount,
+            exactPrice: _exact(detail[times ? 4 : 3]!),
           );
         } else {
           add(
@@ -483,6 +580,7 @@ abstract final class ReceiptParserService {
             units: units,
             unit: unit,
             unitPrice: price,
+            exact: _exact(detail[times ? 4 : 3]!),
             printed: printed,
           );
         }
@@ -495,6 +593,17 @@ abstract final class ReceiptParserService {
         var own = row.raw.substring(0, min(end.start, row.raw.length));
         final value = _cents(end[2]!);
         final printedPrice = end[1] == null ? null : _cents(end[1]!);
+        // A soma dos itens impressa de novo é o total, mesmo com o rótulo ilegível.
+        if (items.length > 1 &&
+            value > 0 &&
+            value == items.fold(0, (sum, item) => sum + item.total)) {
+          total = value;
+          totalRank = 1;
+          footer = true;
+          continue;
+        }
+        final broken = _brokenCount.firstMatch(LabelParser.normalize(own));
+        if (broken != null) own = '';
         if (_name(own) == null && pending.isEmpty) {
           // Total sozinho abaixo da linha de quantidade.
           if (items.isNotEmpty &&
@@ -504,12 +613,16 @@ abstract final class ReceiptParserService {
               total: value,
               doubts: {...item.doubts}..remove(ReceiptField.total),
             );
+            continue;
           }
-          continue;
+          // Valor solto não é produto, a menos que venha com o código dele.
+          if (value == 0 || !_code.hasMatch(own)) continue;
         }
-        final count = _leadingCount.firstMatch(text);
+        final count = broken ?? _leadingCount.firstMatch(text);
         var units = 1000;
-        if (count != null && _units1000(count[1]!) != null) {
+        if (broken != null) {
+          units = _units1000(broken[1]!) ?? 1000;
+        } else if (count != null && _units1000(count[1]!) != null) {
           units = _units1000(count[1]!)!;
           own = own.substring(min(count.end, own.length));
         }
@@ -521,6 +634,10 @@ abstract final class ReceiptParserService {
           unit: null,
           unitPrice: printedPrice ?? (value * 1000 + units ~/ 2) ~/ units,
           printed: value,
+          calculated: {
+            if (count == null) 'quantity',
+            if (printedPrice == null) 'unitPrice',
+          },
         );
         simple = items.length > before && count == null;
         continue;

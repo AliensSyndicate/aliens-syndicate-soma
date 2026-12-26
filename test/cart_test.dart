@@ -17,6 +17,7 @@ import 'package:soma/features/shopping/label/measurement.dart';
 import 'package:soma/features/shopping/label/scanned_product.dart';
 import 'package:soma/features/shopping/receipt/receipt_model.dart';
 import 'package:soma/features/shopping/receipt/receipt_qr_service.dart';
+import 'package:soma/features/shopping/row.dart';
 import 'package:soma/features/shopping/scan_camera.dart';
 import 'package:soma/features/shopping/scanner.dart';
 import 'package:soma/features/shopping/page.dart';
@@ -233,7 +234,7 @@ void main() {
       await tap(t, find.text(S.create.toUpperCase()));
       await t.enterText(input(S.cartName), name);
       await tap(t, find.text(S.save));
-      expect(find.text(S.emptyState), findsOneWidget);
+      expect(find.byType(CartEmptyLine), findsOneWidget);
       expect(find.text(S.initialBudget), findsNothing);
       if (name == 'Mercado') {
         await letters(t, 'Leite');
@@ -488,6 +489,31 @@ void main() {
     expect(added!.units, 1000);
     expect(find.text(S.checkLabel), findsNothing);
     expect(find.byType(CartScanner), findsOneWidget);
+  });
+  testWidgets('Novo carrinho a partir da foto da nota', (t) async {
+    final camera = Camera()
+      ..receipt = ReceiptScan('foto', const [
+        LabelLine('ARROZ 5KG 24,90', 0, 0, 200, 20),
+      ]);
+    ScanCamera.create = () => camera;
+    await t.pumpWidget(
+      SomaApp(
+        home: Scaffold(body: Shopping(carts, store, currency: 'BRL')),
+      ),
+    );
+    await t.pumpAndSettle();
+    await tap(t, find.text(S.create.toUpperCase()));
+    await tap(t, find.text(S.addReceipt));
+    await tap(t, find.byTooltip(S.fromGallery));
+    expect(find.text(S.receiptReview), findsOneWidget);
+    expect(find.text(S.insertItem), findsNothing);
+    await t.scrollUntilVisible(
+      find.text('Arroz 5kg'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Arroz 5kg'), findsOneWidget);
+    expect(carts.carts.where((c) => c.name == S.cartReceiptName), hasLength(1));
   });
   testWidgets('Nota preenche a lista e só grava após confirmar', (t) async {
     await carts.save(cart.withItems([]));

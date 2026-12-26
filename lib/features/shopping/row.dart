@@ -111,6 +111,21 @@ class CartColumnTitles extends StatelessWidget {
   );
 }
 
+/// Linha do carrinho sem produtos: um traço em cada coluna.
+class CartEmptyLine extends StatelessWidget {
+  const CartEmptyLine({super.key});
+  Widget get dash => const AppText('—', style: Type.itemLabel, muted: true);
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: Pad.listItem,
+    child: CartColumns(
+      unit: dash,
+      total: dash,
+      quantity: Center(child: dash),
+    ),
+  );
+}
+
 class CartItemLine extends StatelessWidget {
   final String name, quantity, unit, total;
   final VoidCallback decrease, increase;

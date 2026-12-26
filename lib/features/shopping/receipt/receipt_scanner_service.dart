@@ -2,11 +2,13 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
+import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 import 'package:image/image.dart' as img;
 
 import 'receipt_model.dart';
 import 'receipt_ocr_service.dart';
 import 'receipt_parser_service.dart';
+import 'receipt_qr_service.dart';
 import 'receipt_validation_service.dart';
 
 typedef _Prepared = ({String path, String fingerprint, bool blurred});
@@ -88,11 +90,33 @@ class ReceiptScannerService {
           }
         }
       }
-      return ReceiptScan(photo.fingerprint, lines, blurred: photo.blurred);
+      return ReceiptScan(
+        photo.fingerprint,
+        lines,
+        blurred: photo.blurred,
+        qrCode: await _qr(photo.path),
+      );
     } finally {
       for (final file in [photo.path, enhanced].nonNulls) {
         await File(file).delete();
       }
+    }
+  }
+
+  // O QR é opcional: se não for lido, o texto da nota continua valendo.
+  static Future<String?> _qr(String path) async {
+    final scanner = BarcodeScanner(formats: [BarcodeFormat.qrCode]);
+    try {
+      final codes = await scanner.processImage(InputImage.fromFilePath(path));
+      return codes
+          .map((code) => code.rawValue)
+          .nonNulls
+          .where(ReceiptQrService.isReceiptQr)
+          .firstOrNull;
+    } catch (_) {
+      return null;
+    } finally {
+      await scanner.close();
     }
   }
 

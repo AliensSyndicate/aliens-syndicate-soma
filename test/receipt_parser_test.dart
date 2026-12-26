@@ -113,6 +113,77 @@ SABOR CHOCOLATE 130G
     expect(item.total, 600);
   });
 
+  test('Valor sem nome legível entra para o usuário completar', () {
+    final receipt = read('''
+ITEM COD DESCRICAO QTD UN VL UNIT VL ITEM
+001 7891000100103
+1,0 UN X 10,39 10,39
+TOTAL 10,39
+''');
+    final item = receipt.items.single;
+    expect(summary(item), ['', 1000, 'UN', 1039, 1039]);
+    expect(item.doubts, contains(ReceiptField.name));
+    expect(item.toCartLine('Item 1').name, 'Item 1');
+  });
+
+  test('NFC-e de mercado com tributo entre parênteses', () {
+    final receipt = read('''
+# CODIGO DESCRICAO QTDE UN VL UNIT VL TOTAL
+001 00012345 PAO DE FORMA 1,000 un x 9,29 (2,36) 9,29
+002 00012346 TOMATE 1,330 kg x 12,49 (4,34) 16,61
+Qtde. total de itens 2
+''');
+    expect(receipt.items.map(summary), [
+      ['Pao De Forma', 1000, 'UN', 929, 929],
+      ['Tomate', 1330, 'KG', 1249, 1661],
+    ]);
+  });
+
+  test('NFC-e de restaurante com itens sem cobrança', () {
+    final receipt = read('''
+# Código Descrição Qtde Un Valor unit. Valor total
+001 00000000000105 GRELHADO DE CARNE
+2 UN X 45,90 91,80
+002 00000000000076 FEIJAO
+2 UN x 0,00 0,00
+003 00000000000107 GRELHADO DE FRANGO
+1 UH X 30,90 30,90
+Qtde. total de itens 003
+Valor total R\$ 122,70
+''');
+    expect(receipt.items.map(summary), [
+      ['Grelhado De Carne', 2000, 'UN', 4590, 9180],
+      ['Feijao', 2000, 'UN', 0, 0],
+      ['Grelhado De Frango', 1000, 'UN', 3090, 3090],
+    ]);
+    expect(ReceiptValidationService.check(receipt).diverges, isFalse);
+  });
+
+  test('Total mal lido e repetido não vira item', () {
+    final receipt = read('''
+001 00000000000105 GRELHADO DE CARNE
+2 UN X 45,90 91,80
+C02 O0000000000107 FILE DE FRANGO
+1 UN X 30,90 30,90
+Utte. total de ltavo
+Valor tatml R\$ 122,70
+VALOR PEG R\$ 122,70
+Tartao le Crédito 122,70
+122,70
+''');
+    expect(receipt.items.map((i) => i.name), [
+      'Grelhado De Carne',
+      'File De Frango',
+    ]);
+    expect(receipt.total, 12270);
+  });
+
+  test('Soma repetida sem rótulo legível é o total', () {
+    final receipt = read('ARROZ 10,00\nFEIJAO 5,00\nXPTO 15,00\n15,00');
+    expect(receipt.items.map((i) => i.total), [1000, 500]);
+    expect(receipt.total, 1500);
+  });
+
   test('Produtos repetidos continuam separados', () {
     final receipt = read('PAO FRANCES 2,00\nPAO FRANCES 2,00');
     expect(receipt.items, hasLength(2));

@@ -63,12 +63,20 @@ class CartScanner extends StatefulWidget {
 
   /// Presente somente na aba da nota fiscal.
   final ValueChanged<ReceiptScan>? onReceipt;
+
+  /// Fotografa a nota inteira em vez de procurar códigos.
+  final bool photo;
+
+  /// Falso quando a câmera não foi permitida; resta a galeria.
+  final bool allowed;
   const CartScanner({
     super.key,
     required this.onRead,
     required this.onLabel,
     required this.labels,
     this.onReceipt,
+    this.photo = false,
+    this.allowed = true,
   });
   @override
   State<CartScanner> createState() => _CartScannerState();
@@ -87,7 +95,11 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    start();
+    if (widget.allowed) {
+      start();
+    } else {
+      error = S.cameraDenied;
+    }
   }
 
   @override
@@ -100,7 +112,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      if (!ready) start();
+      if (!ready && widget.allowed) start();
     } else if (state == AppLifecycleState.inactive && ready) {
       setState(() => ready = torch = false);
       camera.stop();
@@ -133,7 +145,8 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
   bool get current => mounted && ModalRoute.of(context)?.isCurrent == true;
 
   void detect(List<Barcode> codes) {
-    if (widget.labels || busy || codes.isEmpty || !current) return;
+    if (widget.labels || widget.photo || busy || codes.isEmpty || !current)
+      return;
     if (receipt && _detectReceiptQr(codes)) return;
     // Com vários códigos à vista, vale o primeiro que for de produto.
     final barcode = codes.firstWhere(
@@ -222,7 +235,7 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: Dim.scannerHeight,
+    height: widget.photo ? Dim.receiptHeight : Dim.scannerHeight,
     width: double.infinity,
     child: ScanWindow(
       preview: error != null
@@ -233,13 +246,26 @@ class _CartScannerState extends State<CartScanner> with WidgetsBindingObserver {
       busy: busy,
       torch: torch,
       onTorch: ready && !busy ? toggleTorch : null,
-      captureLabel: widget.labels ? S.capture : null,
-      captureGlyph: Symbols.tag,
+      captureLabel: widget.photo
+          ? S.takePhoto
+          : widget.labels
+          ? S.capture
+          : null,
+      captureGlyph: widget.photo ? Symbols.receipt : Symbols.tag,
+      framed: widget.photo,
       busyText: !widget.labels && receipt ? S.readingReceipt : null,
-      onGallery: !busy && widget.labels
+      onGallery: busy
+          ? null
+          : widget.photo
+          ? () => readReceipt(camera.pickReceipt)
+          : widget.labels
           ? () => label(camera.pickLabel)
           : null,
-      onCapture: ready && !busy && widget.labels
+      onCapture: !ready || busy
+          ? null
+          : widget.photo
+          ? () => readReceipt(camera.readReceipt)
+          : widget.labels
           ? () => label(() => camera.readLabel(window))
           : null,
     ),

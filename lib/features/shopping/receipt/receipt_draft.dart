@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'receipt_document.dart';
 import 'receipt_model.dart';
 import 'receipt_parser_service.dart';
 
@@ -15,6 +16,12 @@ class ReceiptDraft extends ChangeNotifier {
   String? _store;
   DateTime? _date;
   bool blurred = false;
+  bool photographed = false;
+  String? _qrCode;
+
+  /// Dados completos da leitura, no formato de intercâmbio.
+  Map<String, dynamic> get document =>
+      ReceiptDocument.build(_rows, receipt, qrCode: _qrCode);
 
   /// Acrescenta uma nota lida; a mesma nota é ignorada.
   bool add(ReceiptScan scan) {
@@ -25,6 +32,8 @@ class ReceiptDraft extends ChangeNotifier {
       notifyListeners();
       return true;
     }
+    photographed = true;
+    _qrCode ??= scan.qrCode;
     _rows = ReceiptParserService.mergeParts(
       _rows,
       ReceiptParserService.assembleRows(scan.lines),

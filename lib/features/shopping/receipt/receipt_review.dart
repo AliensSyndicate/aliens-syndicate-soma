@@ -37,6 +37,7 @@ List<Widget> receiptReview(
     stack([
       heading(S.receiptReview),
       if (draft.incomplete) const ErrorLabel(S.receiptUnread),
+      const AppText(S.receiptEditHint, style: Type.small, muted: true),
       field(S.storeName, store, onChanged: draft.rename),
       field(
         S.purchaseDate,
@@ -51,10 +52,10 @@ List<Widget> receiptReview(
         const AppText(S.receiptKeepsName, style: Type.small, muted: true),
     ]),
     const SizedBox(height: Gap.m),
-    for (final item in receipt.items)
+    for (final (i, item) in receipt.items.indexed)
       CartItemLine(
         key: ValueKey('receipt-${item.key}'),
-        name: item.name,
+        name: item.name.isEmpty ? S.itemNumber(i + 1) : item.name,
         quantity:
             '${CartLine('-', 1, 0, milli: item.units).quantity} ${(item.unit ?? S.un).toLowerCase()}',
         unit: money(item.price, currency),
