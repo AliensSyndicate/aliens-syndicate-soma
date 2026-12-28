@@ -4,6 +4,7 @@ import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
 import '../finance/domain/money.dart';
+import 'categories.dart';
 
 /// Lançamentos do período [start, end) agrupados por vencimento, com totais e busca.
 class Resumo extends StatefulWidget {
@@ -11,6 +12,8 @@ class Resumo extends StatefulWidget {
   final DateTime start, end;
   final String currency;
   final ValueChanged<Occurrence> onOpen;
+  final Widget navigation;
+  final VoidCallback onCategories;
   const Resumo(
     this.book,
     this.start,
@@ -18,6 +21,8 @@ class Resumo extends StatefulWidget {
     this.currency,
     this.onOpen, {
     super.key,
+    required this.navigation,
+    required this.onCategories,
   });
 
   @override
@@ -63,6 +68,7 @@ class _ResumoState extends State<Resumo> {
       }
     }
     final balance = entered - left;
+    final categories = expensesByCategory(rows);
     final query = controller.text.trim().toLowerCase();
     final groups = <DateTime, List<Occurrence>>{};
     for (final item in rows) {
@@ -78,40 +84,49 @@ class _ResumoState extends State<Resumo> {
         }
         return b.compareTo(a);
       });
-    if (rows.isEmpty) return const EmptyState();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Gap.m,
       children: [
-        Column(
-          spacing: Gap.s,
-          children: [
-            Row(
-              spacing: Gap.s,
-              children: [
-                _StatCard(S.incomes, money(entered, currency), context.success),
-                _StatCard(S.expenses, money(left, currency), context.error),
-              ],
-            ),
-            Row(
-              spacing: Gap.s,
-              children: [
-                _StatCard(
-                  S.balanceShort,
-                  money(balance, currency),
-                  context.ink,
-                ),
-                _StatCard(S.monthEntries, '${rows.length}', context.ink),
-              ],
-            ),
-          ],
-        ),
         SearchField(
           hint: S.globalSearch,
           controller: controller,
           onChanged: (_) => setState(() {}),
         ),
-        if (groups.isEmpty)
+        widget.navigation,
+        if (rows.isNotEmpty)
+          Column(
+            spacing: Gap.s,
+            children: [
+              Row(
+                spacing: Gap.s,
+                children: [
+                  _StatCard(
+                    S.incomes,
+                    money(entered, currency),
+                    context.success,
+                  ),
+                  _StatCard(S.expenses, money(left, currency), context.error),
+                ],
+              ),
+              Row(
+                spacing: Gap.s,
+                children: [
+                  _StatCard(
+                    S.balanceShort,
+                    money(balance, currency),
+                    context.ink,
+                  ),
+                  _StatCard(S.monthEntries, '${rows.length}', context.ink),
+                ],
+              ),
+            ],
+          ),
+        if (categories.isNotEmpty)
+          CategorySummary(categories, currency, widget.onCategories),
+        if (rows.isEmpty)
+          const EmptyState()
+        else if (groups.isEmpty)
           Center(child: label(context, S.empty))
         else
           for (final date in dates) ...[
@@ -126,7 +141,7 @@ class _ResumoState extends State<Resumo> {
                     first: index == 0,
                     last: index == groups[date]!.length - 1,
                     onTap: () => widget.onOpen(item),
-                    child: _ResumoRow(item, today),
+                    child: ResumoRow(item, today),
                   ),
               ],
             ),
@@ -222,10 +237,12 @@ class _StatCard extends StatelessWidget {
   );
 }
 
-class _ResumoRow extends StatelessWidget {
+class ResumoRow extends StatelessWidget {
   final Occurrence item;
   final DateTime today;
-  const _ResumoRow(this.item, this.today);
+  // Fora da lista agrupada por dia, a linha mostra o próprio vencimento.
+  final bool showDate;
+  const ResumoRow(this.item, this.today, {super.key, this.showDate = false});
 
   @override
   Widget build(BuildContext context) {
@@ -267,6 +284,7 @@ class _ResumoRow extends StatelessWidget {
               IconSeal(Symbols.installment, context.secondary, S.installment)
             else if (item.series.frequency != Frequency.once)
               IconSeal(Symbols.repeat, context.secondary, S.recurring),
+            if (showDate) Seal(relativeDate(b.due, today), context.secondary),
             Seal(
               S.statuses[(overdue ? Status.overdue : status).index],
               overdue ? context.error : context.secondary,

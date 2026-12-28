@@ -8,9 +8,7 @@ Widget primary(
   Glyph? glyph,
   bool accent = false,
 }) => FilledButton(
-  style: accent
-      ? FilledButton.styleFrom(backgroundColor: InkTone.lilac)
-      : null,
+  style: accent ? FilledButton.styleFrom(backgroundColor: InkTone.lilac) : null,
   onPressed: onTap,
   child: Row(
     mainAxisSize: MainAxisSize.min,

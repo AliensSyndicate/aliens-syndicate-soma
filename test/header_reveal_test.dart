@@ -22,16 +22,18 @@ void main() {
   });
   tearDown(() async => Hive.close());
 
-  testWidgets('Calendário mostra a grade e o cabeçalho ao rolar', (t) async {
+  testWidgets('Calendário não tem abas e mantém a busca ao trocar de mês', (
+    t,
+  ) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[1]));
     await t.pumpAndSettle();
     expect(find.byType(FilterTabs), findsNothing);
-    expect(find.byType(CalendarCell), findsWidgets);
+    expect(find.byType(SearchField), findsOneWidget);
     await t.tap(find.byTooltip(S.next));
     await t.pumpAndSettle();
-    expect(find.byType(CalendarCell), findsWidgets);
+    expect(find.byType(SearchField), findsOneWidget);
   });
 
   testWidgets('Rolagem vertical não reconstrói o conteúdo da aba', (t) async {

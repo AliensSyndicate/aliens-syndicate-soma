@@ -451,7 +451,8 @@ class Sync {
     const server = GetOptions(source: Source.server);
     final snap = await mine.get(server);
     if (snap.docs.isEmpty) {
-      final legacy = (await legacyRef.get(server)).data()?['payload'] as String?;
+      final legacy =
+          (await legacyRef.get(server)).data()?['payload'] as String?;
       if (legacy == null) return {};
       final parts = splitLedger(Ledger.decode(legacy));
       final batch = FirebaseFirestore.instance.batch();

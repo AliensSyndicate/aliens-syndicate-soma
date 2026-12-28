@@ -233,8 +233,10 @@ abstract final class ReceiptQrService {
       if (cells.length < 6) continue;
       final name = _cleanProductName(cells[1].text);
       if (name.isEmpty ||
-          RegExp(r'^(descri[çc][ãa]o|produto)$', caseSensitive: false)
-              .hasMatch(name)) {
+          RegExp(
+            r'^(descri[çc][ãa]o|produto)$',
+            caseSensitive: false,
+          ).hasMatch(name)) {
         continue;
       }
       final units = _parseMilli(cells[2].text);
@@ -287,10 +289,7 @@ abstract final class ReceiptQrService {
         fullText,
         r'Valor\s+a\s+pagar[^0-9]{0,20}(\d[\d.,]*)',
       );
-      subtotal = _matchMoney(
-        fullText,
-        r'Valor\s+total[^0-9]{0,20}(\d[\d.,]*)',
-      );
+      subtotal = _matchMoney(fullText, r'Valor\s+total[^0-9]{0,20}(\d[\d.,]*)');
       if (discount == 0) {
         discount =
             _matchMoney(fullText, r'Descontos?[^0-9]{0,20}(\d[\d.,]*)') ?? 0;

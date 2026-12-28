@@ -134,7 +134,11 @@ const expenseGroups = <CategoryGroup>[
   (
     'Financeiro',
     [
-      ('Cartão de crédito', HugeIcons.strokeRoundedCreditCard, Color(0xFF70B8DB)),
+      (
+        'Cartão de crédito',
+        HugeIcons.strokeRoundedCreditCard,
+        Color(0xFF70B8DB),
+      ),
       ('Contabilidade', HugeIcons.strokeRoundedFile01, Color(0xFF8EDB70)),
       ('Empréstimos', HugeIcons.strokeRoundedHandCoins, Color(0xFF70DBAB)),
       ('Financiamentos', HugeIcons.strokeRoundedMoney03, Color(0xFFCA70DB)),
@@ -151,7 +155,11 @@ const expenseGroups = <CategoryGroup>[
       ('Presentes', HugeIcons.strokeRoundedGift, Color(0xFF9070DB)),
       ('Doações', HugeIcons.strokeRoundedHeart, Color(0xFF70DBB0)),
       ('Seguros', HugeIcons.strokeRoundedShieldCheck, Color(0xFFCF70DB)),
-      ('Outros', HugeIcons.strokeRoundedMoreHorizontalCircle01, Color(0xFF94A3B8)),
+      (
+        'Outros',
+        HugeIcons.strokeRoundedMoreHorizontalCircle01,
+        Color(0xFF94A3B8),
+      ),
     ],
   ),
 ];

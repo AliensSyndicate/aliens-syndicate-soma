@@ -88,8 +88,6 @@ class Calendar extends StatelessWidget {
   // Toque num dia da grade; sem ele, as setas e o botão Hoje usam onSelect.
   final ValueChanged<DateTime>? onPick;
   final int mode;
-  // A navegação de período fica fora da grade, no topo da aba.
-  final bool showHeader;
   // Dias escolhidos, do primeiro ao último (inclusive); nulo = nenhum destacado.
   final DateTime? from, to;
   // O botão Hoje fica dentro da grade só na tela Início.
@@ -102,7 +100,6 @@ class Calendar extends StatelessWidget {
     this.onPick,
     super.key,
     this.mode = 2,
-    this.showHeader = true,
     this.from,
     this.to,
     this.showToday = true,
@@ -200,42 +197,41 @@ class Calendar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showHeader)
-            Row(
-              children: [
-                action(
-                  S.previous,
-                  Symbols.prev,
-                  () => onSelect(moveDate(selected, mode, -1)),
-                ),
-                Expanded(
-                  child: InkWell(
-                    enableFeedback: false,
-                    onTap: onPick != null
-                        ? null
-                        : () async {
-                            final date = await pickDate(context, selected);
-                            if (date != null) onSelect(date);
-                          },
-                    child: Text(
-                      mode == 0
-                          ? shortDate(selected)
-                          : DateFormat(
-                              "MMMM 'de' yyyy",
-                              'pt_BR',
-                            ).format(selected),
-                      textAlign: TextAlign.center,
-                      style: Type.body.copyWith(fontWeight: Weight.bold),
-                    ),
+          Row(
+            children: [
+              action(
+                S.previous,
+                Symbols.prev,
+                () => onSelect(moveDate(selected, mode, -1)),
+              ),
+              Expanded(
+                child: InkWell(
+                  enableFeedback: false,
+                  onTap: onPick != null
+                      ? null
+                      : () async {
+                          final date = await pickDate(context, selected);
+                          if (date != null) onSelect(date);
+                        },
+                  child: Text(
+                    mode == 0
+                        ? shortDate(selected)
+                        : DateFormat(
+                            "MMMM 'de' yyyy",
+                            'pt_BR',
+                          ).format(selected),
+                    textAlign: TextAlign.center,
+                    style: Type.body.copyWith(fontWeight: Weight.bold),
                   ),
                 ),
-                action(
-                  S.next,
-                  Symbols.next,
-                  () => onSelect(moveDate(selected, mode, 1)),
-                ),
-              ],
-            ),
+              ),
+              action(
+                S.next,
+                Symbols.next,
+                () => onSelect(moveDate(selected, mode, 1)),
+              ),
+            ],
+          ),
           if (mode != 0) ...[
             Row(
               children: [

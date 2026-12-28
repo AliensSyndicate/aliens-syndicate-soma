@@ -123,11 +123,7 @@ class DevicePermissions implements PermissionGateway {
   }
 }
 
-typedef _PermissionCopy = ({
-  String title,
-  String body,
-  String blocked,
-});
+typedef _PermissionCopy = ({String title, String body, String blocked});
 
 abstract final class AppPermissions {
   static PermissionGateway gateway = const DevicePermissions();

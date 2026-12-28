@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:soma/features/home/balance.dart';
 import 'package:soma/features/shopping/page.dart';
-import 'package:soma/features/calendar/calendar.dart';
 import 'package:soma/features/calculators/page.dart';
 import 'package:flutter/services.dart';
 
@@ -83,9 +82,10 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('08/02/2026'));
     await t.pumpAndSettle();
-    final calendar = t.widget<Calendar>(find.byType(Calendar));
-    expect(calendar.selected, DateTime(2026, 2, 8));
-    expect(calendar.from, calendar.selected);
+    expect(
+      t.widget<Text>(find.byKey(const ValueKey('periodo'))).data,
+      relativeDate(DateTime(2026, 2, 8), DateTime.now()),
+    );
   });
 
   testWidgets('Busca abre uma simulação salva pelo nome', (t) async {

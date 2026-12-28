@@ -9,6 +9,8 @@ import 'package:soma/design/ui.dart';
 import 'package:soma/features/calendar/calendar.dart';
 import 'package:soma/features/finance/data/store.dart';
 import 'package:soma/features/finance/domain/money.dart';
+import 'package:soma/features/finance/presentation/editor.dart';
+import 'package:soma/features/statement/categories.dart';
 import 'package:soma/features/statement/statement.dart';
 import 'package:soma/main.dart';
 
@@ -37,35 +39,35 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Future<void> tapDay(WidgetTester t, int d) async {
-    await t.tap(find.text('$d').first);
+  Future<void> pickDays(WidgetTester t, int from, int to) async {
+    await t.tap(find.byKey(const ValueKey('periodo')));
+    await t.pumpAndSettle();
+    final grid = find.byType(Calendar);
+    for (final d in [from, to]) {
+      await t.tap(find.descendant(of: grid, matching: find.text('$d')));
+      await t.pumpAndSettle();
+    }
+    await t.ensureVisible(find.text(S.confirm));
+    await t.tap(find.text(S.confirm));
     await t.pumpAndSettle();
   }
 
-  testWidgets('Mês mostra despesas em vermelho e receitas em verde', (t) async {
-    await openCalendar(t);
-    expect(find.text(compactMoney(185000, 'BRL')), findsWidgets);
-    expect(find.text(compactMoney(620000, 'BRL')), findsWidgets);
-    expect(find.text(compactMoney(5000, 'USD')), findsNothing);
-  });
-
-  testWidgets('Espaço entre nav, calendário, cards e busca é o mesmo', (
-    t,
-  ) async {
+  testWidgets('Busca, navegação, cards e categorias nessa ordem', (t) async {
     await openCalendar(t);
     Rect card(String title) => t.getRect(
       find
           .ancestor(of: find.text(title), matching: find.byType(Container))
           .first,
     );
-    final nav = t.getRect(find.byType(PeriodNav));
-    final calendar = t.getRect(find.byType(Calendar));
-    final cardsTop = card(S.incomes).top;
-    final cardsBottom = card(S.balanceShort).bottom;
+    expect(find.byType(Calendar), findsNothing);
     final search = t.getRect(find.byType(SearchField));
-    final gap = calendar.top - nav.bottom;
-    expect(cardsTop - calendar.bottom, closeTo(gap, 0.01));
-    expect(search.top - cardsBottom, closeTo(gap, 0.01));
+    final nav = t.getRect(find.byType(PeriodNav));
+    final gap = nav.top - search.bottom;
+    expect(card(S.incomes).top - nav.bottom, closeTo(gap, 0.01));
+    expect(
+      t.getRect(find.byType(CategorySummary)).top - card(S.balanceShort).bottom,
+      closeTo(gap, 0.01),
+    );
   });
 
   testWidgets(
@@ -76,7 +78,7 @@ void main() {
           t.widget<Text>(find.byKey(const ValueKey('periodo'))).data!;
       final today = DateTime(now.year, now.month, now.day);
       expect(title(), DateFormat("MMMM 'de' yyyy", 'pt_BR').format(now));
-      await tapDay(t, 10);
+      await pickDays(t, 10, 10);
       expect(title(), relativeDate(DateTime(now.year, now.month, 10), today));
       await t.tap(find.byTooltip(S.next));
       await t.pumpAndSettle();
@@ -89,7 +91,7 @@ void main() {
   testWidgets('Calendário é uma tela só, sem abas', (t) async {
     await openCalendar(t);
     expect(find.byType(FilterTabs), findsNothing);
-    expect(find.byType(CalendarCell), findsWidgets);
+    expect(find.byType(CalendarCell), findsNothing);
     expect(find.byType(RowCard), findsWidgets);
   });
 
@@ -171,19 +173,18 @@ void main() {
     expect(find.text(current), findsOneWidget);
   });
 
-  testWidgets('Tocar num dia da grade filtra a lista para ele', (t) async {
+  testWidgets('Escolher um dia filtra a lista para ele', (t) async {
     await openCalendar(t);
-    await tapDay(t, 10);
+    await pickDays(t, 10, 10);
     expect(find.text('Aluguel'), findsWidgets);
     expect(find.text('Energia'), findsNothing);
   });
 
   testWidgets(
-    'Dois toques escolhem um período e navegar volta ao mês inteiro',
+    'Período escolhido filtra a lista e navegar volta ao mês inteiro',
     (t) async {
       await openCalendar(t);
-      await tapDay(t, 10);
-      await tapDay(t, 12);
+      await pickDays(t, 10, 12);
       expect(find.text('Aluguel'), findsWidgets);
       expect(find.text('Energia'), findsWidgets);
       expect(find.text('Cartão fatura'), findsNothing);
@@ -197,7 +198,7 @@ void main() {
 
   testWidgets('Dia sem lançamento mostra estado vazio', (t) async {
     await openCalendar(t);
-    await tapDay(t, 1);
+    await pickDays(t, 1, 1);
     expect(find.byType(EmptyState), findsWidgets);
   });
 
@@ -211,8 +212,65 @@ void main() {
     expect(find.text(date(17)), findsNothing);
     expect(find.text(money(84500, 'BRL')), findsOneWidget);
     expect(find.text('Dentista'), findsOneWidget);
-    expect(find.text('Saúde'), findsOneWidget);
+    expect(find.text('Saúde'), findsWidgets);
     expect(find.text('Conta em dólar'), findsNothing);
     expect(find.textContaining('Saldo '), findsNothing);
+  });
+
+  testWidgets('Gastos abre as categorias e cada uma abre o detalhe', (t) async {
+    await openCalendar(t);
+    await pickDays(t, 10, 15);
+    final summary = find.byType(CategorySummary);
+    await t.ensureVisible(summary);
+    await t.pumpAndSettle();
+    await t.tap(summary);
+    await t.pumpAndSettle();
+    final page = find.byType(ExpensesPage);
+    Finder inPage(String text) =>
+        find.descendant(of: page, matching: find.text(text));
+    expect(inPage('Gastos'), findsOne);
+    expect(inPage('Saúde'), findsNothing);
+    expect(
+      t.getTopLeft(inPage('Aluguel')).dy,
+      lessThan(t.getTopLeft(inPage('Mercado')).dy),
+    );
+    await t.tap(inPage('Mercado'));
+    await t.pumpAndSettle();
+    final detail = find.byType(CategoryDetail);
+    expect(
+      find.descendant(of: detail, matching: find.byType(RowCard)),
+      findsOne,
+    );
+    expect(
+      find.descendant(
+        of: detail,
+        matching: find.text('${money(50000, 'BRL')} / ${money(84500, 'BRL')}'),
+      ),
+      findsOne,
+    );
+    await t.tap(find.descendant(of: detail, matching: find.byType(RowCard)));
+    await t.pumpAndSettle();
+    expect(find.byType(Editor), findsNothing);
+    await t.tap(find.byTooltip(S.close));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.close));
+    await t.pumpAndSettle();
+    expect(page, findsNothing);
+  });
+
+  testWidgets('Card de gastos mostra só as 5 maiores categorias', (t) async {
+    await openCalendar(t);
+    final summary = find.byType(CategorySummary);
+    expect(
+      find.descendant(
+        of: summary,
+        matching: find.byType(LinearProgressIndicator),
+      ),
+      findsNWidgets(CategorySummary.limit),
+    );
+    expect(
+      find.descendant(of: summary, matching: find.text('Academia')),
+      findsNothing,
+    );
   });
 }

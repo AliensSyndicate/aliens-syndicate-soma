@@ -11,6 +11,7 @@ import 'app_update.dart';
 
 import '../design/ui.dart';
 import '../features/calendar/calendar.dart';
+import '../features/statement/categories.dart';
 import '../features/statement/statement.dart';
 import '../features/finance/data/store.dart';
 import '../features/finance/domain/ledger.dart';
@@ -158,26 +159,11 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
     );
   }
 
-  // Dia escolhido na grade do Mês: a lista mostra só esse dia.
-  // Dias escolhidos no calendário: um toque filtra um dia; dois toques, um período.
+  // Período escolhido no calendário; nulo mostra o mês inteiro.
   DateTime? pickFrom, pickTo;
-  bool pickPending = false;
   void choose(DateTime d) => setState(() {
     date = d;
     pickFrom = pickTo = null;
-    pickPending = false;
-  });
-  void tapDay(DateTime d) => setState(() {
-    date = d;
-    final first = pickFrom;
-    if (first != null && pickPending) {
-      pickFrom = d.isBefore(first) ? d : first;
-      pickTo = d.isBefore(first) ? first : d;
-      pickPending = false;
-    } else {
-      pickFrom = pickTo = d;
-      pickPending = true;
-    }
   });
   void chooseCart(String id) {
     setState(() => tab = 3);
@@ -193,6 +179,25 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
     });
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => calculatorForm(item.mode).currentState?.load(item),
+    );
+  }
+
+  void openExpenses(DateTime start, DateTime end) {
+    List<Occurrence> rows() => store.book.range(start, end, currency: currency);
+    void push(WidgetBuilder builder) => active.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ListenableBuilder(
+          listenable: store,
+          builder: (context, _) => builder(context),
+        ),
+      ),
+    );
+    push(
+      (_) => ExpensesPage(
+        rows(),
+        currency,
+        (name) => push((_) => CategoryDetail(name, rows(), currency)),
+      ),
     );
   }
 
@@ -222,48 +227,37 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
               : firstDay == lastDay
               ? relativeDate(firstDay, today)
               : '${relativeDate(firstDay, today)} – ${relativeDate(lastDay, today)}';
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Gap.m,
-            children: [
-              PeriodNav(
-                label: label,
-                onPrevious: () => choose(moveDate(date, 2, -1)),
-                onNext: () => choose(moveDate(date, 2, 1)),
-                onTitle: () async {
-                  final range = await pickCalendarPeriod(
-                    context,
-                    book,
-                    currency,
-                    date,
-                    from: from,
-                    to: to,
-                  );
-                  if (range == null || !mounted) return;
-                  setState(() {
-                    date = range.start;
-                    final wholeMonth =
-                        range.start == month(date) &&
-                        range.end == addDays(month(date, 1), -1);
-                    pickFrom = wholeMonth ? null : range.start;
-                    pickTo = wholeMonth ? null : range.end;
-                    pickPending = false;
-                  });
-                },
-              ),
-              Calendar(
-                book,
-                date,
-                currency,
-                choose,
-                showHeader: false,
-                showToday: false,
-                from: from,
-                to: to,
-                onPick: tapDay,
-              ),
-              Resumo(book, start, end, currency, open),
-            ],
+          return Resumo(
+            book,
+            start,
+            end,
+            currency,
+            open,
+            onCategories: () => openExpenses(start, end),
+            navigation: PeriodNav(
+              label: label,
+              onPrevious: () => choose(moveDate(date, 2, -1)),
+              onNext: () => choose(moveDate(date, 2, 1)),
+              onTitle: () async {
+                final range = await pickCalendarPeriod(
+                  context,
+                  book,
+                  currency,
+                  date,
+                  from: from,
+                  to: to,
+                );
+                if (range == null || !mounted) return;
+                setState(() {
+                  date = range.start;
+                  final wholeMonth =
+                      range.start == month(date) &&
+                      range.end == addDays(month(date, 1), -1);
+                  pickFrom = wholeMonth ? null : range.start;
+                  pickTo = wholeMonth ? null : range.end;
+                });
+              },
+            ),
           );
         },
       ),
@@ -434,7 +428,6 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
         openPeriod: (start, wholeMonth) => setState(() {
           date = start;
           pickFrom = pickTo = wholeMonth ? null : start;
-          pickPending = false;
           this.tab = 1;
         }),
         open: open,
