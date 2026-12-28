@@ -71,8 +71,9 @@ class PlayStoreAppUpdateService implements AppUpdateService {
   }
 }
 
-AppUpdateService resolveAppUpdateService({required bool isAndroid}) =>
-    isAndroid ? PlayStoreAppUpdateService() : const UnsupportedAppUpdateService();
+AppUpdateService resolveAppUpdateService({required bool isAndroid}) => isAndroid
+    ? PlayStoreAppUpdateService()
+    : const UnsupportedAppUpdateService();
 
 /// Estado do aviso de atualização na tela inicial.
 class AppUpdateTracker extends ChangeNotifier {
@@ -191,10 +192,7 @@ class _UpdateAvailableButtonState extends State<UpdateAvailableButton>
           final t = _curve.value;
           final color = Color.lerp(InkTone.green, InkTone.lime, 0.35 * t)!;
           return DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: Corners.card,
-            ),
+            decoration: BoxDecoration(color: color, borderRadius: Corners.card),
             child: child,
           );
         },

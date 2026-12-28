@@ -66,7 +66,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
         Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: Interval(.65, 1))),
       ),
       child: ColoredBox(
-        color: InkTone.blue,
+        color: InkTone.splash,
         child: Center(
           child: FadeTransition(
             opacity: controller.drive(
@@ -188,7 +188,7 @@ class _Wordmark extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = InkTone.canvas;
+    final paint = Paint()..color = InkTone.blueInk;
     canvas.save();
     canvas.scale(size.width / 174);
     for (final letter in _letters) {

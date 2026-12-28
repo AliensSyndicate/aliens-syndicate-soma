@@ -223,7 +223,7 @@ class Overview extends StatelessWidget {
           bar(S.incomes, r.expectedIncome, sum),
           bar(S.expenses, r.expectedExpense, sum),
           if (r.byCategory.isNotEmpty) ...[
-            const Divider(),
+            const DashedLine(),
             heading(S.distribution),
             for (final e in r.byCategory.entries)
               bar(e.key.isEmpty ? S.none : e.key, e.value, r.expectedExpense),

@@ -65,7 +65,11 @@ class CatalogField extends StatelessWidget {
                     )
                   : Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: [trailing!, const InputArrow(), const SizedBox(width: Gap.s)],
+                      children: [
+                        trailing!,
+                        const InputArrow(),
+                        const SizedBox(width: Gap.s),
+                      ],
                     ),
             ),
             child: Text(

@@ -365,14 +365,14 @@ class CloudInvite extends StatelessWidget {
                                 Text(
                                   S.cloudTitle,
                                   style: Type.large.copyWith(
-                                    color: InkTone.canvas,
+                                    color: InkTone.blueInk,
                                     height: 1.08,
                                   ),
                                 ),
                                 Text(
                                   S.cloudInvite,
                                   style: Type.body.copyWith(
-                                    color: InkTone.canvas,
+                                    color: InkTone.blueInk,
                                     height: 1.2,
                                   ),
                                 ),

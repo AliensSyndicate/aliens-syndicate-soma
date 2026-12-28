@@ -200,6 +200,7 @@ class _StatCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(Gap.l),
       decoration: BoxDecoration(
+        color: context.surface,
         borderRadius: Corners.card,
         border: Border.all(color: context.elementSecondary, width: Lines.field),
       ),

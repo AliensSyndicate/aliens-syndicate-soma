@@ -193,6 +193,7 @@ class Calendar extends StatelessWidget {
     return Container(
       padding: Pad.calendar,
       decoration: BoxDecoration(
+        color: context.surface,
         borderRadius: Corners.card,
         border: Border.all(color: context.elementSecondary, width: Lines.field),
       ),

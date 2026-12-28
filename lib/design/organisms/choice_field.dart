@@ -173,7 +173,6 @@ class ChoiceField<T extends Object> extends StatelessWidget {
       child: ValueListenableBuilder(
         valueListenable: query,
         builder: (sheetContext, text, _) {
-          // Linha da lista: borda grossa embaixo, como nas bandeiras de referência.
           Widget row(T key) {
             final selectedKey = key == value;
             final line = selectedKey ? accent : InkTone.border;
@@ -191,12 +190,7 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                           ? accent.withValues(alpha: .12)
                           : context.surface,
                       borderRadius: Corners.card,
-                      border: Border(
-                        top: BorderSide(color: line, width: Lines.field),
-                        left: BorderSide(color: line, width: Lines.field),
-                        right: BorderSide(color: line, width: Lines.field),
-                        bottom: BorderSide(color: line, width: 4),
-                      ),
+                      border: Border.all(color: line, width: Lines.field),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(

@@ -8,7 +8,9 @@ Widget primary(
   Glyph? glyph,
   bool accent = false,
 }) => FilledButton(
-  style: accent ? FilledButton.styleFrom(backgroundColor: InkTone.lilac) : null,
+  style: accent
+      ? FilledButton.styleFrom(backgroundColor: InkTone.lilac)
+      : null,
   onPressed: onTap,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -21,15 +23,11 @@ Widget primary(
   ),
 );
 
-/// Moldura de botão do projeto: borda cinza, base mais grossa e cantos arredondados.
+/// Moldura de botão do projeto: fundo de cartão, borda fina e cantos arredondados.
 BoxDecoration _boxFrame() => BoxDecoration(
+  color: InkTone.panel,
   borderRadius: Corners.field,
-  border: const Border(
-    top: BorderSide(color: InkTone.border, width: Lines.thin),
-    left: BorderSide(color: InkTone.border, width: Lines.thin),
-    right: BorderSide(color: InkTone.border, width: Lines.thin),
-    bottom: BorderSide(color: InkTone.border, width: Gap.xs),
-  ),
+  border: Border.all(color: InkTone.border, width: Lines.field),
 );
 
 /// Botão quadrado só com o ícone, com a moldura do anexar. [tone] colore o ícone quando ativo.

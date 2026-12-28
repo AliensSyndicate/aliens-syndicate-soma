@@ -8,9 +8,8 @@ import '../finance/domain/money.dart';
 import '../finance/presentation/registry.dart';
 
 void openBankAccounts(BuildContext context, Store store) {
-  Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => BankAccountsPage(store)));
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => BankAccountsPage(store)));
 }
 
 void openCreditCards(BuildContext context, Store store, String currency) {
@@ -25,7 +24,9 @@ class BankAccountsPage extends StatelessWidget {
 
   Future<void> _openForm(BuildContext context, [Json? initial]) async {
     await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => NewAccountPage(store, initial: initial)),
+      MaterialPageRoute(
+        builder: (_) => NewAccountPage(store, initial: initial),
+      ),
     );
   }
 
@@ -48,7 +49,9 @@ class BankAccountsPage extends StatelessWidget {
                 builder: (context, _) {
                   final accounts = store.book.accounts;
                   if (accounts.isEmpty) {
-                    return const Center(child: EmptyState(message: S.noAccount));
+                    return const Center(
+                      child: EmptyState(message: S.noAccount),
+                    );
                   }
                   return ListView.builder(
                     padding: Pad.page,

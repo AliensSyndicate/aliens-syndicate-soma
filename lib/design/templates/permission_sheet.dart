@@ -19,11 +19,7 @@ Future<bool> permissionSheet(
     builder: (c) => stack([
       Semantics(
         header: true,
-        child: AppText(
-          title,
-          style: Type.heading,
-          textAlign: TextAlign.center,
-        ),
+        child: AppText(title, style: Type.heading, textAlign: TextAlign.center),
       ),
       AppText(description, muted: true, textAlign: TextAlign.center),
       Column(

@@ -19,7 +19,7 @@ class ArtCard extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: Material(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: context.surface,
       shape: RoundedRectangleBorder(
         borderRadius: Corners.card,
         side: BorderSide(color: context.elementSecondary, width: Lines.field),

@@ -38,7 +38,9 @@ class FilterTabs extends StatelessWidget {
                         label.toUpperCase(),
                         style: Type.small.copyWith(
                           fontWeight: Weight.bold,
-                          color: i == index ? InkTone.blue : context.secondary,
+                          color: i == index
+                              ? InkTone.blue
+                              : context.secondary,
                         ),
                       ),
                     ),

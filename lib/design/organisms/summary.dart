@@ -37,7 +37,7 @@ class Summary extends StatelessWidget {
     label(context, S.realized),
     digits(money(report.realized, currency), style: Type.large),
     pair(S.projected, money(report.projected, currency)),
-    const Divider(),
+    const DashedLine(),
     Row(
       spacing: Gap.s,
       children: [

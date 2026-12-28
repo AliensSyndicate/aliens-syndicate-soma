@@ -105,7 +105,6 @@ class RowCard extends StatelessWidget {
         child: InkWell(enableFeedback: false, onTap: onTap, child: padded),
       );
     }
-    // Linha de borda igual à dos inputs, com a base grossa como nas bandeiras de referência.
     final line = BorderSide(color: InkTone.border, width: Lines.field);
     final radius = BorderRadius.vertical(
       top: first ? const Radius.circular(20) : Radius.zero,
@@ -113,12 +112,13 @@ class RowCard extends StatelessWidget {
     );
     return DecoratedBox(
       decoration: BoxDecoration(
+        color: context.surface,
         borderRadius: radius,
         border: Border(
           top: first ? line : BorderSide.none,
           left: line,
           right: line,
-          bottom: last ? BorderSide(color: InkTone.border, width: 4) : line,
+          bottom: last ? line : BorderSide.none,
         ),
       ),
       child: ClipRRect(
@@ -129,7 +129,13 @@ class RowCard extends StatelessWidget {
             borderRadius: radius,
             enableFeedback: false,
             onTap: onTap,
-            child: padded,
+            child: last
+                ? padded
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [padded, const DashedLine()],
+                  ),
           ),
         ),
       ),
@@ -181,8 +187,8 @@ class DashedLine extends StatelessWidget {
   const DashedLine({super.key});
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: const Size(double.infinity, Lines.thin),
-    painter: _Dashes(context.secondary),
+    size: const Size(double.infinity, Lines.field),
+    painter: const _Dashes(InkTone.border),
   );
 }
 

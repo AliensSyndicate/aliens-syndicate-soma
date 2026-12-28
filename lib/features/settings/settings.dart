@@ -179,9 +179,7 @@ class _AccountOptionsState extends State<_AccountOptions> {
         debugPrint('[Auth] login:canceled provider=google');
         return;
       }
-      debugPrint(
-        '[Auth] login:error provider=google code=${e.code.name}',
-      );
+      debugPrint('[Auth] login:error provider=google code=${e.code.name}');
       if (overlay.mounted) {
         showMessage(overlay, authError(e), status: MessageStatus.error);
       }
@@ -191,9 +189,7 @@ class _AccountOptionsState extends State<_AccountOptions> {
         showMessage(overlay, S.loginTimeout, status: MessageStatus.error);
       }
     } on FirebaseAuthException catch (e) {
-      debugPrint(
-        '[Auth] login:error provider=firebase code=${e.code}',
-      );
+      debugPrint('[Auth] login:error provider=firebase code=${e.code}');
       if (overlay.mounted) {
         showMessage(overlay, authError(e), status: MessageStatus.error);
       }
@@ -314,12 +310,7 @@ class _Group extends StatelessWidget {
         child: Column(
           children: [
             for (final (index, (name, tap)) in items.indexed) ...[
-              if (index > 0)
-                const Divider(
-                  height: Lines.field,
-                  thickness: Lines.field,
-                  color: InkTone.border,
-                ),
+              if (index > 0) const DashedLine(),
               InkWell(
                 onTap: tap,
                 child: ConstrainedBox(

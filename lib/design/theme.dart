@@ -74,9 +74,8 @@ ThemeData appTheme() {
         (s) => s.contains(WidgetState.selected) ? InkTone.green : InkTone.panel,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? InkTone.green
-            : InkTone.border,
+        (s) =>
+            s.contains(WidgetState.selected) ? InkTone.green : InkTone.border,
       ),
     ),
     textButtonTheme: TextButtonThemeData(

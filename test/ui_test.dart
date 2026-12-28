@@ -222,7 +222,7 @@ void main() {
       await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
       final theme = Theme.of(t.element(find.byType(Scaffold).first));
-      expect(theme.scaffoldBackgroundColor, const Color(0xFF131F28));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFF1A1A1A));
       expect(theme.bottomSheetTheme.modalBackgroundColor, InkTone.canvas);
       expect(theme.dialogTheme.backgroundColor, InkTone.canvas);
       const icons = Brightness.light;

@@ -54,7 +54,10 @@ class CalendarCell extends StatelessWidget {
                       color: fill,
                       shape: BoxShape.circle,
                       border: isSelected && d != today
-                          ? Border.all(color: InkTone.blue, width: Lines.field)
+                          ? Border.all(
+                              color: InkTone.blue,
+                              width: Lines.field,
+                            )
                           : null,
                     ),
                     child: Center(
