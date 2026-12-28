@@ -14,6 +14,7 @@ export 'molecules/pill.dart';
 export 'molecules/seal.dart';
 export 'molecules/animated_items.dart';
 export 'molecules/calendar_cell.dart';
+export 'molecules/tab_motion.dart';
 export 'organisms/navigation.dart';
 export 'templates/sheet.dart';
 export 'templates/permission_sheet.dart';

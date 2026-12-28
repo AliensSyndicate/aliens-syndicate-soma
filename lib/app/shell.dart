@@ -50,7 +50,8 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => ShellState();
 }
 
-class ShellState extends State<Shell> with WidgetsBindingObserver {
+class ShellState extends State<Shell>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int tab = 0, filter = 0, calculation = -1;
   final calculatorForms = <(int, String), GlobalKey<CalculatorFormState>>{};
   GlobalKey<CalculatorFormState> calculatorForm(int mode) =>
@@ -61,6 +62,24 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   DateTime date = day(DateTime.now());
   late final CartStore carts = widget.carts ?? CartStore();
   int previousTab = 0;
+  late final entrance = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: Motion.elastic,
+  );
+  int direction = 1, fromTab = 0;
+
+  // Toda troca de aba passa por aqui, venha do menu ou de um atalho.
+  @override
+  void setState(VoidCallback fn) {
+    final before = tab;
+    super.setState(fn);
+    if (tab == before) return;
+    fromTab = before;
+    direction = TabBarMenu.position(tab) > TabBarMenu.position(before) ? 1 : -1;
+    entrance.forward(from: 0);
+  }
+
   void openSettings() {
     if (tab != 5) previousTab = tab;
     navigators[(5, 0)]?.currentState?.popUntil((route) => route.isFirst);
@@ -92,6 +111,7 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     appUpdate.dispose();
+    entrance.dispose();
     store.reminders?.action.removeListener(notification);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -309,6 +329,8 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
       });
     },
     tab: tab,
+    from: fromTab,
+    motion: entrance,
     onSelect: (index) => setState(() => tab = index),
   );
 
@@ -342,17 +364,23 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
                       }
                       active.pop(result);
                     },
-                    child: Navigator(
-                      key: navigators[index],
-                      pages: [
-                        MaterialPage<void>(
-                          child: Builder(
-                            builder: (context) =>
-                                frame(context, index.$1, index.$2),
+                    child: TabMotion(
+                      animation: index == branch
+                          ? entrance
+                          : kAlwaysCompleteAnimation,
+                      direction: direction,
+                      child: Navigator(
+                        key: navigators[index],
+                        pages: [
+                          MaterialPage<void>(
+                            child: Builder(
+                              builder: (context) =>
+                                  frame(context, index.$1, index.$2),
+                            ),
                           ),
-                        ),
-                      ],
-                      onDidRemovePage: (_) {},
+                        ],
+                        onDidRemovePage: (_) {},
+                      ),
                     ),
                   ),
                 ),
@@ -445,7 +473,10 @@ class ShellState extends State<Shell> with WidgetsBindingObserver {
           ),
         ),
       );
-      return Scaffold(bottomNavigationBar: navigation, body: home);
+      return Scaffold(
+        bottomNavigationBar: navigation,
+        body: TabMotion.enter(context, home),
+      );
     }
     return PageFrame(
       header: switch (tab) {

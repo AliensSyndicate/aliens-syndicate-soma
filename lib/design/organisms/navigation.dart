@@ -46,6 +46,9 @@ class TabBarMenu extends StatelessWidget {
   final int tab;
   final ValueChanged<int> onSelect, onFilter, onCalendar, onCalculation;
   final VoidCallback newEntry, newCart, openSettings;
+  // Cada aba tem o seu menu: a caixa precisa saber de onde vem para deslizar.
+  final int? from;
+  final Animation<double> motion;
 
   const TabBarMenu({
     super.key,
@@ -57,12 +60,15 @@ class TabBarMenu extends StatelessWidget {
     required this.newEntry,
     required this.newCart,
     required this.openSettings,
+    this.from,
+    this.motion = kAlwaysCompleteAnimation,
   });
 
   static const barHeight = 64.0;
   static const edge = Gap.xl;
   static const _box = 44.0;
   static const _order = [0, 2, 1, 3, 4, 5];
+  static int position(int tab) => _order.indexOf(tab);
   static const _colors = [
     InkTone.yellow,
     InkTone.blue,
@@ -81,6 +87,7 @@ class TabBarMenu extends StatelessWidget {
     final current = ModalRoute.isCurrentOf(context) ?? true;
     final slot = _order.indexOf(tab);
     final color = _colors[tab];
+    final origin = from ?? tab;
     Widget destination(int index) {
       final title = switch (index) {
         2 => S.accounts,
@@ -113,24 +120,33 @@ class TabBarMenu extends StatelessWidget {
                 return Stack(
                   children: [
                     // Caixa única que desliza e troca de cor entre os botões.
-                    AnimatedPositioned(
-                      duration: Motion.slide,
-                      curve: Curves.easeOutCubic,
-                      left: slotWidth * slot + (slotWidth - _box) / 2,
-                      top: (barHeight - _box) / 2,
-                      width: _box,
-                      height: _box,
-                      child: AnimatedContainer(
-                        duration: Motion.slide,
-                        decoration: BoxDecoration(
-                          color: InkTone.blue.withValues(alpha: .09),
-                          borderRadius: Corners.field,
-                          border: Border.all(
-                            color: color.withValues(alpha: .75),
-                            width: Lines.field,
+                    AnimatedBuilder(
+                      animation: motion,
+                      builder: (context, _) {
+                        final t = Curves.easeInOutCubic.transform(motion.value);
+                        final at = lerpDouble(_order.indexOf(origin), slot, t)!;
+                        return Positioned(
+                          left: slotWidth * at + (slotWidth - _box) / 2,
+                          top: (barHeight - _box) / 2,
+                          width: _box,
+                          height: _box,
+                          child: DecoratedBox(
+                            key: const ValueKey('tab-indicator'),
+                            decoration: BoxDecoration(
+                              color: InkTone.blue.withValues(alpha: .09),
+                              borderRadius: Corners.field,
+                              border: Border.all(
+                                color: Color.lerp(
+                                  _colors[origin],
+                                  color,
+                                  t,
+                                )!.withValues(alpha: .75),
+                                width: Lines.field,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                     Row(
                       children: [

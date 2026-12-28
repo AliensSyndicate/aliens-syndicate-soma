@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import '../molecules/tab_motion.dart';
 import '../organisms/navigation.dart';
 
 class PageFrame extends StatelessWidget {
@@ -27,60 +28,64 @@ class PageFrame extends StatelessWidget {
     final menu = navigation ?? MenuScope.of(context);
     return Scaffold(
       bottomNavigationBar: menu,
-      body: Column(
-        children: [
-          ?topSection,
-          Expanded(
-            child: SafeArea(
-              top: topSection == null,
-              bottom: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: Dim.rail),
-                  child: Column(
-                    children: [
-                      header,
-                      ...alerts,
-                      Expanded(
-                        child: Builder(
-                          builder: (bodyContext) => bleed
-                              ? child
-                              : scrollable
-                              ? ListView(
-                                  key: pageKey,
-                                  padding: Pad.page.copyWith(
-                                    bottom:
-                                        Pad.page.bottom +
-                                        (footer == null
-                                            ? MediaQuery.paddingOf(bodyContext)
-                                                  .bottom
-                                            : 0),
+      body: TabMotion.enter(
+        context,
+        Column(
+          children: [
+            ?topSection,
+            Expanded(
+              child: SafeArea(
+                top: topSection == null,
+                bottom: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: Dim.rail),
+                    child: Column(
+                      children: [
+                        header,
+                        ...alerts,
+                        Expanded(
+                          child: Builder(
+                            builder: (bodyContext) => bleed
+                                ? child
+                                : scrollable
+                                ? ListView(
+                                    key: pageKey,
+                                    padding: Pad.page.copyWith(
+                                      bottom:
+                                          Pad.page.bottom +
+                                          (footer == null
+                                              ? MediaQuery.paddingOf(
+                                                  bodyContext,
+                                                ).bottom
+                                              : 0),
+                                    ),
+                                    children: [child],
+                                  )
+                                : SafeArea(
+                                    top: false,
+                                    left: false,
+                                    right: false,
+                                    child: Padding(
+                                      padding: Pad.page,
+                                      child: child,
+                                    ),
                                   ),
-                                  children: [child],
-                                )
-                              : SafeArea(
-                                  top: false,
-                                  left: false,
-                                  right: false,
-                                  child: Padding(
-                                    padding: Pad.page,
-                                    child: child,
-                                  ),
-                                ),
+                          ),
                         ),
-                      ),
-                      if (footer != null)
-                        SafeArea(
-                          top: false,
-                          child: Padding(padding: Pad.page, child: footer),
-                        ),
-                    ],
+                        if (footer != null)
+                          SafeArea(
+                            top: false,
+                            child: Padding(padding: Pad.page, child: footer),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

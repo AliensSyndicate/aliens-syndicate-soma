@@ -273,4 +273,42 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('Trocar de aba anima o conteúdo e deixa o menu parado', (
+    t,
+  ) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(S.tabs[1]));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 60));
+    final title = find.text(S.dates);
+    final moving = t.getTopLeft(title).dx;
+    final menu = t.getTopLeft(find.byType(TabBarMenu));
+    await t.pumpAndSettle();
+    expect(moving, greaterThan(t.getTopLeft(title).dx));
+    expect(t.getTopLeft(find.byType(TabBarMenu)), menu);
+  });
+
+  testWidgets('A borda do menu desliza até o botão e troca de cor', (t) async {
+    await t.pumpWidget(Soma(store));
+    await t.pumpAndSettle();
+    final indicator = find.byKey(const ValueKey('tab-indicator'));
+    Color color() =>
+        (t.widget<DecoratedBox>(indicator).decoration as BoxDecoration)
+            .border!
+            .top
+            .color;
+    final start = t.getCenter(indicator).dx;
+    final startColor = color();
+    await t.tap(find.byTooltip(S.tabs[3]));
+    await t.pump();
+    expect(t.getCenter(indicator).dx, closeTo(start, .01));
+    await t.pump(const Duration(milliseconds: 210));
+    final middle = t.getCenter(indicator).dx;
+    final middleColor = color();
+    await t.pumpAndSettle();
+    expect(middle, inExclusiveRange(start, t.getCenter(indicator).dx));
+    expect(middleColor, isNot(anyOf(startColor, color())));
+  });
 }
