@@ -45,14 +45,17 @@ class CartRow extends StatelessWidget {
                   Expanded(
                     child: AppText(
                       name,
-                      style: Type.lead.copyWith(color: context.ink),
+                      style: Type.body.copyWith(
+                        fontWeight: Weight.medium,
+                        color: context.ink,
+                      ),
                     ),
                   ),
                   if (amount case final value?)
                     Flexible(
                       child: digits(
                         value,
-                        style: Type.body.copyWith(fontWeight: Weight.bold),
+                        style: Type.body.copyWith(fontWeight: Weight.semibold),
                         color: context.ink,
                       ),
                     ),

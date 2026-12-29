@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../design/ui.dart';
 import '../calculators/page.dart' show describeSimulation;
@@ -326,75 +325,12 @@ class CloudInvite extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: Dim.rail),
             child: Padding(
               padding: Pad.page.copyWith(top: Gap.m, bottom: Gap.xs),
-              child: Material(
-                color: context.tealSurface,
-                borderRadius: Corners.panel,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: register,
-                  enableFeedback: false,
-                  child: Padding(
-                    padding: Pad.panel,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Gap.m,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          spacing: Gap.m,
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: Gap.xs,
-                                children: [
-                                  Seal(S.cloudLocal, context.tealAccent),
-                                  Text(
-                                    S.cloudTitle,
-                                    style: Type.heading.copyWith(
-                                      color: context.ink,
-                                    ),
-                                  ),
-                                  Text(
-                                    S.cloudInvite,
-                                    style: Type.body.copyWith(
-                                      color: context.secondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Flexible(
-                              flex: 2,
-                              child: SvgPicture.asset(
-                                'assets/design/cloud.svg',
-                                excludeFromSemantics: true,
-                              ),
-                            ),
-                          ],
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: context.tealAccent,
-                            borderRadius: Corners.pill,
-                          ),
-                          child: Padding(
-                            padding: Pad.input,
-                            child: Center(
-                              child: Text(
-                                S.createAccount,
-                                style: Type.lead.copyWith(
-                                  color: context.onTeal,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              child: PhotoCard(
+                image: Symbols.cloudImage,
+                eyebrow: S.cloudLocal,
+                title: S.cloudTitle,
+                description: S.cloudInvite,
+                onTap: register,
               ),
             ),
           ),

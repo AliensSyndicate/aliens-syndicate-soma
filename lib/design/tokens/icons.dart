@@ -120,6 +120,15 @@ abstract final class Symbols {
     'assets/calculators/comparison.svg',
     'assets/calculators/fuel.svg',
   ];
+  static const calculatorImages = [
+    'assets/calculators/promotions.jpg',
+    'assets/calculators/financing.jpg',
+    'assets/calculators/payment.jpg',
+    'assets/calculators/comparison.jpg',
+    'assets/calculators/fuel.jpg',
+  ];
+  static const cartImage = 'assets/calculators/cart.jpg';
+  static const cloudImage = 'assets/calculators/cloud.jpg';
   static const calculations = [HugeIcons.strokeRoundedPercent, bank, wallet];
   static const filters = [planned, completed, everything];
   static const tabs = [

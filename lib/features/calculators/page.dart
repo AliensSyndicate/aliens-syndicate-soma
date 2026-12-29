@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -73,6 +72,7 @@ class Calculators extends StatelessWidget {
     data: cartTheme(context, InkTone.lime),
     child: mode < 0
         ? Column(
+            spacing: Gap.m,
             children: [
               for (final index in S.modes.asMap().keys)
                 CalculatorListItem(index: index, onTap: () => onMode(index)),
@@ -116,37 +116,11 @@ class CalculatorListItem extends StatelessWidget {
     required this.onTap,
   });
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: RowCard(
-      first: index == 0,
-      last: index == S.modes.length - 1,
-      onTap: onTap,
-      child: Row(
-        spacing: Gap.xl,
-        children: [
-          SvgPicture.asset(
-            Symbols.calculatorMarks[index],
-            width: Dim.calculatorArt,
-            height: Dim.calculatorArt,
-            excludeFromSemantics: true,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Gap.s,
-              children: [
-                Text(S.modes[index], style: Type.lead),
-                Text(
-                  Copy.descriptions[index],
-                  style: Type.body.copyWith(color: context.secondary),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => PhotoCard(
+    image: Symbols.calculatorImages[index],
+    title: S.modes[index],
+    description: Copy.descriptions[index],
+    onTap: onTap,
   );
 }
 

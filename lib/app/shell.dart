@@ -231,7 +231,6 @@ class ShellState extends State<Shell>
         tabs: false,
         index: 0,
         onChanged: (_) {},
-        create: () => edit(Bill('', 0, date, currency: currency)),
         builder: (context, _) {
           final from = pickFrom;
           final to = pickTo;
@@ -466,6 +465,17 @@ class ShellState extends State<Shell>
         child: Home(
           book,
           open,
+          onComplete: (o) async {
+            try {
+              await store.write(
+                (next) => next.pay(o, o.remaining, DateTime.now()),
+              );
+            } catch (_) {
+              if (mounted) {
+                message(context, S.error, status: MessageStatus.error);
+              }
+            }
+          },
           create: create,
           footer: RecentShortcuts(
             carts: carts,
@@ -520,7 +530,7 @@ class _TabbedPage extends StatefulWidget {
   // Sem abas, a página mostra só o cabeçalho e o conteúdo.
   final bool tabs;
   final int index;
-  final VoidCallback create;
+  final VoidCallback? create;
   final ValueChanged<int> onChanged;
   final IndexedWidgetBuilder builder;
   const _TabbedPage({
@@ -528,7 +538,7 @@ class _TabbedPage extends StatefulWidget {
     required this.labels,
     this.tabs = true,
     required this.index,
-    required this.create,
+    this.create,
     required this.onChanged,
     required this.builder,
   });
@@ -585,7 +595,8 @@ class _TabbedPageState extends State<_TabbedPage>
             child: Row(
               children: [
                 Expanded(child: Text(widget.title, style: Type.title)),
-                captionAction(onPressed: widget.create, title: S.create),
+                if (widget.create != null)
+                  captionAction(onPressed: widget.create, title: S.create),
               ],
             ),
           ),

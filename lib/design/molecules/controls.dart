@@ -201,7 +201,7 @@ Widget captionAction({
       title,
       style: const TextStyle(
         fontSize: TypeSize.body,
-        fontWeight: Weight.bold,
+        fontWeight: Weight.semibold,
       ),
     ),
   ),

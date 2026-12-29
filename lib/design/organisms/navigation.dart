@@ -92,9 +92,7 @@ class TabBarMenu extends StatelessWidget {
             onPressed: index == 5 ? openSettings : () => onSelect(index),
             icon: Mark(
               Symbols.tabGlyphs[index],
-              color: selected
-                  ? context.accent
-                  : context.secondary.withValues(alpha: 0.35),
+              color: selected ? context.accent : InkTone.navInactive,
               size: 24,
             ),
           ),

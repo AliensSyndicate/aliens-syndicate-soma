@@ -50,12 +50,14 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
 class Home extends StatelessWidget {
   final Ledger book;
   final ValueChanged<Occurrence> open;
+  final Future<void> Function(Occurrence)? onComplete;
   final Widget footer;
   final VoidCallback create;
   const Home(
     this.book,
     this.open, {
     super.key,
+    this.onComplete,
     required this.create,
     required this.footer,
   });
@@ -79,9 +81,16 @@ class Home extends StatelessWidget {
             description: S.firstEntryHint,
             onTap: create,
           ),
-        if (late.isNotEmpty) Entries(S.late, late, open),
+        if (late.isNotEmpty)
+          HomeEntries(S.late, late, open, onComplete: onComplete),
         if (late.isNotEmpty || upcoming.isNotEmpty)
-          Entries(S.upcoming, upcoming, open, empty: S.noNext),
+          HomeEntries(
+            S.upcoming,
+            upcoming,
+            open,
+            empty: S.noNext,
+            onComplete: onComplete,
+          ),
         footer,
       ],
     );

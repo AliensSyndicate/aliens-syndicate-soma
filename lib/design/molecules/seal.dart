@@ -70,7 +70,7 @@ class Seal extends StatelessWidget {
         fontSize: TypeSize.mini,
         height: 1,
         color: color,
-        fontWeight: Weight.bold,
+        fontWeight: Weight.semibold,
       ),
     );
     if (glyph == null) return text;

@@ -56,7 +56,7 @@ class Balance extends StatelessWidget {
                       dayTitle(DateTime.now()),
                       style: Type.small.copyWith(
                         color: context.onAccent,
-                        fontWeight: Weight.bold,
+                        fontWeight: Weight.medium,
                       ),
                     ),
                   ],

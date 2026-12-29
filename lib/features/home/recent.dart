@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../design/ui.dart';
@@ -8,7 +7,7 @@ import '../calculators/simulations.dart';
 import '../finance/domain/money.dart';
 import '../shopping/cart.dart';
 
-/// Atalhos para o último carrinho e a última simulação de cada calculadora.
+/// Atalhos para o último carrinho e a última simulação de cada calculadora no padrão editorial com imagem.
 class RecentShortcuts extends StatelessWidget {
   final CartStore carts;
   final Box<String> box;
@@ -32,7 +31,6 @@ class RecentShortcuts extends StatelessWidget {
       final repository = FinancingSimulationRepository(box, currency);
       final simulations = [
         for (final mode in S.modes.asMap().keys)
-          // Registro incompleto não pode derrubar a tela inicial.
           ?repository
               .recent(mode)
               .where((item) => item.data['inputs'] != null)
@@ -41,19 +39,15 @@ class RecentShortcuts extends StatelessWidget {
       if (cart == null && simulations.isEmpty) return const SizedBox.shrink();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Gap.s,
+        spacing: Gap.m,
         children: [
-          Padding(padding: Pad.heading, child: heading(S.resumeTitle)),
+          heading(S.resumeTitle),
           if (cart != null)
-            _Shortcut(
-              art: Mark(
-                Symbols.cart,
-                color: context.error,
-                size: Dim.shortcutArt,
-              ),
-              kind: S.cart,
+            PhotoCard(
+              image: Symbols.cartImage,
+              eyebrow: S.cart,
               title: cart.name,
-              detail: money(cart.total, currency),
+              description: money(cart.total, currency),
               onTap: () => openCart(cart.id),
             ),
           for (final item in simulations) _simulation(item),
@@ -64,68 +58,12 @@ class RecentShortcuts extends StatelessWidget {
 
   Widget _simulation(FinancingSimulation item) {
     final (title, detail) = describeSimulation(item, currency);
-    return _Shortcut(
-      art: SvgPicture.asset(
-        Symbols.calculatorMarks[item.mode],
-        width: Dim.shortcutArt,
-        height: Dim.shortcutArt,
-        excludeFromSemantics: true,
-      ),
-      kind: S.modes[item.mode],
+    return PhotoCard(
+      image: Symbols.calculatorImages[item.mode],
+      eyebrow: S.modes[item.mode],
       title: title,
-      detail: detail,
+      description: detail,
       onTap: () => openSimulation(item),
-    );
-  }
-}
-
-class _Shortcut extends StatelessWidget {
-  final Widget art;
-  final String kind, title, detail;
-  final VoidCallback onTap;
-  const _Shortcut({
-    required this.art,
-    required this.kind,
-    required this.title,
-    required this.detail,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = Type.small.copyWith(color: context.secondary);
-    return Semantics(
-      button: true,
-      child: Material(
-        color: context.surface,
-        borderRadius: Corners.card,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          enableFeedback: false,
-          child: Padding(
-            padding: Pad.panel,
-            child: Row(
-              spacing: Gap.l,
-              children: [
-                art,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: Gap.xs,
-                    children: [
-                      Text(kind, style: muted),
-                      Text(title, style: Type.lead),
-                      Text(detail, style: muted),
-                    ],
-                  ),
-                ),
-                Mark(Symbols.next, color: context.secondary),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

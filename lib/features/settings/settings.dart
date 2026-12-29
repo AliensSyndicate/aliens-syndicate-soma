@@ -380,10 +380,13 @@ class _Group extends StatelessWidget {
       Semantics(
         header: true,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: Gap.s),
+          padding: const EdgeInsets.only(bottom: Gap.xs),
           child: AppText(
             title,
-            style: Type.lead.copyWith(color: context.ink),
+            style: Type.small.copyWith(
+              fontWeight: Weight.medium,
+              color: context.secondary,
+            ),
           ),
         ),
       ),
@@ -413,7 +416,8 @@ class _Group extends StatelessWidget {
                       children: [
                         Text(
                           row.title,
-                          style: Type.lead.copyWith(
+                          style: Type.body.copyWith(
+                            fontWeight: Weight.medium,
                             color: row.destructive
                                 ? context.error
                                 : context.ink,

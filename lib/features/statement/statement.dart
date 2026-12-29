@@ -283,7 +283,10 @@ class ResumoRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       b.name,
-                      style: Type.lead.copyWith(color: context.ink),
+                      style: Type.body.copyWith(
+                        fontWeight: Weight.medium,
+                        color: context.ink,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -292,7 +295,7 @@ class ResumoRow extends StatelessWidget {
                     money(b.amount, b.currency),
                     style: Type.body
                         .merge(Type.digits)
-                        .copyWith(fontWeight: Weight.bold, color: color),
+                        .copyWith(fontWeight: Weight.semibold, color: color),
                   ),
                 ],
               ),

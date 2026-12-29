@@ -8,7 +8,7 @@ abstract final class Type {
   static TextStyle error(Color color) => TextStyle(color: color);
   static const small = TextStyle(
         fontSize: TypeSize.small,
-        fontWeight: Weight.medium,
+        fontWeight: Weight.regular,
       ),
       input = TextStyle(fontSize: TypeSize.lead, fontWeight: Weight.regular),
       body = TextStyle(
@@ -18,29 +18,29 @@ abstract final class Type {
       ),
       lead = TextStyle(
         fontSize: TypeSize.lead,
-        fontWeight: Weight.bold,
-        letterSpacing: -.2,
+        fontWeight: Weight.semibold,
+        letterSpacing: -.15,
       ),
       heading = TextStyle(
         fontSize: TypeSize.heading,
-        fontWeight: Weight.bold,
-        letterSpacing: -.5,
+        fontWeight: Weight.semibold,
+        letterSpacing: -.35,
       ),
       title = TextStyle(
         fontSize: TypeSize.title,
         fontWeight: Weight.bold,
-        letterSpacing: -.7,
+        letterSpacing: -.6,
       ),
       large = TextStyle(
         fontSize: TypeSize.large,
-        fontWeight: Weight.bold,
-        letterSpacing: -.8,
+        fontWeight: Weight.semibold,
+        letterSpacing: -.6,
       ),
       hero = TextStyle(
         fontSize: TypeSize.hero,
         height: 1.05,
         fontWeight: Weight.bold,
-        letterSpacing: -1.1,
+        letterSpacing: -.9,
       ),
       itemLabel = TextStyle(
         fontSize: TypeSize.small,

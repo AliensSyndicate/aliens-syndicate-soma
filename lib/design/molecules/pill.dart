@@ -28,7 +28,9 @@ class Pill extends StatelessWidget {
           foregroundColor: fg,
           backgroundColor: selected ? InkTone.lime : context.accentSoft,
           overlayColor: InkTone.transparent,
-          textStyle: Type.body.copyWith(fontWeight: Weight.bold),
+          textStyle: Type.body.copyWith(
+            fontWeight: selected ? Weight.semibold : Weight.medium,
+          ),
         ),
         onPressed: onPressed,
         child: icon == null

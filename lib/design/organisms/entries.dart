@@ -9,6 +9,220 @@ import '../../features/finance/domain/ledger.dart';
 import '../../features/finance/domain/money.dart';
 import '../date_formats.dart';
 
+/// Lista compacta da tela Home no estilo da referência (container arredondado, divisórias finas, valor assinalado, categoria e check de concluir).
+class HomeEntries extends StatelessWidget {
+  final String title, empty;
+  final List<Occurrence> entries;
+  final void Function(Occurrence) onTap;
+  final Future<void> Function(Occurrence)? onComplete;
+  const HomeEntries(
+    this.title,
+    this.entries,
+    this.onTap, {
+    super.key,
+    this.empty = S.empty,
+    this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.s),
+            child: heading(title),
+          ),
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Gap.s),
+            child: label(context, empty),
+          )
+        else
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.base,
+              borderRadius: Corners.card,
+              border: Border.all(
+                color: context.elementSecondary,
+                width: Lines.thin,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: Corners.card,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, item) in entries.indexed) ...[
+                    if (i > 0)
+                      Divider(
+                        height: Lines.thin,
+                        thickness: Lines.thin,
+                        color: context.elementSecondary,
+                      ),
+                    _HomeEntryRow(
+                      key: ValueKey(item.id),
+                      item: item,
+                      today: today,
+                      onTap: () => onTap(item),
+                      onComplete: onComplete,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _HomeEntryRow extends StatefulWidget {
+  final Occurrence item;
+  final DateTime today;
+  final VoidCallback onTap;
+  final Future<void> Function(Occurrence)? onComplete;
+  const _HomeEntryRow({
+    super.key,
+    required this.item,
+    required this.today,
+    required this.onTap,
+    this.onComplete,
+  });
+
+  @override
+  State<_HomeEntryRow> createState() => _HomeEntryRowState();
+}
+
+class _HomeEntryRowState extends State<_HomeEntryRow> {
+  _Stage stage = _Stage.idle;
+
+  Future<void> _complete() async {
+    if (stage != _Stage.idle || widget.onComplete == null) return;
+    setState(() => stage = _Stage.marked);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+    setState(() => stage = _Stage.fading);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    await widget.onComplete!(widget.item);
+    if (mounted) setState(() => stage = _Stage.idle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final b = item.bill;
+    final today = widget.today;
+    final overdue = item.overdue(today);
+    final tone = b.income ? context.success : context.error;
+    final sign = b.income ? '+' : '-';
+    final glyph =
+        categoryGlyph(b.category) ??
+        (b.income ? Symbols.income : Symbols.expense);
+    final avatarBg = b.category.isNotEmpty
+        ? categoryColor(b.category)
+        : context.surfaceAlt;
+    final avatarFg =
+        ThemeData.estimateBrightnessForColor(avatarBg) == Brightness.light
+        ? InkTone.forest
+        : InkTone.white;
+    final marked = stage != _Stage.idle;
+    return AnimatedOpacity(
+      opacity: stage == _Stage.fading ? 0 : 1,
+      duration: const Duration(milliseconds: 300),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          enableFeedback: false,
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.l,
+              vertical: Gap.m + 2,
+            ),
+            child: Row(
+              spacing: Gap.m,
+              children: [
+                Container(
+                  width: Dim.avatar,
+                  height: Dim.avatar,
+                  decoration: BoxDecoration(
+                    color: avatarBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: Mark(glyph, color: avatarFg, size: 20)),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        b.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Type.body.copyWith(
+                          fontWeight: Weight.semibold,
+                          color: context.ink,
+                        ),
+                      ),
+                      Text(
+                        relativeDate(b.due, today),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Type.small.copyWith(
+                          color: overdue ? context.error : context.secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      '$sign ${money(b.amount, b.currency)}',
+                      maxLines: 1,
+                      style: Type.body
+                          .merge(Type.digits)
+                          .copyWith(fontWeight: Weight.semibold, color: tone),
+                    ),
+                    if (b.category.isNotEmpty)
+                      Text(
+                        b.category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Type.small.copyWith(color: context.secondary),
+                      ),
+                  ],
+                ),
+                Tooltip(
+                  message: S.conclude,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    enableFeedback: false,
+                    onTap: widget.onComplete == null ? null : _complete,
+                    child: SelectionCircle(
+                      selected: item.done && !marked,
+                      color: item.bill.income ? InkTone.lime : tone,
+                      highlighted: marked,
+                      pending: marked && !item.done,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class Entries extends StatelessWidget {
   final String title, empty;
   final List<Occurrence> entries;
@@ -16,6 +230,7 @@ class Entries extends StatelessWidget {
   final Widget? trailing;
   final bool showDate;
   final bool registry;
+  final bool compact;
   final String? doneSeal;
   final Future<void> Function(Occurrence)? onComplete;
   final Future<void> Function(Occurrence)? onReopen;
@@ -28,6 +243,7 @@ class Entries extends StatelessWidget {
     this.trailing,
     this.showDate = true,
     this.registry = false,
+    this.compact = false,
     this.doneSeal,
     this.onComplete,
     this.onReopen,
@@ -60,6 +276,7 @@ class Entries extends StatelessWidget {
                 today: today,
                 showDate: showDate,
                 registry: registry,
+                compact: compact,
                 doneSeal: doneSeal,
                 onTap: onTap,
                 onComplete: onComplete,
@@ -76,7 +293,7 @@ class _EntryTile extends StatefulWidget {
   final bool first, last;
   final Occurrence item;
   final DateTime today;
-  final bool showDate, registry;
+  final bool showDate, registry, compact;
   final String? doneSeal;
   final void Function(Occurrence) onTap;
   final Future<void> Function(Occurrence)? onComplete, onReopen;
@@ -88,6 +305,7 @@ class _EntryTile extends StatefulWidget {
     required this.today,
     required this.showDate,
     required this.registry,
+    required this.compact,
     required this.doneSeal,
     required this.onTap,
     required this.onComplete,
@@ -184,7 +402,7 @@ class _EntryTileState extends State<_EntryTile> {
                   ? context.success
                   : context.ink,
               background: context.base,
-              badge: overdue
+              badge: !widget.compact && overdue
                   ? const IconBadge(
                       Symbols.reminder,
                       color: InkTone.yellow,
@@ -203,70 +421,75 @@ class _EntryTileState extends State<_EntryTile> {
                       Expanded(
                         child: Text(
                           b.name,
-                          style: Type.lead.copyWith(color: context.ink),
+                          style: Type.body.copyWith(
+                            fontWeight: Weight.medium,
+                            color: context.ink,
+                          ),
                         ),
                       ),
                       Flexible(
                         child: digits(
                           money(b.amount, b.currency),
-                          style: Type.body.copyWith(fontWeight: Weight.bold),
+                          style: Type.body.copyWith(fontWeight: Weight.semibold),
                           color: tone,
                         ),
                       ),
                     ],
                   ),
-                  if (widget.registry)
-                    Text(
-                      recurrenceText(item.series),
-                      style: Type.small.copyWith(color: context.secondary),
-                    )
-                  else if (widget.showDate || overdue)
-                    Text(
-                      relativeDate(b.due, today),
-                      style: Type.small.copyWith(
-                        color: overdue ? context.error : context.secondary,
+                  if (!widget.compact) ...[
+                    if (widget.registry)
+                      Text(
+                        recurrenceText(item.series),
+                        style: Type.small.copyWith(color: context.secondary),
+                      )
+                    else if (widget.showDate || overdue)
+                      Text(
+                        relativeDate(b.due, today),
+                        style: Type.small.copyWith(
+                          color: overdue ? context.error : context.secondary,
+                        ),
                       ),
+                    Wrap(
+                      spacing: Gap.xs,
+                      runSpacing: Gap.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (b.reminder != null)
+                          IconSeal(
+                            Symbols.reminder,
+                            context.secondary,
+                            S.reminder,
+                          ),
+                        if (item.series.frequency == Frequency.installment)
+                          IconSeal(
+                            Symbols.installment,
+                            context.secondary,
+                            S.installment,
+                          )
+                        else if (item.series.frequency != Frequency.once)
+                          IconSeal(
+                            Symbols.repeat,
+                            context.secondary,
+                            S.recurring,
+                          ),
+                        if (!widget.registry)
+                          Seal(
+                            statusLabel,
+                            overdue ? context.error : context.secondary,
+                          ),
+                        if (!widget.registry &&
+                            widget.doneSeal != null &&
+                            item.done &&
+                            early)
+                          Seal(
+                            b.income ? S.receivedEarly : S.paidEarly,
+                            context.secondary,
+                          ),
+                        if (b.category.isNotEmpty)
+                          Seal(b.category, context.secondary),
+                      ],
                     ),
-                  Wrap(
-                    spacing: Gap.xs,
-                    runSpacing: Gap.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (b.reminder != null)
-                        IconSeal(
-                          Symbols.reminder,
-                          context.secondary,
-                          S.reminder,
-                        ),
-                      if (item.series.frequency == Frequency.installment)
-                        IconSeal(
-                          Symbols.installment,
-                          context.secondary,
-                          S.installment,
-                        )
-                      else if (item.series.frequency != Frequency.once)
-                        IconSeal(
-                          Symbols.repeat,
-                          context.secondary,
-                          S.recurring,
-                        ),
-                      if (!widget.registry)
-                        Seal(
-                          statusLabel,
-                          overdue ? context.error : context.secondary,
-                        ),
-                      if (!widget.registry &&
-                          widget.doneSeal != null &&
-                          item.done &&
-                          early)
-                        Seal(
-                          b.income ? S.receivedEarly : S.paidEarly,
-                          context.secondary,
-                        ),
-                      if (b.category.isNotEmpty)
-                        Seal(b.category, context.secondary),
-                    ],
-                  ),
+                  ],
                 ],
               ),
             ),

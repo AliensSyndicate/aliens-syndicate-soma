@@ -182,7 +182,7 @@ class LabeledInput extends StatelessWidget {
         child: AppText(
           isRequired ? '$label *' : label,
           style: Type.body.copyWith(
-            fontWeight: Weight.bold,
+            fontWeight: Weight.medium,
             color: context.ink,
           ),
         ),

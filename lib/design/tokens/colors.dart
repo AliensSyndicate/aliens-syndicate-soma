@@ -12,6 +12,7 @@ abstract final class InkTone {
       inputArrow = Color(0xFF5A5F55),
       text = Color(0xFF0E0F0C),
       muted = Color(0xFF5A5F55),
+      navInactive = Color(0xFF8D8D8C),
       // Identidade verde-lima / floresta / esmeralda (Wise + MongoDB)
       splash = Color(0xFF9FE870),
       lime = Color(0xFF9FE870),

@@ -49,7 +49,7 @@ class FilterTabs extends StatelessWidget {
                     label,
                     maxLines: 1,
                     style: Type.body.copyWith(
-                      fontWeight: Weight.bold,
+                      fontWeight: i == index ? Weight.semibold : Weight.medium,
                       color: i == index ? InkTone.forest : context.forest,
                     ),
                   ),
