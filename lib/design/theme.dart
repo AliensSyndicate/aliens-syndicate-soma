@@ -28,7 +28,6 @@ ThemeData appTheme() {
   const inputEdge = InkTone.inputEdge;
   const focusEdge = InkTone.forest;
   const error = InkTone.red;
-  const success = InkTone.green;
   const teal = InkTone.blue;
   const limeSoft = InkTone.limeSoft;
 
@@ -172,9 +171,13 @@ ThemeData appTheme() {
       showDragHandle: false,
       shape: RoundedRectangleBorder(borderRadius: Corners.sheet),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: success,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: InkTone.lime,
       linearTrackColor: border,
+      linearMinHeight: Dim.chart,
+      borderRadius: Corners.pill,
+      stopIndicatorColor: InkTone.transparent,
+      trackGap: 0,
     ),
     iconTheme: const IconThemeData(color: ink, size: Dim.icon),
   );

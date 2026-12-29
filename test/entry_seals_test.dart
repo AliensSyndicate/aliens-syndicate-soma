@@ -39,5 +39,9 @@ void main() {
     expect(find.text(S.income), findsNothing);
     expect(find.byType(IconSeal), findsOneWidget);
     expect(t.widget<IconSeal>(find.byType(IconSeal)).label, S.reminder);
+    expect(
+      t.getSize(find.byType(IconSeal)).height,
+      closeTo(t.getSize(find.byType(Seal).first).height, 0.5),
+    );
   });
 }

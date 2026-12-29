@@ -76,7 +76,7 @@ class SelectionCircle extends StatelessWidget {
               ),
       ),
       child: selected
-          ? Mark(Symbols.check, color: checkColor, size: Dim.sealIcon)
+          ? Mark(Symbols.check, color: checkColor, size: 16)
           : null,
     );
   }
@@ -191,7 +191,7 @@ Widget progressPair(
       minHeight: Dim.chart,
       borderRadius: Corners.pill,
       backgroundColor: context.elementSecondary,
-      color: context.success,
+      color: context.accent,
     ),
   ],
 );

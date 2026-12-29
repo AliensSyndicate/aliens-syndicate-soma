@@ -112,7 +112,7 @@ class _CategoryTotal extends StatelessWidget {
               ),
               LinearProgressIndicator(
                 value: total == 0 ? 0 : paid / total,
-                minHeight: Gap.s,
+                minHeight: Dim.chart,
                 borderRadius: Corners.pill,
                 color: color,
                 backgroundColor: context.elementSecondary,

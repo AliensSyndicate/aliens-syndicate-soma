@@ -126,8 +126,10 @@ Widget financingResult(
       pair(Copy.interest, amount(result.interest)),
       LinearProgressIndicator(
         value: result.principal / result.total,
+        minHeight: Dim.chart,
+        borderRadius: Corners.pill,
         color: InkTone.lime,
-        backgroundColor: InkTone.orange,
+        backgroundColor: InkTone.limeSoft,
         semanticsLabel: Copy.fields[Input.principal],
       ),
       pair(Copy.fields[Input.principal]!, amount(result.principal)),

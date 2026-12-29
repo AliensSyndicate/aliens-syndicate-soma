@@ -155,7 +155,10 @@ class LoadingIndicator extends StatelessWidget {
   const LoadingIndicator({super.key, this.linear = false});
   @override
   Widget build(BuildContext context) => linear
-      ? const LinearProgressIndicator()
+      ? LinearProgressIndicator(
+          minHeight: Dim.chart,
+          borderRadius: Corners.pill,
+        )
       : const CircularProgressIndicator();
 }
 

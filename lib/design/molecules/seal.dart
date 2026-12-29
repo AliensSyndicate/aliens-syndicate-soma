@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 
+const _sealPadV = Gap.xs;
+const _sealPadH = Gap.s;
+
+double _sealHeight(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(TypeSize.mini) + _sealPadV * 2;
+
 class IconSeal extends StatelessWidget {
   final Glyph glyph;
   final Color color;
@@ -9,19 +15,24 @@ class IconSeal extends StatelessWidget {
   const IconSeal(this.glyph, this.color, this.label, {super.key});
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
+  Widget build(BuildContext context) {
+    final size = _sealHeight(context);
+    return Semantics(
+      label: label,
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Mark(glyph, color: color, size: Dim.sealIcon),
+          ),
+        ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(Gap.xs),
-        child: Mark(glyph, color: color, size: Dim.sealIcon),
-      ),
-    ),
-  );
+    );
+  }
 }
 
 class Seal extends StatelessWidget {
@@ -44,17 +55,26 @@ class Seal extends StatelessWidget {
       borderRadius: Corners.pill,
     ),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: 3),
-      child: _content(),
+      padding: const EdgeInsets.symmetric(
+        horizontal: _sealPadH,
+        vertical: _sealPadV,
+      ),
+      child: _content(context),
     ),
   );
 
-  Widget _content() {
+  Widget _content(BuildContext context) {
     final text = Text(
       label,
-      style: Type.small.copyWith(color: color, fontWeight: Weight.bold),
+      style: Type.small.copyWith(
+        fontSize: TypeSize.mini,
+        height: 1,
+        color: color,
+        fontWeight: Weight.bold,
+      ),
     );
     if (glyph == null) return text;
+    final lineHeight = MediaQuery.textScalerOf(context).scale(TypeSize.mini);
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
@@ -62,7 +82,16 @@ class Seal extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: Gap.xs,
         children: [
-          Mark(glyph!, color: color, size: Dim.sealIcon),
+          SizedBox.square(
+            dimension: lineHeight,
+            child: Center(
+              child: OverflowBox(
+                maxWidth: Dim.sealIcon,
+                maxHeight: Dim.sealIcon,
+                child: Mark(glyph!, color: color, size: Dim.sealIcon),
+              ),
+            ),
+          ),
           Flexible(child: text),
         ],
       ),
