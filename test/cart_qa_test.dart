@@ -165,7 +165,7 @@ void main() {
     expect(header, findsNothing);
     expect(input(S.itemName), findsNothing);
     expect(t.widget<FilterTabs>(find.byType(FilterTabs)).underline, isFalse);
-    await tap(t, find.text(S.cartManual.toUpperCase()));
+    await tap(t, find.text(S.cartManual));
     expect(header, findsOneWidget);
   });
 
@@ -190,7 +190,7 @@ void main() {
     expect(closed, lessThan(open / 2));
     expect(closing.reduce(max), greaterThan(open));
 
-    await t.tap(find.text(S.cartManual.toUpperCase()));
+    await t.tap(find.text(S.cartManual));
     await t.pump();
     final opening = await heights();
     expect(t.getSize(panel).height, closeTo(open, 0.5));
@@ -213,7 +213,7 @@ void main() {
   ) async {
     camera.label = const ScannedProduct();
     await openCart(t, details());
-    await tap(t, find.text(S.cartLabel.toUpperCase()));
+    await tap(t, find.text(S.cartLabel));
     await tap(t, find.text(S.capture));
     expect(find.text(S.labelUnread), findsOneWidget);
     expect(find.byType(LetterKeypad), findsNothing);
@@ -224,7 +224,7 @@ void main() {
   ) async {
     camera.failLabel = true;
     await openCart(t, details());
-    await tap(t, find.text(S.cartLabel.toUpperCase()));
+    await tap(t, find.text(S.cartLabel));
     await tap(t, find.text(S.capture));
     expect(find.text(S.labelFailed), findsOneWidget);
     expect(find.byType(CartScanner), findsOneWidget);
@@ -238,7 +238,7 @@ void main() {
       measurement: Measurement(250000, MeasureUnit.g),
     );
     await openCart(t, details());
-    await tap(t, find.text(S.cartLabel.toUpperCase()));
+    await tap(t, find.text(S.cartLabel));
     await tap(t, find.text(S.capture));
     expect(find.text('Café Torrado'), findsWidgets);
     expect(find.text(S.labelNoPrice), findsOneWidget);
@@ -250,7 +250,7 @@ void main() {
     t,
   ) async {
     await openCart(t, details());
-    await tap(t, find.text(S.cartScan.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
     camera.detect!([
       Barcode(rawValue: '7891000100103', format: BarcodeFormat.ean13),
     ]);
@@ -269,7 +269,7 @@ void main() {
     );
     await carts.save(cart.withItems([farinha]), product: farinha);
     await openCart(t, details());
-    await tap(t, find.text(S.cartScan.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
     camera.detect!([Barcode(rawValue: 'ABC', format: BarcodeFormat.qrCode)]);
     await t.pumpAndSettle();
     expect(carts.find(cart.id)!.items.last.units, 2000);

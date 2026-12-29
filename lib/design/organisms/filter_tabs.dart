@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
-import 'navigation.dart';
 
-/// Abas de texto em caixa alta, com a mesma largura e sem rolagem horizontal.
+/// Abas em cápsula estilo Wise: ativa em verde-lima e inativas em verde suave.
 class FilterTabs extends StatelessWidget {
   final List<String> labels;
   final int index;
@@ -18,60 +17,47 @@ class FilterTabs extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Row(
-        children: [
-          for (final (i, label) in labels.indexed)
-            Expanded(
-              child: Semantics(
-                selected: i == index,
-                button: true,
-                child: InkWell(
-                  enableFeedback: false,
-                  onTap: () => onChanged(i),
-                  child: SizedBox(
-                    height: Dim.tap,
-                    child: Center(
-                      child: Text(
-                        label.toUpperCase(),
-                        style: Type.small.copyWith(
-                          fontWeight: Weight.bold,
-                          color: i == index ? InkTone.blue : context.secondary,
-                        ),
-                      ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Gap.l, Gap.xs, Gap.l, Gap.s),
+    child: Row(
+      spacing: Gap.s,
+      children: [
+        for (final (i, label) in labels.indexed)
+          Expanded(
+            child: Semantics(
+              selected: i == index,
+              button: true,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Gap.s,
+                    vertical: Gap.s,
+                  ),
+                  minimumSize: const Size(0, 38),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  backgroundColor: i == index
+                      ? InkTone.lime
+                      : context.accentSoft,
+                  foregroundColor: InkTone.forest,
+                  overlayColor: InkTone.transparent,
+                ),
+                onPressed: () => onChanged(i),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: Type.body.copyWith(
+                      fontWeight: Weight.bold,
+                      color: i == index ? InkTone.forest : context.forest,
                     ),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
-      if (underline)
-        LayoutBuilder(
-          builder: (context, box) {
-            final edge = navigationEdge(context);
-            final width = box.maxWidth / labels.length;
-            return SizedBox(
-              height: edge.width,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: ColoredBox(color: edge.color)),
-                  AnimatedPositioned(
-                    duration: Motion.slide,
-                    curve: Curves.easeOutCubic,
-                    left: width * index,
-                    top: 0,
-                    bottom: 0,
-                    width: width,
-                    child: const ColoredBox(color: InkTone.blue),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-    ],
+          ),
+      ],
+    ),
   );
 }

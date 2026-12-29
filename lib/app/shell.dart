@@ -415,7 +415,10 @@ class ShellState extends State<Shell>
 
   Widget frame(BuildContext context, int tab, int calculator) {
     if (tab == 5) {
-      return PopScope(canPop: false, child: SettingsPage(settingsPanel()));
+      return PopScope(
+        canPop: false,
+        child: SettingsPage(settingsPanel(), navigation: menu()),
+      );
     }
     final alerts = <Widget>[
       if (store.status == SyncState.conflict)
@@ -502,7 +505,7 @@ class ShellState extends State<Shell>
         _ => const SizedBox.shrink(),
       },
       alerts: alerts,
-      navigation: menu(),
+      navigation: tab == 4 && calculator >= 0 ? null : menu(),
       scrollable: tab == 4,
       bleed: tab == 1 || tab == 2 || tab == 3,
       pageKey: ValueKey(tab),
@@ -573,13 +576,19 @@ class _TabbedPageState extends State<_TabbedPage>
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Padding(
-        padding: Pad.page,
-        child: Row(
-          children: [
-            Expanded(child: Text(widget.title, style: Type.heading)),
-            captionAction(onPressed: widget.create, title: S.create),
-          ],
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Dim.entriesHeader),
+        child: Center(
+          heightFactor: 1,
+          child: Padding(
+            padding: Pad.page,
+            child: Row(
+              children: [
+                Expanded(child: Text(widget.title, style: Type.title)),
+                captionAction(onPressed: widget.create, title: S.create),
+              ],
+            ),
+          ),
         ),
       ),
       if (widget.tabs)

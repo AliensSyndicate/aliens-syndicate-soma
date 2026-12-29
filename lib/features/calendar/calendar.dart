@@ -174,7 +174,7 @@ class Calendar extends StatelessWidget {
                     margin: Pad.calendarPill,
                     height: height - Gap.s,
                     decoration: BoxDecoration(
-                      color: InkTone.blue.withValues(alpha: .18),
+                      color: context.accentSoft,
                       borderRadius: Corners.pill,
                     ),
                   ),
@@ -244,7 +244,7 @@ class Calendar extends StatelessWidget {
                           name,
                           style: Type.body.copyWith(
                             fontWeight: Weight.bold,
-                            color: InkTone.inputArrow,
+                            color: context.secondary,
                           ),
                         ),
                       ),

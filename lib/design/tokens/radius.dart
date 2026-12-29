@@ -5,5 +5,6 @@ abstract final class Corners {
       field = BorderRadius.circular(12),
       card = BorderRadius.circular(16),
       panel = BorderRadius.circular(24),
+      sheet = const BorderRadius.vertical(top: Radius.circular(28)),
       pill = BorderRadius.circular(999);
 }

@@ -15,7 +15,6 @@ void message(
 }) => showMessage(Overlay.of(context, rootOverlay: true), text, status: status);
 
 /// Aviso do topo da tela; um novo substitui o anterior.
-/// Recebe o overlay raiz para continuar valendo depois que a tela fecha.
 void showMessage(
   OverlayState overlay,
   String text, {
@@ -88,10 +87,10 @@ class _MessageState extends State<_Message>
 
   @override
   Widget build(BuildContext context) {
-    final (title, fill) = switch (widget.status) {
-      MessageStatus.success => (S.messageSuccess, InkTone.green),
-      MessageStatus.info => (S.messageInfo, InkTone.blue),
-      MessageStatus.error => (S.messageError, InkTone.red),
+    final (title, fill, ink) = switch (widget.status) {
+      MessageStatus.success => (S.messageSuccess, InkTone.lime, InkTone.forest),
+      MessageStatus.info => (S.messageInfo, InkTone.blue, InkTone.white),
+      MessageStatus.error => (S.messageError, InkTone.red, InkTone.white),
     };
     final undo = widget.undo;
     return Positioned(
@@ -132,17 +131,10 @@ class _MessageState extends State<_Message>
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(
-                                    title,
-                                    style: Type.lead.copyWith(
-                                      color: InkTone.canvas,
-                                    ),
-                                  ),
+                                  Text(title, style: Type.lead.copyWith(color: ink)),
                                   Text(
                                     widget.text,
-                                    style: Type.body.copyWith(
-                                      color: InkTone.canvas,
-                                    ),
+                                    style: Type.body.copyWith(color: ink),
                                   ),
                                 ],
                               ),
@@ -150,7 +142,7 @@ class _MessageState extends State<_Message>
                             if (undo != null)
                               TextButton(
                                 style: TextButton.styleFrom(
-                                  foregroundColor: InkTone.canvas,
+                                  foregroundColor: ink,
                                 ),
                                 onPressed: () {
                                   if (leaving) return;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../foundation.dart';
-import '../organisms/navigation.dart';
 import '../../features/finance/domain/money.dart';
 import 'money_formatter.dart';
 
@@ -14,9 +13,7 @@ Widget field(
   bool integer = false,
   bool required = false,
   bool enabled = true,
-  // Sem rótulo acima: o nome do campo vira a dica.
   bool bare = false,
-  // Preenchido por um teclado do app: o do aparelho não abre.
   VoidCallback? onTap,
   bool obscure = false,
   String? Function(String)? validate,
@@ -87,7 +84,6 @@ Widget field(
   );
 }
 
-/// Símbolo da moeda com a mesma fonte e linha do texto digitado.
 Widget currencyPrefix(String symbol) => Padding(
   padding: const EdgeInsets.only(left: Gap.l, right: Gap.s),
   child: Text(symbol, style: Type.input),
@@ -120,6 +116,7 @@ Widget select<T>(
     },
   ),
 );
+
 Map<String, String> choices(Iterable<String> values) => {
   for (final v in values) v: v,
 };
@@ -133,7 +130,6 @@ Widget picker(
 
 class _Picker extends StatefulWidget {
   final List<String> items;
-  // Fora do intervalo, nenhum item fica marcado.
   final int selected;
   final ValueChanged<int> onTap;
   final List<Glyph?>? glyphs;
@@ -143,7 +139,6 @@ class _Picker extends StatefulWidget {
 }
 
 class _PickerState extends State<_Picker> {
-  // Sem seleção, o fundo some no lugar em que estava.
   late int last = widget.selected < 0 ? 0 : widget.selected;
 
   @override
@@ -153,7 +148,7 @@ class _PickerState extends State<_Picker> {
     final count = widget.items.length;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.base,
+        color: context.surface,
         borderRadius: Corners.pill,
       ),
       child: Padding(
@@ -176,7 +171,7 @@ class _PickerState extends State<_Picker> {
                     opacity: selected < 0 ? 0 : 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: InkTone.blue,
+                        color: InkTone.lime,
                         borderRadius: Corners.pill,
                       ),
                     ),
@@ -197,7 +192,7 @@ class _PickerState extends State<_Picker> {
                           minimumSize: const Size(0, Dim.avatar),
                           padding: Pad.compact,
                           foregroundColor: i == selected
-                              ? InkTone.canvas
+                              ? InkTone.forest
                               : context.ink,
                         ),
                         child: switch (widget.glyphs?[i]) {
@@ -210,7 +205,7 @@ class _PickerState extends State<_Picker> {
                                 glyph,
                                 size: TypeSize.lead,
                                 color: i == selected
-                                    ? InkTone.canvas
+                                    ? InkTone.forest
                                     : context.ink,
                               ),
                               Flexible(child: Text(item)),
@@ -236,7 +231,6 @@ Future<DateTime?> pickDate(
 }) => showDatePicker(
   useRootNavigator: false,
   context: context,
-  builder: (context, child) => MenuScope.overlay(context, child!),
   initialDate: initial,
   firstDate: DateTime(1900),
   lastDate: last ?? DateTime(2200, 12, 31),

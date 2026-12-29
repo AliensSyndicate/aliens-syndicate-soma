@@ -231,7 +231,7 @@ void main() {
     );
     await t.pumpAndSettle();
     for (final name in ['Mercado', 'Farmácia']) {
-      await tap(t, find.text(S.create.toUpperCase()));
+      await tap(t, find.text(S.create));
       await t.enterText(input(S.cartName), name);
       await tap(t, find.text(S.save));
       expect(find.byType(CartEmptyLine), findsOneWidget);
@@ -340,10 +340,10 @@ void main() {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
     expect(find.byType(NumericKeypad), findsOneWidget);
-    await tap(t, find.text(S.cartManual.toUpperCase()));
+    await tap(t, find.text(S.cartManual));
     expect(find.byType(NumericKeypad), findsNothing);
     expect(find.byType(CartScanner), findsNothing);
-    await tap(t, find.text(S.cartManual.toUpperCase()));
+    await tap(t, find.text(S.cartManual));
     expect(find.byType(NumericKeypad), findsOneWidget);
   });
   testWidgets('Enviar o carrinho lança direto, sem formulário nem duplicar', (
@@ -475,7 +475,7 @@ void main() {
         ),
       ),
     );
-    await tap(t, find.text(S.cartLabel.toUpperCase()));
+    await tap(t, find.text(S.cartLabel));
     await tap(t, find.text(S.capture));
     expect(find.textContaining('199,98'), findsWidgets);
     expect(find.textContaining('A etiqueta diz'), findsOneWidget);
@@ -502,7 +502,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await tap(t, find.text(S.create.toUpperCase()));
+    await tap(t, find.text(S.create));
     await tap(t, find.text(S.addReceipt));
     await tap(t, find.byTooltip(S.fromGallery));
     expect(find.text(S.receiptReview), findsOneWidget);
@@ -544,8 +544,8 @@ void main() {
     ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.cartScan.toUpperCase()));
-    expect(find.text(S.cartReceipt.toUpperCase()), findsNothing);
+    await tap(t, find.text(S.cartScan));
+    expect(find.text(S.cartReceipt), findsNothing);
     expect(find.text(S.scanGuide), findsOneWidget);
     expect(find.text(S.takePhoto), findsNothing);
     camera.detect!([
@@ -591,7 +591,7 @@ void main() {
     ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.cartScan.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
     camera.detect!([
       const Barcode(rawValue: qrUrl, format: BarcodeFormat.qrCode),
     ]);
@@ -625,8 +625,8 @@ void main() {
     ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.cartScan.toUpperCase()));
-    await t.tap(find.text(S.cartManual.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
+    await t.tap(find.text(S.cartManual));
     await t.pump();
     await t.pump(Motion.quick);
     expect(find.byType(CartScanner), findsNothing);
@@ -640,11 +640,11 @@ void main() {
     ScanCamera.create = () => camera;
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
-    await tap(t, find.text(S.cartScan.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
     expect(find.text(S.cameraDenied), findsOneWidget);
-    await tap(t, find.text(S.cartScan.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
     camera.denied = false;
-    await tap(t, find.text(S.cartScan.toUpperCase()));
+    await tap(t, find.text(S.cartScan));
     Future<void> scan([String value = 'ABC123']) async {
       camera.detect!([Barcode(rawValue: value, format: BarcodeFormat.qrCode)]);
       await t.pumpAndSettle();

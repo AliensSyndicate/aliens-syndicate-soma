@@ -17,20 +17,18 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final fg = selected ? InkTone.forest : context.forest;
     return Semantics(
       selected: selected,
       child: TextButton(
         style: TextButton.styleFrom(
           shape: const StadiumBorder(),
-          padding: Pad.page,
-          side: selected
-              ? null
-              : const BorderSide(color: InkTone.border, width: Lines.field),
-          foregroundColor: selected ? InkTone.canvas : context.ink,
-          backgroundColor: selected ? accent : context.surface,
+          padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+          side: BorderSide.none,
+          foregroundColor: fg,
+          backgroundColor: selected ? InkTone.lime : context.accentSoft,
           overlayColor: InkTone.transparent,
-          textStyle: Type.lead,
+          textStyle: Type.body.copyWith(fontWeight: Weight.bold),
         ),
         onPressed: onPressed,
         child: icon == null
@@ -39,10 +37,7 @@ class Pill extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: Gap.s,
                 children: [
-                  Mark(
-                    icon!,
-                    color: selected ? InkTone.canvas : InkTone.inputArrow,
-                  ),
+                  Mark(icon!, color: fg, size: 18),
                   Flexible(child: Text(label)),
                 ],
               ),

@@ -52,8 +52,8 @@ void main() {
       final panel = find.byKey(const ValueKey('sheet'));
       final bottom =
           tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      // O cartão flutua: a margem de baixo desliza junto.
-      final height = tester.getSize(panel).height + Gap.s;
+      // O cartão encosta na base sem margem externa.
+      final height = tester.getSize(panel).height;
       final step = Motion.sheet ~/ 4;
       void check(double fraction) {
         expect(
@@ -126,12 +126,12 @@ void main() {
     },
   );
 
-  testWidgets('Overlay usa preto com 60% de opacidade', (tester) async {
+  testWidgets('Overlay usa preto translúcido', (tester) async {
     await open(tester, child: const Text('Conteúdo'));
     final barriers = tester
         .widgetList<ModalBarrier>(find.byType(ModalBarrier))
         .map((b) => b.color);
-    expect(barriers, contains(const Color(0x99000000)));
+    expect(barriers, contains(InkTone.scrim));
   });
 
   testWidgets('Toque no overlay fecha o sheet', (tester) async {
@@ -190,7 +190,7 @@ void main() {
       child: const SizedBox(height: 1200, child: Text('Corpo')),
     );
     final top = tester.getTopLeft(find.byKey(const ValueKey('sheet'))).dy;
-    expect(top, 40);
+    expect(top, 40 + Gap.l);
   });
 
   testWidgets('Conteúdo curto ocupa só a altura do conteúdo', (tester) async {
@@ -199,7 +199,7 @@ void main() {
     expect(size.height, lessThan(300));
     expect(
       tester.getBottomLeft(find.byKey(const ValueKey('sheet'))).dy,
-      moreOrLessEquals(600 - Gap.s, epsilon: 0.5),
+      moreOrLessEquals(600, epsilon: 0.5),
     );
   });
 }

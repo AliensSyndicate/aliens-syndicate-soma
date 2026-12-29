@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../ui.dart';
+import '../foundation.dart';
+import 'content.dart';
 
-/// Card tocável com ilustração à esquerda, título e descrição.
+/// Card tocável com moldura tracejada estilo Wise, ilustração, título e descrição.
 class ArtCard extends StatelessWidget {
   final Widget art;
   final String title, description;
@@ -18,40 +19,28 @@ class ArtCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    child: Material(
-      color: context.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: Corners.card,
-        side: BorderSide(color: context.elementSecondary, width: Lines.field),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        enableFeedback: false,
-        child: Padding(
-          padding: Pad.panel,
-          child: Row(
-            spacing: Gap.xl,
-            children: [
-              art,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Gap.s,
-                  children: [
-                    Text(title, style: Type.lead),
-                    Text(
-                      description,
-                      style: Type.body.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+    child: DashedCard(
+      onTap: onTap,
+      padding: Pad.panel,
+      child: Row(
+        spacing: Gap.l,
+        children: [
+          art,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Gap.xs,
+              children: [
+                Text(title, style: Type.lead.copyWith(color: context.ink)),
+                Text(
+                  description,
+                  style: Type.body.copyWith(color: context.secondary),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          Mark(Symbols.next, color: context.secondary),
+        ],
       ),
     ),
   );

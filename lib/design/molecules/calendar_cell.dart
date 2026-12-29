@@ -26,8 +26,8 @@ class CalendarCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelected = picked;
-    final fill = d == today ? InkTone.blue : null;
-    final text = fill != null ? InkTone.canvas : context.ink;
+    final fill = d == today ? InkTone.lime : null;
+    final text = fill != null ? InkTone.forest : context.ink;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -54,7 +54,10 @@ class CalendarCell extends StatelessWidget {
                       color: fill,
                       shape: BoxShape.circle,
                       border: isSelected && d != today
-                          ? Border.all(color: InkTone.blue, width: Lines.field)
+                          ? Border.all(
+                              color: context.forest,
+                              width: Lines.strong,
+                            )
                           : null,
                     ),
                     child: Center(
@@ -106,7 +109,7 @@ class _Value extends StatelessWidget {
             fontSize: TypeSize.mini,
             height: 1,
             fontWeight: Weight.bold,
-            color: color.withValues(alpha: Alpha.subdued),
+            color: color.withValues(alpha: 0.85),
           ),
         ),
       ),

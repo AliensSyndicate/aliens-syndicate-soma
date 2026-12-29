@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter/services.dart';
 
 import 'tokens/tokens.dart';
@@ -14,49 +13,58 @@ final _silentButton = ButtonStyle(
   overlayColor: _pressOverlay,
 );
 
-// Mesma borda do item da lista de Resumo: cor da divisa, espessura de campo e cantos de cartão.
-OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
-  borderSide: BorderSide(color: color, width: Lines.field),
-  borderRadius: Corners.card,
-);
-
-// Mesma borda dos campos e dos itens: botões primário e secundário usam esta moldura.
-final _buttonSide = BorderSide(color: InkTone.border, width: Lines.field);
-final _buttonShape = RoundedRectangleBorder(
-  borderRadius: Corners.card,
-  side: _buttonSide,
-);
+OutlineInputBorder _inputBorder(Color color, [double width = Lines.field]) =>
+    OutlineInputBorder(
+      borderSide: BorderSide(color: color, width: width),
+      borderRadius: Corners.field,
+    );
 
 ThemeData appTheme() {
-  const ink = InkTone.text;
   const base = InkTone.canvas;
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: InkTone.blue,
-        brightness: Brightness.dark,
-      ).copyWith(
-        primary: InkTone.blue,
-        onPrimary: InkTone.canvas,
-        surface: base,
-        onSurface: ink,
-        surfaceContainerHigh: base,
-        surfaceContainerLow: base,
-        secondary: InkTone.blue,
-        onSecondary: base,
-        secondaryContainer: InkTone.blue,
-        tertiary: InkTone.lilac,
-        onTertiary: base,
-        tertiaryContainer: InkTone.purple,
-        outline: InkTone.border,
-        outlineVariant: InkTone.border,
-        primaryContainer: InkTone.deepBlue,
-        onPrimaryContainer: base,
-        surfaceContainer: InkTone.panel,
-        surfaceContainerHighest: InkTone.border,
-        onSecondaryContainer: InkTone.canvas,
-        error: InkTone.red,
-      );
+  const surface = InkTone.panel;
+  const ink = InkTone.text;
+  const muted = InkTone.muted;
+  const border = InkTone.border;
+  const inputEdge = InkTone.inputEdge;
+  const focusEdge = InkTone.forest;
+  const error = InkTone.red;
+  const success = InkTone.green;
+  const teal = InkTone.blue;
+  const limeSoft = InkTone.limeSoft;
+
+  final scheme = ColorScheme.fromSeed(
+    seedColor: InkTone.lime,
+    brightness: Brightness.light,
+  ).copyWith(
+    primary: InkTone.lime,
+    onPrimary: InkTone.forest,
+    primaryContainer: limeSoft,
+    onPrimaryContainer: focusEdge,
+    secondary: teal,
+    onSecondary: InkTone.white,
+    secondaryContainer: InkTone.tealSoft,
+    onSecondaryContainer: focusEdge,
+    tertiary: focusEdge,
+    onTertiary: InkTone.white,
+    tertiaryContainer: limeSoft,
+    surface: base,
+    onSurface: ink,
+    onSurfaceVariant: muted,
+    surfaceContainerLow: base,
+    surfaceContainer: surface,
+    surfaceContainerHigh: InkTone.surfaceAlt,
+    surfaceContainerHighest: border,
+    outline: border,
+    outlineVariant: border,
+    error: error,
+    onError: InkTone.white,
+  );
+
+  const buttonShape = StadiumBorder();
+
   return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
     fontFamily: Type.family,
     colorScheme: scheme,
     scaffoldBackgroundColor: base,
@@ -65,80 +73,110 @@ ThemeData appTheme() {
     highlightColor: InkTone.transparent,
     tooltipTheme: const TooltipThemeData(enableFeedback: false),
     listTileTheme: const ListTileThemeData(enableFeedback: false),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? focusEdge : inputEdge,
+      ),
+    ),
     switchTheme: SwitchThemeData(
       overlayColor: _pressOverlay,
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? InkTone.canvas : InkTone.text,
+        (s) => s.contains(WidgetState.selected) ? InkTone.forest : InkTone.white,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? InkTone.green : InkTone.panel,
+        (s) => s.contains(WidgetState.selected) ? InkTone.lime : border,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.selected) ? InkTone.green : InkTone.border,
+        (s) => s.contains(WidgetState.selected) ? InkTone.lime : border,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: _silentButton.merge(
-        TextButton.styleFrom(foregroundColor: InkTone.blue),
+        TextButton.styleFrom(
+          foregroundColor: focusEdge,
+          shape: buttonShape,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: _silentButton.merge(
         OutlinedButton.styleFrom(
-          foregroundColor: InkTone.lilac,
-          side: _buttonSide,
-          shape: _buttonShape,
+          foregroundColor: focusEdge,
+          backgroundColor: base,
+          side: const BorderSide(color: border, width: Lines.field),
+          shape: buttonShape,
+          minimumSize: const Size(0, Dim.tap),
+          textStyle: Type.lead,
         ),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(style: _silentButton),
     elevatedButtonTheme: ElevatedButtonThemeData(style: _silentButton),
     visualDensity: VisualDensity.standard,
-    dividerTheme: DividerThemeData(
-      color: InkTone.border,
-      thickness: Lines.thin,
+    dividerTheme: const DividerThemeData(
+      color: InkTone.transparent,
+      thickness: 0,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: _silentButton.merge(
         FilledButton.styleFrom(
-          backgroundColor: InkTone.blue,
-          foregroundColor: InkTone.canvas,
+          backgroundColor: InkTone.lime,
+          foregroundColor: InkTone.forest,
+          disabledBackgroundColor: border,
+          disabledForegroundColor: muted,
           minimumSize: const Size(0, Dim.tap),
           textStyle: Type.lead,
-          // Sem contorno: a borda seria a cor do próprio botão, sem efeito visível.
+          elevation: 0,
           side: BorderSide.none,
-          shape: RoundedRectangleBorder(borderRadius: Corners.card),
+          shape: buttonShape,
         ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: InkTone.panel,
+      fillColor: base,
+      hintStyle: Type.input.copyWith(color: muted),
       contentPadding: Pad.input,
-      border: _inputBorder(InkTone.border),
-      enabledBorder: _inputBorder(InkTone.border),
-      focusedBorder: _inputBorder(InkTone.blue),
-      errorBorder: _inputBorder(InkTone.red),
-      focusedErrorBorder: _inputBorder(InkTone.red),
+      border: _inputBorder(inputEdge),
+      enabledBorder: _inputBorder(inputEdge),
+      focusedBorder: _inputBorder(focusEdge, Lines.strong),
+      errorBorder: _inputBorder(error),
+      focusedErrorBorder: _inputBorder(error, Lines.strong),
     ),
-    dialogTheme: const DialogThemeData(
+    dialogTheme: DialogThemeData(
       backgroundColor: base,
       surfaceTintColor: InkTone.transparent,
+      shape: RoundedRectangleBorder(borderRadius: Corners.panel),
     ),
-    datePickerTheme: const DatePickerThemeData(
+    datePickerTheme: DatePickerThemeData(
       backgroundColor: base,
       surfaceTintColor: InkTone.transparent,
+      headerBackgroundColor: limeSoft,
+      headerForegroundColor: focusEdge,
+      todayBorder: const BorderSide(color: focusEdge, width: Lines.focus),
+      todayForegroundColor: const WidgetStatePropertyAll(focusEdge),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: focusEdge),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: muted),
     ),
-    timePickerTheme: const TimePickerThemeData(backgroundColor: base),
-    bottomSheetTheme: const BottomSheetThemeData(
+    timePickerTheme: const TimePickerThemeData(
+      backgroundColor: base,
+      dialBackgroundColor: surface,
+      dialHandColor: InkTone.lime,
+      dialTextColor: ink,
+      entryModeIconColor: focusEdge,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: base,
       modalBackgroundColor: base,
       surfaceTintColor: InkTone.transparent,
       showDragHandle: false,
-      shape: RoundedRectangleBorder(),
+      shape: RoundedRectangleBorder(borderRadius: Corners.sheet),
     ),
-    iconTheme: IconThemeData(color: ink, size: Dim.icon),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: success,
+      linearTrackColor: border,
+    ),
+    iconTheme: const IconThemeData(color: ink, size: Dim.icon),
   );
 }
 
@@ -152,12 +190,12 @@ class SystemBars extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: InkTone.transparent,
-        statusBarBrightness: Brightness.dark,
-        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
         systemStatusBarContrastEnforced: false,
         systemNavigationBarColor: InkTone.transparent,
         systemNavigationBarDividerColor: InkTone.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: Brightness.dark,
         systemNavigationBarContrastEnforced: false,
       ),
       child: ColoredBox(color: theme.scaffoldBackgroundColor, child: child),
@@ -167,15 +205,20 @@ class SystemBars extends StatelessWidget {
 
 ThemeData formTheme(BuildContext context, Color accent) {
   final theme = Theme.of(context);
+  final onAccent =
+      ThemeData.estimateBrightnessForColor(accent) == Brightness.light
+      ? InkTone.forest
+      : InkTone.white;
   return theme.copyWith(
     colorScheme: theme.colorScheme.copyWith(
       primary: accent,
+      onPrimary: onAccent,
       secondary: accent,
       primaryContainer: accent,
     ),
     iconTheme: theme.iconTheme.copyWith(color: accent),
     inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-      focusedBorder: _inputBorder(accent),
+      focusedBorder: _inputBorder(accent, Lines.strong),
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: accent,
@@ -185,6 +228,7 @@ ThemeData formTheme(BuildContext context, Color accent) {
     filledButtonTheme: FilledButtonThemeData(
       style: (theme.filledButtonTheme.style ?? const ButtonStyle()).copyWith(
         backgroundColor: WidgetStatePropertyAll(accent),
+        foregroundColor: WidgetStatePropertyAll(onAccent),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -200,23 +244,22 @@ ThemeData formTheme(BuildContext context, Color accent) {
   );
 }
 
-ThemeData cartTheme(BuildContext context, [Color accent = InkTone.red]) {
+ThemeData cartTheme(BuildContext context, [Color accent = InkTone.lime]) {
   final theme = formTheme(context, accent);
-  if (theme.brightness == Brightness.dark) return theme;
   final ink = theme.colorScheme.onSurface;
   return theme.copyWith(
-    colorScheme: theme.colorScheme.copyWith(onPrimary: ink),
+    colorScheme: theme.colorScheme.copyWith(onPrimary: InkTone.forest),
     iconTheme: theme.iconTheme.copyWith(color: ink),
     listTileTheme: theme.listTileTheme.copyWith(iconColor: ink),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: ink),
+      style: _silentButton.merge(TextButton.styleFrom(foregroundColor: ink)),
     ),
     inputDecorationTheme: theme.inputDecorationTheme.copyWith(
       filled: true,
-      fillColor: InkTone.panel,
-      labelStyle: Type.input,
+      fillColor: InkTone.canvas,
+      labelStyle: Type.input.copyWith(color: ink),
       hintStyle: Type.input.copyWith(color: InkTone.muted),
-      prefixIconColor: InkTone.text,
+      prefixIconColor: ink,
     ),
   );
 }

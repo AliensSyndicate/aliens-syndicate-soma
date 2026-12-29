@@ -316,102 +316,84 @@ class CloudInvite extends StatelessWidget {
     value: SystemUiOverlayStyle.dark.copyWith(
       statusBarColor: InkTone.transparent,
     ),
-    child: Material(
-      color: InkTone.cloudBlue,
-      child: InkWell(
-        onTap: register,
-        child: SafeArea(
-          bottom: false,
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Dim.rail),
-              child: Padding(
-                padding: Pad.sheetBody,
-                child: Column(
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+    child: ColoredBox(
+      color: context.base,
+      child: SafeArea(
+        bottom: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Dim.rail),
+            child: Padding(
+              padding: Pad.page.copyWith(top: Gap.m, bottom: Gap.xs),
+              child: Material(
+                color: context.tealSurface,
+                borderRadius: Corners.panel,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: register,
+                  enableFeedback: false,
+                  child: Padding(
+                    padding: Pad.panel,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Gap.m,
                       children: [
-                        Expanded(
-                          flex: 3,
-                          child: Padding(
-                            padding: Pad.listItem,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: Gap.xs,
-                              children: [
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: InkTone.text,
-                                    borderRadius: Corners.card,
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: Gap.m,
-                                      vertical: Gap.xs,
-                                    ),
-                                    child: Text(
-                                      S.cloudLocal,
-                                      style: Type.small.copyWith(
-                                        color: InkTone.canvas,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: .7,
-                                      ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          spacing: Gap.m,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: Gap.xs,
+                                children: [
+                                  Seal(S.cloudLocal, context.tealAccent),
+                                  Text(
+                                    S.cloudTitle,
+                                    style: Type.heading.copyWith(
+                                      color: context.ink,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: Gap.s),
-                                Text(
-                                  S.cloudTitle,
-                                  style: Type.large.copyWith(
-                                    color: InkTone.blueInk,
-                                    height: 1.08,
+                                  Text(
+                                    S.cloudInvite,
+                                    style: Type.body.copyWith(
+                                      color: context.secondary,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  S.cloudInvite,
-                                  style: Type.body.copyWith(
-                                    color: InkTone.blueInk,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
+                            Flexible(
+                              flex: 2,
+                              child: SvgPicture.asset(
+                                'assets/design/cloud.svg',
+                                excludeFromSemantics: true,
+                              ),
+                            ),
+                          ],
                         ),
-                        Flexible(
-                          flex: 2,
-                          child: SvgPicture.asset(
-                            'assets/design/cloud.svg',
-                            width: 160,
-                            excludeFromSemantics: true,
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: context.tealAccent,
+                            borderRadius: Corners.pill,
+                          ),
+                          child: Padding(
+                            padding: Pad.input,
+                            child: Center(
+                              child: Text(
+                                S.createAccount,
+                                style: Type.lead.copyWith(
+                                  color: context.onTeal,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    Ink(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: InkTone.canvas,
-                        borderRadius: Corners.card,
-                      ),
-                      padding: Pad.input,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            S.createAccount,
-                            style: Type.heading.copyWith(color: InkTone.text),
-                          ),
-                          Text(
-                            S.cloudAction,
-                            style: Type.body.copyWith(color: InkTone.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
-import '../organisms/navigation.dart';
 import '../molecules/controls.dart';
 
-/// Ocupa a altura do conteúdo, até o topo. Fecha ao arrastar pelo cabeçalho ou,
-/// se o conteúdo não rolar, por qualquer lugar. [headerDragOnly] reserva o
-/// arraste vertical para o conteúdo.
+/// Sheet inferior estilo Wise: cantos superiores amplos, alça central e fundo sólido.
 Future<T?> sheet<T>(
   BuildContext context, {
   String title = '',
@@ -25,27 +22,22 @@ Future<T?> sheet<T>(
     barrierLabel: S.close,
     barrierColor: barrierColor,
     transitionDuration: Motion.sheet,
-    pageBuilder: (context, animation, secondary) => MenuScope.overlay(
-      context,
-      Theme(
-        data: localTheme,
-        child: _Sheet(
-          title: title,
-          showHeader: showHeader,
-          headerDragOnly: headerDragOnly,
-          animation: animation,
-          top: top,
-          action: action,
-          child: child,
-        ),
+    pageBuilder: (context, animation, secondary) => Theme(
+      data: localTheme,
+      child: _Sheet(
+        title: title,
+        showHeader: showHeader,
+        headerDragOnly: headerDragOnly,
+        animation: animation,
+        top: top,
+        action: action,
+        child: child,
       ),
     ),
     transitionBuilder: (context, animation, secondary, page) => page,
   ).whenComplete(releaseFocus);
 }
 
-/// Tira o foco do campo que estava ativo, para o teclado fechar ao sair de
-/// um modal ou diálogo.
 void releaseFocus() => FocusManager.instance.primaryFocus?.unfocus();
 
 Widget stack(List<Widget> children) => Column(
@@ -86,7 +78,6 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   double _from = 0, _start = 0, _last = 0, _speed = 0;
   Duration _at = Duration.zero;
   bool _dragging = false;
-
   bool _scrolls = false;
 
   @override
@@ -149,13 +140,27 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final bg = context.base;
+
+    final handle = Center(
+      child: Padding(
+        padding: const EdgeInsets.only(top: Gap.m, bottom: Gap.xs),
+        child: Container(
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: context.elementSecondary,
+            borderRadius: Corners.pill,
+          ),
+        ),
+      ),
+    );
 
     final header = SheetHeader(
       title: widget.title,
       onClose: () => Navigator.of(context).maybePop(),
       action: widget.action,
     );
-    // Com rolagem, o arraste no corpo é da lista, e não do fechamento.
     final body = Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (e) {
@@ -171,7 +176,9 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
         },
         child: SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
-          padding: Pad.sheetBody,
+          padding: Pad.sheetBody.copyWith(
+            bottom: Pad.sheetBody.bottom + media.padding.bottom,
+          ),
           child: widget.child,
         ),
       ),
@@ -181,23 +188,24 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _grab(handle),
         if (widget.showHeader) _grab(header),
         if (widget.top != null)
           Padding(padding: Pad.sheetTop, child: widget.top),
         Flexible(child: body),
       ],
     );
-    // Mesmo cartão flutuante da barra de inserir itens do carrinho.
-    final panel = FrostedBar(
+
+    final panel = Material(
       key: const ValueKey('sheet'),
-      floating: true,
-      tint: 0.4,
+      color: bg,
+      shape: RoundedRectangleBorder(borderRadius: Corners.sheet),
+      clipBehavior: Clip.antiAlias,
       child: content,
     );
 
-    // A distância da transição é a altura do painel, inclusive no modo fit.
     return Padding(
-      padding: EdgeInsets.only(top: media.padding.top),
+      padding: EdgeInsets.only(top: media.padding.top + Gap.l),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: SlideTransition(
@@ -208,20 +216,14 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
           child: AnimatedBuilder(
             animation: Listenable.merge([widget.animation, _offset]),
             builder: (context, child) => Transform.translate(
-              // Após soltar, percorre só o trecho que falta até a borda.
               offset: Offset(0, _offset.value * widget.animation.value),
               child: child,
             ),
             child: Padding(
               padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-              child: Padding(
-                padding: Pad.sheetMargin.copyWith(
-                  bottom: Pad.sheetMargin.bottom + media.padding.bottom,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: Dim.rail),
-                  child: panel,
-                ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Dim.rail),
+                child: SizedBox(width: double.infinity, child: panel),
               ),
             ),
           ),
@@ -231,7 +233,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Cabeçalho dos modais: X de fechar e título alinhado à esquerda.
+/// Cabeçalho dos modais: botão circular neutro de fechar e título.
 class SheetHeader extends StatelessWidget {
   final String title;
   final VoidCallback onClose;
@@ -245,16 +247,17 @@ class SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: Pad.sheetHeader,
+    padding: Pad.sheetHeader.copyWith(top: Gap.xs),
     child: Row(
       children: [
         closeAction(onPressed: onClose),
+        const SizedBox(width: Gap.xs),
         Expanded(
           child: Semantics(
             header: true,
             child: Text(
               title,
-              style: Type.heading,
+              style: Type.heading.copyWith(color: context.ink),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

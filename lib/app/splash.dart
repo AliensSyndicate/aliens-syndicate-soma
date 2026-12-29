@@ -52,11 +52,11 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.light.copyWith(
+    value: SystemUiOverlayStyle.dark.copyWith(
       statusBarColor: InkTone.transparent,
       systemNavigationBarColor: InkTone.transparent,
       systemNavigationBarDividerColor: InkTone.transparent,
-      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarIconBrightness: Brightness.dark,
       systemNavigationBarContrastEnforced: false,
       systemStatusBarContrastEnforced: false,
     ),
@@ -188,7 +188,7 @@ class _Wordmark extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = InkTone.blueInk;
+    final paint = Paint()..color = InkTone.forest;
     canvas.save();
     canvas.scale(size.width / 174);
     for (final letter in _letters) {

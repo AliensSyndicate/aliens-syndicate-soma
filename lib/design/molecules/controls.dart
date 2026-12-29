@@ -7,28 +7,38 @@ Widget primary(
   VoidCallback? onTap, {
   Glyph? glyph,
   bool accent = false,
-}) => FilledButton(
-  style: accent ? FilledButton.styleFrom(backgroundColor: InkTone.lilac) : null,
-  onPressed: onTap,
-  child: Row(
-    mainAxisSize: MainAxisSize.min,
-    mainAxisAlignment: MainAxisAlignment.center,
-    spacing: Gap.s,
-    children: [
-      if (glyph != null) Mark(glyph, color: InkTone.canvas),
-      Flexible(child: Text(title)),
-    ],
-  ),
+}) => Builder(
+  builder: (context) {
+    final bg = accent ? context.forest : InkTone.lime;
+    final fg = accent ? InkTone.white : InkTone.forest;
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: bg,
+        foregroundColor: fg,
+        overlayColor: InkTone.transparent,
+        shape: const StadiumBorder(),
+      ),
+      onPressed: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: Gap.s,
+        children: [
+          if (glyph != null) Mark(glyph, color: fg),
+          Flexible(child: Text(title)),
+        ],
+      ),
+    );
+  },
 );
 
-/// Moldura de botão do projeto: fundo de cartão, borda fina e cantos arredondados.
-BoxDecoration _boxFrame() => BoxDecoration(
-  color: InkTone.panel,
-  borderRadius: Corners.field,
-  border: Border.all(color: InkTone.border, width: Lines.field),
+BoxDecoration _boxFrame(BuildContext context) => BoxDecoration(
+  color: context.surface,
+  borderRadius: Corners.pill,
+  border: Border.all(color: context.elementSecondary, width: Lines.thin),
 );
 
-/// Botão quadrado só com o ícone, com a moldura do anexar. [tone] colore o ícone quando ativo.
+/// Botão quadrado só com o ícone. [tone] colore o ícone quando ativo.
 Widget squareAction(
   String tooltip,
   Glyph glyph,
@@ -37,16 +47,19 @@ Widget squareAction(
 }) => Builder(
   builder: (context) {
     final accent = onTap == null
-        ? InkTone.border
-        : tone?.call(context) ?? context.secondary;
+        ? context.elementSecondary
+        : tone?.call(context) ?? context.forest;
     return Tooltip(
       message: tooltip,
       child: DecoratedBox(
-        decoration: _boxFrame(),
+        decoration: BoxDecoration(
+          color: context.surfaceAlt,
+          shape: BoxShape.circle,
+        ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: Corners.field,
+            customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox.square(
               dimension: Dim.stepper,
@@ -62,27 +75,31 @@ Widget squareAction(
 );
 
 /// Dá a todos os ícones de um cabeçalho a mesma cor do botão de fechar.
-Widget toned(Color color, List<Widget> actions) => IconButtonTheme(
-  data: IconButtonThemeData(
-    style: IconButton.styleFrom(
-      foregroundColor: color,
-      disabledForegroundColor: InkTone.border,
+Widget toned(Color color, List<Widget> actions) => Builder(
+  builder: (context) => IconButtonTheme(
+    data: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: color,
+        disabledForegroundColor: context.elementSecondary,
+      ),
     ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: actions),
   ),
-  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
 );
 
 /// Ocupa o lugar de um botão de ícone enquanto a ação está em andamento.
-Widget busyAction(String tooltip) => Tooltip(
-  message: tooltip,
-  child: const SizedBox.square(
-    dimension: Dim.tap,
-    child: Center(
-      child: SizedBox.square(
-        dimension: Dim.icon,
-        child: CircularProgressIndicator(
-          strokeWidth: Lines.field,
-          color: InkTone.text,
+Widget busyAction(String tooltip) => Builder(
+  builder: (context) => Tooltip(
+    message: tooltip,
+    child: SizedBox.square(
+      dimension: Dim.tap,
+      child: Center(
+        child: SizedBox.square(
+          dimension: Dim.icon,
+          child: CircularProgressIndicator(
+            strokeWidth: Lines.strong,
+            color: context.forest,
+          ),
         ),
       ),
     ),
@@ -92,33 +109,22 @@ Widget busyAction(String tooltip) => Tooltip(
 /// Botão principal só com ícone, do tamanho de um botão de toque.
 Widget sendAction(String tooltip, VoidCallback? onTap) => Builder(
   builder: (context) {
-    final accent = Theme.of(context).colorScheme.primary;
     final enabled = onTap != null;
-    final button = DecoratedBox(
-      decoration: BoxDecoration(
-        color: enabled
-            ? Color.alphaBlend(InkTone.buttonShade, accent)
-            : InkTone.panel,
-        borderRadius: Corners.field,
+    final button = FilledButton(
+      onPressed: onTap,
+      style: FilledButton.styleFrom(
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: EdgeInsets.zero,
+        backgroundColor: InkTone.lime,
+        overlayColor: InkTone.transparent,
+        disabledBackgroundColor: context.elementSecondary,
+        disabledForegroundColor: context.secondary,
+        shape: const StadiumBorder(),
       ),
-      child: Padding(
-        padding: Pad.buttonEdge,
-        child: FilledButton(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            padding: EdgeInsets.zero,
-            backgroundColor: accent,
-            disabledBackgroundColor: InkTone.border,
-            disabledForegroundColor: InkTone.muted,
-            shape: RoundedRectangleBorder(borderRadius: Corners.field),
-          ),
-          child: Mark(
-            Symbols.cart,
-            color: enabled ? InkTone.canvas : InkTone.muted,
-          ),
-        ),
+      child: Mark(
+        Symbols.cart,
+        color: enabled ? InkTone.forest : context.secondary,
       ),
     );
     // O campo invisível dá ao botão a mesma altura dos campos vizinhos.
@@ -145,6 +151,7 @@ Widget sendAction(String tooltip, VoidCallback? onTap) => Builder(
     );
   },
 );
+
 Widget textAction({
   required VoidCallback? onPressed,
   required String title,
@@ -154,23 +161,49 @@ Widget textAction({
   child: destructive ? ErrorLabel(title) : Text(title),
 );
 
-/// Botão de fechar de telas e sheets, com o mesmo ícone e cor em todo o app.
+/// Botão circular neutro para fechar telas e sheets, no estilo Wise.
 Widget closeAction({required VoidCallback? onPressed, String? tooltip}) =>
-    IconButton(
-      tooltip: tooltip ?? S.close,
-      onPressed: onPressed,
-      icon: const Mark(Symbols.close, color: InkTone.border),
+    Builder(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
+        child: IconButton(
+          tooltip: tooltip ?? S.close,
+          onPressed: onPressed,
+          style: IconButton.styleFrom(
+            backgroundColor: context.surfaceAlt,
+            foregroundColor: context.forest,
+            minimumSize: const Size.square(Dim.avatar),
+            fixedSize: const Size.square(Dim.avatar),
+            shape: const CircleBorder(),
+            padding: EdgeInsets.zero,
+          ),
+          icon: Mark(Symbols.close, color: context.forest, size: 20),
+        ),
+      ),
     );
 
-/// Ação em texto com o tamanho do título do cabeçalho, na cor primária.
+/// Ação em cápsula verde-suave no cabeçalho (estilo "Abrir uma conta" da Wise).
 Widget captionAction({
   required VoidCallback? onPressed,
   required String title,
-}) => TextButton(
-  onPressed: onPressed,
-  child: Text(
-    title.toUpperCase(),
-    style: TextStyle(fontSize: TypeSize.body, fontWeight: FontWeight.w800),
+}) => Builder(
+  builder: (context) => TextButton(
+    onPressed: onPressed,
+    style: TextButton.styleFrom(
+      backgroundColor: InkTone.lime,
+      foregroundColor: InkTone.forest,
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+      minimumSize: const Size(0, 38),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: TypeSize.body,
+        fontWeight: Weight.bold,
+      ),
+    ),
   ),
 );
 
@@ -181,29 +214,33 @@ Widget letterAction(String tooltip, String text, VoidCallback? onTap) =>
       onPressed: onTap,
       icon: Text(text, style: Type.lead),
     );
+
 Widget outlineAction({
   required VoidCallback? onPressed,
   required String title,
 }) => OutlinedButton(onPressed: onPressed, child: Text(title));
+
 Widget boxAction({
   required VoidCallback? onPressed,
   required String title,
   required Color color,
-}) => Align(
-  alignment: Alignment.centerLeft,
-  child: DecoratedBox(
-    decoration: _boxFrame(),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: Corners.field,
-        onTap: onPressed,
-        child: SizedBox(
-          height: Dim.tap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.l),
-            child: Center(
-              child: Text(title, style: Type.lead.copyWith(color: color)),
+}) => Builder(
+  builder: (context) => Align(
+    alignment: Alignment.centerLeft,
+    child: DecoratedBox(
+      decoration: _boxFrame(context),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: Corners.pill,
+          onTap: onPressed,
+          child: SizedBox(
+            height: Dim.tap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+              child: Center(
+                child: Text(title, style: Type.lead.copyWith(color: color)),
+              ),
             ),
           ),
         ),
@@ -211,6 +248,7 @@ Widget boxAction({
     ),
   ),
 );
+
 Widget itemTile({
   Widget? leading,
   required Widget title,
@@ -226,6 +264,7 @@ Widget itemTile({
   trailing: trailing,
   onTap: onTap,
 );
+
 Widget toggleTile({
   required String title,
   required bool value,
@@ -236,23 +275,34 @@ Widget toggleTile({
   value: value,
   onChanged: onChanged,
 );
+
 Widget glyphPicker(
   List<Glyph> icons,
   int selected,
   ValueChanged<int> onSelect,
-) => Wrap(
-  children: [
-    for (final (index, glyph) in icons.indexed)
-      IconButton(
-        isSelected: index == selected,
-        style: IconButton.styleFrom(
-          backgroundColor: index == selected ? InkTone.lilac : null,
+) => Builder(
+  builder: (context) => Wrap(
+    spacing: Gap.xs,
+    runSpacing: Gap.xs,
+    children: [
+      for (final (index, glyph) in icons.indexed)
+        IconButton(
+          isSelected: index == selected,
+          style: IconButton.styleFrom(
+            backgroundColor: index == selected
+                ? InkTone.lime
+                : context.surface,
+            shape: const CircleBorder(),
+          ),
+          onPressed: () => onSelect(index),
+          tooltip: '${S.icon} ${index + 1}',
+          icon: Mark(
+            glyph,
+            color: index == selected ? InkTone.forest : context.ink,
+          ),
         ),
-        onPressed: () => onSelect(index),
-        tooltip: '${S.icon} ${index + 1}',
-        icon: Mark(glyph, color: index == selected ? InkTone.canvas : null),
-      ),
-  ],
+    ],
+  ),
 );
 
 class ExpandableSection extends StatefulWidget {
@@ -274,7 +324,7 @@ class _ExpandableSectionState extends State<ExpandableSection> {
   @override
   Widget build(BuildContext context) => ExpansionTile(
     enableFeedback: false,
-    title: AppText(widget.title),
+    title: AppText(widget.title, style: Type.lead),
     tilePadding: Pad.none,
     initiallyExpanded: widget.initiallyExpanded,
     onExpansionChanged: (value) => setState(() => expanded = value),
@@ -300,12 +350,12 @@ class CreateButton extends StatelessWidget {
       onPressed: onTap,
       style: IconButton.styleFrom(
         shape: const CircleBorder(),
-        backgroundColor: InkTone.blue,
+        backgroundColor: InkTone.lime,
         padding: Pad.none,
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: const Mark(Symbols.add, color: InkTone.canvas),
+      icon: const Mark(Symbols.add, color: InkTone.forest),
     ),
   );
 }
@@ -316,35 +366,24 @@ class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.onPressed, this.label = S.save});
 
   @override
-  Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    final enabled = onPressed != null;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: enabled
-            ? Color.alphaBlend(InkTone.buttonShade, accent)
-            : InkTone.panel,
-        borderRadius: Corners.field,
-      ),
-      child: Padding(
-        padding: Pad.buttonEdge,
-        child: FilledButton(
-          onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(double.infinity, Dim.tap),
-            backgroundColor: accent,
-            disabledBackgroundColor: InkTone.border,
-            disabledForegroundColor: InkTone.muted,
-            shape: RoundedRectangleBorder(borderRadius: Corners.field),
-          ),
-          child: Text(label),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(double.infinity, Dim.tap),
+      backgroundColor: InkTone.lime,
+      foregroundColor: InkTone.forest,
+      overlayColor: InkTone.transparent,
+      disabledBackgroundColor: context.elementSecondary,
+      disabledForegroundColor: context.secondary,
+      shape: const StadiumBorder(),
+      textStyle: Type.lead,
+      elevation: 0,
+    ),
+    child: Text(label),
+  );
 }
 
-/// Abas só de ícones numa cápsula, como o seletor de modo dos apps de entrega.
+/// Abas só de ícones numa cápsula.
 class IconTabs extends StatelessWidget {
   final List<Glyph> icons;
   final List<String> labels;
@@ -376,7 +415,7 @@ class IconTabs extends StatelessWidget {
             child: const DecoratedBox(
               decoration: ShapeDecoration(
                 shape: StadiumBorder(),
-                color: InkTone.blueSoft,
+                color: InkTone.lime,
               ),
             ),
           ),
@@ -402,7 +441,7 @@ class IconTabs extends StatelessWidget {
                             duration: Motion.slide,
                             tween: ColorTween(
                               end: i == selected
-                                  ? InkTone.canvas
+                                  ? InkTone.forest
                                   : context.secondary,
                             ),
                             builder: (_, color, _) => Mark(icon, color: color),

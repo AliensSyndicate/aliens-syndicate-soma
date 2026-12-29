@@ -209,7 +209,7 @@ class _RecordRow extends StatelessWidget {
             ],
           ),
         ),
-        const Mark(Symbols.next, color: InkTone.inputArrow),
+        Mark(Symbols.next, color: context.secondary),
       ],
     ),
   );

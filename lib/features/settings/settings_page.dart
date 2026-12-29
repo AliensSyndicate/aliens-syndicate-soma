@@ -4,11 +4,15 @@ import '../../design/ui.dart';
 
 class SettingsPage extends StatelessWidget {
   final Widget settings;
-  const SettingsPage(this.settings, {super.key});
+  final Widget? navigation;
+  const SettingsPage(this.settings, {super.key, this.navigation});
 
   @override
-  Widget build(BuildContext context) =>
-      PageFrame(header: sectionHeader(S.settings), child: settings);
+  Widget build(BuildContext context) => PageFrame(
+    header: sectionHeader(S.settings),
+    navigation: navigation,
+    child: settings,
+  );
 }
 
 void openSettingsChild(BuildContext context, String title, Widget child) {

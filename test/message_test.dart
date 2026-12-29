@@ -27,7 +27,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(S.messageSuccess), findsOneWidget);
     expect(t.getTopLeft(find.text('Salvo')).dy, lessThan(120));
-    expect(fill(t, 'Salvo'), InkTone.green);
+    expect(fill(t, 'Salvo'), InkTone.lime);
     expect(find.byType(IconButton), findsNothing);
     await t.pump(Motion.message);
     await t.pumpAndSettle();

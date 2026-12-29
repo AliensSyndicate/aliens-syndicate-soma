@@ -47,41 +47,59 @@ class Settings extends StatelessWidget {
         const SizedBox(height: Gap.s),
         _Group('Conta', [
           if (user != null)
-            ('Perfil', () => open('Perfil', _Profile(store, sync!, account!)))
+            _SettingRow(
+              'Perfil',
+              Symbols.user,
+              () => open('Perfil', _Profile(store, sync!, account!)),
+              subtitle: user.email,
+            )
           else if (account == null)
-            (
+            _SettingRow(
               'Dados locais',
+              Symbols.bank,
               () => open(
                 'Dados locais',
                 stack([const AppText(S.local), label(context, S.cloudError)]),
               ),
             )
           else
-            (S.loginAccount, () => openAccountOptions(context, account!)),
+            _SettingRow(
+              S.loginAccount,
+              Symbols.user,
+              () => openAccountOptions(context, account!),
+            ),
         ]),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: Gap.xl),
         _Group('Preferências', [
-          (
+          _SettingRow(
             S.currentCurrency,
+            Symbols.money,
             () => ChoiceField<String>(
               S.currentCurrency,
               store.box.get('currency') ?? currency,
               currencyOptions,
               changeCurrency,
-              pills: true,
+              pills: false,
               searchHint: S.searchCurrencies,
             ).open(context),
+            subtitle: store.box.get('currency') ?? currency,
           ),
-          (
+          _SettingRow(
             S.biometricLock,
+            Symbols.fingerprint,
             () => open(S.biometricLock, const _BiometricPage()),
           ),
         ]),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: Gap.xl),
         _Group(S.records, [
-          (S.bankAccount, () => openBankAccounts(context, store)),
-          (
+          _SettingRow(
+            S.bankAccount,
+            Symbols.bank,
+            () => openBankAccounts(context, store),
+          ),
+          _SettingRow(
             S.creditCards,
+            Symbols.card,
             () => openCreditCards(
               context,
               store,
@@ -89,26 +107,54 @@ class Settings extends StatelessWidget {
             ),
           ),
         ]),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: Gap.xl),
         _Group('Armazenamento', [
-          (
+          _SettingRow(
             'Apagar dados',
+            Symbols.remove,
             () => open(
               'Armazenamento',
               StorageSelection(store, carts, synced: sync != null),
             ),
           ),
         ]),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: Gap.xl),
         _Group('Suporte', [
-          (termsTitle, () => openLegal(context, terms: true)),
-          (S.privacy, () => openLegal(context, terms: false)),
-          ('Info', () => open('Info', const InfoDocument())),
+          _SettingRow(
+            termsTitle,
+            Symbols.receipt,
+            () => openLegal(context, terms: true),
+          ),
+          _SettingRow(
+            S.privacy,
+            Symbols.receipt,
+            () => openLegal(context, terms: false),
+          ),
+          _SettingRow(
+            'Info',
+            Symbols.info,
+            () => open('Info', const InfoDocument()),
+          ),
         ]),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: Gap.l),
       ],
     );
   }
+}
+
+class _SettingRow {
+  final String title;
+  final Glyph icon;
+  final VoidCallback onTap;
+  final String? subtitle;
+  final bool destructive;
+  const _SettingRow(
+    this.title,
+    this.icon,
+    this.onTap, {
+    this.subtitle,
+    this.destructive = false,
+  });
 }
 
 class _Profile extends StatelessWidget {
@@ -132,13 +178,40 @@ class _Profile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = sync.user;
+    final name = user.displayName ?? user.email ?? S.settings;
     return stack([
-      heading(user.displayName ?? user.email ?? S.settings),
-      label(context, user.email ?? ''),
-      label(context, S.sync[store.status.index]),
+      Column(
+        spacing: Gap.s,
+        children: [
+          CircleAvatar(
+            radius: Dim.calculatorArt / 2,
+            backgroundColor: context.surfaceAlt,
+            foregroundColor: context.forest,
+            foregroundImage: user.photoURL == null
+                ? null
+                : NetworkImage(user.photoURL!),
+            child: Text(
+              name.characters.first.toUpperCase(),
+              style: Type.large.copyWith(color: context.forest),
+            ),
+          ),
+          Text(
+            name.toUpperCase(),
+            style: Type.heading.copyWith(color: context.ink),
+            textAlign: TextAlign.center,
+          ),
+          label(context, user.email ?? ''),
+          Seal(S.sync[store.status.index], context.secondary),
+        ],
+      ),
       _Group('Conta', [
-        (S.logout, () => logout(context)),
-        (S.deleteAccount, () => deleteAccount(context, account, sync, store)),
+        _SettingRow(S.logout, Symbols.prev, () => logout(context)),
+        _SettingRow(
+          S.deleteAccount,
+          Symbols.remove,
+          () => deleteAccount(context, account, sync, store),
+          destructive: true,
+        ),
       ]),
     ]);
   }
@@ -211,8 +284,9 @@ class _AccountOptionsState extends State<_AccountOptions> {
   @override
   Widget build(BuildContext context) => stack([
     _Group('Escolha como continuar', [
-      (
+      _SettingRow(
         S.loginEmail,
+        Symbols.mail,
         busy
             ? () {}
             : () => openSettingsChild(
@@ -221,10 +295,18 @@ class _AccountOptionsState extends State<_AccountOptions> {
                 EmailForm(widget.account, register: widget.register),
               ),
       ),
-      (S.loginGoogle, busy ? () {} : () => login(false)),
+      _SettingRow(
+        S.loginGoogle,
+        Symbols.google,
+        busy ? () {} : () => login(false),
+      ),
       if (const bool.fromEnvironment('APPLE_LOGIN') &&
           Theme.of(context).platform == TargetPlatform.iOS)
-        (S.loginApple, busy ? () {} : () => login(true)),
+        _SettingRow(
+          S.loginApple,
+          Symbols.apple,
+          busy ? () {} : () => login(true),
+        ),
     ]),
     if (busy) const Center(child: LoadingIndicator()),
     label(context, S.authHint),
@@ -265,12 +347,9 @@ class _BiometricPageState extends State<_BiometricPage> {
     builder: (context, on, _) => stack([
       const AppText(S.biometricDescription),
       Material(
-        color: InkTone.transparent,
+        color: context.surface,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: Corners.card,
-          side: const BorderSide(color: InkTone.border, width: Lines.field),
-        ),
+        borderRadius: Corners.card,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: Dim.tap),
           child: Padding(
@@ -291,54 +370,71 @@ class _BiometricPageState extends State<_BiometricPage> {
 
 class _Group extends StatelessWidget {
   final String title;
-  final List<(String, VoidCallback)> items;
+  final List<_SettingRow> items;
   const _Group(this.title, this.items);
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Semantics(header: true, child: AppText(title, style: Type.lead)),
-      const SizedBox(height: Gap.xs),
-      Material(
-        color: InkTone.transparent,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: Corners.card,
-          side: const BorderSide(color: InkTone.border, width: Lines.field),
+      Semantics(
+        header: true,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: Gap.s),
+          child: AppText(
+            title,
+            style: Type.lead.copyWith(color: context.ink),
+          ),
         ),
-        child: Column(
-          children: [
-            for (final (index, (name, tap)) in items.indexed) ...[
-              if (index > 0) const DashedLine(),
-              InkWell(
-                onTap: tap,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: Dim.tap),
-                  child: Padding(
-                    padding: Pad.page,
-                    child: Row(
+      ),
+      for (final row in items)
+        InkWell(
+          enableFeedback: false,
+          borderRadius: Corners.card,
+          onTap: row.onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Dim.tap),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Gap.xs,
+                vertical: Gap.m,
+              ),
+              child: Row(
+                spacing: Gap.m,
+                children: [
+                  IconCircle(
+                    row.icon,
+                    color: row.destructive ? context.error : context.ink,
+                    background: context.base,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            name,
-                            style: Type.lead.copyWith(
-                              color: name == S.deleteAccount
-                                  ? InkTone.red
-                                  : InkTone.text,
-                            ),
+                        Text(
+                          row.title,
+                          style: Type.lead.copyWith(
+                            color: row.destructive
+                                ? context.error
+                                : context.ink,
                           ),
                         ),
-                        const Mark(Symbols.next, color: InkTone.inputArrow),
+                        if (row.subtitle != null)
+                          Text(
+                            row.subtitle!,
+                            style: Type.small.copyWith(
+                              color: context.secondary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                ),
+                  Mark(Symbols.next, color: context.secondary),
+                ],
               ),
-            ],
-          ],
+            ),
+          ),
         ),
-      ),
     ],
   );
 }

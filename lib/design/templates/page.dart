@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../foundation.dart';
 import '../molecules/tab_motion.dart';
-import '../organisms/navigation.dart';
 
 class PageFrame extends StatelessWidget {
   final Widget header, child;
-  final TabBarMenu? navigation;
+  final Widget? navigation;
   final Widget? footer, topSection;
   final List<Widget> alerts;
   final bool scrollable, bleed;
@@ -25,9 +24,8 @@ class PageFrame extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final menu = navigation ?? MenuScope.of(context);
     return Scaffold(
-      bottomNavigationBar: menu,
+      bottomNavigationBar: navigation,
       body: TabMotion.enter(
         context,
         Column(

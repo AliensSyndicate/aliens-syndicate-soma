@@ -246,7 +246,7 @@ void main() {
     expect(find.byType(CartScanner), findsNothing);
 
     // Toca em escanear e recusa no sheet: câmera não monta.
-    await t.tap(find.text(S.cartScan.toUpperCase()));
+    await t.tap(find.text(S.cartScan));
     await t.pumpAndSettle();
     expect(find.text(S.permissionCameraTitle), findsOneWidget);
     await t.tap(find.text(S.notNow));
@@ -255,7 +255,7 @@ void main() {
     expect(gateway.requested, isEmpty);
 
     // Toca novamente e permite: câmera monta.
-    await t.tap(find.text(S.cartScan.toUpperCase()));
+    await t.tap(find.text(S.cartScan));
     await t.pumpAndSettle();
     await t.tap(find.text(S.allow));
     await t.pumpAndSettle();

@@ -83,7 +83,7 @@ void main() {
 
     expect(find.text(S.noAccount), findsOneWidget);
 
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
 
     await typeField(t, S.accountNickname, 'Conta Principal');
@@ -161,7 +161,7 @@ void main() {
 
     expect(find.text(S.noCard), findsOneWidget);
 
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
 
     await typeField(t, S.nickname, 'Visa Ouro');

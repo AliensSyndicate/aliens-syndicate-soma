@@ -11,7 +11,6 @@ class Balance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Conta o mês inteiro, inclusive o que ainda não foi pago ou recebido.
     final income = report.expectedIncome;
     final expense = report.expectedExpense;
     final total = income - expense;
@@ -24,42 +23,72 @@ class Balance extends StatelessWidget {
       );
     }
 
-    return Container(
-      width: double.infinity,
-      padding: Pad.page.copyWith(top: Gap.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Gap.s,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              label(context, S.balanceShort),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: digits(
-                  money(total.abs(), currency),
-                  style: Type.hero.copyWith(
-                    color: switch (total.sign) {
-                      1 => InkTone.green,
-                      -1 => InkTone.red,
-                      _ => context.ink,
-                    },
-                  ),
+    final tone = switch (total.sign) {
+      1 => context.success,
+      -1 => context.error,
+      _ => context.ink,
+    };
+
+    return Padding(
+      padding: Pad.page.copyWith(top: Gap.m, bottom: Gap.xs),
+      child: Material(
+        color: context.surface,
+        borderRadius: Corners.panel,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(color: context.accent),
+              child: Padding(
+                padding: Pad.input,
+                child: Wrap(
+                  spacing: Gap.s,
+                  runSpacing: Gap.xs,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      S.balanceShort,
+                      style: Type.lead.copyWith(color: context.onAccent),
+                    ),
+                    Text(
+                      dayTitle(DateTime.now()),
+                      style: Type.small.copyWith(
+                        color: context.onAccent,
+                        fontWeight: Weight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
-            children: [
-              seal(S.expenses, expense, InkTone.red),
-              seal(S.incomes, income, InkTone.green),
-            ],
-          ),
-          label(context, dayTitle(DateTime.now())),
-        ],
+            ),
+            Padding(
+              padding: Pad.panel,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Gap.m,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: digits(
+                      money(total.abs(), currency),
+                      style: Type.hero.copyWith(color: tone),
+                    ),
+                  ),
+                  Wrap(
+                    spacing: Gap.s,
+                    runSpacing: Gap.s,
+                    children: [
+                      seal(S.expenses, expense, context.error),
+                      seal(S.incomes, income, context.success),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

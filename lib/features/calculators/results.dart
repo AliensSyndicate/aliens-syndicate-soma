@@ -5,11 +5,13 @@ import '../finance/domain/money.dart';
 import 'calculations.dart';
 import 'copy.dart';
 
-Widget onPanel(Widget child) => DefaultTextStyle.merge(
-  style: Type.body.copyWith(color: InkTone.text),
-  child: IconTheme.merge(
-    data: const IconThemeData(color: InkTone.lime),
-    child: child,
+Widget onPanel(Widget child) => Builder(
+  builder: (context) => DefaultTextStyle.merge(
+    style: Type.body.copyWith(color: context.ink),
+    child: IconTheme.merge(
+      data: IconThemeData(color: context.forest),
+      child: child,
+    ),
   ),
 );
 

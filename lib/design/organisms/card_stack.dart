@@ -127,7 +127,7 @@ class _FacePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = selected ? Lines.field : Lines.thin
         ..color = selected
-            ? InkTone.blue
+            ? InkTone.lime
             : InkTone.white.withValues(alpha: .18),
     );
   }

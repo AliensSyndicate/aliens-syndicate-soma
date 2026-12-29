@@ -34,7 +34,7 @@ void main() {
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
     for (final title in S.filters) {
-      await t.tap(find.text(title.toUpperCase()));
+      await t.tap(find.text(title));
       await t.pumpAndSettle();
       final empty = find.byType(EmptyState);
       expect(empty, findsOneWidget);
@@ -163,9 +163,12 @@ void main() {
       }
 
       await tap(S.accounts);
-      await t.tap(find.text(S.create.toUpperCase()));
+      await t.tap(find.text(S.create));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const ValueKey(S.name)), 'Aluguel');
+      expect(find.byType(TabBarMenu), findsNothing);
+      await t.tap(find.byTooltip(S.close));
+      await t.pumpAndSettle();
       await tap(S.tabs[4]);
       expect(find.byType(EditableText), findsNothing);
       expect(find.byTooltip(S.settings), findsOneWidget);
@@ -175,6 +178,7 @@ void main() {
         await t.tap(find.text(title));
         await t.pumpAndSettle();
         expect(find.byType(EditableText), findsWidgets);
+        expect(find.byType(TabBarMenu), findsNothing);
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
         expect(find.byType(EditableText), findsNothing);
@@ -194,53 +198,43 @@ void main() {
       await t.tap(find.text(S.modes.first));
       await t.pumpAndSettle();
       expect(t.widget<EditableText>(first).controller.text, price);
+      await tap(S.close);
       await tap(S.tabs[3]);
-      await t.tap(find.text(S.create.toUpperCase()));
+      await t.tap(find.text(S.create));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const ValueKey(S.cartName)), 'Feira');
-      await tap(S.tabs[0]);
-      await tap(S.accounts);
-      expect(find.text('Aluguel'), findsOneWidget);
-      await tap(S.tabs[4]);
-      expect(t.widget<EditableText>(first).controller.text, price);
-      await tap(S.tabs[3]);
-      expect(find.text('Feira'), findsOneWidget);
+      expect(find.byType(TabBarMenu), findsNothing);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
-      expect(find.text('Feira'), findsNothing);
-      await tap(S.accounts);
-      expect(find.text('Aluguel'), findsOneWidget);
+      await tap(S.tabs[4]);
+      await t.tap(find.text(S.modes.first));
+      await t.pumpAndSettle();
+      expect(t.widget<EditableText>(first).controller.text, price);
+      await tap(S.close);
+      await tap(S.tabs[0]);
+      expect(find.byType(TabBarMenu), findsOneWidget);
     },
   );
-  testWidgets('Fundo único ignora a preferência antiga e o tema do sistema', (
+  testWidgets('Tema claro Wise é o padrão do app com barra fixa e ícones escuros', (
     t,
   ) async {
-    await store.box.put('theme', 'light');
+    await store.box.put('theme', 'dark');
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
     for (final mode in Brightness.values) {
       t.platformDispatcher.platformBrightnessTestValue = mode;
       await t.pumpWidget(Soma(store));
       await t.pumpAndSettle();
       final theme = Theme.of(t.element(find.byType(Scaffold).first));
-      expect(theme.scaffoldBackgroundColor, const Color(0xFF1A1A1A));
+      expect(theme.scaffoldBackgroundColor, InkTone.canvas);
       expect(theme.bottomSheetTheme.modalBackgroundColor, InkTone.canvas);
       expect(theme.dialogTheme.backgroundColor, InkTone.canvas);
-      const icons = Brightness.light;
+      const icons = Brightness.dark;
       final style = SystemChrome.latestStyle!;
       expect(style.statusBarIconBrightness, icons);
       expect(style.systemNavigationBarIconBrightness, icons);
       expect(style.systemNavigationBarColor, InkTone.transparent);
       expect(style.statusBarColor, InkTone.transparent);
       expect(style.systemNavigationBarContrastEnforced, false);
-      final menu = t.widget<Material>(
-        find
-            .descendant(
-              of: find.byType(TabBarMenu),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(menu.shape, isA<Border>());
     }
   });
   for (final size in [const Size(320, 640), const Size(720, 1000)]) {
@@ -267,15 +261,14 @@ void main() {
         await t.tap(find.byTooltip(index == 2 ? S.accounts : S.tabs[index]));
         await t.pumpAndSettle();
         if (index != 3 && index != 1) {
-          final target = find.text(index <= 2 ? name.toUpperCase() : name);
+          final target = find.text(index <= 2 ? name : name);
           await t.ensureVisible(target);
           await t.pumpAndSettle();
           await t.tap(target);
           await t.pumpAndSettle();
         }
-        expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, index);
         if (index == 4) {
-          expect(find.byTooltip(S.settings), findsOneWidget);
+          expect(find.byType(TabBarMenu), findsNothing);
           final close = find.byTooltip(S.close);
           expect(
             t.getCenter(close).dx,
@@ -284,6 +277,9 @@ void main() {
           await t.tap(close);
           await t.pumpAndSettle();
           expect(find.text(S.tools), findsOneWidget);
+          expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, index);
+        } else {
+          expect(t.widget<TabBarMenu>(find.byType(TabBarMenu)).tab, index);
         }
       }
       await t.tap(find.byTooltip(S.tabs[0]));
@@ -297,7 +293,7 @@ void main() {
       await t.pumpAndSettle();
       expect(
         Theme.of(t.element(find.byType(Scaffold).first)).brightness,
-        Brightness.dark,
+        Brightness.light,
       );
     });
   }
@@ -320,29 +316,27 @@ void main() {
     }
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     final save = t.getRect(find.byType(SaveButton));
     expect(save.width, 390 - Pad.page.horizontal);
-    expect(save.bottom, lessThanOrEqualTo(rect.top));
+    expect(find.byType(TabBarMenu), findsNothing);
+    expect(save.bottom, lessThanOrEqualTo(844));
   });
 
-  testWidgets('Configurações preserva o lançamento em edição', (t) async {
+  testWidgets('Editor filho oculta o menu principal', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Rascunho');
-    await t.tap(find.byTooltip(S.settings));
-    await t.pumpAndSettle();
-    expect(find.byType(SettingsPage), findsOneWidget);
-    await t.tap(find.byTooltip(S.settings));
-    await t.pumpAndSettle();
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
+    expect(find.byType(TabBarMenu), findsNothing);
     expect(find.text('Rascunho'), findsOneWidget);
+    await t.tap(find.byTooltip(S.close));
+    await t.pumpAndSettle();
+    expect(find.byType(TabBarMenu), findsOneWidget);
   });
   testWidgets('Sexto botão abre Configurações diretamente', (t) async {
     await t.pumpWidget(Soma(store));
@@ -356,9 +350,7 @@ void main() {
       find.descendant(
         of: buttons.at(5),
         matching: find.byWidgetPredicate(
-          (w) =>
-              w is SvgPicture &&
-              (w.bytesLoader as SvgAssetLoader).assetName == Symbols.tabs[5],
+          (w) => w is Mark && w.glyph == Symbols.tabGlyphs[5],
         ),
       ),
       findsOneWidget,
@@ -425,8 +417,8 @@ void main() {
     await t.ensureVisible(find.byTooltip(S.accounts));
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text(S.create.toUpperCase()));
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.ensureVisible(find.text(S.create));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     for (final name in [S.name, S.date]) {
       expect(find.text('$name *'), findsOneWidget);
@@ -497,8 +489,8 @@ void main() {
     await t.ensureVisible(find.byTooltip(S.accounts));
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text(S.create.toUpperCase()));
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.ensureVisible(find.text(S.create));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Transporte');
     await t.enterText(find.byKey(const ValueKey(S.amount)), '12,50');
@@ -530,8 +522,8 @@ void main() {
       await t.ensureVisible(find.byTooltip(S.accounts));
       await t.tap(find.byTooltip(S.accounts));
       await t.pumpAndSettle();
-      await t.ensureVisible(find.text(S.create.toUpperCase()));
-      await t.tap(find.text(S.create.toUpperCase()));
+      await t.ensureVisible(find.text(S.create));
+      await t.tap(find.text(S.create));
       await t.pumpAndSettle();
       expect(
         find.descendant(
@@ -542,11 +534,11 @@ void main() {
       );
       Color accent() =>
           Theme.of(t.element(find.text(S.save))).colorScheme.primary;
-      expect(accent(), InkTone.blue);
+      expect(accent(), InkTone.forest);
       await t.enterText(find.byKey(const ValueKey(S.name)), 'Exemplo');
       await t.tap(find.text(S.income));
       await t.pumpAndSettle();
-      expect(accent(), InkTone.blue);
+      expect(accent(), InkTone.forest);
       expect(find.text('Exemplo'), findsOneWidget);
       await t.ensureVisible(find.text(S.frequencies[5]));
       await t.pumpAndSettle();
@@ -632,8 +624,8 @@ void main() {
     await t.ensureVisible(find.byTooltip(S.accounts));
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text(S.create.toUpperCase()));
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.ensureVisible(find.text(S.create));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.name)), 'Teste');
     await t.binding.handlePopRoute();
@@ -649,7 +641,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.tabs[3]));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey(S.cartName)), 'Mercado');
     await t.enterText(find.byKey(const ValueKey(S.initialBudget)), '100,00');

@@ -24,7 +24,7 @@ void main() {
     final pages = find.byType(PageView);
     await t.fling(pages, const Offset(-300, 0), 2000);
     await t.pumpAndSettle();
-    final tab = t.widget<Text>(find.text(S.filters[1].toUpperCase()));
-    expect(tab.style?.color, InkTone.blue);
+    final tab = t.widget<Text>(find.text(S.filters[1]));
+    expect(tab.style?.color, InkTone.forest);
   });
 }

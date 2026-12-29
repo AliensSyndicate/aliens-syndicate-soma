@@ -28,7 +28,7 @@ class ScanWindow extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onTap,
         style: IconButton.styleFrom(backgroundColor: InkTone.scrim),
-        icon: Mark(glyph, color: InkTone.text),
+        icon: Mark(glyph, color: InkTone.white),
       );
 
   @override
@@ -43,7 +43,7 @@ class ScanWindow extends StatelessWidget {
             padding: Pad.frame,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                border: Border.all(color: InkTone.text, width: Lines.field),
+                border: Border.all(color: InkTone.white, width: Lines.strong),
                 borderRadius: Corners.field,
               ),
             ),
@@ -84,10 +84,10 @@ class ScanWindow extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onCapture,
                     style: FilledButton.styleFrom(
-                      backgroundColor: InkTone.text,
-                      foregroundColor: InkTone.canvas,
+                      backgroundColor: InkTone.lime,
+                      foregroundColor: InkTone.forest,
                     ),
-                    icon: Mark(captureGlyph, color: InkTone.canvas),
+                    icon: Mark(captureGlyph, color: InkTone.forest),
                     label: Text(
                       captureLabel!,
                       maxLines: 1,

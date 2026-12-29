@@ -105,7 +105,7 @@ class _CartFormState extends State<CartForm> {
             Builder(
               builder: (context) => boxAction(
                 title: S.addReceipt,
-                color: InkTone.blue,
+                color: context.forest,
                 onPressed: saving ? null : () => addReceipt(context),
               ),
             ),

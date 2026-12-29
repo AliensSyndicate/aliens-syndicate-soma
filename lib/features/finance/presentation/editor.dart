@@ -301,7 +301,7 @@ class _EditorState extends State<Editor> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: formTheme(context, InkTone.blue),
+      data: formTheme(context, InkTone.forest),
       child: Builder(
         builder: (context) {
           final footerActions = Column(
@@ -317,7 +317,7 @@ class _EditorState extends State<Editor> {
                 boxAction(
                   onPressed: saving ? null : remove,
                   title: S.remove,
-                  color: InkTone.blue,
+                  color: context.forest,
                 ),
             ],
           );
@@ -611,7 +611,7 @@ class _EditorState extends State<Editor> {
         boxAction(
           onPressed: addAttachments,
           title: S.addAttachment,
-          color: InkTone.blue,
+          color: context.forest,
         ),
         Align(
           alignment: Alignment.centerLeft,

@@ -15,13 +15,9 @@ class Entries extends StatelessWidget {
   final void Function(Occurrence) onTap;
   final Widget? trailing;
   final bool showDate;
-  // Lista de cadastros: mostra o registro base, sem data nem status.
   final bool registry;
-  // Texto do selo dos itens já concluídos que continuam na lista.
   final String? doneSeal;
-  // Com este callback, a bolinha à esquerda conclui o lançamento.
   final Future<void> Function(Occurrence)? onComplete;
-  // Com este, a bolinha de um lançamento concluído o reabre.
   final Future<void> Function(Occurrence)? onReopen;
   const Entries(
     this.title,
@@ -44,7 +40,7 @@ class Entries extends StatelessWidget {
       children: [
         if (title.isNotEmpty || trailing != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+            padding: const EdgeInsets.only(bottom: Gap.s),
             child: heading(title, trailing),
           ),
         if (entries.isEmpty)
@@ -52,7 +48,6 @@ class Entries extends StatelessWidget {
             padding: const EdgeInsets.only(top: Gap.s),
             child: label(context, empty),
           ),
-        // Itens do mesmo grupo encostam; a divisa é uma linha só, a de baixo de cada item.
         AnimatedItems(gap: 0, [
           for (final (i, item) in entries.indexed)
             AnimatedItem(
@@ -111,8 +106,6 @@ class _EntryTileState extends State<_EntryTile> {
   Occurrence get item => widget.item;
   DateTime get today => widget.today;
 
-  // Marca a bolinha, espera meio segundo e conclui. O card só some se já
-  // venceu; o adiantado continua na lista.
   Future<void> complete() async {
     if (stage != _Stage.idle) return;
     setState(() => stage = _Stage.marked);
@@ -127,7 +120,6 @@ class _EntryTileState extends State<_EntryTile> {
     if (mounted) setState(() => stage = _Stage.idle);
   }
 
-  // Desmarca a bolinha e reabre. Fora da lista de planejados, o card some.
   Future<void> reopen() async {
     if (stage != _Stage.idle) return;
     setState(() => stage = _Stage.marked);
@@ -170,6 +162,9 @@ class _EntryTileState extends State<_EntryTile> {
         : status == Status.partial
         ? '${S.statuses[status.index]} · atrasado $late'
         : '${S.statuses[Status.overdue.index]} $late';
+    final glyph =
+        categoryGlyph(b.category) ??
+        (b.income ? Symbols.income : Symbols.expense);
     return AnimatedOpacity(
       opacity: stage == _Stage.fading ? 0 : 1,
       duration: const Duration(milliseconds: 300),
@@ -178,8 +173,25 @@ class _EntryTileState extends State<_EntryTile> {
         last: widget.last,
         onTap: () => widget.onTap(item),
         child: Row(
-          spacing: Gap.s,
+          spacing: Gap.m,
           children: [
+            IconCircle(
+              glyph,
+              size: 44,
+              color: overdue
+                  ? context.error
+                  : b.income
+                  ? context.success
+                  : context.ink,
+              background: context.base,
+              badge: overdue
+                  ? const IconBadge(
+                      Symbols.reminder,
+                      color: InkTone.yellow,
+                      iconColor: InkTone.forest,
+                    )
+                  : null,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,17 +203,13 @@ class _EntryTileState extends State<_EntryTile> {
                       Expanded(
                         child: Text(
                           b.name,
-                          style: Type.lead.copyWith(
-                            fontSize: TypeSize.lead + 2,
-                          ),
+                          style: Type.lead.copyWith(color: context.ink),
                         ),
                       ),
                       Flexible(
                         child: digits(
                           money(b.amount, b.currency),
-                          style: Type.lead.copyWith(
-                            fontSize: TypeSize.lead - 2,
-                          ),
+                          style: Type.body.copyWith(fontWeight: Weight.bold),
                           color: tone,
                         ),
                       ),
@@ -255,7 +263,6 @@ class _EntryTileState extends State<_EntryTile> {
                           b.income ? S.receivedEarly : S.paidEarly,
                           context.secondary,
                         ),
-                      // Ordem dos selos: ícones primeiro, depois status e categoria.
                       if (b.category.isNotEmpty)
                         Seal(b.category, context.secondary),
                     ],
@@ -264,10 +271,7 @@ class _EntryTileState extends State<_EntryTile> {
               ),
             ),
             if (widget.onComplete != null || widget.onReopen != null)
-              Padding(
-                padding: const EdgeInsets.only(left: Gap.s, right: Gap.xs),
-                child: _check(context, tone),
-              ),
+              _check(context, tone),
           ],
         ),
       ),
@@ -288,7 +292,7 @@ class _EntryTileState extends State<_EntryTile> {
             : (widget.onComplete == null ? null : complete),
         child: SelectionCircle(
           selected: filled,
-          color: context.fillOf(tone),
+          color: filled && item.bill.income ? InkTone.lime : tone,
           highlighted: marked,
           pending: marked && !done,
         ),

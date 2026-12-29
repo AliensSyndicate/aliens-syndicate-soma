@@ -80,6 +80,15 @@ abstract final class Symbols {
   static const card = HugeIcons.strokeRoundedCreditCard;
   static const chart = HugeIcons.strokeRoundedChartBarLine;
   static const settings = HugeIcons.strokeRoundedSettings02;
+  static const more = HugeIcons.strokeRoundedMoreHorizontal;
+  static const appearance = HugeIcons.strokeRoundedContrast;
+  static const fingerprint = HugeIcons.strokeRoundedFingerPrint;
+  static const user = HugeIcons.strokeRoundedUserCircle;
+  static const info = HugeIcons.strokeRoundedInformationCircle;
+  static const shield = HugeIcons.strokeRoundedShield01;
+  static const mail = HugeIcons.strokeRoundedMail01;
+  static const google = HugeIcons.strokeRoundedGoogle;
+  static const apple = HugeIcons.strokeRoundedApple;
   static const receipt = HugeIcons.strokeRoundedInvoice01;
   static const tag = HugeIcons.strokeRoundedTag01;
   static const car = HugeIcons.strokeRoundedCar01;
@@ -120,6 +129,14 @@ abstract final class Symbols {
     'assets/menu/carrinho.svg',
     'assets/menu/calculadora.svg',
     'assets/menu/mais.svg',
+  ];
+  static const tabGlyphs = [
+    home,
+    calendar,
+    wallet,
+    cart,
+    tools,
+    more,
   ];
   static const categories = [home, bag, car, health, money, tag, bank, receipt];
 }

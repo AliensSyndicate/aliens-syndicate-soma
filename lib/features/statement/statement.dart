@@ -217,7 +217,6 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.surface,
         borderRadius: Corners.card,
-        border: Border.all(color: context.elementSecondary, width: Lines.field),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,47 +249,79 @@ class ResumoRow extends StatelessWidget {
     final color = b.income ? context.success : context.error;
     final overdue = item.overdue(today);
     final status = item.status(today);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: Gap.xs,
+    final glyph =
+        categoryGlyph(b.category) ??
+        (b.income ? Symbols.income : Symbols.expense);
+    return Row(
+      spacing: Gap.m,
       children: [
-        Row(
-          spacing: Gap.s,
-          children: [
-            Expanded(
-              child: Text(
-                b.name,
-                style: Type.lead.copyWith(fontSize: TypeSize.lead - 2),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Text(
-              money(b.amount, b.currency),
-              style: Type.lead
-                  .merge(Type.digits)
-                  .copyWith(fontSize: TypeSize.lead - 2, color: color),
-            ),
-          ],
+        IconCircle(
+          glyph,
+          size: Dim.avatar + Gap.xs,
+          color: overdue
+              ? context.error
+              : b.income
+              ? context.success
+              : context.ink,
+          background: context.base,
+          badge: overdue
+              ? const IconBadge(
+                  Symbols.reminder,
+                  color: InkTone.yellow,
+                  iconColor: InkTone.forest,
+                )
+              : null,
         ),
-        Wrap(
-          spacing: Gap.xs,
-          runSpacing: Gap.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (b.reminder != null)
-              IconSeal(Symbols.reminder, context.secondary, S.reminder),
-            if (item.series.frequency == Frequency.installment)
-              IconSeal(Symbols.installment, context.secondary, S.installment)
-            else if (item.series.frequency != Frequency.once)
-              IconSeal(Symbols.repeat, context.secondary, S.recurring),
-            if (showDate) Seal(relativeDate(b.due, today), context.secondary),
-            Seal(
-              S.statuses[(overdue ? Status.overdue : status).index],
-              overdue ? context.error : context.secondary,
-            ),
-            if (b.category.isNotEmpty) Seal(b.category, context.secondary),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Gap.xs,
+            children: [
+              Row(
+                spacing: Gap.s,
+                children: [
+                  Expanded(
+                    child: Text(
+                      b.name,
+                      style: Type.lead.copyWith(color: context.ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    money(b.amount, b.currency),
+                    style: Type.body
+                        .merge(Type.digits)
+                        .copyWith(fontWeight: Weight.bold, color: color),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: Gap.xs,
+                runSpacing: Gap.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (b.reminder != null)
+                    IconSeal(Symbols.reminder, context.secondary, S.reminder),
+                  if (item.series.frequency == Frequency.installment)
+                    IconSeal(
+                      Symbols.installment,
+                      context.secondary,
+                      S.installment,
+                    )
+                  else if (item.series.frequency != Frequency.once)
+                    IconSeal(Symbols.repeat, context.secondary, S.recurring),
+                  if (showDate)
+                    Seal(relativeDate(b.due, today), context.secondary),
+                  Seal(
+                    S.statuses[(overdue ? Status.overdue : status).index],
+                    overdue ? context.error : context.secondary,
+                  ),
+                  if (b.category.isNotEmpty) Seal(b.category, context.secondary),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );

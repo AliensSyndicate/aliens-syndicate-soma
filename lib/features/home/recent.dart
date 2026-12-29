@@ -46,9 +46,9 @@ class RecentShortcuts extends StatelessWidget {
           Padding(padding: Pad.heading, child: heading(S.resumeTitle)),
           if (cart != null)
             _Shortcut(
-              art: const Mark(
+              art: Mark(
                 Symbols.cart,
-                color: InkTone.red,
+                color: context.error,
                 size: Dim.shortcutArt,
               ),
               kind: S.cart,
@@ -98,10 +98,7 @@ class _Shortcut extends StatelessWidget {
       button: true,
       child: Material(
         color: context.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: Corners.card,
-          side: BorderSide(color: context.elementSecondary, width: Lines.field),
-        ),
+        borderRadius: Corners.card,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -123,7 +120,7 @@ class _Shortcut extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Mark(Symbols.next, color: InkTone.inputArrow),
+                Mark(Symbols.next, color: context.secondary),
               ],
             ),
           ),

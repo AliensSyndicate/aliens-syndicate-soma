@@ -190,9 +190,9 @@ class _UpdateAvailableButtonState extends State<UpdateAvailableButton>
         animation: _curve,
         builder: (context, child) {
           final t = _curve.value;
-          final color = Color.lerp(InkTone.green, InkTone.lime, 0.35 * t)!;
+          final color = Color.lerp(InkTone.lime, InkTone.neonLime, 0.35 * t)!;
           return DecoratedBox(
-            decoration: BoxDecoration(color: color, borderRadius: Corners.card),
+            decoration: BoxDecoration(color: color, borderRadius: Corners.pill),
             child: child,
           );
         },
@@ -202,7 +202,7 @@ class _UpdateAvailableButtonState extends State<UpdateAvailableButton>
             type: MaterialType.transparency,
             child: InkWell(
               onTap: widget.onTap,
-              borderRadius: Corners.card,
+              borderRadius: Corners.pill,
               child: Padding(
                 padding: Pad.tile,
                 child: FittedBox(
@@ -211,7 +211,7 @@ class _UpdateAvailableButtonState extends State<UpdateAvailableButton>
                     UpdateAvailableButton.twoLines(widget.label),
                     textAlign: TextAlign.center,
                     style: Type.small.copyWith(
-                      color: InkTone.canvas,
+                      color: InkTone.forest,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.5,
                     ),

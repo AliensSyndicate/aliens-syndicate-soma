@@ -23,12 +23,14 @@ Widget panel(
     children: children,
   ),
 );
+
 Widget heading(String title, [Widget? trailing]) => Row(
   children: [
     Expanded(child: Text(title, style: Type.lead)),
     ?trailing,
   ],
 );
+
 Widget pair(String title, String value, {Color? color}) => Row(
   spacing: Gap.s,
   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -44,42 +46,109 @@ class SelectionCircle extends StatelessWidget {
   const SelectionCircle({
     super.key,
     required this.selected,
-    this.color = InkTone.blue,
+    this.color = InkTone.lime,
     this.highlighted = false,
     this.pending = false,
   });
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 200),
-    width: 28,
-    height: 28,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: selected
-          ? color
-          : pending
-          ? context.ink
+  Widget build(BuildContext context) {
+    final checkColor =
+        ThemeData.estimateBrightnessForColor(color) == Brightness.light
+        ? InkTone.forest
+        : InkTone.white;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected
+            ? color
+            : pending
+            ? context.accentSoft
+            : null,
+        border: selected
+            ? null
+            : Border.all(
+                color: highlighted ? context.forest : context.elementSecondary,
+                width: Lines.strong,
+              ),
+      ),
+      child: selected
+          ? Mark(Symbols.check, color: checkColor, size: Dim.sealIcon)
           : null,
-      border: selected
-          ? null
-          : Border.all(
-              color: highlighted ? context.ink : context.elementSecondary,
-              width: Lines.field,
-            ),
+    );
+  }
+}
+
+/// Indicador de seleção circular duplo para modais de múltipla escolha.
+class RadioCircle extends StatelessWidget {
+  final bool selected;
+  const RadioCircle({super.key, required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.forest;
+    return AnimatedContainer(
+      duration: Motion.quick,
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? accent : context.inputEdge,
+          width: selected ? Lines.strong : Lines.focus,
+        ),
+      ),
+      child: selected
+          ? Center(
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+/// Card limpo sem bordas (estilo Wise).
+class DashedCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final Color? color;
+  final EdgeInsets padding;
+  const DashedCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.color,
+    this.padding = Pad.panel,
+  });
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: color ?? context.surface,
+    borderRadius: Corners.panel,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      enableFeedback: false,
+      child: Padding(padding: padding, child: child),
     ),
-    child: selected
-        ? const Mark(Symbols.check, color: InkTone.canvas, size: Dim.sealIcon)
-        : null,
   );
 }
 
-/// Linha de lista que se encosta às vizinhas; a última tem a base grossa.
+/// Linha de lista plana diretamente sobre o fundo branco, sem borda e sem divisória.
 class RowCard extends StatelessWidget {
   final bool first, last;
   final VoidCallback? onTap;
   final Widget child;
-  // A variante simples não tem borda.
   final bool plain;
   const RowCard({
     super.key,
@@ -91,56 +160,21 @@ class RowCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final padded = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: Gap.xl,
-        vertical: plain ? Gap.s : Gap.m,
-      ),
-      child: child,
-    );
-    if (plain) {
-      return Material(
-        type: MaterialType.transparency,
-        child: InkWell(enableFeedback: false, onTap: onTap, child: padded),
-      );
-    }
-    final line = BorderSide(color: InkTone.border, width: Lines.field);
-    final radius = BorderRadius.vertical(
-      top: first ? const Radius.circular(20) : Radius.zero,
-      bottom: last ? const Radius.circular(20) : Radius.zero,
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.surface,
-        borderRadius: radius,
-        border: Border(
-          top: first ? line : BorderSide.none,
-          left: line,
-          right: line,
-          bottom: last ? line : BorderSide.none,
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      borderRadius: Corners.card,
+      enableFeedback: false,
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: Gap.xs,
+          vertical: plain ? Gap.s : Gap.m,
         ),
+        child: child,
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: radius,
-            enableFeedback: false,
-            onTap: onTap,
-            child: last
-                ? padded
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [padded, const DashedLine()],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 Widget progressPair(
@@ -156,7 +190,7 @@ Widget progressPair(
       value: fraction,
       minHeight: Dim.chart,
       borderRadius: Corners.pill,
-      backgroundColor: context.base,
+      backgroundColor: context.elementSecondary,
       color: context.success,
     ),
   ],
@@ -182,13 +216,13 @@ class ReceiptLine extends StatelessWidget {
   );
 }
 
-/// Separador pontilhado, como o picote de um cupom.
+/// Separador pontilhado, usado em resumos estilo cupom.
 class DashedLine extends StatelessWidget {
   const DashedLine({super.key});
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: const Size(double.infinity, Lines.field),
-    painter: const _Dashes(InkTone.border),
+    size: const Size(double.infinity, Lines.thin),
+    painter: _Dashes(context.elementSecondary),
   );
 }
 
@@ -211,4 +245,11 @@ class _Dashes extends CustomPainter {
 
   @override
   bool shouldRepaint(_Dashes old) => old.color != color;
+}
+
+/// Espaçamento vertical discreto sem linha divisória.
+class HairlineDivider extends StatelessWidget {
+  const HairlineDivider({super.key});
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: Gap.xs);
 }

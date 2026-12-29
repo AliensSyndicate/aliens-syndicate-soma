@@ -57,13 +57,19 @@ class ShoppingState extends State<Shopping> {
       final carts = widget.carts.carts;
       return Column(
         children: [
-          Padding(
-            padding: Pad.page,
-            child: Row(
-              children: [
-                Expanded(child: AppText(S.tabs[3], style: Type.heading)),
-                captionAction(onPressed: create, title: S.create),
-              ],
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Dim.entriesHeader),
+            child: Center(
+              heightFactor: 1,
+              child: Padding(
+                padding: Pad.page,
+                child: Row(
+                  children: [
+                    Expanded(child: AppText(S.tabs[3], style: Type.title)),
+                    captionAction(onPressed: create, title: S.create),
+                  ],
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -115,9 +121,9 @@ class ShoppingState extends State<Shopping> {
                           ],
                         ),
                         onTap: () => selectCart(cart.id),
-                        actions: const [
-                          SizedBox(width: Gap.s),
-                          Mark(Symbols.next, color: InkTone.inputArrow),
+                        actions: [
+                          const SizedBox(width: Gap.s),
+                          Mark(Symbols.next, color: context.secondary),
                         ],
                       );
                     },

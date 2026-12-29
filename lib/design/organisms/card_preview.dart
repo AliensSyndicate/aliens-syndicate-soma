@@ -23,16 +23,16 @@ String? brandLogo(String brand) {
   return _logos.entries.where((e) => name.startsWith(e.key)).firstOrNull?.value;
 }
 
-/// Cor padrão da bandeira; grafite para as demais.
+/// Cor padrão da bandeira; verde-lima Wise para cartões sem bandeira mapeada.
 Color brandColor(String brand) => switch (brandLogo(brand)) {
   'visa' => const Color(0xFF1434CB),
-  'mastercard' => const Color(0xFF232327),
-  'elo' => const Color(0xFF111111),
-  'amex' => const Color(0xFF2557D6),
+  'mastercard' => const Color(0xFF1D2420),
+  'elo' => const Color(0xFF0E0F0C),
+  'amex' => const Color(0xFF006566),
   'hipercard' => const Color(0xFFB3131B),
   'diners' => const Color(0xFF004A77),
-  'discover' => const Color(0xFF3A3A40),
-  _ => const Color(0xFF2B2B30),
+  'discover' => const Color(0xFF2C3D36),
+  _ => InkTone.forest,
 };
 
 /// Representação do cartão que se preenche com o formulário.
@@ -58,7 +58,7 @@ class CardPreview extends StatelessWidget {
     position: DecorationPosition.foreground,
     decoration: BoxDecoration(
       borderRadius: Corners.card,
-      border: Border.all(color: InkTone.border, width: Lines.field),
+      border: Border.all(color: context.elementSecondary, width: Lines.thin),
     ),
     child: MediaQuery.withNoTextScaling(
       child: FittedBox(
@@ -96,7 +96,7 @@ class CardPreview extends StatelessWidget {
           begin: Alignment.bottomLeft,
           end: Alignment.topRight,
           colors: [
-            Color.lerp(color, InkTone.canvas, .35)!,
+            Color.lerp(color, InkTone.forest, .35)!,
             color,
             Color.lerp(color, InkTone.white, .2)!,
           ],
@@ -256,7 +256,7 @@ class CardPreview extends StatelessWidget {
                   style: TextStyle(
                     color: text.isEmpty
                         ? InkTone.white.withValues(alpha: .55)
-                        : InkTone.blue,
+                        : InkTone.lime,
                     fontSize: TypeSize.lead,
                     fontStyle: FontStyle.italic,
                   ),

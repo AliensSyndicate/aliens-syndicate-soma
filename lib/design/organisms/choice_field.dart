@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation.dart';
+import '../molecules/content.dart';
 import '../molecules/controls.dart';
 import '../molecules/empty_state.dart';
 import '../molecules/pill.dart';
@@ -8,13 +9,11 @@ import '../molecules/search_field.dart';
 import '../../features/finance/data/catalog.dart' show foldText;
 import '../templates/sheet.dart';
 
-/// Botões lado a lado, usados nas abas do Novo lançamento e de Lançamentos.
+/// Botões em cápsula lado a lado no estilo Wise.
 class OptionButtons<T extends Object> extends StatelessWidget {
   final Map<T, String> options;
   final T value;
   final ValueChanged<T> onChanged;
-
-  /// Sem a área de toque extra do Material, para a altura ser a do botão visível.
   final bool snug;
   const OptionButtons(
     this.options,
@@ -26,7 +25,6 @@ class OptionButtons<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
     return Wrap(
       spacing: Gap.s,
       runSpacing: Gap.xs,
@@ -36,14 +34,20 @@ class OptionButtons<T extends Object> extends StatelessWidget {
             selected: option.key == value,
             child: TextButton(
               style: TextButton.styleFrom(
+                shape: const StadiumBorder(),
                 tapTargetSize: snug ? MaterialTapTargetSize.shrinkWrap : null,
-                padding: Pad.page,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Gap.l,
+                  vertical: Gap.s,
+                ),
                 foregroundColor: option.key == value
-                    ? InkTone.canvas
-                    : context.ink,
-                backgroundColor: option.key == value ? accent : context.surface,
+                    ? InkTone.forest
+                    : context.forest,
+                backgroundColor: option.key == value
+                    ? InkTone.lime
+                    : context.accentSoft,
                 overlayColor: InkTone.transparent,
-                textStyle: Type.lead,
+                textStyle: Type.body.copyWith(fontWeight: Weight.bold),
               ),
               onPressed: () => onChanged(option.key),
               child: Text(option.value),
@@ -62,26 +66,12 @@ class ChoiceField<T extends Object> extends StatelessWidget {
   final Map<T, Glyph>? icons;
   final Color barrierColor;
   final bool isRequired;
-
-  /// Agrupa as opções no sheet. A chave é o título do grupo; vazia significa
-  /// sem título. Sem `sections`, todas as opções ficam em um único grupo.
   final Map<String, List<T>>? sections;
-
   final bool iconInField;
-
-  /// Com texto, o sheet ganha um campo fixo no topo que filtra as opções.
   final String? searchHint;
-
-  /// Mostra as opções como pílulas em vez de linhas.
   final bool pills;
-
-  /// Substitui as opções por este texto enquanto só existe a opção vazia.
   final String? emptyText;
-
-  /// Com este callback, o cabeçalho do sheet ganha o botão Criar.
   final VoidCallback? onCreate;
-
-  /// Desenha as opções filtradas no lugar das linhas e pílulas.
   final Widget Function(List<T> keys, ValueChanged<T> pick)? builder;
 
   const ChoiceField(
@@ -133,7 +123,7 @@ class ChoiceField<T extends Object> extends StatelessWidget {
             spacing: Gap.s,
             children: [
               if (iconInField && icons?[value] != null)
-                Mark(icons![value]!, color: InkTone.inputArrow),
+                Mark(icons![value]!, color: context.secondary),
               Expanded(child: Text(options[value] ?? '', style: Type.input)),
             ],
           ),
@@ -143,8 +133,6 @@ class ChoiceField<T extends Object> extends StatelessWidget {
   }
 
   Future<void> open(BuildContext context) async {
-    final accent = Theme.of(context).colorScheme.primary;
-
     FocusScope.of(context).unfocus();
     var creating = false;
     final query = ValueNotifier('');
@@ -163,7 +151,6 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                 },
               ),
             ),
-      // Sem nada cadastrado não há o que buscar.
       top: searchHint == null || (emptyText != null && options.length == 1)
           ? null
           : SearchField(
@@ -175,7 +162,6 @@ class ChoiceField<T extends Object> extends StatelessWidget {
         builder: (sheetContext, text, _) {
           Widget row(T key) {
             final selectedKey = key == value;
-            final line = selectedKey ? accent : InkTone.border;
             return Semantics(
               selected: selectedKey,
               child: Material(
@@ -184,58 +170,32 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                   enableFeedback: false,
                   borderRadius: Corners.card,
                   onTap: () => Navigator.pop(sheetContext, key),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: selectedKey
-                          ? accent.withValues(alpha: .12)
-                          : context.surface,
-                      borderRadius: Corners.card,
-                      border: Border.all(color: line, width: Lines.field),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Gap.xs,
+                      vertical: Gap.m,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Gap.l,
-                        vertical: Gap.m,
-                      ),
-                      child: Row(
-                        spacing: Gap.m,
-                        children: [
-                          if (icons?[key] != null)
-                            Mark(
-                              icons![key]!,
-                              color: selectedKey ? accent : InkTone.inputArrow,
-                            ),
-                          Expanded(
-                            child: Text(
-                              options[key] ?? '',
-                              style: Type.lead.copyWith(color: context.ink),
-                            ),
+                    child: Row(
+                      spacing: Gap.m,
+                      children: [
+                        if (icons?[key] != null)
+                          IconCircle(
+                            icons![key]!,
+                            color: selectedKey
+                                ? context.forest
+                                : context.ink,
+                            background: selectedKey
+                                ? context.accentSoft
+                                : context.base,
                           ),
-                          AnimatedContainer(
-                            duration: Motion.slide,
-                            width: 24,
-                            height: 24,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: selectedKey ? accent : null,
-                              border: selectedKey
-                                  ? null
-                                  : Border.all(
-                                      color: context.elementSecondary,
-                                      width: Lines.field,
-                                    ),
-                            ),
-                            child: selectedKey
-                                ? const Mark(
-                                    Symbols.check,
-                                    color: InkTone.canvas,
-                                    size: 16,
-                                  )
-                                : null,
+                        Expanded(
+                          child: Text(
+                            options[key] ?? '',
+                            style: Type.lead.copyWith(color: context.ink),
                           ),
-                        ],
-                      ),
+                        ),
+                        RadioCircle(selected: selectedKey),
+                      ],
                     ),
                   ),
                 ),
@@ -273,7 +233,10 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                     if (group.key.isNotEmpty)
                       Text(
                         group.key,
-                        style: Type.body.copyWith(color: context.secondary),
+                        style: Type.body.copyWith(
+                          color: context.secondary,
+                          fontWeight: Weight.medium,
+                        ),
                       ),
                     if (builder != null)
                       builder!(
@@ -296,9 +259,10 @@ class ChoiceField<T extends Object> extends StatelessWidget {
                       )
                     else
                       Column(
-                        spacing: Gap.s,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [for (final key in group.value) row(key)],
+                        children: [
+                          for (final key in group.value) row(key),
+                        ],
                       ),
                   ],
                 ),

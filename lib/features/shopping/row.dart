@@ -26,7 +26,14 @@ class CartRow extends StatelessWidget {
     last: index == count - 1,
     onTap: onTap,
     child: Row(
+      spacing: Gap.m,
       children: [
+        IconCircle(
+          Symbols.cart,
+          size: Dim.avatar + Gap.xs,
+          color: context.ink,
+          background: context.base,
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,17 +45,14 @@ class CartRow extends StatelessWidget {
                   Expanded(
                     child: AppText(
                       name,
-                      style: Type.lead.copyWith(
-                        color: context.ink,
-                        fontSize: TypeSize.lead + 2,
-                      ),
+                      style: Type.lead.copyWith(color: context.ink),
                     ),
                   ),
                   if (amount case final value?)
                     Flexible(
                       child: digits(
                         value,
-                        style: Type.body,
+                        style: Type.body.copyWith(fontWeight: Weight.bold),
                         color: context.ink,
                       ),
                     ),
@@ -174,9 +178,7 @@ class CartItemLine extends StatelessWidget {
       total: digits(
         total,
         style: Type.itemLabel,
-        color:
-            _alert(context, ReceiptField.total) ??
-            Theme.of(context).colorScheme.primary,
+        color: _alert(context, ReceiptField.total) ?? context.forest,
       ),
       quantity: Row(
         children: [

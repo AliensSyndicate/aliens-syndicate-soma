@@ -31,7 +31,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
 
     Future<void> choose(String field, String option) async {
@@ -85,7 +85,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text(S.noMethod));
     await t.pumpAndSettle();
@@ -105,7 +105,7 @@ void main() {
     await t.tap(
       find.descendant(
         of: find.byKey(const ValueKey('sheet')),
-        matching: find.text(S.create.toUpperCase()),
+        matching: find.text(S.create),
       ),
     );
     await t.pumpAndSettle();
@@ -115,7 +115,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    expect(find.byTooltip(S.settings), findsOneWidget);
+    expect(find.byTooltip(S.settings), findsNothing);
     await type(S.nickname, 'Visa Ouro');
     await type(S.cardNumber, '4111111111111111');
     await type(S.holderName, 'MARIA S SILVA');

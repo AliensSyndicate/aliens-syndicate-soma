@@ -58,10 +58,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: Corners.card,
-      side: BorderSide(color: context.elementSecondary, width: Lines.field),
-    ),
+    borderRadius: Corners.card,
     clipBehavior: Clip.antiAlias,
     child: InkWell(enableFeedback: false, onTap: onTap, child: child),
   );
@@ -85,7 +82,10 @@ class _CategoryTotal extends StatelessWidget {
           decoration: BoxDecoration(color: color, borderRadius: Corners.field),
           child: Mark(
             categoryGlyph(name) ?? categoryGlyph(_fallback)!,
-            color: InkTone.border,
+            color:
+                ThemeData.estimateBrightnessForColor(color) == Brightness.light
+                ? InkTone.forest
+                : InkTone.white,
           ),
         ),
         Expanded(

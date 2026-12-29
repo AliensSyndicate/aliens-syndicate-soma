@@ -34,7 +34,7 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Type.heading),
+                Text(title, style: Type.title.copyWith(color: context.ink)),
                 if (subtitle != null)
                   Text(
                     subtitle!,
@@ -64,7 +64,7 @@ class TitleHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: AppText(title, style: Type.heading)),
+          Semantics(header: true, child: AppText(title, style: Type.title)),
           if (subtitle != null)
             AppText(
               subtitle!,
@@ -76,21 +76,22 @@ class TitleHeader extends StatelessWidget {
   );
 }
 
-/// Cabeçalho das telas de cadastro: X para fechar e título ao lado.
+/// Cabeçalho das telas internas: botão circular neutro à esquerda e título.
 class CloseHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
   const CloseHeader(this.title, {super.key, this.trailing});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: Pad.sheetHeader,
+    padding: Pad.sheetHeader.copyWith(bottom: Gap.s),
     child: Row(
       children: [
         closeAction(onPressed: () => Navigator.pop(context)),
+        const SizedBox(width: Gap.xs),
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: Type.heading),
+            child: Text(title, style: Type.heading.copyWith(color: context.ink)),
           ),
         ),
         ?trailing,
@@ -110,40 +111,49 @@ class AvatarButton extends StatelessWidget {
     required this.onPressed,
   });
 
+  String _initials(String raw) {
+    final parts = raw.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '';
+    if (parts.length == 1) return parts.first.characters.take(2).toString().toUpperCase();
+    return '${parts.first.characters.first}${parts.last.characters.first}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: S.settings,
     onPressed: onPressed,
     padding: EdgeInsets.zero,
     alignment: Alignment.centerLeft,
-    // Sem a folga do alvo de toque, o avatar alinha com o texto.
     style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     icon: name.isEmpty
-        ? const Mark(Symbols.settings)
-        // Moldura como a do botão secundário: base mais grossa que o resto.
-        : DecoratedBox(
-            decoration: const ShapeDecoration(
-              color: InkTone.white,
-              shape: StadiumBorder(),
+        ? Container(
+            width: Dim.avatar,
+            height: Dim.avatar,
+            decoration: BoxDecoration(
+              color: context.surfaceAlt,
+              shape: BoxShape.circle,
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Lines.field,
-                Lines.field,
-                Lines.field,
-                Gap.xs,
-              ),
-              child: CircleAvatar(
-                radius: Dim.avatarRadius,
-                foregroundImage: photo == null ? null : NetworkImage(photo!),
-                child: Text(name.characters.first.toUpperCase()),
+            child: Center(
+              child: Mark(Symbols.settings, color: context.forest, size: 20),
+            ),
+          )
+        : CircleAvatar(
+            radius: Dim.avatarRadius,
+            backgroundColor: context.surfaceAlt,
+            foregroundColor: context.forest,
+            foregroundImage: photo == null ? null : NetworkImage(photo!),
+            child: Text(
+              _initials(name),
+              style: Type.body.copyWith(
+                fontWeight: Weight.bold,
+                color: context.forest,
               ),
             ),
           ),
   );
 }
 
-/// Faixa do topo, no tom do menu principal: barra de status e avatar.
+/// Faixa limpa do topo com avatar circular e saudação, no estilo Wise.
 class AvatarBar extends StatelessWidget {
   final Widget avatar;
   final String name;
@@ -151,15 +161,11 @@ class AvatarBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.light.copyWith(
+    value: SystemUiOverlayStyle.dark.copyWith(
       statusBarColor: InkTone.transparent,
     ),
     child: ColoredBox(
-      // O menu é o painel a 60% sobre o fundo.
-      color: Color.alphaBlend(
-        context.surface.withValues(alpha: 0.6),
-        InkTone.canvas,
-      ),
+      color: context.base,
       child: SafeArea(
         bottom: false,
         child: Center(
@@ -167,7 +173,7 @@ class AvatarBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dim.rail),
             child: Padding(
-              padding: Pad.page.copyWith(top: Gap.xxl, bottom: Gap.xxl),
+              padding: Pad.page.copyWith(top: Gap.m, bottom: Gap.xs),
               child: Row(
                 spacing: Gap.m,
                 children: [

@@ -83,7 +83,7 @@ void main() {
 
     await t.tap(find.byTooltip(S.accounts));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await type(S.name, expenseName);
     await type(
@@ -127,7 +127,7 @@ void main() {
     final incomeBank = pick(_banks);
     final incomeNotes = pick(_notes);
 
-    await t.tap(find.text(S.create.toUpperCase()));
+    await t.tap(find.text(S.create));
     await t.pumpAndSettle();
     await t.tap(find.text(S.income));
     await t.pumpAndSettle();

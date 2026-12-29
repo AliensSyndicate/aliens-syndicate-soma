@@ -110,8 +110,8 @@ void main() {
     await t.pumpAndSettle();
     final tabs = find.byType(FilterTabs).last;
     expect(t.widget<FilterTabs>(tabs).index, 0);
-    expect(find.text(S.initialDate.toUpperCase()), findsOneWidget);
-    expect(find.text(S.finalDate.toUpperCase()), findsOneWidget);
+    expect(find.text(S.initialDate), findsOneWidget);
+    expect(find.text(S.finalDate), findsOneWidget);
     expect(
       t.getBottomLeft(tabs).dy,
       lessThan(t.getTopLeft(find.byType(Calendar).last).dy),
@@ -132,7 +132,7 @@ void main() {
     await t.pumpAndSettle();
     expect(t.widget<Calendar>(grid).to, DateTime(now.year, now.month, 10));
     expect(t.widget<FilterTabs>(tabs).index, 0);
-    await t.tap(find.textContaining(S.finalDate.toUpperCase()).last);
+    await t.tap(find.textContaining(S.finalDate).last);
     await t.pumpAndSettle();
     expect(t.widget<FilterTabs>(tabs).index, 1);
     await t.ensureVisible(find.text(S.confirm));
@@ -290,25 +290,21 @@ void main() {
     expect(t.getTopLeft(find.byType(TabBarMenu)), menu);
   });
 
-  testWidgets('A borda do menu desliza até o botão e troca de cor', (t) async {
+  testWidgets('O indicador verde do menu desliza até o botão selecionado', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
     final indicator = find.byKey(const ValueKey('tab-indicator'));
-    Color color() =>
-        (t.widget<DecoratedBox>(indicator).decoration as BoxDecoration)
-            .border!
-            .top
-            .color;
+    final box =
+        t.widget<DecoratedBox>(indicator).decoration as BoxDecoration;
+    expect(box.color, InkTone.limeSoft);
+    expect(box.border!.top.color, InkTone.lime);
     final start = t.getCenter(indicator).dx;
-    final startColor = color();
     await t.tap(find.byTooltip(S.tabs[3]));
     await t.pump();
     expect(t.getCenter(indicator).dx, closeTo(start, .01));
     await t.pump(const Duration(milliseconds: 210));
     final middle = t.getCenter(indicator).dx;
-    final middleColor = color();
     await t.pumpAndSettle();
     expect(middle, inExclusiveRange(start, t.getCenter(indicator).dx));
-    expect(middleColor, isNot(anyOf(startColor, color())));
   });
 }
