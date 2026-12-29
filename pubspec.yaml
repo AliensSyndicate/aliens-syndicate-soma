@@ -59,7 +59,6 @@ flutter:
     - assets/calculators/
     - assets/design/
     - assets/legal/
-    - assets/menu/
   fonts:
     - family: Inter
       fonts:

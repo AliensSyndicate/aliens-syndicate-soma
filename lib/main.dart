@@ -9,6 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'app/biometric_lock.dart';
+import 'app/mock_data.dart';
 import 'app/shell.dart';
 import 'app/splash.dart';
 import 'design/ui.dart';
@@ -156,6 +157,7 @@ class _RootState extends State<Root> {
       if (v != version || !mounted) return;
       activeCarts = CartStore(boxes[1], user == null ? 'local' : key);
       final local = Store(boxes[0], reminders: reminders);
+      await seedMockData(local, activeCarts);
       if (user != null) {
         final nextSync = Sync(user, local);
         sync = nextSync;

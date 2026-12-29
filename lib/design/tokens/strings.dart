@@ -265,9 +265,8 @@ abstract final class S {
       limit = 'Limite',
       expiry = 'Validade (MM/AA)',
       expiryHint = 'MM/AA',
-      cvv = 'CVV',
-      cvvHint = '123',
-      invalidCvv = 'Informe um CVV de 3 ou 4 dígitos.',
+      securityCodeNote =
+          'Não solicitamos o código de segurança por questões de segurança',
       copy = 'Copiar',
       copied = 'Copiado',
       biometricLock = 'Entrar com biometria',

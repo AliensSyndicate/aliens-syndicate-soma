@@ -342,7 +342,6 @@ class Sync {
     'closing',
     'due',
     'numberEnc',
-    'cvvEnc',
   ];
   static const _accountFields = ['name', 'bank', 'type', 'agency', 'numberEnc'];
 

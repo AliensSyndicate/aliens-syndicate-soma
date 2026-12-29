@@ -171,7 +171,6 @@ void main() {
     await pickFromCatalog(t, S.brand, 'visa', 'Visa');
     await typeField(t, S.limit, '5000,00');
     await typeField(t, S.expiry, '1230');
-    await typeField(t, S.cvv, '987');
     await typeField(t, S.closing, '05');
     await typeField(t, S.due, '12');
     await t.tap(find.text(S.save));
@@ -179,7 +178,6 @@ void main() {
 
     expect(store.book.cards, hasLength(1));
     final originalId = store.book.cards.single['id'] as String;
-    expect(store.book.cards.single['cvvEnc'], isNotNull);
     expect(find.text('Visa Ouro'), findsOneWidget);
     expect(find.byTooltip(S.edit), findsNothing);
     expect(find.byTooltip(S.remove), findsNothing);

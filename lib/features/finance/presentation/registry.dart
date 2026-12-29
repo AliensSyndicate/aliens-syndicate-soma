@@ -42,6 +42,16 @@ StackedCard stackedCard(
   title: card['name'] as String? ?? '',
   amount: card['limit'] is int ? money(card['limit'] as int, currency) : '',
   brand: card['brand'] as String? ?? '',
+  bank: (card['bank'] as String? ?? '').replaceFirst(RegExp(r'^\d+ - '), ''),
+  holder: card['holder'] as String? ?? '',
+  last: card['last'] as String? ?? '',
+  expiry: card['expiry'] as String? ?? '',
+  closing: card['closing'] is int
+      ? (card['closing'] as int).toString().padLeft(2, '0')
+      : '',
+  due: card['due'] is int
+      ? (card['due'] as int).toString().padLeft(2, '0')
+      : '',
   onTap: onTap,
   selected: selected,
 );
@@ -143,11 +153,6 @@ final _dayInput = [
   LengthLimitingTextInputFormatter(2),
 ];
 
-final _cvvInput = [
-  FilteringTextInputFormatter.digitsOnly,
-  LengthLimitingTextInputFormatter(4),
-];
-
 Widget _copySuffix(BuildContext context, String Function() read) =>
     action(S.copy, Symbols.copy, () {
       final text = read().trim();
@@ -184,7 +189,6 @@ class _NewCardPageState extends State<NewCardPage> {
       expiry = TextEditingController(
         text: widget.initial?['expiry'] as String? ?? '',
       ),
-      cvv = TextEditingController(),
       number = TextEditingController(),
       holder = TextEditingController(
         text: widget.initial?['holder'] as String? ?? '',
@@ -208,7 +212,6 @@ class _NewCardPageState extends State<NewCardPage> {
     brand,
     limit,
     expiry,
-    cvv,
     number,
     holder,
     closing,
@@ -230,10 +233,6 @@ class _NewCardPageState extends State<NewCardPage> {
     if (sealed != null && sealed.isNotEmpty) {
       unawaited(_loadNumber(sealed));
     }
-    final sealedCvv = widget.initial?['cvvEnc'] as String?;
-    if (sealedCvv != null && sealedCvv.isNotEmpty) {
-      unawaited(_loadCvv(sealedCvv));
-    }
   }
 
   Future<void> _loadNumber(String sealed) async {
@@ -247,16 +246,6 @@ class _NewCardPageState extends State<NewCardPage> {
     } catch (_) {
       // Cartão sincronizado de outro aparelho pode usar outra chave local.
     }
-  }
-
-  Future<void> _loadCvv(String sealed) async {
-    try {
-      final plain = await CardSecret.open(sealed);
-      if (mounted && cvv.text.isEmpty) {
-        original[controllers.indexOf(cvv)] = plain;
-        cvv.text = plain;
-      }
-    } catch (_) {}
   }
 
   @override
@@ -293,15 +282,10 @@ class _NewCardPageState extends State<NewCardPage> {
         sealed = widget.initial?['numberEnc'] as String?;
         last = widget.initial?['last'] as String?;
       }
-      final rawCvv = cvv.text.trim();
-      final sealedCvv = rawCvv.isNotEmpty
-          ? await CardSecret.seal(rawCvv)
-          : widget.initial?['cvvEnc'] as String?;
       final record = <String, dynamic>{
         'id': (widget.initial?['id'] as String?) ?? const Uuid().v4(),
         'name': nickname,
         'numberEnc': ?sealed,
-        'cvvEnc': ?sealedCvv,
         'holder': holder.text.trim(),
         'bank': bank.text.trim(),
         'brand': brand.text.trim(),
@@ -384,7 +368,6 @@ class _NewCardPageState extends State<NewCardPage> {
             number: number,
             expiry: expiry,
             brand: brand,
-            cvv: cvv,
             last: widget.initial?['last'] as String?,
           ),
           field(
@@ -451,16 +434,6 @@ class _NewCardPageState extends State<NewCardPage> {
             suffix: editing ? _copySuffix(context, () => expiry.text) : null,
           ),
           field(
-            S.cvv,
-            cvv,
-            integer: true,
-            required: !editing,
-            validate: InputRules.cvv,
-            formatters: _cvvInput,
-            hint: S.cvvHint,
-            suffix: editing ? _copySuffix(context, () => cvv.text) : null,
-          ),
-          field(
             S.closing,
             closing,
             integer: true,
@@ -480,6 +453,7 @@ class _NewCardPageState extends State<NewCardPage> {
             hint: S.dueHint,
             suffix: editing ? _copySuffix(context, () => due.text) : null,
           ),
+          label(context, S.securityCodeNote),
         ]),
       ),
     );

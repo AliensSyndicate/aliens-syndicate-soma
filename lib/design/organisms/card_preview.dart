@@ -37,7 +37,7 @@ Color brandColor(String brand) => switch (brandLogo(brand)) {
 
 /// Representação do cartão que se preenche com o formulário.
 class CardPreview extends StatelessWidget {
-  final TextEditingController name, holder, bank, number, expiry, brand, cvv;
+  final TextEditingController name, holder, bank, number, expiry, brand;
   // Final já salvo, para quando o número não pode ser decifrado neste aparelho.
   final String? last;
   const CardPreview({
@@ -48,7 +48,6 @@ class CardPreview extends StatelessWidget {
     required this.number,
     required this.expiry,
     required this.brand,
-    required this.cvv,
     this.last,
   });
 
@@ -70,7 +69,6 @@ class CardPreview extends StatelessWidget {
             number,
             expiry,
             brand,
-            cvv,
           ]),
           builder: (context, _) => _plate(),
         ),
@@ -167,7 +165,6 @@ class CardPreview extends StatelessWidget {
               spacing: Gap.s,
               children: [
                 _value('VALIDADE', expiry.text, S.expiryHint),
-                _value(S.cvv, cvv.text, '•••'),
                 const Spacer(),
                 SizedBox(
                   height: 32,

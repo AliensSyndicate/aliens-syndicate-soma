@@ -78,7 +78,4 @@ abstract final class InputRules {
 
   static String? day(String value) =>
       RegExp(r'^(0[1-9]|[12]\d|3[01])$').hasMatch(value) ? null : S.invalidDay;
-
-  static String? cvv(String value) =>
-      RegExp(r'^\d{3,4}$').hasMatch(value.trim()) ? null : S.invalidCvv;
 }
