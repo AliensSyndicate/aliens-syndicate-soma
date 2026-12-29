@@ -80,6 +80,7 @@ abstract final class Symbols {
   static const card = HugeIcons.strokeRoundedCreditCard;
   static const chart = HugeIcons.strokeRoundedChartBarLine;
   static const settings = HugeIcons.strokeRoundedSettings02;
+  static const logout = HugeIcons.strokeRoundedLogout03;
   static const more = HugeIcons.strokeRoundedMoreHorizontal;
   static const appearance = HugeIcons.strokeRoundedContrast;
   static const fingerprint = HugeIcons.strokeRoundedFingerPrint;

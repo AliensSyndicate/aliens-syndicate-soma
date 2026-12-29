@@ -119,6 +119,14 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Future<void> closeSheet(WidgetTester t) async {
+    await t.tapAt(
+      t.getTopLeft(find.byKey(const ValueKey('cart-sheet-overlay'))) +
+          const Offset(20, 20),
+    );
+    await t.pumpAndSettle();
+  }
+
   testWidgets('Item manual sem nome recebe numeração automática', (t) async {
     await openCart(t, details());
     await keys(t, S.unitPrice, '3,50');
@@ -199,6 +207,7 @@ void main() {
 
   testWidgets('Adicionar e remover item pelos botões de quantidade', (t) async {
     await openCart(t, details());
+    await closeSheet(t);
     final line = carts.find(cart.id)!.items.single;
     await tap(t, find.byTooltip(S.increaseItem));
     expect(carts.find(cart.id)!.items.single.units, 3000);
@@ -289,6 +298,7 @@ void main() {
       ),
     );
     await openCart(t, details());
+    await closeSheet(t);
     await tap(t, find.byTooltip(S.deleteCart));
     await tap(t, find.text(S.confirm));
     expect(carts.find(cart.id), isNull);

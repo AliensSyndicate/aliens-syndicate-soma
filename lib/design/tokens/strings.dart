@@ -64,7 +64,7 @@ abstract final class S {
       authHint = "Seus dados ficam neste aparelho. Entre na sua conta para fazer backup dos novos lançamentos na nuvem.",
       cloudTitle = "Salve na nuvem",
       cloudLocal = "MODO LOCAL",
-      cloudInvite = "Seus dados estão só neste aparelho.",
+      cloudInvite = "Conteúdo local. Entre na conta para salvar, recuperar e compartilhar.",
       cloudAction = "Sincronize novos lançamentos.",
       sync = ["Somente neste aparelho", "Sincronizando…", "Sincronizado", "Falha de sincronização • tentar novamente", "Conflito de sincronização"],
       chooseVersion = "Escolha qual histórico completo manter. O outro será substituído.",

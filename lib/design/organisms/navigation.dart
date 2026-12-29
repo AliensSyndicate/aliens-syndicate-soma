@@ -61,20 +61,22 @@ class TabBarMenu extends StatelessWidget {
 
   static const barHeight = 64.0;
   static const edge = Gap.xl;
-  static const _box = 44.0;
   static const _order = [0, 2, 1, 3, 4, 5];
   static int position(int tab) => _order.indexOf(tab);
   static final _tight = IconButton.styleFrom(
     minimumSize: const Size(40, 48),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    side: BorderSide.none,
     overlayColor: InkTone.transparent,
+    hoverColor: InkTone.transparent,
+    focusColor: InkTone.transparent,
+    highlightColor: InkTone.transparent,
+    splashFactory: NoSplash.splashFactory,
   );
 
   @override
   Widget build(BuildContext context) {
     final current = ModalRoute.isCurrentOf(context) ?? true;
-    final slot = _order.indexOf(tab);
-    final origin = from ?? tab;
 
     Widget destination(int index) {
       final selected = index == tab;
@@ -88,6 +90,7 @@ class TabBarMenu extends StatelessWidget {
           child: IconButton(
             tooltip: current ? title : null,
             padding: EdgeInsets.zero,
+            enableFeedback: false,
             style: _tight,
             onPressed: index == 5 ? openSettings : () => onSelect(index),
             icon: Mark(
@@ -108,43 +111,8 @@ class TabBarMenu extends StatelessWidget {
           height: barHeight,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: edge),
-            child: LayoutBuilder(
-              builder: (_, box) {
-                final slotWidth = box.maxWidth / _order.length;
-                return Stack(
-                  children: [
-                    AnimatedBuilder(
-                      animation: motion,
-                      builder: (context, _) {
-                        final t = Curves.easeInOutCubic.transform(motion.value);
-                        final at = lerpDouble(_order.indexOf(origin), slot, t)!;
-                        return Positioned(
-                          left: slotWidth * at + (slotWidth - _box) / 2,
-                          top: (barHeight - _box) / 2,
-                          width: _box,
-                          height: _box,
-                          child: DecoratedBox(
-                            key: const ValueKey('tab-indicator'),
-                            decoration: BoxDecoration(
-                              color: context.accentSoft,
-                              borderRadius: Corners.field,
-                              border: Border.all(
-                                color: context.accent,
-                                width: Lines.strong,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    Row(
-                      children: [
-                        for (final index in _order) destination(index),
-                      ],
-                    ),
-                  ],
-                );
-              },
+            child: Row(
+              children: [for (final index in _order) destination(index)],
             ),
           ),
         ),

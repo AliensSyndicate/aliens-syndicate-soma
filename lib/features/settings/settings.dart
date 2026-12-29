@@ -205,7 +205,7 @@ class _Profile extends StatelessWidget {
         ],
       ),
       _Group('Conta', [
-        _SettingRow(S.logout, Symbols.prev, () => logout(context)),
+        _SettingRow(S.logout, Symbols.logout, () => logout(context)),
         _SettingRow(
           S.deleteAccount,
           Symbols.remove,

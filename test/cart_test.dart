@@ -171,6 +171,14 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Future<void> closeSheet(WidgetTester t) async {
+    await t.tapAt(
+      t.getTopLeft(find.byKey(const ValueKey('cart-sheet-overlay'))) +
+          const Offset(20, 20),
+    );
+    await t.pumpAndSettle();
+  }
+
   Finder input(String s) => find.byKey(ValueKey(s));
   Future<void> letters(WidgetTester t, String value) async {
     await tap(t, input(S.itemName));
@@ -262,6 +270,7 @@ void main() {
     expect(find.byTooltip(S.editCart), findsNothing);
     expect(find.byTooltip(S.deleteCart), findsNothing);
     await tap(t, find.text(cart.name));
+    await closeSheet(t);
     await tap(t, find.byTooltip(S.editCart));
     expect(find.byType(EditableText), findsNWidgets(2));
     await t.enterText(input(S.cartName), 'Mercado');
@@ -300,6 +309,7 @@ void main() {
         )
         .color;
     expect(color(S.balanceShort), InkTone.yellow);
+    await closeSheet(t);
     await tap(t, find.byTooltip(S.reduceItem));
     expect(carts.carts.single.total, 250);
     await tap(t, find.byTooltip(S.reduceItem));
@@ -319,6 +329,7 @@ void main() {
     await carts.save(cart.withItems([CartLine('Sal', 1, 100)]));
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
+    await closeSheet(t);
     await tap(t, find.byTooltip(S.reduceItem));
     await t.pumpWidget(const SizedBox());
     await t.pumpAndSettle();
@@ -351,6 +362,7 @@ void main() {
   ) async {
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
+    await closeSheet(t);
     await tap(t, find.byTooltip(S.sendCart));
     expect(find.byType(Editor), findsNothing);
     final series = store.book.series.single;
@@ -392,6 +404,7 @@ void main() {
     );
     await t.pumpWidget(SomaApp(home: details()));
     await t.pumpAndSettle();
+    await closeSheet(t);
     expect(find.byTooltip(S.sentCart), findsOneWidget);
     await t.tap(find.byTooltip(S.increaseItem));
     await t.pump();
@@ -419,6 +432,27 @@ void main() {
       () => book.retotal('c', 900, 'Mercado', 'Mercado'),
       throwsStateError,
     );
+  });
+  testWidgets('Overlay padrão aparece com sheet aberto e fecha ao tocar', (
+    t,
+  ) async {
+    await t.pumpWidget(SomaApp(home: details()));
+    await t.pumpAndSettle();
+    final overlay = find.byKey(const ValueKey('cart-sheet-overlay'));
+    final opacity = t.widget<AnimatedOpacity>(
+      find.descendant(of: overlay, matching: find.byType(AnimatedOpacity)),
+    );
+    final box = t.widget<ColoredBox>(
+      find.descendant(of: overlay, matching: find.byType(ColoredBox)),
+    );
+    expect(opacity.opacity, 1);
+    expect(box.color, InkTone.scrim);
+    await closeSheet(t);
+    expect(find.byType(NumericKeypad), findsNothing);
+    final closedOpacity = t.widget<AnimatedOpacity>(
+      find.descendant(of: overlay, matching: find.byType(AnimatedOpacity)),
+    );
+    expect(closedOpacity.opacity, 0);
   });
   testWidgets('Arrastar o painel para baixo fecha', (t) async {
     await t.pumpWidget(SomaApp(home: details()));

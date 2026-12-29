@@ -469,6 +469,8 @@ class ShellState extends State<Shell>
         child: Home(
           book,
           open,
+          currency: currency,
+          onCategories: openExpenses,
           onComplete: (o) async {
             try {
               await store.write(

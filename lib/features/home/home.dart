@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
 import '../finance/domain/ledger.dart';
+import '../statement/categories.dart';
 
 List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
   final today = day(now);
@@ -49,14 +50,18 @@ List<Occurrence> closestBills(Ledger book, DateTime now, bool late) {
 
 class Home extends StatelessWidget {
   final Ledger book;
+  final String currency;
   final ValueChanged<Occurrence> open;
   final Future<void> Function(Occurrence)? onComplete;
+  final void Function(DateTime start, DateTime end) onCategories;
   final Widget footer;
   final VoidCallback create;
   const Home(
     this.book,
     this.open, {
     super.key,
+    required this.currency,
+    required this.onCategories,
     this.onComplete,
     required this.create,
     required this.footer,
@@ -64,8 +69,13 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final start = month(now);
+    final end = month(now, 1);
     final late = closestBills(book, now, true);
     final upcoming = closestBills(book, now, false);
+    final categories = expensesByCategory(
+      book.range(start, end, currency: currency),
+    );
     return Column(
       spacing: Gap.xxl,
       children: [
@@ -91,6 +101,8 @@ class Home extends StatelessWidget {
             empty: S.noNext,
             onComplete: onComplete,
           ),
+        if (categories.isNotEmpty)
+          CategorySummary(categories, currency, () => onCategories(start, end)),
         footer,
       ],
     );

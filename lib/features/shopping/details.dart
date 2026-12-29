@@ -51,6 +51,7 @@ class _CartDetailsState extends State<CartDetails> {
   bool syncing = false;
   Cart get cart => carts.find(id)!;
   final bar = GlobalKey<_ProductBarState>();
+  late bool barOpen = widget.scan == null;
   bool sending = false, busy = false;
   // O UUID do carrinho é também a chave da série no livro sincronizado.
   bool get sent => widget.store.book.series.any((s) => s.id == id);
@@ -373,109 +374,152 @@ class _CartDetailsState extends State<CartDetails> {
         child: Theme(
           data: cartTheme(context),
           child: Scaffold(
-            body: SafeArea(
-              child: Column(
-                children: [
-                  Semantics(
-                    label: S.cart,
-                    child: cartHeader(
-                      context,
-                      cart.name,
-                      actions: [
-                        if (syncing)
-                          busyAction(S.updatingEntry)
-                        else if (sent)
-                          action(S.sentCart, Symbols.check, null)
-                        else
-                          action(
-                            S.sendCart,
-                            // O mesmo ícone da aba de Lançamentos.
-                            Symbols.wallet,
-                            sending ||
-                                    busy ||
-                                    draft != null ||
-                                    counted.total == 0
-                                ? null
-                                : send,
-                          ),
-                        action(
-                          S.editCart,
-                          Symbols.edit,
-                          () => editCart(
+            body: Stack(
+              children: [
+                ExcludeSemantics(
+                  excluding: barOpen,
+                  child: SafeArea(
+                    child: Column(
+                      children: [
+                        Semantics(
+                          label: S.cart,
+                          child: cartHeader(
                             context,
-                            widget.carts,
-                            widget.currency,
-                            cart: cart,
+                            cart.name,
+                            actions: [
+                              if (syncing)
+                                busyAction(S.updatingEntry)
+                              else if (sent)
+                                action(S.sentCart, Symbols.check, null)
+                              else
+                                action(
+                                  S.sendCart,
+                                  // O mesmo ícone da aba de Lançamentos.
+                                  Symbols.wallet,
+                                  sending ||
+                                          busy ||
+                                          draft != null ||
+                                          counted.total == 0
+                                      ? null
+                                      : send,
+                                ),
+                              action(
+                                S.editCart,
+                                Symbols.edit,
+                                () => editCart(
+                                  context,
+                                  widget.carts,
+                                  widget.currency,
+                                  cart: cart,
+                                ),
+                              ),
+                              action(
+                                S.deleteCart,
+                                Symbols.remove,
+                                busy || sending ? null : removeCart,
+                              ),
+                            ],
                           ),
                         ),
-                        action(
-                          S.deleteCart,
-                          Symbols.remove,
-                          busy || sending ? null : removeCart,
+                        if (pinned) Padding(padding: Pad.page, child: summary),
+                        Expanded(
+                          child: ListView.builder(
+                            controller: scroll,
+                            padding: Pad.page,
+                            itemCount: empty
+                                ? 2
+                                : cart.items.length + 1 + review.length,
+                            itemBuilder: (context, index) {
+                              if (empty && index == 1) {
+                                return const CartEmptyLine();
+                              }
+                              if (index > cart.items.length) {
+                                return review[index - cart.items.length - 1];
+                              }
+                              if (index == 0) {
+                                return pinned
+                                    ? const SizedBox.shrink()
+                                    : summary;
+                              }
+                              final line = cart.items[index - 1];
+                              final zeroed = pending.contains(line.id);
+                              return CartItemLine(
+                                key: ValueKey(line.id),
+                                name: line.name,
+                                quantity:
+                                    '${zeroed ? 0 : line.quantity} ${line.unit?.toLowerCase() ?? (line.weight ? S.kg : S.un)}',
+                                unit: money(line.price, widget.currency),
+                                total: money(
+                                  zeroed ? 0 : line.subtotal,
+                                  widget.currency,
+                                ),
+                                pending: zeroed,
+                                decrease: () => decrease(line),
+                                increase: () => increase(line),
+                              );
+                            },
+                          ),
                         ),
+                        const SizedBox(height: Dim.tap + Gap.s),
                       ],
                     ),
                   ),
-                  if (pinned) Padding(padding: Pad.page, child: summary),
-                  Expanded(
-                    child: ListView.builder(
-                      controller: scroll,
-                      padding: Pad.page,
-                      itemCount: empty
-                          ? 2
-                          : cart.items.length + 1 + review.length,
-                      itemBuilder: (context, index) {
-                        if (empty && index == 1) {
-                          return const CartEmptyLine();
-                        }
-                        if (index > cart.items.length) {
-                          return review[index - cart.items.length - 1];
-                        }
-                        if (index == 0) {
-                          return pinned ? const SizedBox.shrink() : summary;
-                        }
-                        final line = cart.items[index - 1];
-                        final zeroed = pending.contains(line.id);
-                        return CartItemLine(
-                          key: ValueKey(line.id),
-                          name: line.name,
-                          quantity:
-                              '${zeroed ? 0 : line.quantity} ${line.unit?.toLowerCase() ?? (line.weight ? S.kg : S.un)}',
-                          unit: money(line.price, widget.currency),
-                          total: money(
-                            zeroed ? 0 : line.subtotal,
-                            widget.currency,
-                          ),
-                          pending: zeroed,
-                          decrease: () => decrease(line),
-                          increase: () => increase(line),
-                        );
-                      },
-                    ),
-                  ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: visibleHeight * Dim.cartBarFraction,
-                    ),
-                    child: Padding(
-                      padding: Pad.page.copyWith(top: 0, bottom: 0),
-                      child: FrostedBar(
-                        floating: true,
-                        tint: 0.4,
-                        child: ProductBar(
-                          carts,
-                          widget.currency,
-                          add,
-                          key: bar,
-                          itemCount: cart.items.length,
-                          onReceipt: receive,
-                          closed: widget.scan != null,
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: !barOpen,
+                    child: Semantics(
+                      label: S.close,
+                      button: true,
+                      onTap: () => bar.currentState?.close(),
+                      child: GestureDetector(
+                        key: const ValueKey('cart-sheet-overlay'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => bar.currentState?.close(),
+                        child: AnimatedOpacity(
+                          duration: Motion.sheet,
+                          opacity: barOpen ? 1 : 0,
+                          child: const ColoredBox(color: InkTone.scrim),
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: SafeArea(
+                    top: false,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: visibleHeight * Dim.cartBarFraction,
+                      ),
+                      child: Padding(
+                        padding: Pad.page.copyWith(top: 0, bottom: 0),
+                        child: FrostedBar(
+                          floating: true,
+                          tint: 0.4,
+                          child: ProductBar(
+                            carts,
+                            widget.currency,
+                            add,
+                            key: bar,
+                            itemCount: cart.items.length,
+                            onReceipt: receive,
+                            closed: widget.scan != null,
+                            onOpenChanged: (open) {
+                              if (mounted && barOpen != open) {
+                                setState(() => barOpen = open);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -525,6 +569,7 @@ class ProductBar extends StatefulWidget {
   final Future<bool> Function(CartLine) submit;
   final int itemCount;
   final ValueChanged<ReceiptScan>? onReceipt;
+  final ValueChanged<bool>? onOpenChanged;
   final bool closed;
   const ProductBar(
     this.carts,
@@ -533,6 +578,7 @@ class ProductBar extends StatefulWidget {
     super.key,
     required this.itemCount,
     this.onReceipt,
+    this.onOpenChanged,
     this.closed = false,
   });
   @override
@@ -569,6 +615,11 @@ class _ProductBarState extends State<ProductBar> {
     super.dispose();
   }
 
+  void _notifyOpen(bool wasOpen) {
+    final isOpen = mode != null;
+    if (wasOpen != isOpen) widget.onOpenChanged?.call(isOpen);
+  }
+
   Future<void> select(_Mode value) async {
     FocusScope.of(context).unfocus();
     final closing = mode == value;
@@ -582,6 +633,7 @@ class _ProductBarState extends State<ProductBar> {
       askingPermission = false;
       if (!mounted || !allowed) return;
     }
+    final wasOpen = mode != null;
     setState(() {
       onName = false;
       added = null;
@@ -589,10 +641,16 @@ class _ProductBarState extends State<ProductBar> {
       mode = closing ? null : value;
       origin = null;
     });
+    _notifyOpen(wasOpen);
   }
 
   // Deixa a lista da nota inteira à vista.
-  void close() => setState(() => mode = null);
+  void close() {
+    if (mode == null) return;
+    FocusScope.of(context).unfocus();
+    setState(() => mode = null);
+    widget.onOpenChanged?.call(false);
+  }
 
   void openReceipt() {
     if (mode != _Mode.scan) select(_Mode.scan);
@@ -600,7 +658,9 @@ class _ProductBarState extends State<ProductBar> {
 
   // Fecha o painel para a lista preenchida aparecer.
   void deliver(ReceiptScan scan) {
+    final wasOpen = mode != null;
     setState(() => mode = null);
+    _notifyOpen(wasOpen);
     widget.onReceipt?.call(scan);
   }
 

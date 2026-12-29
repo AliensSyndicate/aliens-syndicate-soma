@@ -290,21 +290,18 @@ void main() {
     expect(t.getTopLeft(find.byType(TabBarMenu)), menu);
   });
 
-  testWidgets('O indicador verde do menu desliza até o botão selecionado', (t) async {
+  testWidgets('Menu principal troca apenas a cor do ícone selecionado', (t) async {
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
-    final indicator = find.byKey(const ValueKey('tab-indicator'));
-    final box =
-        t.widget<DecoratedBox>(indicator).decoration as BoxDecoration;
-    expect(box.color, InkTone.limeSoft);
-    expect(box.border!.top.color, InkTone.lime);
-    final start = t.getCenter(indicator).dx;
+    expect(find.byKey(const ValueKey('tab-indicator')), findsNothing);
+    Mark iconOf(String label) => t.widget<Mark>(
+      find.descendant(of: find.byTooltip(label), matching: find.byType(Mark)),
+    );
+    expect(iconOf(S.tabs[0]).color, InkTone.lime);
+    expect(iconOf(S.tabs[3]).color, InkTone.navInactive);
     await t.tap(find.byTooltip(S.tabs[3]));
-    await t.pump();
-    expect(t.getCenter(indicator).dx, closeTo(start, .01));
-    await t.pump(const Duration(milliseconds: 210));
-    final middle = t.getCenter(indicator).dx;
     await t.pumpAndSettle();
-    expect(middle, inExclusiveRange(start, t.getCenter(indicator).dx));
+    expect(iconOf(S.tabs[0]).color, InkTone.navInactive);
+    expect(iconOf(S.tabs[3]).color, InkTone.lime);
   });
 }
