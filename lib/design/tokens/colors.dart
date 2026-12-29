@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 abstract final class InkTone {
   static const transparent = Colors.transparent,
       // Superfícies claras (tema único Wise)
-      canvas = Color(0xFFFFFFFF),
+      canvas = Color(
+        0xFFFFFFFF,
+      ),
       white = Color(0xFFFFFFFF),
       panel = Color(0xFFF6F6F6),
       surfaceAlt = Color(0xFFF4F3F0),
@@ -14,7 +16,9 @@ abstract final class InkTone {
       muted = Color(0xFF5A5F55),
       navInactive = Color(0xFF8D8D8C),
       // Identidade verde-lima / floresta / esmeralda (Wise + MongoDB)
-      splash = Color(0xFF9FE870),
+      splash = Color(
+        0xFF9FE870,
+      ),
       lime = Color(0xFF9FE870),
       limeSoft = Color(0xFFE7F6DD),
       neonLime = Color(0xFFBBFA00),
@@ -23,14 +27,18 @@ abstract final class InkTone {
       emerald = Color(0xFF009C7C),
       midGreen = Color(0xFF00C077),
       // Cores originais por aba do menu principal (idênticas aos SVGs)
-      menuYellow = Color(0xFFFDCE29),
+      menuYellow = Color(
+        0xFFFDCE29,
+      ),
       menuBlue = Color(0xFF49B7FB),
       menuGreen = Color(0xFF6ADD2F),
       menuRed = Color(0xFFFC544F),
       menuOrange = Color(0xFFFD8F20),
       menuLilac = Color(0xFFAF82F9),
       // Destaques e suporte semântico
-      green = Color(0xFF007D5E),
+      green = Color(
+        0xFF007D5E,
+      ),
       tealSoft = Color(0xFFE7FBFD),
       cloudBlue = Color(0xFFE7FBFD),
       blue = Color(0xFF006566),
