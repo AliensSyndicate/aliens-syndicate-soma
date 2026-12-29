@@ -168,17 +168,15 @@ class CategoryDetail extends StatelessWidget {
       children: [
         if (items.isNotEmpty) ...[
           _CategoryTotal(name, items, currency),
-          Column(
-            children: [
-              for (final (index, item) in items.indexed)
-                RowCard(
-                  first: index == 0,
-                  last: index == items.length - 1,
-                  onTap: null,
-                  child: ResumoRow(item, today, showDate: true),
-                ),
-            ],
-          ),
+          ListCard([
+            for (final (index, item) in items.indexed)
+              RowCard(
+                first: index == 0,
+                last: index == items.length - 1,
+                onTap: null,
+                child: ResumoRow(item, today, showDate: true),
+              ),
+          ]),
         ],
       ],
     );

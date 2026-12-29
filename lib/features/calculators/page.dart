@@ -423,13 +423,10 @@ class CalculatorFormState extends State<CalculatorForm> {
       title: Copy.recent,
       child: ValueListenableBuilder(
         valueListenable: repository.box.listenable(),
-        builder: (sheetContext, _, _) => Column(
-          spacing: Gap.s,
-          children: [
-            for (final item in repository.recent(widget.mode))
-              historyItem(sheetContext, item),
-          ],
-        ),
+        builder: (sheetContext, _, _) => ListCard([
+          for (final item in repository.recent(widget.mode))
+            historyItem(sheetContext, item),
+        ]),
       ),
     );
     if (item != null && mounted) load(item);
@@ -437,25 +434,36 @@ class CalculatorFormState extends State<CalculatorForm> {
 
   Widget historyItem(BuildContext sheetContext, FinancingSimulation item) {
     final (title, summary) = describeSimulation(item, currency);
-    return onPanel(
-      RowCard(
-        first: true,
-        last: true,
-        onTap: () => Navigator.pop(sheetContext, item),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Type.lead),
-                  Text(summary),
-                  Text(shortDate(item.updated), style: Type.small),
-                ],
-              ),
+    return RowCard(
+      first: true,
+      last: true,
+      onTap: () => Navigator.pop(sheetContext, item),
+      child: Row(
+        spacing: Gap.m,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Gap.xxs,
+              children: [
+                Text(
+                  title,
+                  style: Type.body.copyWith(
+                    fontWeight: Weight.semibold,
+                    color: sheetContext.ink,
+                  ),
+                ),
+                Text(summary, style: Type.small),
+                AppText(shortDate(item.updated), style: Type.small, muted: true),
+              ],
             ),
-          ],
-        ),
+          ),
+          const Mark(
+            Symbols.next,
+            color: InkTone.navInactive,
+            size: Dim.chevron,
+          ),
+        ],
       ),
     );
   }

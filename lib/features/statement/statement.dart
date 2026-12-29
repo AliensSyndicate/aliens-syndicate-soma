@@ -134,17 +134,15 @@ class _ResumoState extends State<Resumo> {
               padding: const EdgeInsets.only(top: Gap.s),
               child: heading(relativeDate(date, today)),
             ),
-            Column(
-              children: [
-                for (final (index, item) in groups[date]!.indexed)
-                  RowCard(
-                    first: index == 0,
-                    last: index == groups[date]!.length - 1,
-                    onTap: () => widget.onOpen(item),
-                    child: ResumoRow(item, today),
-                  ),
-              ],
-            ),
+            ListCard([
+              for (final (index, item) in groups[date]!.indexed)
+                RowCard(
+                  first: index == 0,
+                  last: index == groups[date]!.length - 1,
+                  onTap: () => widget.onOpen(item),
+                  child: ResumoRow(item, today, showChevron: true),
+                ),
+            ]),
           ],
       ],
     );
@@ -241,12 +239,20 @@ class ResumoRow extends StatelessWidget {
   final DateTime today;
   // Fora da lista agrupada por dia, a linha mostra o próprio vencimento.
   final bool showDate;
-  const ResumoRow(this.item, this.today, {super.key, this.showDate = false});
+  final bool showChevron;
+  const ResumoRow(
+    this.item,
+    this.today, {
+    super.key,
+    this.showDate = false,
+    this.showChevron = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final b = item.bill;
     final color = b.income ? context.success : context.error;
+    final sign = b.income ? '+' : '-';
     final overdue = item.overdue(today);
     final status = item.status(today);
     final glyph =
@@ -255,15 +261,9 @@ class ResumoRow extends StatelessWidget {
     return Row(
       spacing: Gap.m,
       children: [
-        IconCircle(
-          glyph,
-          size: Dim.avatar + Gap.xs,
-          color: overdue
-              ? context.error
-              : b.income
-              ? context.success
-              : context.ink,
-          background: context.base,
+        CategoryAvatar(
+          glyph: glyph,
+          category: b.category,
           badge: overdue
               ? const IconBadge(
                   Symbols.reminder,
@@ -274,28 +274,62 @@ class ResumoRow extends StatelessWidget {
         ),
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Gap.xs,
             children: [
               Row(
                 spacing: Gap.s,
                 children: [
                   Expanded(
-                    child: Text(
-                      b.name,
-                      style: Type.body.copyWith(
-                        fontWeight: Weight.medium,
-                        color: context.ink,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: Gap.xxs,
+                      children: [
+                        Text(
+                          b.name,
+                          style: Type.body.copyWith(
+                            fontWeight: Weight.semibold,
+                            color: context.ink,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (showDate)
+                          Text(
+                            relativeDate(b.due, today),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Type.small.copyWith(
+                              color: overdue
+                                  ? context.error
+                                  : context.secondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  Text(
-                    money(b.amount, b.currency),
-                    style: Type.body
-                        .merge(Type.digits)
-                        .copyWith(fontWeight: Weight.semibold, color: color),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: Gap.xxs,
+                    children: [
+                      Text(
+                        '$sign ${money(b.amount, b.currency)}',
+                        maxLines: 1,
+                        style: Type.body
+                            .merge(Type.digits)
+                            .copyWith(
+                              fontWeight: Weight.semibold,
+                              color: color,
+                            ),
+                      ),
+                      if (b.category.isNotEmpty)
+                        Text(
+                          b.category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Type.small.copyWith(color: context.secondary),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -314,18 +348,17 @@ class ResumoRow extends StatelessWidget {
                     )
                   else if (item.series.frequency != Frequency.once)
                     IconSeal(Symbols.repeat, context.secondary, S.recurring),
-                  if (showDate)
-                    Seal(relativeDate(b.due, today), context.secondary),
                   Seal(
                     S.statuses[(overdue ? Status.overdue : status).index],
                     overdue ? context.error : context.secondary,
                   ),
-                  if (b.category.isNotEmpty) Seal(b.category, context.secondary),
                 ],
               ),
             ],
           ),
         ),
+        if (showChevron)
+          Mark(Symbols.next, color: InkTone.navInactive, size: Dim.chevron),
       ],
     );
   }

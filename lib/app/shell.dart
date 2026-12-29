@@ -448,7 +448,11 @@ class ShellState extends State<Shell>
                 name: user.displayName ?? '',
               )
             : null,
-        header: Balance(Report(book, DateTime.now(), currency), currency),
+        header: Balance(
+          Report(book, DateTime.now(), currency),
+          currency,
+          cards: book.cards,
+        ),
         alerts: alerts,
         book: book,
         carts: carts,

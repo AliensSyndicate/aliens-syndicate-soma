@@ -53,27 +53,29 @@ class BankAccountsPage extends StatelessWidget {
                       child: EmptyState(message: S.noAccount),
                     );
                   }
-                  return ListView.builder(
+                  return ListView(
                     padding: Pad.page,
-                    itemCount: accounts.length,
-                    itemBuilder: (context, index) {
-                      final account = accounts[index];
-                      return _RecordRow(
-                        first: index == 0,
-                        last: index == accounts.length - 1,
-                        glyph: Symbols.bank,
-                        title: account['name'] as String? ?? '',
-                        details: [
-                          if ((account['bank'] as String? ?? '').isNotEmpty)
-                            account['bank'] as String,
-                          if (account['type'] is int)
-                            account['type'] == 1 ? S.savings : S.checking,
-                          if ((account['agency'] as String? ?? '').isNotEmpty)
-                            '${S.agency} ${account['agency']}',
-                        ].join(' • '),
-                        onTap: () => _openForm(context, account),
-                      );
-                    },
+                    children: [
+                      ListCard([
+                        for (final (index, account) in accounts.indexed)
+                          _RecordRow(
+                            first: index == 0,
+                            last: index == accounts.length - 1,
+                            glyph: Symbols.bank,
+                            title: account['name'] as String? ?? '',
+                            details: [
+                              if ((account['bank'] as String? ?? '').isNotEmpty)
+                                account['bank'] as String,
+                              if (account['type'] is int)
+                                account['type'] == 1 ? S.savings : S.checking,
+                              if ((account['agency'] as String? ?? '')
+                                  .isNotEmpty)
+                                '${S.agency} ${account['agency']}',
+                            ].join(' • '),
+                            onTap: () => _openForm(context, account),
+                          ),
+                      ]),
+                    ],
                   );
                 },
               ),
@@ -134,33 +136,34 @@ class CreditCardsPage extends StatelessWidget {
                       ],
                     );
                   }
-                  return ListView.builder(
+                  return ListView(
                     padding: Pad.page,
-                    itemCount: cards.length,
-                    itemBuilder: (context, index) {
-                      final card = cards[index];
-                      return _RecordRow(
-                        first: index == 0,
-                        last: index == cards.length - 1,
-                        glyph: Symbols.card,
-                        title: card['name'] as String? ?? '',
-                        details: [
-                          if ((card['brand'] as String? ?? '').isNotEmpty)
-                            card['brand'] as String,
-                          if ((card['bank'] as String? ?? '').isNotEmpty)
-                            card['bank'] as String,
-                          if ((card['last'] as String? ?? '').isNotEmpty)
-                            '•••• ${card['last']}',
-                        ].join(' • '),
-                        meta: [
-                          if (card['limit'] is int)
-                            '${S.limit} ${money(card['limit'] as int, currency)}',
-                          if (card['due'] is int)
-                            '${S.due} ${(card['due'] as int).toString().padLeft(2, '0')}',
-                        ].join(' • '),
-                        onTap: () => _openForm(context, card),
-                      );
-                    },
+                    children: [
+                      ListCard([
+                        for (final (index, card) in cards.indexed)
+                          _RecordRow(
+                            first: index == 0,
+                            last: index == cards.length - 1,
+                            glyph: Symbols.card,
+                            title: card['name'] as String? ?? '',
+                            details: [
+                              if ((card['brand'] as String? ?? '').isNotEmpty)
+                                card['brand'] as String,
+                              if ((card['bank'] as String? ?? '').isNotEmpty)
+                                card['bank'] as String,
+                              if ((card['last'] as String? ?? '').isNotEmpty)
+                                '•••• ${card['last']}',
+                            ].join(' • '),
+                            meta: [
+                              if (card['limit'] is int)
+                                '${S.limit} ${money(card['limit'] as int, currency)}',
+                              if (card['due'] is int)
+                                '${S.due} ${(card['due'] as int).toString().padLeft(2, '0')}',
+                            ].join(' • '),
+                            onTap: () => _openForm(context, card),
+                          ),
+                      ]),
+                    ],
                   );
                 },
               ),
@@ -195,13 +198,26 @@ class _RecordRow extends StatelessWidget {
     child: Row(
       spacing: Gap.m,
       children: [
-        Mark(glyph),
+        IconCircle(
+          glyph,
+          size: Dim.avatar,
+          iconSize: Dim.avatarIcon,
+          color: InkTone.forest,
+          background: context.surfaceAlt,
+          borderColor: InkTone.transparent,
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Gap.xs,
+            spacing: Gap.xxs,
             children: [
-              AppText(title, style: Type.lead),
+              AppText(
+                title,
+                style: Type.body.copyWith(
+                  fontWeight: Weight.semibold,
+                  color: context.ink,
+                ),
+              ),
               if (details.isNotEmpty)
                 AppText(details, style: Type.small, muted: true),
               if (meta.isNotEmpty)
@@ -209,7 +225,11 @@ class _RecordRow extends StatelessWidget {
             ],
           ),
         ),
-        Mark(Symbols.next, color: context.secondary),
+        const Mark(
+          Symbols.next,
+          color: InkTone.navInactive,
+          size: Dim.chevron,
+        ),
       ],
     ),
   );

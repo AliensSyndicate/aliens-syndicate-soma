@@ -30,9 +30,11 @@ class CartRow extends StatelessWidget {
       children: [
         IconCircle(
           Symbols.cart,
-          size: Dim.avatar + Gap.xs,
-          color: context.ink,
-          background: context.base,
+          size: Dim.avatar,
+          iconSize: Dim.avatarIcon,
+          color: InkTone.forest,
+          background: context.surfaceAlt,
+          borderColor: InkTone.transparent,
         ),
         Expanded(
           child: Column(
@@ -46,7 +48,7 @@ class CartRow extends StatelessWidget {
                     child: AppText(
                       name,
                       style: Type.body.copyWith(
-                        fontWeight: Weight.medium,
+                        fontWeight: Weight.semibold,
                         color: context.ink,
                       ),
                     ),

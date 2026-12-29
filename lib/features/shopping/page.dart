@@ -75,62 +75,69 @@ class ShoppingState extends State<Shopping> {
           Expanded(
             child: carts.isEmpty
                 ? const ResultsView()
-                : ListView.builder(
+                : ListView(
                     padding: Pad.page,
-                    itemCount: carts.length,
-
-                    itemBuilder: (context, i) {
-                      final cart = carts[i];
-                      final count = cart.items.length;
-                      final total = cart.total;
-                      final formattedTotal = money(total, widget.currency);
-                      final budget = cart.budget == null
-                          ? null
-                          : money(cart.budget!, widget.currency);
-                      final tone = cart.budget != null && total > cart.budget!
-                          ? context.error
-                          : context.secondary;
-                      return CartRow(
-                        index: i,
-                        count: carts.length,
-                        name: cart.name,
-                        detail: Wrap(
-                          spacing: Gap.xs,
-                          runSpacing: Gap.xs,
-                          children: [
-                            Seal(
-                              formattedTotal,
-                              tone,
-                              glyph: Symbols.cartTotal,
-                              semanticLabel: '${S.total}: $formattedTotal',
-                            ),
-                            Seal(
-                              '$count',
-                              tone,
-                              glyph: Symbols.bag,
-                              semanticLabel:
-                                  '$count ${count == 1 ? S.oneItem : S.items}',
-                            ),
-                            if (budget != null)
-                              Seal(
-                                budget,
-                                tone,
-                                glyph: Symbols.wallet,
-                                semanticLabel: '${S.budget}: $budget',
-                              ),
-                          ],
-                        ),
-                        onTap: () => selectCart(cart.id),
-                        actions: [
-                          const SizedBox(width: Gap.s),
-                          Mark(Symbols.next, color: context.secondary),
-                        ],
-                      );
-                    },
+                    children: [
+                      ListCard([
+                        for (final (i, cart) in carts.indexed)
+                          _cartItem(context, cart, i, carts.length),
+                      ]),
+                    ],
                   ),
           ),
         ],
       );
     },
   );
+
+  Widget _cartItem(BuildContext context, Cart cart, int i, int length) {
+    final count = cart.items.length;
+    final total = cart.total;
+    final formattedTotal = money(total, widget.currency);
+    final budget = cart.budget == null
+        ? null
+        : money(cart.budget!, widget.currency);
+    final tone = cart.budget != null && total > cart.budget!
+        ? context.error
+        : context.secondary;
+    return CartRow(
+      index: i,
+      count: length,
+      name: cart.name,
+      detail: Wrap(
+        spacing: Gap.xs,
+        runSpacing: Gap.xs,
+        children: [
+          Seal(
+            formattedTotal,
+            tone,
+            glyph: Symbols.cartTotal,
+            semanticLabel: '${S.total}: $formattedTotal',
+          ),
+          Seal(
+            '$count',
+            tone,
+            glyph: Symbols.bag,
+            semanticLabel: '$count ${count == 1 ? S.oneItem : S.items}',
+          ),
+          if (budget != null)
+            Seal(
+              budget,
+              tone,
+              glyph: Symbols.wallet,
+              semanticLabel: '${S.budget}: $budget',
+            ),
+        ],
+      ),
+      onTap: () => selectCart(cart.id),
+      actions: [
+        const SizedBox(width: Gap.s),
+        const Mark(
+          Symbols.next,
+          color: InkTone.navInactive,
+          size: Dim.chevron,
+        ),
+      ],
+    );
+  }
 }

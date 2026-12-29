@@ -26,4 +26,5 @@ export 'organisms/choice_field.dart';
 export 'date_formats.dart';
 export 'organisms/entries.dart';
 export 'organisms/summary.dart';
+export 'organisms/wallet_card.dart';
 export 'templates/date_time_sheet.dart';

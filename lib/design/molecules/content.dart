@@ -144,7 +144,46 @@ class DashedCard extends StatelessWidget {
   );
 }
 
-/// Linha de lista plana diretamente sobre o fundo branco, sem borda e sem divisória.
+/// Container de lista agrupada (borda fina e divisórias horizontais entre itens).
+class ListCard extends StatelessWidget {
+  final List<Widget> children;
+  const ListCard(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.base,
+        borderRadius: Corners.card,
+        border: Border.all(
+          color: context.elementSecondary,
+          width: Lines.thin,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: Corners.card,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, child) in children.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: Lines.thin,
+                  thickness: Lines.thin,
+                  color: context.elementSecondary,
+                ),
+              child,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Linha de lista usada dentro de [ListCard] ou container agrupado equivalente.
 class RowCard extends StatelessWidget {
   final bool first, last;
   final VoidCallback? onTap;
@@ -163,13 +202,12 @@ class RowCard extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     type: MaterialType.transparency,
     child: InkWell(
-      borderRadius: Corners.card,
       enableFeedback: false,
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: Gap.xs,
-          vertical: plain ? Gap.s : Gap.m,
+          horizontal: Gap.l,
+          vertical: plain ? Gap.s : Gap.m + Gap.xxs,
         ),
         child: child,
       ),

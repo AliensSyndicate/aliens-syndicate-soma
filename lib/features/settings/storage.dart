@@ -205,12 +205,10 @@ class _StorageSelectionState extends State<StorageSelection> {
       const SizedBox(height: Gap.m),
       IgnorePointer(
         ignoring: busy,
-        child: Column(
-          children: [
-            option(null),
-            for (final area in StorageArea.values) option(area),
-          ],
-        ),
+        child: ListCard([
+          option(null),
+          for (final area in StorageArea.values) option(area),
+        ]),
       ),
       const SizedBox(height: Gap.l),
       if (busy)

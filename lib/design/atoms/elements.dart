@@ -65,6 +65,43 @@ class IconCircle extends StatelessWidget {
   }
 }
 
+/// Avatar circular preenchido pela cor da categoria, com ícone contrastante.
+class CategoryAvatar extends StatelessWidget {
+  final Glyph glyph;
+  final String category;
+  final Widget? badge;
+  const CategoryAvatar({
+    super.key,
+    required this.glyph,
+    required this.category,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = category.isNotEmpty
+        ? categoryColor(category)
+        : context.surfaceAlt;
+    final fg = ThemeData.estimateBrightnessForColor(bg) == Brightness.light
+        ? InkTone.forest
+        : InkTone.white;
+    final circle = Container(
+      width: Dim.avatar,
+      height: Dim.avatar,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      child: Center(child: Mark(glyph, color: fg, size: Dim.avatarIcon)),
+    );
+    if (badge == null) return circle;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        circle,
+        Positioned(right: -2, bottom: -2, child: badge!),
+      ],
+    );
+  }
+}
+
 /// Badge circular pequeno (ex.: + verde-lima ou ! amarelo) sobre ícones.
 class IconBadge extends StatelessWidget {
   final Glyph glyph;

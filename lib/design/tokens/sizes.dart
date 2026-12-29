@@ -18,6 +18,8 @@ abstract final class Dim {
       emptyArt = 116,
       chart = 6,
       avatar = 40,
+      avatarIcon = 20,
+      chevron = 18,
       sealIcon = 10,
       avatarRadius = avatar / 2,
       nav = tap,

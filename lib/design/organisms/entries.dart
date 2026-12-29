@@ -41,39 +41,16 @@ class HomeEntries extends StatelessWidget {
             child: label(context, empty),
           )
         else
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.base,
-              borderRadius: Corners.card,
-              border: Border.all(
-                color: context.elementSecondary,
-                width: Lines.thin,
+          ListCard([
+            for (final item in entries)
+              _HomeEntryRow(
+                key: ValueKey(item.id),
+                item: item,
+                today: today,
+                onTap: () => onTap(item),
+                onComplete: onComplete,
               ),
-            ),
-            child: ClipRRect(
-              borderRadius: Corners.card,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, item) in entries.indexed) ...[
-                    if (i > 0)
-                      Divider(
-                        height: Lines.thin,
-                        thickness: Lines.thin,
-                        color: context.elementSecondary,
-                      ),
-                    _HomeEntryRow(
-                      key: ValueKey(item.id),
-                      item: item,
-                      today: today,
-                      onTap: () => onTap(item),
-                      onComplete: onComplete,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+          ]),
       ],
     );
   }
@@ -122,13 +99,6 @@ class _HomeEntryRowState extends State<_HomeEntryRow> {
     final glyph =
         categoryGlyph(b.category) ??
         (b.income ? Symbols.income : Symbols.expense);
-    final avatarBg = b.category.isNotEmpty
-        ? categoryColor(b.category)
-        : context.surfaceAlt;
-    final avatarFg =
-        ThemeData.estimateBrightnessForColor(avatarBg) == Brightness.light
-        ? InkTone.forest
-        : InkTone.white;
     final marked = stage != _Stage.idle;
     return AnimatedOpacity(
       opacity: stage == _Stage.fading ? 0 : 1,
@@ -141,20 +111,12 @@ class _HomeEntryRowState extends State<_HomeEntryRow> {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: Gap.l,
-              vertical: Gap.m + 2,
+              vertical: Gap.m + Gap.xxs,
             ),
             child: Row(
               spacing: Gap.m,
               children: [
-                Container(
-                  width: Dim.avatar,
-                  height: Dim.avatar,
-                  decoration: BoxDecoration(
-                    color: avatarBg,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(child: Mark(glyph, color: avatarFg, size: 20)),
-                ),
+                CategoryAvatar(glyph: glyph, category: b.category),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,27 +225,41 @@ class Entries extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: Gap.s),
             child: label(context, empty),
-          ),
-        AnimatedItems(gap: 0, [
-          for (final (i, item) in entries.indexed)
-            AnimatedItem(
-              item.id,
-              _EntryTile(
-                key: ValueKey(item.id),
-                first: i == 0,
-                last: i == entries.length - 1,
-                item: item,
-                today: today,
-                showDate: showDate,
-                registry: registry,
-                compact: compact,
-                doneSeal: doneSeal,
-                onTap: onTap,
-                onComplete: onComplete,
-                onReopen: onReopen,
+          )
+        else
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.base,
+              borderRadius: Corners.card,
+              border: Border.all(
+                color: context.elementSecondary,
+                width: Lines.thin,
               ),
             ),
-        ]),
+            child: ClipRRect(
+              borderRadius: Corners.card,
+              child: AnimatedItems(gap: 0, [
+                for (final (i, item) in entries.indexed)
+                  AnimatedItem(
+                    item.id,
+                    _EntryTile(
+                      key: ValueKey(item.id),
+                      first: i == 0,
+                      last: i == entries.length - 1,
+                      item: item,
+                      today: today,
+                      showDate: showDate,
+                      registry: registry,
+                      compact: compact,
+                      doneSeal: doneSeal,
+                      onTap: onTap,
+                      onComplete: onComplete,
+                      onReopen: onReopen,
+                    ),
+                  ),
+              ]),
+            ),
+          ),
       ],
     );
   }
@@ -383,120 +359,133 @@ class _EntryTileState extends State<_EntryTile> {
     final glyph =
         categoryGlyph(b.category) ??
         (b.income ? Symbols.income : Symbols.expense);
+    final sign = b.income ? '+' : '-';
+    final subtitle = widget.registry
+        ? recurrenceText(item.series)
+        : (widget.showDate || overdue ? relativeDate(b.due, today) : null);
+    final seals = <Widget>[
+      if (!widget.compact) ...[
+        if (b.reminder != null)
+          IconSeal(Symbols.reminder, context.secondary, S.reminder),
+        if (item.series.frequency == Frequency.installment)
+          IconSeal(Symbols.installment, context.secondary, S.installment)
+        else if (item.series.frequency != Frequency.once)
+          IconSeal(Symbols.repeat, context.secondary, S.recurring),
+        if (!widget.registry)
+          Seal(statusLabel, overdue ? context.error : context.secondary),
+        if (!widget.registry && widget.doneSeal != null && item.done && early)
+          Seal(b.income ? S.receivedEarly : S.paidEarly, context.secondary),
+      ],
+    ];
     return AnimatedOpacity(
       opacity: stage == _Stage.fading ? 0 : 1,
       duration: const Duration(milliseconds: 300),
-      child: RowCard(
-        first: widget.first,
-        last: widget.last,
-        onTap: () => widget.onTap(item),
-        child: Row(
-          spacing: Gap.m,
-          children: [
-            IconCircle(
-              glyph,
-              size: 44,
-              color: overdue
-                  ? context.error
-                  : b.income
-                  ? context.success
-                  : context.ink,
-              background: context.base,
-              badge: !widget.compact && overdue
-                  ? const IconBadge(
-                      Symbols.reminder,
-                      color: InkTone.yellow,
-                      iconColor: InkTone.forest,
-                    )
-                  : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!widget.first)
+            Divider(
+              height: Lines.thin,
+              thickness: Lines.thin,
+              color: context.elementSecondary,
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Gap.xs,
-                children: [
-                  Row(
-                    spacing: Gap.s,
+          RowCard(
+            first: widget.first,
+            last: widget.last,
+            onTap: () => widget.onTap(item),
+            child: Row(
+              spacing: Gap.m,
+              children: [
+                CategoryAvatar(
+                  glyph: glyph,
+                  category: b.category,
+                  badge: !widget.compact && overdue
+                      ? const IconBadge(
+                          Symbols.reminder,
+                          color: InkTone.yellow,
+                          iconColor: InkTone.forest,
+                        )
+                      : null,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Gap.xs,
                     children: [
-                      Expanded(
-                        child: Text(
-                          b.name,
-                          style: Type.body.copyWith(
-                            fontWeight: Weight.medium,
-                            color: context.ink,
+                      Row(
+                        spacing: Gap.s,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: Gap.xxs,
+                              children: [
+                                Text(
+                                  b.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Type.body.copyWith(
+                                    fontWeight: Weight.semibold,
+                                    color: context.ink,
+                                  ),
+                                ),
+                                if (!widget.compact && subtitle != null)
+                                  Text(
+                                    subtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Type.small.copyWith(
+                                      color: overdue
+                                          ? context.error
+                                          : context.secondary,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: Gap.xxs,
+                            children: [
+                              Text(
+                                '$sign ${money(b.amount, b.currency)}',
+                                maxLines: 1,
+                                style: Type.body
+                                    .merge(Type.digits)
+                                    .copyWith(
+                                      fontWeight: Weight.semibold,
+                                      color: tone,
+                                    ),
+                              ),
+                              if (b.category.isNotEmpty)
+                                Text(
+                                  b.category,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Type.small.copyWith(
+                                    color: context.secondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
-                      Flexible(
-                        child: digits(
-                          money(b.amount, b.currency),
-                          style: Type.body.copyWith(fontWeight: Weight.semibold),
-                          color: tone,
+                      if (seals.isNotEmpty)
+                        Wrap(
+                          spacing: Gap.xs,
+                          runSpacing: Gap.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: seals,
                         ),
-                      ),
                     ],
                   ),
-                  if (!widget.compact) ...[
-                    if (widget.registry)
-                      Text(
-                        recurrenceText(item.series),
-                        style: Type.small.copyWith(color: context.secondary),
-                      )
-                    else if (widget.showDate || overdue)
-                      Text(
-                        relativeDate(b.due, today),
-                        style: Type.small.copyWith(
-                          color: overdue ? context.error : context.secondary,
-                        ),
-                      ),
-                    Wrap(
-                      spacing: Gap.xs,
-                      runSpacing: Gap.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (b.reminder != null)
-                          IconSeal(
-                            Symbols.reminder,
-                            context.secondary,
-                            S.reminder,
-                          ),
-                        if (item.series.frequency == Frequency.installment)
-                          IconSeal(
-                            Symbols.installment,
-                            context.secondary,
-                            S.installment,
-                          )
-                        else if (item.series.frequency != Frequency.once)
-                          IconSeal(
-                            Symbols.repeat,
-                            context.secondary,
-                            S.recurring,
-                          ),
-                        if (!widget.registry)
-                          Seal(
-                            statusLabel,
-                            overdue ? context.error : context.secondary,
-                          ),
-                        if (!widget.registry &&
-                            widget.doneSeal != null &&
-                            item.done &&
-                            early)
-                          Seal(
-                            b.income ? S.receivedEarly : S.paidEarly,
-                            context.secondary,
-                          ),
-                        if (b.category.isNotEmpty)
-                          Seal(b.category, context.secondary),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
+                ),
+                if (widget.onComplete != null || widget.onReopen != null)
+                  _check(context, tone),
+              ],
             ),
-            if (widget.onComplete != null || widget.onReopen != null)
-              _check(context, tone),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
