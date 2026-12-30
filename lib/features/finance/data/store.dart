@@ -143,3 +143,51 @@ class Store extends ChangeNotifier {
     };
   }
 }
+
+bool hasLedgerData(Ledger book) =>
+    book.series.isNotEmpty ||
+    book.categories.isNotEmpty ||
+    book.cards.isNotEmpty ||
+    book.accounts.isNotEmpty;
+
+bool _sameRecord(Json a, Json b, String extraKey) {
+  final idA = a['id'], idB = b['id'];
+  if (idA != null && idB != null) return idA == idB;
+  return a['name'] == b['name'] &&
+      a['bank'] == b['bank'] &&
+      a[extraKey] == b[extraKey];
+}
+
+void mergeLedgerInto(Ledger target, Ledger source) {
+  final seriesIds = {for (final s in target.series) s.id};
+  for (final s in source.series) {
+    if (seriesIds.add(s.id)) target.series.add(s);
+  }
+  for (final e in source.categories.entries) {
+    target.categories.putIfAbsent(e.key, () => e.value);
+  }
+  for (final card in source.cards) {
+    if (!target.cards.any((c) => _sameRecord(c, card, 'last'))) {
+      target.cards.add(card);
+    }
+  }
+  for (final account in source.accounts) {
+    if (!target.accounts.any((a) => _sameRecord(a, account, 'agency'))) {
+      target.accounts.add(account);
+    }
+  }
+}
+
+/// Move dados criados sem login (box 'local') para a conta autenticada.
+Future<bool> importLocalLedger(Store target, Box<String> localBox) async {
+  final raw = localBox.get('ledger');
+  if (raw == null) return false;
+  final source = Ledger.decode(raw);
+  if (!hasLedgerData(source)) {
+    await localBox.delete('ledger');
+    return false;
+  }
+  await target.write((next) => mergeLedgerInto(next, source));
+  await localBox.delete('ledger');
+  return true;
+}

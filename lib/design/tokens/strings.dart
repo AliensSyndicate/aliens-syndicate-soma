@@ -66,7 +66,7 @@ abstract final class S {
       cloudLocal = "MODO LOCAL",
       cloudInvite = "Entre com conta para salvar, recuperar e compartilhar.",
       cloudAction = "Sincronize novos lançamentos.",
-      sync = ["Somente neste aparelho", "Sincronizando…", "Sincronizado", "Falha de sincronização • tentar novamente", "Conflito de sincronização"],
+      sync = ["Somente neste aparelho", "Sincronizando…", "Sincronizado", "Sem conexão • salvo no aparelho", "Conflito de sincronização"],
       chooseVersion = "Escolha qual histórico completo manter. O outro será substituído.",
       device = "Manter deste aparelho",
       remote = "Manter da nuvem",

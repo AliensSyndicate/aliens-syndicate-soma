@@ -135,6 +135,17 @@ void main() {
     expect(compare('a', 'b', 'b'), Direction.none);
     expect(compare('a', 'a', 'c'), Direction.download);
     expect(compare('a', 'b', 'a'), Direction.upload);
+    // Reinstalação: base vazia + settings locais vazios baixam da nuvem sem conflito.
+    expect(
+      compare('', '{"categories":{},"cards":[],"accounts":[]}', 'remoto',
+          localEmpty: true),
+      Direction.download,
+    );
+    // Se já houve alteração local antes do login, mantém conflito para proteger dados.
+    expect(
+      compare('', 'local-alterado', 'remoto'),
+      Direction.conflict,
+    );
   });
   test('Hive reabre, desfaz e isola perfis', () async {
     final tmp = await Directory.systemTemp.createTemp('soma_test');
@@ -155,5 +166,49 @@ void main() {
       await Hive.close();
       await tmp.delete(recursive: true);
     }
+  });
+  test('Migração do Hive local importa lançamentos e limpa box local', () async {
+    final tmp = await Directory.systemTemp.createTemp('soma_migrate');
+    Hive.init(tmp.path);
+    try {
+      final localBox = await Hive.openBox<String>('local');
+      final localStore = Store(localBox);
+      await localStore.write((l) {
+        l.create(bill);
+        l.categories['Casa'] = 1;
+        l.cards.add({'id': 'c1', 'name': 'Card A'});
+        l.accounts.add({'id': 'a1', 'name': 'Conta A'});
+      });
+
+      final userStore = Store(await Hive.openBox<String>('uid_test'));
+      await userStore.write((l) {
+        l.categories['Lazer'] = 2;
+        l.cards.add({'id': 'c2', 'name': 'Card B'});
+      });
+
+      expect(await importLocalLedger(userStore, localBox), isTrue);
+      expect(userStore.book.series.length, 1);
+      expect(userStore.book.categories.keys, containsAll(['Casa', 'Lazer']));
+      expect(userStore.book.cards.length, 2);
+      expect(userStore.book.accounts.length, 1);
+      expect(localBox.get('ledger'), isNull);
+      // Segunda execução é idempotente e não duplica.
+      expect(await importLocalLedger(userStore, localBox), isFalse);
+    } finally {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    }
+  });
+  test('mergeSettingsJson une configurações locais e remotas sem duplicar', () {
+    final merged = mergeSettingsJson(
+      '{"categories":{"Casa":1,"Mercado":2},"cards":[{"id":"c1","name":"A"}],"accounts":[]}',
+      '{"categories":{"Casa":9,"Lazer":3},"cards":[{"id":"c1","name":"A"},{"id":"c2","name":"B"}],"accounts":[{"id":"a1","name":"Conta"}]}',
+    );
+    expect(merged, contains('"Casa":9'));
+    expect(merged, contains('"Mercado":2'));
+    expect(merged, contains('"Lazer":3'));
+    expect(merged, contains('"c1"'));
+    expect(merged, contains('"c2"'));
+    expect(merged, contains('"a1"'));
   });
 }

@@ -204,11 +204,26 @@ enum Resolution { device, remote }
 
 enum Direction { upload, download, none, conflict }
 
-Direction compare(String base, String local, String remote) {
+Direction compare(
+  String base,
+  String local,
+  String remote, {
+  bool localEmpty = false,
+}) {
   if (local == remote) return Direction.none;
-  if (base == local) return Direction.download;
+  if (base == local || (base.isEmpty && localEmpty && remote.isNotEmpty)) {
+    return Direction.download;
+  }
   if (base == remote) return Direction.upload;
   return Direction.conflict;
+}
+
+/// Une configurações locais (criadas sem login) com as da nuvem sem perder itens.
+String mergeSettingsJson(String localRaw, String remoteRaw) {
+  final merged = joinLedger({settingsKey: remoteRaw});
+  final local = joinLedger({settingsKey: localRaw});
+  mergeLedgerInto(merged, local);
+  return splitLedger(merged)[settingsKey]!;
 }
 
 /// Remoção grava registro vazio, para chegar aos outros aparelhos.
@@ -521,9 +536,16 @@ class Sync {
       final uploads = <String, String>{};
       final downloads = <String, String>{};
       final conflicts = <String>[];
+      final emptySettings =
+          book.categories.isEmpty && book.cards.isEmpty && book.accounts.isEmpty;
       for (final k in keys) {
         final b = base[k] ?? '', l = local[k] ?? '', r = remote[k] ?? '';
-        switch (compare(b, l, r)) {
+        switch (compare(
+          b,
+          l,
+          r,
+          localEmpty: k == settingsKey && emptySettings,
+        )) {
           case Direction.none:
             _setBase(next, k, l);
           case Direction.upload:
@@ -531,7 +553,13 @@ class Sync {
           case Direction.download:
             downloads[k] = r;
           case Direction.conflict:
-            conflicts.add(k);
+            if (k == settingsKey && b.isEmpty && l.isNotEmpty && r.isNotEmpty) {
+              final mergedSettings = mergeSettingsJson(l, r);
+              if (mergedSettings != r) uploads[k] = mergedSettings;
+              if (mergedSettings != l) downloads[k] = mergedSettings;
+            } else {
+              conflicts.add(k);
+            }
         }
       }
       if (conflicts.isNotEmpty) {

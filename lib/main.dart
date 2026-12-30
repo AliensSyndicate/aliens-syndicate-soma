@@ -157,6 +157,15 @@ class _RootState extends State<Root> {
       activeCarts = CartStore(boxes[1], user == null ? 'local' : key);
       final local = Store(boxes[0], reminders: reminders);
       if (user != null) {
+        if (await Hive.boxExists('local')) {
+          final localBox = await Hive.openBox<String>('local');
+          try {
+            await importLocalLedger(local, localBox);
+          } finally {
+            if (localBox.isOpen) await localBox.close();
+          }
+          if (v != version || !mounted) return;
+        }
         final nextSync = Sync(user, local);
         sync = nextSync;
         unawaited(
