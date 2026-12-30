@@ -114,8 +114,8 @@ class _ResumoState extends State<Resumo> {
                 children: [
                   _StatCard(
                     S.balanceShort,
-                    money(balance, currency),
-                    context.ink,
+                    money(balance.abs(), currency),
+                    balance < 0 ? context.error : context.ink,
                   ),
                   _StatCard(S.monthEntries, '${rows.length}', context.ink),
                 ],
@@ -125,9 +125,9 @@ class _ResumoState extends State<Resumo> {
         if (categories.isNotEmpty)
           CategorySummary(categories, currency, widget.onCategories),
         if (rows.isEmpty)
-          const EmptyState()
+          const Expanded(child: EmptyState())
         else if (groups.isEmpty)
-          Center(child: label(context, S.empty))
+          const EmptyState()
         else
           for (final date in dates) ...[
             Padding(
@@ -252,7 +252,7 @@ class ResumoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = item.bill;
     final color = b.income ? context.success : context.error;
-    final sign = b.income ? '+' : '-';
+    final prefix = b.income ? '+ ' : '';
     final overdue = item.overdue(today);
     final status = item.status(today);
     final glyph =
@@ -313,7 +313,7 @@ class ResumoRow extends StatelessWidget {
                     spacing: Gap.xxs,
                     children: [
                       Text(
-                        '$sign ${money(b.amount, b.currency)}',
+                        '$prefix${money(b.amount, b.currency)}',
                         maxLines: 1,
                         style: Type.body
                             .merge(Type.digits)

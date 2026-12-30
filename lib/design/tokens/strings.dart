@@ -64,7 +64,7 @@ abstract final class S {
       authHint = "Seus dados ficam neste aparelho. Entre na sua conta para fazer backup dos novos lançamentos na nuvem.",
       cloudTitle = "Salve na nuvem",
       cloudLocal = "MODO LOCAL",
-      cloudInvite = "Conteúdo local. Entre na conta para salvar, recuperar e compartilhar.",
+      cloudInvite = "Entre com conta para salvar, recuperar e compartilhar.",
       cloudAction = "Sincronize novos lançamentos.",
       sync = ["Somente neste aparelho", "Sincronizando…", "Sincronizado", "Falha de sincronização • tentar novamente", "Conflito de sincronização"],
       chooseVersion = "Escolha qual histórico completo manter. O outro será substituído.",
@@ -265,8 +265,7 @@ abstract final class S {
       limit = 'Limite',
       expiry = 'Validade (MM/AA)',
       expiryHint = 'MM/AA',
-      securityCodeNote =
-          'Não solicitamos o código de segurança por questões de segurança',
+      securityCodeNote = 'Não solicitamos o código de segurança por questões de segurança',
       copy = 'Copiar',
       copied = 'Copiado',
       biometricLock = 'Entrar com biometria',

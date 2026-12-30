@@ -15,15 +15,8 @@ class TabMotion extends InheritedWidget {
   static Widget enter(BuildContext context, Widget child) {
     final motion = context.dependOnInheritedWidgetOfExactType<TabMotion>();
     if (motion == null) return child;
-    return SlideTransition(
-      position: motion.animation
-          .drive(CurveTween(curve: Curves.easeInOutCubic))
-          .drive(
-            Tween(
-              begin: Offset(motion.direction.toDouble(), 0),
-              end: Offset.zero,
-            ),
-          ),
+    return FadeTransition(
+      opacity: motion.animation.drive(CurveTween(curve: Curves.easeOutCubic)),
       child: child,
     );
   }

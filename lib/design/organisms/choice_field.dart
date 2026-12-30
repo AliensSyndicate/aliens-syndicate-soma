@@ -223,7 +223,8 @@ class ChoiceField<T extends Object> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: Gap.l,
             children: [
-              if (groups.isEmpty) const EmptyState(),
+              if (groups.isEmpty)
+                const SizedBox(width: double.infinity, child: EmptyState()),
               for (final group in groups.entries)
                 Column(
                   mainAxisSize: MainAxisSize.min,

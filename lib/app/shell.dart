@@ -65,7 +65,7 @@ class ShellState extends State<Shell>
   late final entrance = AnimationController(
     vsync: this,
     value: 1,
-    duration: Motion.elastic,
+    duration: Motion.slide,
   );
   int direction = 1, fromTab = 0;
 

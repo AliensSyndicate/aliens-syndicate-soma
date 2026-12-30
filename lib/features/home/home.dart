@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../design/ui.dart';
 import '../finance/domain/dates.dart';
@@ -80,13 +79,8 @@ class Home extends StatelessWidget {
       spacing: Gap.xxl,
       children: [
         if (book.series.isEmpty)
-          ArtCard(
-            art: SvgPicture.asset(
-              'assets/design/first_entry.svg',
-              width: Dim.calculatorArt,
-              height: Dim.calculatorArt,
-              excludeFromSemantics: true,
-            ),
+          PhotoCard(
+            image: Symbols.firstEntryImage,
             title: S.firstEntry,
             description: S.firstEntryHint,
             onTap: create,

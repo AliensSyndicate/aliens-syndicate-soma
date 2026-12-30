@@ -95,7 +95,7 @@ class _HomeEntryRowState extends State<_HomeEntryRow> {
     final today = widget.today;
     final overdue = item.overdue(today);
     final tone = b.income ? context.success : context.error;
-    final sign = b.income ? '+' : '-';
+    final prefix = b.income ? '+ ' : '';
     final glyph =
         categoryGlyph(b.category) ??
         (b.income ? Symbols.income : Symbols.expense);
@@ -147,7 +147,7 @@ class _HomeEntryRowState extends State<_HomeEntryRow> {
                   spacing: 2,
                   children: [
                     Text(
-                      '$sign ${money(b.amount, b.currency)}',
+                      '$prefix${money(b.amount, b.currency)}',
                       maxLines: 1,
                       style: Type.body
                           .merge(Type.digits)
@@ -359,7 +359,7 @@ class _EntryTileState extends State<_EntryTile> {
     final glyph =
         categoryGlyph(b.category) ??
         (b.income ? Symbols.income : Symbols.expense);
-    final sign = b.income ? '+' : '-';
+    final prefix = b.income ? '+ ' : '';
     final subtitle = widget.registry
         ? recurrenceText(item.series)
         : (widget.showDate || overdue ? relativeDate(b.due, today) : null);
@@ -448,7 +448,7 @@ class _EntryTileState extends State<_EntryTile> {
                             spacing: Gap.xxs,
                             children: [
                               Text(
-                                '$sign ${money(b.amount, b.currency)}',
+                                '$prefix${money(b.amount, b.currency)}',
                                 maxLines: 1,
                                 style: Type.body
                                     .merge(Type.digits)

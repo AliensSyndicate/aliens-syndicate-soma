@@ -20,7 +20,8 @@ void main() {
     );
     await t.pumpWidget(Soma(store));
     await t.pumpAndSettle();
-    await t.tap(find.text(S.firstEntry));
+    expect(find.byType(PhotoCard), findsOneWidget);
+    await t.tap(find.text(S.firstEntry.toUpperCase()));
     await t.pumpAndSettle();
     expect(find.byType(SaveButton), findsOneWidget);
   });

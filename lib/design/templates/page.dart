@@ -263,25 +263,17 @@ class _SwipePagesState extends State<SwipePages> {
               top: widget.topInset > 0 ? widget.topInset : Pad.page.top,
               bottom: Pad.page.bottom + MediaQuery.paddingOf(context).bottom,
             );
-            // A altura depende da janela, não da posição de rolagem.
-            return LayoutBuilder(
-              builder: (context, constraints) => CustomScrollView(
-                key: PageStorageKey(i),
-                slivers: [
-                  SliverPadding(
-                    padding: padding,
-                    sliver: SliverToBoxAdapter(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight - padding.vertical)
-                              .clamp(0.0, double.infinity),
-                        ),
-                        child: widget.builder(context, i),
-                      ),
-                    ),
+            return CustomScrollView(
+              key: PageStorageKey(i),
+              slivers: [
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: widget.builder(context, i),
                   ),
-                ],
-              ),
+                ),
+              ],
             );
           },
         ),

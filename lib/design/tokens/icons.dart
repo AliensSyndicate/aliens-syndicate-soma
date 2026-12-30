@@ -130,6 +130,7 @@ abstract final class Symbols {
   ];
   static const cartImage = 'assets/calculators/cart.jpg';
   static const cloudImage = 'assets/calculators/cloud.jpg';
+  static const firstEntryImage = 'assets/calculators/first_entry.jpg';
   static const calculations = [HugeIcons.strokeRoundedPercent, bank, wallet];
   static const filters = [planned, completed, everything];
   static const tabs = [

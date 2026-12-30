@@ -200,6 +200,7 @@ class _Page extends StatelessWidget {
         ],
       ),
     ),
+    scrollable: children.isNotEmpty,
     child: children.isEmpty
         ? const EmptyState()
         : Column(

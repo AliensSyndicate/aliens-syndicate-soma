@@ -19,6 +19,33 @@ OutlineInputBorder _inputBorder(Color color, [double width = Lines.field]) =>
       borderRadius: Corners.field,
     );
 
+class FadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const FadePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => FadeTransition(
+    opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
+    child: child,
+  );
+}
+
+const _fadeTransitions = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: FadePageTransitionsBuilder(),
+    TargetPlatform.iOS: FadePageTransitionsBuilder(),
+    TargetPlatform.macOS: FadePageTransitionsBuilder(),
+    TargetPlatform.linux: FadePageTransitionsBuilder(),
+    TargetPlatform.windows: FadePageTransitionsBuilder(),
+    TargetPlatform.fuchsia: FadePageTransitionsBuilder(),
+  },
+);
+
 ThemeData appTheme() {
   const base = InkTone.canvas;
   const surface = InkTone.panel;
@@ -67,6 +94,7 @@ ThemeData appTheme() {
     fontFamily: Type.family,
     colorScheme: scheme,
     scaffoldBackgroundColor: base,
+    pageTransitionsTheme: _fadeTransitions,
     splashFactory: NoSplash.splashFactory,
     splashColor: InkTone.transparent,
     highlightColor: InkTone.transparent,

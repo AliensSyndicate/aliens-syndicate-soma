@@ -160,7 +160,7 @@ class WalletBalanceCard extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        negative ? '- $amount' : amount,
+                        amount,
                         style: Type.hero
                             .merge(Type.digits)
                             .copyWith(
@@ -179,7 +179,7 @@ class WalletBalanceCard extends StatelessWidget {
                       children: [
                         _WalletChip(
                           label: expensesLabel,
-                          value: '- $expensesValue',
+                          value: expensesValue,
                           color: _Leather.negativeText,
                         ),
                         _WalletChip(
